@@ -9,6 +9,7 @@ use axum::http::request::Parts;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::Response;
+use memory_serve::CacheControl;
 use vixum::{Page, Route, Shell, Vixum};
 
 fn shell() -> Shell {
@@ -24,6 +25,8 @@ pub(super) fn router() -> Result<Router, vixum::Error> {
     }
     let assets = memory_serve::load!()
         .index_file(None)
+        .cache_control(CacheControl::NoCache)
+        .html_cache_control(CacheControl::NoCache)
         .into_router()
         .layer(middleware::from_fn(immutable_assets));
     let manifest = include_str!("../../frontend/.vite/manifest.json");
@@ -49,7 +52,9 @@ async fn page(_parts: Parts, route: Route) -> Page {
     }
 }
 
-/// Vite content-hashes everything under `/assets/`, so a file there never changes.
+/// Vite content-hashes everything under `/assets/`, so a file there never changes. Every other file
+/// (`favicon.*`, `manifest.json`) keeps its name across builds and is served `no-cache` above: the
+/// browser revalidates with the ETag, so an unchanged file costs a 304 and a changed one lands at once.
 async fn immutable_assets(req: Request, next: Next) -> Response {
     let hashed = req.uri().path().starts_with("/assets/");
     let mut res = next.run(req).await;
@@ -88,5 +93,58 @@ mod tests {
         assert!(html.contains("<title>Home - Rusttp</title>") || html.contains("<title>Rusttp</title>"));
         assert!(html.contains("s-loader"));
         assert!(html.contains("<script type=\"module\""));
+    }
+
+    async fn get(path: &str, etag: Option<&axum::http::HeaderValue>) -> axum::response::Response {
+        let mut req = Request::get(path);
+        if let Some(etag) = etag {
+            req = req.header(header::IF_NONE_MATCH, etag);
+        }
+        crate::transport::router(crate::config::AppMode::Production)
+            .unwrap()
+            .oneshot(req.body(Body::empty()).unwrap())
+            .await
+            .unwrap()
+    }
+
+    // `favicon.*` and `manifest.json` keep one name across builds, so any `max-age` lets a browser
+    // keep a changed file for that long. `no-cache` makes it revalidate against the ETag, which
+    // answers 304 while nothing changed. Only content-hashed `/assets/*` is cached for good.
+    #[tokio::test]
+    async fn unhashed_files_revalidate_and_hashed_assets_are_immutable() {
+        let built = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("frontend");
+        // The stub build has no public files, only its entry; a built SPA has the favicons and the
+        // manifest. `routes.json` and `.vite/` are build metadata the router answers 404 for.
+        let unhashed: Vec<String> = std::fs::read_dir(&built)
+            .unwrap()
+            .flatten()
+            .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .filter(|name| name != "routes.json")
+            .map(|name| format!("/{name}"))
+            .collect();
+        for path in unhashed {
+            let res = get(&path, None).await;
+            assert_eq!(res.status(), StatusCode::OK, "{path}");
+            assert_eq!(res.headers()[header::CACHE_CONTROL], "no-cache", "{path}");
+
+            let etag = res.headers()[header::ETAG].clone();
+            let revalidated = get(&path, Some(&etag)).await;
+            assert_eq!(revalidated.status(), StatusCode::NOT_MODIFIED, "{path}");
+        }
+
+        let asset = std::fs::read_dir(built.join("assets"))
+            .unwrap()
+            .flatten()
+            .next()
+            .expect("the build has at least its entry");
+        let path = format!("/assets/{}", asset.file_name().to_string_lossy());
+        let res = get(&path, None).await;
+        assert_eq!(res.status(), StatusCode::OK, "{path}");
+        assert_eq!(
+            res.headers()[header::CACHE_CONTROL],
+            "public, max-age=31536000, immutable",
+            "{path}"
+        );
     }
 }
