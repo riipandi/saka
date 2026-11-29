@@ -48,6 +48,7 @@ catalog:
   '@jsx-email/plugin-url': ^1.0.0
   '@keyline-icons/react': ^2.9.0
   '@playwright/test': ^1.65.1
+  '@portabletext/repair': ^1.0.6
   '@portabletext/schema': ^3.1.2
   '@portabletext/types': ^4.0.3
   '@storybook/addon-a11y': 10.6.8
@@ -77,6 +78,9 @@ catalog:
   jsx-email: ^3.2.1
   oxc-transform-react: ^0.158.0
   playwright: ^1.65.1
+  prosemirror-model: ^1.25.13
+  prosemirror-state: ^1.4.4
+  prosemirror-transform: ^1.12.7
   react-dom: ^19.3.1
   react-resizable-panels: ^4.24.1
   react: ^19.3.1

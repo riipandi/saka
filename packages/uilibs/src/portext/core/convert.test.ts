@@ -1,0 +1,482 @@
+/* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
+import type { Node } from 'prosemirror-model'
+import { describe, expect, it } from 'vitest'
+import { docToPt, ptToDoc } from './convert'
+import { portextFixtures } from './fixtures'
+import { decoratorMarkNames, portextPmSchema } from './pm-schema'
+import { portextDecorators, portextSchema } from './schema'
+import type { PortextValue } from './types'
+
+const hex12 = /^[0-9a-f]{12}$/
+const schema = portextPmSchema
+const fixtures = Object.entries(portextFixtures) as Array<[string, PortextValue]>
+
+// Written out here, not read from the converter: the ProseMirror node of each PT `_type`.
+const nodeNameOf = (type: string) =>
+  ({
+    block: 'textblock',
+    code: 'code_block',
+    image: 'image',
+    'horizontal-rule': 'horizontal_rule',
+    embed: 'embed',
+    callout: 'callout'
+  })[type] ?? 'unknown'
+
+const spanOf = (text: string, key: string, marks: string[] = []) => ({
+  _type: 'span',
+  _key: key,
+  text,
+  marks
+})
+const blockOf = (children: unknown[], fields: object = {}, key = 'aaaaaaaaaaaa') => ({
+  _type: 'block',
+  _key: key,
+  style: 'normal',
+  markDefs: [],
+  children,
+  ...fields
+})
+// The tests feed malformed values on purpose and read fields of values whose shape they know.
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see above
+const asValue = (value: unknown) => value as PortextValue
+const convert = (value: unknown) => docToPt(ptToDoc(asValue(value)))
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see above
+const loose = (value: unknown) => value as Loose[]
+// A loose view of a converted value, for reading fields the typed value would make us narrow first.
+interface Loose {
+  _key: string
+  text?: string
+  marks?: string[]
+  children: Loose[]
+  content: Loose[]
+  markDefs: Array<{ _key: string; href: string }>
+}
+const keysOf = (value: unknown[]) => loose(value).map((item) => item._key)
+
+const textblock = (attrs: object, content: Node[]) => schema.nodes.textblock!.create(attrs, content)
+
+describe('portext ProseMirror schema', () => {
+  it('has a mark per decorator, with strike-through under a valid name', () => {
+    for (const decorator of portextDecorators) {
+      expect(schema.marks[decoratorMarkNames[decorator]], decorator).toBeDefined()
+    }
+    expect(decoratorMarkNames['strike-through']).toBe('strike_through')
+    expect(Object.keys(schema.marks).toSorted()).toEqual(
+      [...portextDecorators.map((name) => decoratorMarkNames[name]), 'link', 'span'].toSorted()
+    )
+  })
+
+  it('has a node for every PT block object except the table, which is unknown until phase 5', () => {
+    for (const { name } of portextSchema.blockObjects) {
+      const node = nodeNameOf(name)
+      expect(schema.nodes[node], name).toBeDefined()
+      expect(node === 'unknown', name).toBe(name === 'table')
+    }
+  })
+
+  it('has no list node: a list item is a textblock with attributes', () => {
+    expect(Object.keys(schema.nodes).toSorted()).toEqual(
+      [
+        'callout',
+        'code_block',
+        'doc',
+        'embed',
+        'hard_break',
+        'horizontal_rule',
+        'image',
+        'text',
+        'textblock',
+        'unknown'
+      ].toSorted()
+    )
+  })
+})
+
+describe('portext convert: fixtures', () => {
+  it.each(fixtures)('%s round-trips identically', (_name, value) => {
+    const before = structuredClone(value)
+    expect(convert(value)).toStrictEqual(value)
+    expect(value, 'the input is not mutated').toStrictEqual(before)
+  })
+
+  it.each(fixtures)('%s is a valid document of one node per block', (_name, value) => {
+    const doc = ptToDoc(value)
+    expect(() => doc.check()).not.toThrow()
+    if (value.length === 0) {
+      expect(doc.childCount).toBe(1)
+      return
+    }
+    expect(doc.childCount).toBe(value.length)
+    value.forEach((block, index) => {
+      expect(doc.child(index).type.name).toBe(nodeNameOf(block._type))
+    })
+  })
+
+  it('gives every key it has to the document', () => {
+    const doc = ptToDoc(portextFixtures.article)
+    expect(doc.children.map((node) => node.attrs.key)).toEqual(keysOf(portextFixtures.article))
+  })
+
+  it('keeps a table and a custom type unchanged, byte for byte', () => {
+    for (const value of [portextFixtures.tableWithList, portextFixtures.customUnknown]) {
+      const doc = ptToDoc(value)
+      const unknownIndex = value.findIndex((block) => nodeNameOf(block._type) === 'unknown')
+      expect(doc.child(unknownIndex).type.name).toBe('unknown')
+      expect(JSON.stringify(convert(value)[unknownIndex])).toBe(JSON.stringify(value[unknownIndex]))
+    }
+  })
+
+  it('keeps two adjacent links with different keys as two links', () => {
+    const [block] = portextFixtures.adjacentLinks
+    if (block?._type !== 'block') throw new Error('fixture')
+    const [first, second] = block.markDefs!
+    const doc = ptToDoc(portextFixtures.adjacentLinks)
+    const links = doc
+      .child(0)
+      .children.map((node) => node.marks.find((m) => m.type.name === 'link'))
+    expect(links[0]?.attrs).toMatchObject({ href: first!.href, key: first!._key })
+    expect(links[1]?.attrs).toMatchObject({ href: second!.href, key: second!._key })
+    const [out] = convert(portextFixtures.adjacentLinks)
+    expect(out).toHaveProperty('markDefs', block.markDefs)
+  })
+
+  it('keeps one text carrying two links', () => {
+    const doc = ptToDoc(portextFixtures.overlappingLinks)
+    const middle = doc.child(0).child(1)
+    expect(middle.marks.filter((mark) => mark.type.name === 'link')).toHaveLength(2)
+  })
+
+  it('turns a newline in a span into a hard break with the span marks and back', () => {
+    const [block] = portextFixtures.hardBreaks
+    const first = ptToDoc([block!]).child(0).child(0)
+    expect(first.text).toBe('Harry')
+    const breakNode = ptToDoc([block!]).child(0).child(1)
+    expect(breakNode.type.name).toBe('hard_break')
+    expect(breakNode.marks.map((mark) => mark.type.name).toSorted()).toEqual(['span', 'strong'])
+  })
+
+  it('keeps two adjacent spans with the same marks apart', () => {
+    const value = [blockOf([spanOf('Harry ', 'bbbbbbbbbbbb'), spanOf('Potter', 'cccccccccccc')])]
+    expect(ptToDoc(asValue(value)).child(0).childCount).toBe(2)
+    expect(convert(value)).toStrictEqual(value)
+  })
+})
+
+describe('portext convert: the empty value', () => {
+  it('is a document of one empty textblock with no key', () => {
+    const doc = ptToDoc([])
+    expect(doc.childCount).toBe(1)
+    expect(doc.child(0).type.name).toBe('textblock')
+    expect(doc.child(0).content.size).toBe(0)
+    expect(doc.child(0).attrs.key).toBeNull()
+    expect(() => doc.check()).not.toThrow()
+    expect(docToPt(doc)).toStrictEqual([])
+  })
+
+  it('is not the empty value once the block has a key, a style, or a list', () => {
+    for (const attrs of [
+      { key: 'dddddddddddd' },
+      { style: 'h1' },
+      { listItem: 'bullet', level: 1 }
+    ]) {
+      const doc = schema.topNodeType.create(null, [schema.nodes.textblock!.create(attrs)])
+      const value = docToPt(doc)
+      expect(value).toHaveLength(1)
+      expect(value[0]).toMatchObject({ _type: 'block', markDefs: [] })
+    }
+  })
+
+  it('gives an empty block one empty span', () => {
+    const [out] = loose(convert([blockOf([spanOf('', 'eeeeeeeeeeee')], {}, 'ffffffffffff')]))
+    expect(out).toMatchObject({
+      _key: 'ffffffffffff',
+      children: [{ _type: 'span', text: '', marks: [] }]
+    })
+    expect(out!.children[0]!._key).toMatch(hex12)
+  })
+})
+
+describe('portext convert: canonical form', () => {
+  it('turns a valid but non-canonical value into its canonical equal', () => {
+    const input = [
+      {
+        _type: 'block',
+        _key: 'aaaaaaaaaaaa',
+        level: 2,
+        title: 'not a block field',
+        markDefs: [
+          { _type: 'link', _key: 'lllllllllll1', href: 'https://example.com/a', title: null },
+          { _type: 'link', _key: 'lllllllllll2', href: 'https://example.com/b' },
+          { _type: 'link', _key: 'lllllllllll3', href: 'https://example.com/unused' }
+        ],
+        children: [
+          {
+            _type: 'span',
+            _key: 'bbbbbbbbbbbb',
+            text: 'Fawkes',
+            marks: ['lllllllllll2', 'em', 'nonexistent', 'strong', 'lllllllllll1', 'em']
+          },
+          { _type: 'span', _key: 'cccccccccccc', text: '' },
+          {
+            _type: 'span',
+            _key: 'dddddddddddd',
+            text: ' sings',
+            marks: ['highlight', 'lllllllllll1', 'lllllllllll2']
+          }
+        ]
+      },
+      {
+        _type: 'block',
+        _key: 'eeeeeeeeeeee',
+        style: 'h2',
+        listItem: 'task',
+        checked: null,
+        children: []
+      }
+    ]
+    expect(convert(input)).toStrictEqual([
+      {
+        _type: 'block',
+        _key: 'aaaaaaaaaaaa',
+        style: 'normal',
+        markDefs: [
+          { _type: 'link', _key: 'lllllllllll2', href: 'https://example.com/b' },
+          { _type: 'link', _key: 'lllllllllll1', href: 'https://example.com/a' }
+        ],
+        children: [
+          {
+            _type: 'span',
+            _key: 'bbbbbbbbbbbb',
+            text: 'Fawkes',
+            marks: ['strong', 'em', 'lllllllllll2', 'lllllllllll1']
+          },
+          {
+            _type: 'span',
+            _key: 'dddddddddddd',
+            text: ' sings',
+            marks: ['lllllllllll2', 'lllllllllll1']
+          }
+        ]
+      },
+      {
+        _type: 'block',
+        _key: 'eeeeeeeeeeee',
+        style: 'h2',
+        listItem: 'task',
+        markDefs: [],
+        children: [expect.objectContaining({ _type: 'span', text: '', marks: [] })]
+      }
+    ])
+  })
+
+  it('merges adjacent spans that the document cannot tell apart', () => {
+    const doc = schema.topNodeType.create(null, [
+      schema.nodes.textblock!.create({ key: 'aaaaaaaaaaaa' }, [
+        schema.text('Harry'),
+        schema.nodes.hard_break!.create(),
+        schema.text('Potter')
+      ])
+    ])
+    expect(docToPt(doc)).toMatchObject([{ children: [{ text: 'Harry\nPotter', marks: [] }] }])
+  })
+})
+
+describe('portext convert: keys and repair', () => {
+  it('gives a block, span, and callout block without a key a 12 hex key', () => {
+    const input = [
+      { _type: 'block', children: [{ _type: 'span', text: 'Hermione' }] },
+      {
+        _type: 'callout',
+        tone: 'tip',
+        content: [{ _type: 'block', children: [{ _type: 'span', text: 'Alohomora' }] }]
+      },
+      { _type: 'horizontal-rule' }
+    ]
+    const out = loose(convert(input))
+    const keys = [
+      out[0]!._key,
+      out[0]!.children[0]!._key,
+      out[1]!._key,
+      out[1]!.content[0]!._key,
+      out[1]!.content[0]!.children[0]!._key,
+      out[2]!._key
+    ]
+    for (const key of keys) expect(key).toMatch(hex12)
+    expect(out[0]).toMatchObject({ style: 'normal', children: [{ text: 'Hermione' }] })
+    expect(out[1]).toMatchObject({ tone: 'tip', content: [{ children: [{ text: 'Alohomora' }] }] })
+    // the keys of the first three levels differ from each other
+    expect(new Set([keys[0], keys[2], keys[5]]).size).toBe(3)
+  })
+
+  it('repairs a missing _type, a span without text, and a block without children', () => {
+    const out = loose(
+      convert([
+        {
+          _key: 'aaaaaaaaaaaa',
+          children: [
+            { _key: 'bbbbbbbbbbbb', text: 'Dobby' },
+            { _type: 'span', _key: 'cccccccccccc' }
+          ]
+        },
+        { _type: 'block', _key: 'dddddddddddd', style: 'h3' }
+      ])
+    )
+    expect(out[0]).toMatchObject({
+      _type: 'block',
+      children: [{ _type: 'span', _key: 'bbbbbbbbbbbb', text: 'Dobby' }]
+    })
+    // an empty span is dropped, like any other
+    expect(out[0]!.children).toHaveLength(1)
+    expect(out[1]).toMatchObject({
+      _type: 'block',
+      _key: 'dddddddddddd',
+      style: 'h3',
+      children: [{ _type: 'span', text: '' }]
+    })
+  })
+
+  it('renames the second of two blocks that share a key, and of two spans', () => {
+    const out = loose(
+      convert([
+        blockOf([spanOf('Sirius', 'bbbbbbbbbbbb', ['strong']), spanOf(' Black', 'bbbbbbbbbbbb')]),
+        blockOf([spanOf('Remus Lupin', 'cccccccccccc')], {}, 'aaaaaaaaaaaa')
+      ])
+    )
+    expect(out[0]!._key).toBe('aaaaaaaaaaaa')
+    expect(out[1]!._key).toMatch(hex12)
+    expect(out[1]!._key).not.toBe('aaaaaaaaaaaa')
+    expect(out[0]!.children.map((child: Loose) => child._key)[0]).toBe('bbbbbbbbbbbb')
+    expect(out[0]!.children[1]!._key).toMatch(hex12)
+    expect(out[0]!.children[1]!._key).not.toBe('bbbbbbbbbbbb')
+    expect(out[0]!.children.map((child: Loose) => child.text)).toEqual(['Sirius', ' Black'])
+  })
+
+  it('repairs a duplicate key in a run of three', () => {
+    const out = convert([
+      { _type: 'horizontal-rule', _key: 'aaaaaaaaaaaa' },
+      { _type: 'horizontal-rule', _key: 'aaaaaaaaaaaa' },
+      { _type: 'horizontal-rule', _key: 'aaaaaaaaaaaa' }
+    ])
+    expect(new Set(keysOf(out)).size).toBe(3)
+    expect(keysOf(out)[0]).toBe('aaaaaaaaaaaa')
+  })
+
+  it('keeps an unknown type and a malformed known block as they are', () => {
+    const memory = { _type: 'pensieveMemory', _key: 'mmmmmmmmmmmm', owner: 'Severus Snape' }
+    const badCallout = {
+      _type: 'callout',
+      _key: 'cccccccccccc',
+      tone: 'tip',
+      content: [{ _type: 'image', _key: 'iiiiiiiiiiii', src: '/a.png' }]
+    }
+    const badTone = { _type: 'callout', _key: 'tttttttttttt', tone: 'sorting-hat', content: [] }
+    const badCode = { _type: 'code', _key: 'kkkkkkkkkkkk', code: 42 }
+    const badBlock = {
+      _type: 'block',
+      _key: 'bbbbbbbbbbbb',
+      children: [{ _type: 'stock-ticker', _key: 'ssssssssssss' }]
+    }
+    const input = [memory, badCallout, badTone, badCode, badBlock]
+    const doc = ptToDoc(asValue(input))
+    expect(doc.children.map((node) => node.type.name)).toEqual(Array(5).fill('unknown'))
+    expect(convert(input)).toStrictEqual(input)
+  })
+
+  it('drops what is not an object', () => {
+    expect(
+      convert([null, 3, 'x', { _type: 'horizontal-rule', _key: 'aaaaaaaaaaaa' }])
+    ).toStrictEqual([{ _type: 'horizontal-rule', _key: 'aaaaaaaaaaaa' }])
+    expect(convert(undefined)).toStrictEqual([])
+  })
+})
+
+describe('portext convert: a document built by hand', () => {
+  it('assigns keys to blocks, spans, links, and callouts, all unique', () => {
+    const bold = schema.marks.strong!.create()
+    const doc = schema.topNodeType.create(null, [
+      textblock({}, [schema.text('The Order ', [bold]), schema.text('of the Phoenix')]),
+      schema.nodes.callout!.create({ tone: 'note' }, [textblock({}, [schema.text('Fawkes')])]),
+      schema.nodes.horizontal_rule!.create(),
+      schema.nodes.code_block!.create({ code: 'lumos' }),
+      schema.nodes.image!.create({ src: '/a.png' }),
+      schema.nodes.embed!.create({ url: 'https://example.com' })
+    ])
+    const out = loose(docToPt(doc))
+    const keys = [
+      ...out.map((block) => block._key),
+      ...out[0]!.children.map((span: Loose) => span._key),
+      out[1]!.content[0]!._key,
+      out[1]!.content[0]!.children[0]!._key
+    ]
+    for (const key of keys) expect(key).toMatch(hex12)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(out[0]).toMatchObject({
+      style: 'normal',
+      markDefs: [],
+      children: [
+        { text: 'The Order ', marks: ['strong'] },
+        { text: 'of the Phoenix', marks: [] }
+      ]
+    })
+    expect(out[3]).toStrictEqual({ _type: 'code', _key: out[3]!._key, code: 'lumos' })
+  })
+
+  it('merges links with no key and equal attributes into one markDef, and splits other ones', () => {
+    const link = (href: string, key: string | null = null) =>
+      schema.marks.link!.create({ href, key })
+    const a = link('https://example.com/a')
+    const doc = schema.topNodeType.create(null, [
+      textblock({ key: 'aaaaaaaaaaaa' }, [
+        schema.text('Dumbledore', [a]),
+        schema.nodes.hard_break!.create(null, null, [a]),
+        schema.text('Grindelwald', [link('https://example.com/b')]),
+        schema.text('Aberforth', [link('https://example.com/a', 'kkkkkkkkkkkk')]),
+        // the same key with another href cannot share the markDef
+        schema.text('Ariana', [link('https://example.com/c', 'kkkkkkkkkkkk')])
+      ])
+    ])
+    const [out] = loose(docToPt(doc))
+    const defs = out!.markDefs as Array<{ _key: string; href: string }>
+    expect(defs.map((def) => def.href)).toEqual([
+      'https://example.com/a',
+      'https://example.com/b',
+      'https://example.com/a',
+      'https://example.com/c'
+    ])
+    expect(new Set(defs.map((def) => def._key)).size).toBe(4)
+    expect(defs[2]!._key).toBe('kkkkkkkkkkkk')
+    expect(out!.children.map((span: Loose) => [span.text, span.marks])).toStrictEqual([
+      ['Dumbledore\n', [defs[0]!._key]],
+      ['Grindelwald', [defs[1]!._key]],
+      ['Aberforth', [defs[2]!._key]],
+      ['Ariana', [defs[3]!._key]]
+    ])
+  })
+
+  it('stamps a fresh key on a block that repeats a sibling key after a split', () => {
+    const doc = schema.topNodeType.create(null, [
+      textblock({ key: 'aaaaaaaaaaaa' }, [schema.text('Harry')]),
+      textblock({ key: 'aaaaaaaaaaaa' }, [schema.text('Potter')])
+    ])
+    const out = docToPt(doc)
+    expect(keysOf(out)[0]).toBe('aaaaaaaaaaaa')
+    expect(keysOf(out)[1]).toMatch(hex12)
+    expect(keysOf(out)[1]).not.toBe('aaaaaaaaaaaa')
+  })
+
+  it('gives the pieces of one span that took different marks different keys', () => {
+    const key = schema.marks.span!.create({ key: 'ssssssssssss' })
+    const bold = schema.marks.strong!.create()
+    const doc = schema.topNodeType.create(null, [
+      textblock({ key: 'aaaaaaaaaaaa' }, [
+        schema.text('Ha', [key]),
+        schema.text('rr', [key, bold]),
+        schema.text('y', [key])
+      ])
+    ])
+    const [out] = loose(docToPt(doc))
+    expect(out!.children.map((span: Loose) => span.text)).toEqual(['Ha', 'rr', 'y'])
+    expect(out!.children[0]!._key).toBe('ssssssssssss')
+    expect(new Set(keysOf(out!.children)).size).toBe(3)
+  })
+})

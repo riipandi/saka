@@ -1,3 +1,5 @@
 export * from './core/schema'
 export type * from './core/types'
 export { randomKey } from './core/keys'
+export { portextPmSchema } from './core/pm-schema'
+export { docToPt, ptToDoc } from './core/convert'
