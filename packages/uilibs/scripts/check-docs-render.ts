@@ -8,6 +8,12 @@ import { readFileSync, statSync } from 'node:fs'
  * The story gate (`vitest`) never opens a docs page, which is how a Docs page that embedded a
  * story missing from a cached story index shipped unnoticed. This script reads `index.json` from
  * the build, serves the folder, and checks:
+ *   - every entry of the index, story and docs alike, imports through the preview's own loader: a
+ *     file the index names but the bundle does not have (an index from before a story moved, as a
+ *     browser's cached `index.json` is) fails Storybook with `FJ[e] is not a function`, on a docs
+ *     page that embeds the story and on the story's own page, which no docs entry opens. No story
+ *     is rendered; the story gate (`vitest`) does that. The pages below are skipped when this fails,
+ *     since they would repeat it;
  *   - every `docs` entry is named `Docs` (one name, so a link is `?path=/docs/<component>--docs`);
  *   - every docs page renders: no Storybook error display, no "Invalid value passed to the 'of'
  *     prop" (a `Canvas` or `Story` block pointing at a story the index does not have), no console
@@ -104,6 +110,50 @@ function isDark(color: string): boolean {
 
 /** A multi-line error (a stack, a Playwright call log) is one line in the report. */
 const firstLine = (text: string) => text.split('\n')[0] ?? text
+
+/**
+ * Loads every entry of the index through the preview's `StoryStore`, the path a page takes to
+ * import its stories, and lists the ones that throw. A page's own frame has the store once Storybook
+ * has initialised, whether or not that page then renders.
+ */
+async function importProblems(browser: Browser, base: string) {
+  const page = await browser.newPage()
+  try {
+    await page.goto(`${base}/iframe.html?id=${THEME_PAGE}&viewMode=docs`, { waitUntil: 'load' })
+    await page.waitForFunction(
+      () => {
+        try {
+          return Boolean(
+            Reflect.get(Reflect.get(globalThis, '__STORYBOOK_PREVIEW__'), 'storyStoreValue')
+          )
+        } catch {
+          return false
+        }
+      },
+      undefined,
+      { timeout: 30_000 }
+    )
+    return await page.evaluate(async () => {
+      const store: {
+        storyIndex: { entries: Record<string, unknown> }
+        loadEntry(id: string): Promise<unknown>
+      } = Reflect.get(Reflect.get(globalThis, '__STORYBOOK_PREVIEW__'), 'storyStoreValue')
+      const ids = Object.keys(store.storyIndex.entries)
+      const problems: string[] = []
+      for (const id of ids) {
+        try {
+          await store.loadEntry(id)
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error)
+          problems.push(`${id}: ${message.split('\n')[0]}`)
+        }
+      }
+      return { checked: ids.length, problems }
+    })
+  } finally {
+    await page.close()
+  }
+}
 
 /** Opens one docs page on its own and lists what is wrong with it. */
 async function renderProblems(browser: Browser, base: string, id: string): Promise<string[]> {
@@ -213,19 +263,25 @@ for (const entry of docs) {
 
 const server = await serve()
 const browser = await chromium.launch()
+let imported = 0
 try {
-  const queue = [...docs]
-  await Promise.all(
-    Array.from({ length: CONCURRENCY }, async () => {
-      for (let entry = queue.shift(); entry; entry = queue.shift()) {
-        for (const problem of new Set(await renderProblems(browser, server.url, entry.id))) {
-          failures.push(`${entry.id}: ${problem}`)
+  const loaded = await importProblems(browser, server.url)
+  imported = loaded.checked
+  failures.push(...loaded.problems)
+  if (loaded.problems.length === 0) {
+    const queue = [...docs]
+    await Promise.all(
+      Array.from({ length: CONCURRENCY }, async () => {
+        for (let entry = queue.shift(); entry; entry = queue.shift()) {
+          for (const problem of new Set(await renderProblems(browser, server.url, entry.id))) {
+            failures.push(`${entry.id}: ${problem}`)
+          }
         }
-      }
-    })
-  )
-  for (const os of ['dark', 'light'] as const) {
-    failures.push(...(await themeProblems(browser, server.url, os)))
+      })
+    )
+    for (const os of ['dark', 'light'] as const) {
+      failures.push(...(await themeProblems(browser, server.url, os)))
+    }
   }
 } finally {
   await browser.close()
@@ -234,9 +290,9 @@ try {
 
 if (failures.length > 0) {
   for (const failure of failures.toSorted()) console.error(failure)
-  console.error(`\n${failures.length} problem(s) over ${docs.length} docs entries.`)
+  console.error(`\n${failures.length} problem(s).`)
   process.exit(1)
 }
 console.log(
-  `Docs render: ${docs.length} of ${docs.length} docs entries render, all named Docs; the theme reaches the docs under a dark and a light OS.`
+  `Docs render: all ${imported} index entries import; ${docs.length} of ${docs.length} docs entries render, all named Docs; the theme reaches the docs under a dark and a light OS.`
 )
