@@ -218,6 +218,9 @@ catalogs:
     '@portabletext/types':
       specifier: ^4.0.3
       version: 4.0.3
+    '@prosemirror-adapter/react':
+      specifier: ^0.5.5
+      version: 0.5.5
     '@storybook/addon-a11y':
       specifier: 10.6.8
       version: 10.6.8
@@ -503,6 +506,9 @@ importers:
       '@portabletext/types':
         specifier: 'catalog:'
         version: 4.0.3
+      '@prosemirror-adapter/react':
+        specifier: 'catalog:'
+        version: 0.5.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@stylexjs/atoms':
         specifier: 'catalog:'
         version: 0.19.2(@stylexjs/stylex@0.19.2)
@@ -1528,6 +1534,9 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
+  '@ocavue/utils@1.13.0':
+    resolution: {integrity: sha512-ijFatGrF/34hL15xZG+YmgO3k22+bKZH5VBjfAUvH6OY512RN99/kITo48GEgjVl8glzq9bbA/PX4szj5uyYSg==}
+
   '@one-ini/wasm@0.1.1':
     resolution: {integrity: sha512-XuySG1E38YScSJoMlqovLru4KTUNSjgVTIjyh7qMX6aNN5HY5Ct5LhRJdxO79JtTzKfzV/bnWpz+zquYrISsvw==}
 
@@ -2540,6 +2549,20 @@ packages:
   '@portabletext/types@4.0.3':
     resolution: {integrity: sha512-jSCKrutPWitTg6gC9uf4qBbVjPZflFvZl2rSzqtMlypmP7AChg5ZJ2u4sDf2C9d9YyeTotqfT3sHZOoX1LlZIg==}
     engines: {node: '>=20.19 <22 || >=22.12'}
+
+  '@prosemirror-adapter/core@0.5.5':
+    resolution: {integrity: sha512-R1BV/up0qApb0mtZt81I4TCBmalclqb43ecCQXiVHD5LpoarYHMMBzEoZFanSFg+8YxB1CmvbJwN+DLqbXJwsg==}
+
+  '@prosemirror-adapter/react@0.5.5':
+    resolution: {integrity: sha512-bU6YakJ7wk6K1N+HfiJ8vKkMRl53nzAouazXdtEtzftFJNQ50c9gZPmoMOJM+EsOV1J9T7jnFh3v0TuwL4QnTA==}
+    peerDependencies:
+      react: '*'
+      react-dom: '*'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@quansync/fs@1.1.0':
     resolution: {integrity: sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg==}
@@ -7247,6 +7270,8 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
+  '@ocavue/utils@1.13.0': {}
+
   '@one-ini/wasm@0.1.1': {}
 
   '@oxc-minify/binding-android-arm-eabi@0.136.0':
@@ -7792,6 +7817,23 @@ snapshots:
       '@portabletext/types': 4.0.3
 
   '@portabletext/types@4.0.3': {}
+
+  '@prosemirror-adapter/core@0.5.5':
+    dependencies:
+      '@ocavue/utils': 1.13.0
+      prosemirror-model: 1.25.13
+      prosemirror-state: 1.4.4
+      prosemirror-view: 1.44.0
+
+  '@prosemirror-adapter/react@0.5.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@prosemirror-adapter/core': 0.5.5
+      prosemirror-model: 1.25.13
+      prosemirror-state: 1.4.4
+      prosemirror-view: 1.44.0
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@quansync/fs@1.1.0':
     dependencies:

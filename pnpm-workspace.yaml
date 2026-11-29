@@ -53,6 +53,7 @@ catalog:
   '@portabletext/repair': ^1.0.6
   '@portabletext/schema': ^3.1.2
   '@portabletext/types': ^4.0.3
+  '@prosemirror-adapter/react': ^0.5.5
   '@storybook/addon-a11y': 10.6.8
   '@storybook/addon-docs': 10.6.8
   '@storybook/addon-mcp': ^10.6.8

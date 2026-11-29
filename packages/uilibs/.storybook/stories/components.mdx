@@ -134,6 +134,10 @@ Compositions, and components Base UI does not provide. Import from `uilibs/extra
 
 [Data Grid](?path=/docs/data-grid-basics--docs) is for large or interactive data; a few static rows are a Table. It is a virtualized TanStack Table grid: column pinning and reordering, inline editing, drag-and-drop rows, infinite loading, footers, and a pager. A table needs a name (`aria-label` or `aria-labelledby`), a row's controls are named through `getRowLabel`, and with `onRowClick` the rows are keyboard targets; each resizable column has a keyboard separator. In a Card use `CardContent flush` and `dataGridCardEdge`. Import from `uilibs/data-grid`.
 
+## Portext
+
+[Portext](?path=/docs/portext-editor--docs) is a rich text editor that stores Portable Text, on ProseMirror. `PortextEditor` takes `value` and `onChange` (or `defaultValue`), `preset`, `features`, `placeholder`, `readOnly`, `disabled`, `size`, and `labels`; it needs a name (`aria-label` or `aria-labelledby`), and inside a `Field` the label names it and `invalid` draws it. The toolbar is a Toolbar of Toggles and a Select, and the link editor is a Popover with a Field and an Input. Pick it over a Textarea when the text needs headings, lists, links, or code. Import from `uilibs/portext`.
+
 ## Charts
 
 Primitives on TanStack Charts: `ChartContainer` (takes `config` and an optional `description`), `Chart` (takes a `defineChart()` definition, `ariaLabel`, and `height`), and `ChartLegend`. Import from `uilibs/charts`. [Charts](?path=/docs/visualizations-charts--docs) covers the accessibility rules and the show-as-table recipe; `charts/stories/` holds one recipe per chart type.

@@ -13,6 +13,12 @@ import { statsPlugin } from './stats'
 
 export interface PortextPluginOptions extends PortextKeymapOptions {
   placeholder?: string
+  /**
+   * The class of the drop cursor element, which the view appends beside the editor. The host
+   * passes the class its stylesheet generates (the React layer passes a StyleX class); the default
+   * is a plain hook name that nothing styles.
+   */
+  dropCursorClass?: string
 }
 
 /**
@@ -26,13 +32,13 @@ export interface PortextPluginOptions extends PortextKeymapOptions {
  * to keep a width, and it would be lost on the next load; columns share the width equally.
  */
 export function portextPlugins(options: PortextPluginOptions): Plugin[] {
-  const { features, placeholder } = options
+  const { features, placeholder, dropCursorClass = 'portext-drop-cursor' } = options
   const plugins: Plugin[] = [
     portextInputRules(features),
     portextKeymap(options),
     history(),
-    // The line is drawn by the stylesheet (phase 6): no color here, a class as the hook.
-    dropCursor({ color: false, class: 'portext-drop-cursor' }),
+    // The line is drawn by the stylesheet: no color here, a class as the hook.
+    dropCursor({ color: false, class: dropCursorClass }),
     gapCursor(),
     keyStampingPlugin(),
     listNumberingPlugin()

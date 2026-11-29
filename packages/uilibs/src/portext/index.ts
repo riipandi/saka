@@ -41,3 +41,10 @@ export {
   selectedTextblocks
 } from './core/toolbar-state'
 export type { ActiveLink, SelectedTextblock } from './core/toolbar-state'
+export { PortextEditor } from './react/portext-editor.component'
+export type {
+  PortextEditorName,
+  PortextEditorProps,
+  PortextEditorSize
+} from './react/portext-editor.component'
+export type { PortextEditorLabels } from './react/labels'

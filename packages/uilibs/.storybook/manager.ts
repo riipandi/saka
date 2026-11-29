@@ -20,7 +20,9 @@ const syncManagerTheme = (mode: unknown) => {
 // expands its own group). These are the slugged ids of the top-level titles in `preview.tsx`.
 addons.setConfig({
   layout: { showPanel: false, panelPosition: 'right' },
-  sidebar: { collapsedRoots: ['extra-components', 'data-grid', 'visualizations', 'contracts'] }
+  sidebar: {
+    collapsedRoots: ['extra-components', 'data-grid', 'portext', 'visualizations', 'contracts']
+  }
 })
 
 addons.register('theme-sync', (api) => {

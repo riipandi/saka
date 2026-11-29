@@ -38,6 +38,7 @@
         "@portabletext/repair": "catalog:",
         "@portabletext/schema": "catalog:",
         "@portabletext/types": "catalog:",
+        "@prosemirror-adapter/react": "catalog:",
         "@stylexjs/atoms": "catalog:",
         "@stylexjs/stylex": "catalog:",
         "@tanstack/charts": "catalog:",
