@@ -57,7 +57,7 @@ Findings that outlive a turn. The directory lists only files with `open` or `con
 | File                               | Status                                  | Subject                                                                                                              |
 | ---------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `issue-00001-workspace-hygiene.md` | considering (6 resolved, 1 considering) | Workspace hygiene: everything resolved except the location of domain modules (`modules/` vs `apps/server/modules/`). |
-| `issue-00011-uilibs-storybook-polish-leftovers.md` | open (2 open, 2 considering) | Plan 00015 leftovers: the SPA's unhashed public files cached a week, three copies of the reduced-motion stylesheet walk, the CI edits unproven on GitHub, three position stories outside the 390 px gate. |
+| `issue-00011-uilibs-storybook-polish-leftovers.md` | open (1 resolved, 1 open, 2 considering) | Plan 00015 leftovers: the SPA's unhashed public files cached a week (resolved), three copies of the reduced-motion stylesheet walk, the CI edits unproven on GitHub, three position stories outside the 390 px gate. |
 
 ## Roadmap (`.agents/docs/roadmap/`)
 
