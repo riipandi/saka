@@ -19,8 +19,12 @@ const nodeNameOf = (type: string) =>
     image: 'image',
     'horizontal-rule': 'horizontal_rule',
     embed: 'embed',
-    callout: 'callout'
+    callout: 'callout',
+    table: 'table'
   })[type] ?? 'unknown'
+// The one fixture whose table is not well formed (ragged rows) is an `unknown` node, not a table.
+const expectedNode = (fixture: string, type: string) =>
+  fixture === 'malformedTable' && type === 'table' ? 'unknown' : nodeNameOf(type)
 
 const spanOf = (text: string, key: string, marks: string[] = []) => ({
   _type: 'span',
@@ -66,11 +70,11 @@ describe('portext ProseMirror schema', () => {
     )
   })
 
-  it('has a node for every PT block object except the table, which is unknown until phase 5', () => {
+  it('has a node for every PT block object', () => {
     for (const { name } of portextSchema.blockObjects) {
       const node = nodeNameOf(name)
       expect(schema.nodes[node], name).toBeDefined()
-      expect(node === 'unknown', name).toBe(name === 'table')
+      expect(node, name).not.toBe('unknown')
     }
   })
 
@@ -84,6 +88,10 @@ describe('portext ProseMirror schema', () => {
         'hard_break',
         'horizontal_rule',
         'image',
+        'table',
+        'table_cell',
+        'table_header',
+        'table_row',
         'text',
         'textblock',
         'unknown'
@@ -99,7 +107,7 @@ describe('portext convert: fixtures', () => {
     expect(value, 'the input is not mutated').toStrictEqual(before)
   })
 
-  it.each(fixtures)('%s is a valid document of one node per block', (_name, value) => {
+  it.each(fixtures)('%s is a valid document of one node per block', (name, value) => {
     const doc = ptToDoc(value)
     expect(() => doc.check()).not.toThrow()
     if (value.length === 0) {
@@ -108,7 +116,7 @@ describe('portext convert: fixtures', () => {
     }
     expect(doc.childCount).toBe(value.length)
     value.forEach((block, index) => {
-      expect(doc.child(index).type.name).toBe(nodeNameOf(block._type))
+      expect(doc.child(index).type.name).toBe(expectedNode(name, block._type))
     })
   })
 
@@ -117,10 +125,14 @@ describe('portext convert: fixtures', () => {
     expect(doc.children.map((node) => node.attrs.key)).toEqual(keysOf(portextFixtures.article))
   })
 
-  it('keeps a table and a custom type unchanged, byte for byte', () => {
-    for (const value of [portextFixtures.tableWithList, portextFixtures.customUnknown]) {
+  it('keeps a malformed table and a custom type unchanged, byte for byte', () => {
+    const pairs = [
+      [portextFixtures.malformedTable, 'table'],
+      [portextFixtures.customUnknown, 'pensieveMemory']
+    ] as const
+    for (const [value, type] of pairs) {
       const doc = ptToDoc(value)
-      const unknownIndex = value.findIndex((block) => nodeNameOf(block._type) === 'unknown')
+      const unknownIndex = value.findIndex((block) => block._type === type)
       expect(doc.child(unknownIndex).type.name).toBe('unknown')
       expect(JSON.stringify(convert(value)[unknownIndex])).toBe(JSON.stringify(value[unknownIndex]))
     }

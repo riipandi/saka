@@ -7,7 +7,10 @@ import { randomKey } from '../keys'
 // see its own value equal to the one it emitted. This plugin makes every key the document holds
 // non-null and unique:
 //
-// - the `key` of each block: a top-level block, or a child of a callout (or of any container);
+// - the `key` of each block: a top-level block, a child of a callout, and the table, rows, and
+//   cells of a table, with the text blocks in a cell (the walk goes into every node that is not an
+//   atom, so a new kind of container needs nothing here). Row keys are unique among the rows of a
+//   table and cell keys among the cells of a row, as PT needs, not across the whole table;
 // - the key of each span, that is, the `span` mark of the text and line breaks of a block. A run
 //   of adjacent nodes with the same span key and the same other marks is one span, as `docToPt`
 //   groups them, so a key that two runs of one block share (bold on the middle of a span splits it

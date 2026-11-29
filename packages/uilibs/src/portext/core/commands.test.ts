@@ -487,7 +487,12 @@ describe('portext DOM round trip: ptToDoc → render → parseDOM', () => {
   })
 
   it('keeps a code block, its language, and an unknown block', () => {
-    for (const name of ['codeBlocks', 'customUnknown', 'tableWithList'] as const) {
+    for (const name of [
+      'codeBlocks',
+      'customUnknown',
+      'malformedTable',
+      'tableWithList'
+    ] as const) {
       const { back } = roundTrip(name)
       expect(strip(docToPt(back))).toEqual(strip(docToPt(ptToDoc(portextFixtures[name]))))
     }

@@ -5,6 +5,9 @@ import type {
   PortextCallout,
   PortextLinkMarkDef,
   PortextSpan,
+  PortextTable,
+  PortextTableCell,
+  PortextTableRow,
   PortextTextBlock,
   PortextValue
 } from './types'
@@ -224,41 +227,88 @@ const calloutWithList: PortextValue = [
   }
 ]
 
-// Becomes an `unknown` node until phase 5 maps tables to `prosemirror-tables`.
+const cell = (...value: PortextTextBlock[]): PortextTableCell => ({
+  _type: 'cell',
+  _key: key(),
+  value
+})
+const row = (...cells: PortextTableCell[]): PortextTableRow => ({
+  _type: 'row',
+  _key: key(),
+  cells
+})
+const table = (fields: Omit<PortextTable, '_type' | '_key'>): PortextTable => ({
+  _type: 'table',
+  _key: key(),
+  ...fields
+})
+
+// A header row, a column of each alignment, and a list in a cell.
 const tableWithList: PortextValue = [
-  {
-    _type: 'table',
-    _key: key(),
+  table({
     headerRows: 1,
     alignment: ['left', null, 'right'],
     rows: [
-      {
-        _type: 'row',
-        _key: key(),
-        cells: [
-          { _type: 'cell', _key: key(), value: [text('House')] },
-          { _type: 'cell', _key: key(), value: [text('Founder')] },
-          { _type: 'cell', _key: key(), value: [text('Animal')] }
-        ]
-      },
-      {
-        _type: 'row',
-        _key: key(),
-        cells: [
-          { _type: 'cell', _key: key(), value: [text('Slytherin')] },
-          {
-            _type: 'cell',
-            _key: key(),
-            value: [
-              text('Salazar Slytherin', { listItem: 'bullet', level: 1 }),
-              text('Parseltongue', { listItem: 'bullet', level: 2 })
-            ]
-          },
-          { _type: 'cell', _key: key(), value: [text('Serpent')] }
-        ]
-      }
+      row(cell(text('House')), cell(text('Founder')), cell(text('Animal'))),
+      row(
+        cell(text('Slytherin')),
+        cell(
+          text('Salazar Slytherin', { listItem: 'bullet', level: 1 }),
+          text('Parseltongue', { listItem: 'bullet', level: 2 })
+        ),
+        cell(text('Serpent'))
+      )
     ]
-  }
+  })
+]
+
+// The 3×3 of the plan: a header row and an alignment for every column.
+const tableGrid: PortextValue = [
+  table({
+    headerRows: 1,
+    alignment: ['left', 'center', 'right'],
+    rows: [
+      row(cell(text('Name')), cell(text('Role')), cell(text('Novel'))),
+      row(cell(text('Robert Langdon')), cell(text('Symbologist')), cell(text('Angels & Demons'))),
+      row(cell(text('Sophie Neveu')), cell(text('Cryptologist')), cell(text('The Da Vinci Code')))
+    ]
+  })
+]
+
+// No header and no alignment, and two header rows; marks and a link live inside cells.
+const tableVariants: PortextValue = (() => {
+  const brown = link('https://example.com/dan-brown')
+  return [
+    table({
+      headerRows: 0,
+      rows: [
+        row(
+          cell(block([span('Dan Brown', ['strong', brown._key])], {}, [brown])),
+          cell(text('Inferno', { style: 'h4' }))
+        ),
+        row(cell(text('The Lost Symbol')), cell(text('Origin', { textAlign: 'center' })))
+      ]
+    }),
+    table({
+      headerRows: 2,
+      alignment: [null, 'right'],
+      rows: [
+        row(cell(text('Hogwarts')), cell(text('Founders'))),
+        row(cell(text('House')), cell(text('Animal'))),
+        row(cell(text('Ravenclaw')), cell(text('Eagle')))
+      ]
+    })
+  ]
+})()
+
+// Ragged rows: the second row has one cell too few. It cannot be a PM table, so it stays an
+// `unknown` node, byte for byte.
+const malformedTable: PortextValue = [
+  text('Before the table'),
+  table({
+    headerRows: 1,
+    rows: [row(cell(text('Wand')), cell(text('Core'))), row(cell(text('Elder')))]
+  })
 ]
 
 // Not a `PortextBlock`: a consumer's own type, which the editor keeps and does not understand.
@@ -324,6 +374,9 @@ export const portextFixtures = {
   callouts,
   calloutWithList,
   tableWithList,
+  tableGrid,
+  tableVariants,
+  malformedTable,
   customUnknown,
   article,
   empty: []

@@ -10,10 +10,16 @@ import { enterInCodeBlock } from './commands/code-block'
 import { backspaceInList, dedentList, enterInList, indentList, toggleList } from './commands/lists'
 import { toggleDecorator } from './commands/marks'
 import { submit, type PortextSubmit } from './commands/submit'
+import { goToNextTableCell, goToPreviousTableCell } from './commands/table'
 import { dismissSlash } from './plugins/slash'
 import type { PortextFeatures, PortextPreset } from './presets'
 import { isDocEmpty } from './toolbar-state'
 
+// Tab and Shift-Tab: a list item first (indent, dedent), then, with tables on, the next cell or the
+// previous one. So in a cell Tab indents a list item and moves on from a paragraph; to leave a
+// list item inside a cell with the keyboard, dedent it (Shift-Tab) or use the arrow keys. In the
+// last cell Tab, and in the first Shift-Tab, is not handled and the focus leaves the editor.
+//
 // One map of keys per preset: `minimal` and `full` share one (Enter is a new line or block);
 // `compact` sends on Enter (D19). Bindings are `Command`s over the state, so a button can run the
 // same command a key does.
@@ -54,8 +60,8 @@ export function portextBindings({
       if (dispatch) onLink(view)
       return true
     },
-    Tab: indentList,
-    'Shift-Tab': dedentList,
+    Tab: features.tables ? chainCommands(indentList, goToNextTableCell) : indentList,
+    'Shift-Tab': features.tables ? chainCommands(dedentList, goToPreviousTableCell) : dedentList,
     'Mod-Alt-0': setStyle('normal'),
     'Shift-Mod-7': toggleList('number'),
     'Shift-Mod-8': toggleList('bullet'),

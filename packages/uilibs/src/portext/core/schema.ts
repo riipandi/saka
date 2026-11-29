@@ -16,12 +16,14 @@ export const portextDecorators = [
 ] as const
 export const portextCalloutTones = ['note', 'tip', 'important', 'warning', 'caution'] as const
 export const portextTextAligns = ['start', 'center', 'end', 'justify'] as const
+export const portextTableAligns = ['left', 'center', 'right'] as const
 
 export type PortextStyle = (typeof portextStyles)[number]
 export type PortextList = (typeof portextLists)[number]
 export type PortextDecorator = (typeof portextDecorators)[number]
 export type PortextCalloutTone = (typeof portextCalloutTones)[number]
 export type PortextTextAlign = (typeof portextTextAligns)[number]
+export type PortextTableAlign = (typeof portextTableAligns)[number]
 
 const names = (list: readonly string[]) => list.map((name) => ({ name }))
 

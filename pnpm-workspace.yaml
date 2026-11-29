@@ -88,6 +88,7 @@ catalog:
   prosemirror-keymap: ^1.2.3
   prosemirror-model: ^1.25.13
   prosemirror-state: ^1.4.4
+  prosemirror-tables: ^1.8.5
   prosemirror-transform: ^1.12.7
   prosemirror-view: ^1.44.0
   react-dom: ^19.3.1

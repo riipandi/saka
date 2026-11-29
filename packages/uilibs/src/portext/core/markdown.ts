@@ -28,8 +28,8 @@ import type { PortextValue } from './types'
 //   with `style: 'blockquote'` (they are the lines of a quote); `finish` sets them to `normal`,
 //   the style the exporter writes them with.
 // - Everything the package returns goes through `docToPt(ptToDoc(…))` (`finish`), so a value from
-//   markdown is already in the canonical form of `convert.ts`. A `table` stays a raw object there
-//   until phase 5, as the package built it.
+//   markdown is already in the canonical form of `convert.ts`, a `table` included (header rows,
+//   alignment, keys on rows and cells).
 
 type Json = Record<string, unknown>
 const isRecord = (value: unknown): value is Json =>

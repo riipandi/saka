@@ -8,6 +8,7 @@ import {
   type NodeSpec,
   type TagParseRule
 } from 'prosemirror-model'
+import { tableNodes } from 'prosemirror-tables'
 import { randomKey } from './keys'
 import { isHttpUrl, isSafeImageSrc, isSafeLinkHref } from './safe-url'
 import {
@@ -18,6 +19,7 @@ import {
   portextTextAligns,
   type PortextDecorator
 } from './schema'
+import { isTableAlign } from './table-shape'
 
 // The ProseMirror mirror of the Portable Text schema (`./schema`). One PT block is one top-level
 // node (`./convert`); lists are flat (D5), so a list item is a `textblock` with `listItem` and
@@ -42,7 +44,7 @@ export const decoratorMarkNames = {
 // What an `EditorView` renders and parses: plain semantic elements, the attributes as `data-*`,
 // and no inline style but one custom property, `--portext-level` (the indent of a list item, a
 // hook for `react/prose.stylex.ts`). A `key` is identity, not content, so it is never rendered: a
-// block or span parsed back from the DOM (a paste, a drop) arrives without one and
+// block, row, cell, or span parsed back from the DOM (a paste, a drop) arrives without one and
 // `./plugins/keys` stamps it; a link gets its key here, because no plugin stamps those. Atom nodes
 // render a placeholder that phase 9 replaces with a node view.
 
@@ -120,6 +122,49 @@ const languageOfClass = (dom: HTMLElement) =>
 // Every attribute is `null` unless a PT value or a command sets it. `key` is the PT `_key`: kept
 // through edits, `null` on a node created without one (`./plugins/keys` stamps one).
 const keyAttr = { key: { default: null } }
+
+// ── Tables ───────────────────────────────────────────────────────────────────────────────────
+//
+// `table > table_row > (table_cell | table_header)`, from `prosemirror-tables`, with the PT shape
+// laid over it:
+// - the table and each row and cell carry the PT `_key` as `key`;
+// - a column's alignment is the `align` attribute of its cells (`left`, `center`, `right`, or
+//   `null`), so a column added or removed takes its alignment with it;
+// - a cell holds text blocks, so a list can live in a cell, as in a callout;
+// - PT has no merged cells: `colspan` and `rowspan` stay because the library reads them
+//   everywhere, but they are fixed at 1, and `colwidth` is never set (PT stores no widths).
+
+const unitSpan = {
+  default: 1,
+  validate: (value: unknown) => {
+    if (value !== 1) throw new RangeError('portext: a table cell cannot span rows or columns')
+  }
+}
+
+/** The alignment of a pasted cell: ours, HTML's `align` (GitHub), or `text-align` (Word, Docs). */
+function readCellAlign(dom: HTMLElement) {
+  const value = dom.getAttribute('data-align') ?? dom.getAttribute('align') ?? dom.style.textAlign
+  const align = value.toLowerCase()
+  return isTableAlign(align) ? align : null
+}
+
+const tableSpecs = tableNodes({
+  tableGroup: 'block',
+  cellContent: 'textblock+',
+  cellAttributes: { align: { default: null }, key: { default: null } }
+})
+
+const cellSpec = (spec: NodeSpec, tag: 'td' | 'th'): NodeSpec => ({
+  ...spec,
+  attrs: { ...spec.attrs, colspan: unitSpan, rowspan: unitSpan },
+  // `colspan` and `colwidth` of a pasted cell are not read: the cell is one cell, as PT has it.
+  parseDOM: [{ tag, getAttrs: (dom) => ({ align: readCellAlign(dom) }) }],
+  toDOM: ({ attrs }) => [
+    tag,
+    { ...(tag === 'th' ? { scope: 'col' } : null), ...dataAttrs({ 'data-align': attrs.align }) },
+    0
+  ]
+})
 
 const nodes: Record<string, NodeSpec> = {
   doc: { content: 'block+' },
@@ -255,9 +300,13 @@ const nodes: Record<string, NodeSpec> = {
       }
     ]
   },
+  table: { ...tableSpecs.table, attrs: { ...keyAttr } },
+  table_row: { ...tableSpecs.table_row, attrs: { ...keyAttr } },
+  table_cell: cellSpec(tableSpecs.table_cell, 'td'),
+  table_header: cellSpec(tableSpecs.table_header, 'th'),
   // Any block the schema does not know: the raw PT object, returned unchanged on save. A `table`
-  // is one until phase 5 adds `prosemirror-tables`. Its DOM carries the object as JSON, so a copy
-  // inside the editor keeps it.
+  // that is not well formed (`./convert`) is one too. Its DOM carries the object as JSON, so a
+  // copy inside the editor keeps it.
   unknown: {
     group: 'block',
     atom: true,

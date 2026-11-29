@@ -31,3 +31,18 @@ export {
 export type { PortextImageAttrs } from './insert'
 export { submit } from './submit'
 export type { PortextSubmit } from './submit'
+export {
+  addTableColumnAfter,
+  addTableColumnBefore,
+  addTableRowAfter,
+  addTableRowBefore,
+  deleteTableColumn,
+  deleteTableRow,
+  deleteWholeTable,
+  goToNextTableCell,
+  goToPreviousTableCell,
+  insertTable,
+  setTableColumnAlign,
+  toggleTableHeaderRow
+} from './table'
+export type { PortextTableOptions } from './table'

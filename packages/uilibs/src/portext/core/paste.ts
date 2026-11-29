@@ -1,5 +1,6 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
-import { htmlToPortableText } from '@portabletext/html'
+import { htmlToPortableText, type DeserializerRule } from '@portabletext/html'
+import { createTableRule } from '@portabletext/html/rules'
 import { Slice, type Node, type Schema } from 'prosemirror-model'
 import { ptToDoc } from './convert'
 import { matchEmbed } from './embed'
@@ -8,6 +9,7 @@ import { fromMarkdown } from './markdown'
 import { portextPmSchema } from './pm-schema'
 import { hasSafeProtocol, imageProtocols, linkProtocols } from './safe-url'
 import { portextSchema } from './schema'
+import { isTableAlign } from './table-shape'
 
 // Paste: whatever the clipboard holds becomes Portable Text first, then a ProseMirror `Slice`
 // through `ptToDoc`, so a paste obeys the same schema, repair, and keys as any other value. This
@@ -19,6 +21,8 @@ import { portextSchema } from './schema'
 //    text on the clipboard together, and the HTML is the one with structure.
 // 2. `text` that looks like markdown (`looksLikeMarkdown`).
 // 3. `text` as plain text: one paragraph per non-empty line.
+//
+// A table from HTML or markdown becomes a `table`; `fitTables` keeps its cells to text blocks.
 
 export interface PortextClipboard {
   /** `text/html` of the clipboard. */
@@ -90,6 +94,9 @@ function clean(node: unknown): unknown {
 
 // ── To Portable Text ─────────────────────────────────────────────────────────────────────────
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
 const textBlock = (text: string) => ({
   _type: 'block',
   _key: randomKey(),
@@ -98,17 +105,83 @@ const textBlock = (text: string) => ({
   children: [{ _type: 'span', _key: randomKey(), text, marks: [] }]
 })
 
+// ── Tables ───────────────────────────────────────────────────────────────────────────────────
+
+const alignOf = (cell: HTMLTableCellElement) => {
+  const align = (cell.getAttribute('align') || cell.style.textAlign).toLowerCase()
+  return isTableAlign(align) ? align : null
+}
+
+/** One entry per column, read off the first row: `align="right"` (GitHub) or `text-align` (Word). */
+function htmlAlignment(table: HTMLTableElement) {
+  const rows = [...table.rows]
+  const width = Math.max(0, ...rows.map((row) => row.cells.length))
+  const cells = rows[0]?.cells
+  return Array.from({ length: width }, (_, column) => {
+    const cell = cells?.[column]
+    return cell ? alignOf(cell) : null
+  })
+}
+
+// The package's rule: header rows from `<thead>` or a row of `<th>`, rows padded to the widest, the
+// span of a cell ignored. It reads no alignment, so it is added to the block it creates.
+const tableRule = createTableRule({ schema: portextSchema, keyGenerator: () => randomKey() })
+const htmlTableRule: DeserializerRule = {
+  deserialize: (node, next, createBlock) =>
+    tableRule.deserialize(node, next, (props) => {
+      const alignment = node instanceof HTMLTableElement ? htmlAlignment(node) : []
+      return createBlock(
+        alignment.some((align) => align !== null) ? { ...props, alignment } : props
+      )
+    })
+}
+
+/**
+ * The text blocks a table cell can hold: a block object (an image, a code block) and an inline
+ * object in a cell's text are dropped, and a cell left with nothing gets an empty paragraph.
+ */
+function fitCell(value: unknown): unknown[] {
+  const items: unknown[] = Array.isArray(value) ? value : []
+  const blocks = items.filter(isRecord).filter((block) => block._type === 'block')
+  const fitted = blocks.map((block) => {
+    const children: unknown[] = Array.isArray(block.children) ? block.children : []
+    return {
+      ...block,
+      children: children.filter((child) => isRecord(child) && child._type === 'span')
+    }
+  })
+  return fitted.length > 0 ? fitted : [textBlock('')]
+}
+
+function fitTables(block: unknown): unknown {
+  if (!isRecord(block) || block._type !== 'table' || !Array.isArray(block.rows)) return block
+  return {
+    ...block,
+    rows: block.rows.map((row) =>
+      isRecord(row) && Array.isArray(row.cells)
+        ? {
+            ...row,
+            cells: row.cells.map((cell) =>
+              isRecord(cell) ? { ...cell, value: fitCell(cell.value) } : cell
+            )
+          }
+        : row
+    )
+  }
+}
+
 /** The blocks of the clipboard, by the order in the header; empty when it holds nothing to paste. */
 function clipboardToBlocks({ html, text }: PortextClipboard): readonly unknown[] {
   if (html?.trim()) {
     const blocks = htmlToPortableText(html, {
       schema: portextSchema,
-      keyGenerator: () => randomKey()
+      keyGenerator: () => randomKey(),
+      rules: [htmlTableRule]
     })
-    if (blocks.length > 0) return blocks
+    if (blocks.length > 0) return blocks.map(fitTables)
   }
   if (!text?.trim()) return []
-  if (looksLikeMarkdown(text)) return fromMarkdown(text)
+  if (looksLikeMarkdown(text)) return fromMarkdown(text).map(fitTables)
   // Blank lines separate paragraphs; they do not make empty ones.
   return text
     .split(/\r\n?|\n/)

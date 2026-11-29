@@ -5,8 +5,8 @@ import { Decoration, DecorationSet } from 'prosemirror-view'
 /**
  * The number of every number-list item, by the position of its block. Each level counts apart: a
  * deeper level starts again at 1 after each shallower item, and a block that is not a number item
- * of that level (a bullet, a paragraph) ends the run at its level and deeper. A callout numbers
- * its own children from 1.
+ * of that level (a bullet, a paragraph) ends the run at its level and deeper. A callout and each
+ * table cell number their own children from 1.
  */
 export function numberListItems(doc: Node): Map<number, number> {
   const numbers = new Map<number, number>()
@@ -16,6 +16,13 @@ export function numberListItems(doc: Node): Map<number, number> {
       const pos = contentStart + offset
       if (child.type.name === 'callout') {
         walk(child, pos + 1)
+        counters = []
+        return
+      }
+      if (child.type.name === 'table') {
+        child.forEach((row, rowOffset) =>
+          row.forEach((cell, cellOffset) => walk(cell, pos + 1 + rowOffset + 1 + cellOffset + 1))
+        )
         counters = []
         return
       }

@@ -1,6 +1,7 @@
 export * from './core/schema'
 export type * from './core/types'
 export { randomKey } from './core/keys'
+export { columnAlignments, headerRowCount, isTableAlign, tableWidth } from './core/table-shape'
 export { decoratorMarkNames, markTypeOf, portextPmSchema } from './core/pm-schema'
 export { docToPt, ptToDoc } from './core/convert'
 export { applyMarkdownEdit, fromMarkdown, toMarkdown } from './core/markdown'
