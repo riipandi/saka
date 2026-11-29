@@ -1,8 +1,8 @@
 ---
 status: open
 created: 2026-11-28T22:33:15+07:00
-updated: 2026-11-28T22:33:15+07:00
-summary: "Four leftovers of plan 00015: the SPA's unhashed public files keep memory-serve's week-long cache (backend.md calls it revalidating), the reduced-motion stylesheet walk is still copied in three stories, the CI edits are unproven on GitHub, and three position stories skip the 390 px overflow gate. 4 items, all open or considering."
+updated: 2026-11-29T14:55:00+07:00
+summary: "Four leftovers of plan 00015: the SPA's unhashed public files were cached a week (resolved 2026-11-29), the reduced-motion stylesheet walk is still copied in three stories, the CI edits are unproven on GitHub, and three position stories skip the 390 px overflow gate. 4 items: 1 resolved, 1 open, 2 considering."
 count: 4
 ---
 
@@ -10,11 +10,11 @@ count: 4
 
 ## The SPA's unhashed public files are cached for a week
 
-- status: open
+- status: resolved (2026-11-29)
   area: backend/apps/server
-  summary: `apps/server/src/transport/spa.rs:25-29` layers `immutable_assets` over `/assets/*` only; every other embedded file (`favicon.*`, `manifest.json`, `routes.json`) keeps memory-serve 2.4.0's default `max-age=604800, stale-while-revalidate=86400` (`options.rs:43-46`), the same default that served a stale Storybook `index.json`. `backend.md` (\"Traps\") calls it \"memory-serve's revalidating default\", which is not what the crate sends.
-  plan: none yet (found while closing plan-00015, D1 fixed the Storybook half)
-  trigger: the owner asks, or a changed unhashed public file reaches a user late; fix is `.cache_control(CacheControl::NoCache)` on that router plus a test like `storybook_files_revalidate_instead_of_being_cached`, and the `backend.md` sentence corrected.
+  summary: `apps/server/src/transport/spa.rs` layered `immutable_assets` over `/assets/*` only; every other embedded file (`favicon.*`, `manifest.json`) kept memory-serve 2.4.0's default `max-age=604800, stale-while-revalidate=86400` (`options.rs:43-46`), the same default that served a stale Storybook `index.json`. `backend.md` called it "memory-serve's revalidating default", which is not what the crate sends.
+  resolution: the owner asked; `spa.rs` builds the asset router with `.cache_control(CacheControl::NoCache).html_cache_control(CacheControl::NoCache)`, so unhashed files answer `no-cache` and a 304 on a conditional request, while `/assets/*` keeps `public, max-age=31536000, immutable`. The test `unhashed_files_revalidate_and_hashed_assets_are_immutable` failed with `max-age=604800` before the change and passes after; `backend.md` ("Traps") now states what the crate sends and what the server overrides. `routes.json` and `.vite/*` stay 404 (build metadata, unchanged).
+  trigger: None — closed.
 
 ## The reduced-motion stylesheet walk is copied in three stories
 
