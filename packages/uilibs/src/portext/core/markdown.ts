@@ -8,7 +8,8 @@ import {
 } from '@portabletext/markdown'
 import { docToPt, ptToDoc } from './convert'
 import { matchEmbed } from './embed'
-import { randomKey } from './keys'
+import { createKey, type PortextKeyOptions } from './keys'
+import { canonicalLanguage } from './languages'
 import { portextSchema } from './schema'
 import type { PortextValue } from './types'
 
@@ -27,6 +28,20 @@ import type { PortextValue } from './types'
 //   `callout` with `tone` in lower case, as in `portextCalloutTones`. Its content blocks come back
 //   with `style: 'blockquote'` (they are the lines of a quote); `finish` sets them to `normal`,
 //   the style the exporter writes them with.
+// - A `mention` exports as `@label` plain text and reports `mention-to-text`: markdown has no id.
+//   Import never makes one, because `@name` text carries no id (D25).
+// - A `snippet` is an object the package does not know by name, so it takes the package's own
+//   carrier fence, ```json:object, which `markdownToPortableText` reads back into the same object
+//   (checked against the installed 2.9.7: fields with backticks, fences, and newlines survive, and
+//   `applyMarkdownEdit` keeps its key). No fallback is needed (D31).
+//   For `applyMarkdownEdit`, a stored block that holds a mention is first given to the package
+//   with each mention written as the text it exports as (`mentionsToText`), for the same reason
+//   as the embed: its own serialize-and-parse round trip would otherwise change the block, and
+//   the package would drop every `_key` of the document. A block the edit left alone is put back
+//   as stored (`restoreMentions`), mentions included.
+// - A code block's `language` is a canonical identifier (D29): a fence name is resolved on import
+//   (`withCanonicalLanguages`). A stored block keeps the language it has, in whatever spelling,
+//   when the fence says the same language, so opening the source view rewrites nothing.
 // - Everything the package returns goes through `docToPt(ptToDoc(…))` (`finish`), so a value from
 //   markdown is already in the canonical form of `convert.ts`, a `table` included (header rows,
 //   alignment, keys on rows and cells).
@@ -48,6 +63,8 @@ export interface PortextMarkdownDegradation {
    * - `decorator-dropped`: a decorator with no markdown form (`sub`, `sup`); the text stays.
    * - `link-target-dropped`: a link has `blank`, which markdown cannot hold.
    * - `image-size-dropped`: an image has `width` or `height`, which markdown cannot hold.
+   * - `table-width-dropped`: a table has `columnWidths`, which markdown cannot hold; the cells stay.
+   * - `mention-to-text`: a mention is written as `@label` text; its `id` and `kind` are lost.
    * - `annotation-dropped`, `style-fallback`, `list-item-fallback`: the package's own reports; none
    *   occurs with `portextSchema`, but a value from outside could carry such a mark or style.
    *
@@ -58,6 +75,8 @@ export interface PortextMarkdownDegradation {
     | 'text-align-dropped'
     | 'link-target-dropped'
     | 'image-size-dropped'
+    | 'table-width-dropped'
+    | 'mention-to-text'
   message: string
   /** The text or URL concerned, cut to 40 characters. */
   snippet?: string
@@ -103,6 +122,21 @@ function reportFieldLosses(
       key: blockKey
     })
   }
+  if (node._type === 'table' && Array.isArray(node.columnWidths)) {
+    report({
+      type: 'table-width-dropped',
+      message: 'Dropped the column widths, kept the cells: markdown has no column width',
+      key: blockKey
+    })
+  }
+  if (node._type === 'mention') {
+    report({
+      type: 'mention-to-text',
+      message: 'Wrote the mention as plain `@label` text: markdown has no mention id',
+      snippet: snippetOf(stringOf(node.label)),
+      key: blockKey
+    })
+  }
   for (const def of Array.isArray(node.markDefs) ? node.markDefs : []) {
     if (isRecord(def) && def._type === 'link' && def.blank === true) {
       report({
@@ -132,10 +166,13 @@ const serializeOptions = {
     embed: ({ value }: { value: Json }) =>
       typeof value.url === 'string'
         ? value.url
-        : `\`\`\`json:object\n${JSON.stringify(value, null, 2)}\n\`\`\``
+        : `\`\`\`json:object\n${JSON.stringify(value, null, 2)}\n\`\`\``,
+    // Inline, so there is no markup: the label as text (reported by `reportFieldLosses`).
+    mention: ({ value }: { value: Json }) => `@${stringOf(value.label)}`
   }
 }
 
+// No `keyGenerator` here: `portableTextToMarkdown` has no such option and serializing makes no node.
 export interface ToMarkdownOptions {
   /** Called once per thing markdown cannot hold, in the order the value holds them. */
   onDegradation?: (degradation: PortextMarkdownDegradation) => void
@@ -161,13 +198,13 @@ export function toMarkdown(value: PortextValue, options: ToMarkdownOptions = {})
 
 // ── Parsing ──────────────────────────────────────────────────────────────────────────────────
 
-export interface FromMarkdownOptions {
+export interface FromMarkdownOptions extends PortextKeyOptions {
   /** Called once per construct the schema could not keep, in the order the package finds them. */
   onDegradation?: (degradation: PortextMarkdownParseDegradation) => void
 }
 
-const parseOptions = ({ onDegradation }: FromMarkdownOptions) => ({
-  keyGenerator: () => randomKey(),
+const parseOptions = ({ onDegradation, keyGenerator }: FromMarkdownOptions) => ({
+  keyGenerator: () => createKey({ keyGenerator }),
   ...(onDegradation && {
     onDegradation: ({ degradations }: { degradations: Degradation[] }) => {
       for (const degradation of degradations) onDegradation(degradation)
@@ -208,8 +245,8 @@ function finishBlock(block: unknown): unknown {
 }
 
 /** `blocks` in the canonical form of `convert.ts`. */
-const finish = (blocks: readonly unknown[]): PortextValue =>
-  docToPt(ptToDoc(blocks.map(finishBlock)))
+const finish = (blocks: readonly unknown[], options: PortextKeyOptions): PortextValue =>
+  docToPt(ptToDoc(blocks.map(finishBlock), undefined, options), options)
 
 interface StoredBlock {
   _type: string
@@ -217,16 +254,98 @@ interface StoredBlock {
   [field: string]: unknown
 }
 
+/**
+ * A deep copy of `node` where each mention is the plain span it exports as (`@label`), and the
+ * spans that touch and carry the same marks are one span, as the parser reads the text back.
+ */
+function mentionsToText(node: unknown): unknown {
+  if (Array.isArray(node)) {
+    const items = node.map(mentionsToText)
+    if (!node.some((item) => isRecord(item) && item._type === 'mention')) return items
+    const joined: unknown[] = []
+    for (const item of items) {
+      const last = joined.at(-1)
+      if (
+        isRecord(item) &&
+        isRecord(last) &&
+        item._type === 'span' &&
+        last._type === 'span' &&
+        JSON.stringify(item.marks ?? []) === JSON.stringify(last.marks ?? [])
+      ) {
+        joined[joined.length - 1] = { ...last, text: stringOf(last.text) + stringOf(item.text) }
+      } else {
+        joined.push(item)
+      }
+    }
+    return joined
+  }
+  if (!isRecord(node)) return node
+  if (node._type === 'mention') {
+    return { _type: 'span', _key: node._key, text: `@${stringOf(node.label)}`, marks: [] }
+  }
+  return Object.fromEntries(
+    Object.entries(node).map(([name, field]) => [name, mentionsToText(field)])
+  )
+}
+
+const sameJson = (a: unknown, b: unknown): boolean => {
+  if (Array.isArray(a)) {
+    return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameJson(item, b[i]))
+  }
+  if (isRecord(a) && isRecord(b)) {
+    const names = Object.keys(a)
+    return (
+      names.length === Object.keys(b).length && names.every((name) => sameJson(a[name], b[name]))
+    )
+  }
+  return a === b
+}
+
+/**
+ * `edited`, the package's result for a value whose mentions were written as text, with each block
+ * the edit left alone (it equals its text form) put back as stored.
+ */
+function restoreMentions(
+  edited: readonly unknown[],
+  stored: ReadonlyMap<string, { original: StoredBlock; asText: unknown }>
+): unknown[] {
+  return edited.map((block) => {
+    const before = isRecord(block) ? stored.get(stringOf(block._key)) : undefined
+    return before && sameJson(block, before.asText) ? before.original : block
+  })
+}
+
+/**
+ * `blocks` with each fence name resolved to its canonical identifier. `stored` are the blocks the
+ * edit started from: one with the same key and the same language in any spelling keeps its own.
+ */
+function withCanonicalLanguages(
+  blocks: readonly unknown[],
+  stored: readonly StoredBlock[] = []
+): unknown[] {
+  return blocks.map((block) => {
+    if (!isRecord(block) || block._type !== 'code' || typeof block.language !== 'string') {
+      return block
+    }
+    const { language } = block
+    const before = stored.find((candidate) => candidate._key === block._key)
+    const own = before?._type === 'code' ? before.language : undefined
+    return typeof own === 'string' && canonicalLanguage(own) === canonicalLanguage(language)
+      ? { ...block, language: own }
+      : { ...block, language: canonicalLanguage(language) }
+  })
+}
+
 /** The inverse of `finishBlock` for an `embed`: the paragraph that markdown reads as one. */
-function embedToParagraph(block: StoredBlock): StoredBlock {
+function embedToParagraph(block: StoredBlock, options: PortextKeyOptions): StoredBlock {
   if (block._type !== 'embed' || typeof block.url !== 'string') return block
-  const markKey = randomKey()
+  const markKey = createKey(options)
   return {
     _type: 'block',
     _key: block._key,
     style: 'normal',
     markDefs: [{ _type: 'link', _key: markKey, href: block.url }],
-    children: [{ _type: 'span', _key: randomKey(), text: block.url, marks: [markKey] }]
+    children: [{ _type: 'span', _key: createKey(options), text: block.url, marks: [markKey] }]
   }
 }
 
@@ -236,7 +355,10 @@ function embedToParagraph(block: StoredBlock): StoredBlock {
  */
 export function fromMarkdown(markdown: string, options: FromMarkdownOptions = {}): PortextValue {
   return finish(
-    markdownToPortableText(markdown, { schema: portextSchema, ...parseOptions(options) })
+    withCanonicalLanguages(
+      markdownToPortableText(markdown, { schema: portextSchema, ...parseOptions(options) })
+    ),
+    options
   )
 }
 
@@ -251,15 +373,22 @@ export function applyMarkdownEdit(
   editedMarkdown: string,
   options: FromMarkdownOptions = {}
 ): PortextValue {
-  return finish(
-    applyEdit(
-      stored.map((block) => embedToParagraph({ ...block })),
-      editedMarkdown,
-      {
-        schema: portextSchema,
-        deserialize: parseOptions(options),
-        serialize: serializeOptions
-      }
-    )
-  )
+  const blocks: StoredBlock[] = stored.map((block) => embedToParagraph({ ...block }, options))
+  const withMentions = new Map<string, { original: StoredBlock; asText: unknown }>()
+  const asText = blocks.map((block): StoredBlock => {
+    const text = {
+      ...block,
+      ...Object.fromEntries(
+        Object.entries(block).map(([name, field]) => [name, mentionsToText(field)])
+      )
+    }
+    if (!sameJson(text, block)) withMentions.set(block._key, { original: block, asText: text })
+    return text
+  })
+  const edited = applyEdit(asText, editedMarkdown, {
+    schema: portextSchema,
+    deserialize: parseOptions(options),
+    serialize: serializeOptions
+  })
+  return finish(withCanonicalLanguages(restoreMentions(edited, withMentions), blocks), options)
 }

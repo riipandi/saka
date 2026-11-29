@@ -53,8 +53,13 @@ describe('portext schema', () => {
     })
   })
 
-  it('has no inline objects', () => {
-    expect(portextSchema.inlineObjects).toEqual([])
+  it('has the mention inline object', () => {
+    expect(portextSchema.inlineObjects.map((item) => item.name)).toEqual(['mention'])
+    expect(fieldTypes(portextSchema.inlineObjects[0]!.fields)).toEqual({
+      id: 'string',
+      label: 'string',
+      kind: 'string'
+    })
   })
 
   it('has the block objects', () => {
@@ -64,6 +69,7 @@ describe('portext schema', () => {
       'embed',
       'horizontal-rule',
       'image',
+      'snippet',
       'table'
     ])
   })
@@ -73,7 +79,8 @@ describe('portext schema', () => {
     ['image', { src: 'string', alt: 'string', title: 'string', width: 'number', height: 'number' }],
     ['horizontal-rule', {}],
     ['callout', { tone: 'string', content: 'array' }],
-    ['table', { headerRows: 'number', alignment: 'array', rows: 'array' }],
+    ['table', { headerRows: 'number', alignment: 'array', columnWidths: 'array', rows: 'array' }],
+    ['snippet', { html: 'string', css: 'string', js: 'string', mode: 'string' }],
     ['embed', { url: 'string', provider: 'string' }]
   ])('gives %s its fields', (name, fields) => {
     expect(fieldTypes(blockObject(name)!.fields)).toEqual(fields)

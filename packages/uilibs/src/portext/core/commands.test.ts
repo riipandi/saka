@@ -7,6 +7,7 @@ import {
   insertDivider,
   insertEmbed,
   insertImage,
+  insertSnippet,
   setAlign,
   setLink,
   setStyle,
@@ -28,6 +29,7 @@ import {
   shape,
   textBlocksOf,
   textMarks,
+  spansOf,
   valueOf
 } from './test-editor'
 import { activeLink, activeList, activeStyle, canRun, isMarkActive } from './toolbar-state'
@@ -70,7 +72,7 @@ describe('portext link commands', () => {
     const [block] = textBlocksOf(view)
     expect(block!.markDefs).toHaveLength(1)
     expect(block!.markDefs?.[0]).toMatchObject({ href: 'https://example.com/new', blank: true })
-    expect(block!.children[0]!.marks).toEqual([block!.markDefs?.[0]?._key])
+    expect(spansOf(block!.children)[0]!.marks).toEqual([block!.markDefs?.[0]?._key])
   })
 
   it('replaces the old link across a range that covers part of it', () => {
@@ -82,7 +84,7 @@ describe('portext link commands', () => {
     const [block] = textBlocksOf(view)
     const hrefOf = (key: string | undefined) =>
       block!.markDefs?.find((def) => def._key === key)?.href
-    expect(block!.children.map((span) => [span.text, hrefOf(span.marks?.[0])])).toEqual([
+    expect(spansOf(block!.children).map((span) => [span.text, hrefOf(span.marks?.[0])])).toEqual([
       ['Re', 'https://example.com/a'],
       // Two spans, because the stamping plugin gave the later run of the old span its own key.
       ['my', 'https://example.com/b'],
@@ -531,5 +533,126 @@ describe('portext DOM round trip: ptToDoc → render → parseDOM', () => {
   it('renders no key, and no attribute named for one', () => {
     const { host } = roundTrip('article')
     expect(host.innerHTML).not.toMatch(/key/i)
+  })
+})
+
+// ── Phase 9a: the DOM of mentions and snippets ───────────────────────────────────────────────
+
+const mentionBlock = (fields: object = {}) => ({
+  _type: 'block',
+  _key: 'bbbbbbbbbbbb',
+  style: 'normal',
+  markDefs: [],
+  children: [
+    { _type: 'span', _key: 'aaaaaaaaaaaa', text: 'Ask ', marks: [] },
+    { _type: 'mention', _key: 'mmmmmmmmmmmm', id: 'rl', label: 'Robert Langdon', ...fields }
+  ]
+})
+
+describe('portext DOM: mentions and snippets', () => {
+  const serializer = DOMSerializer.fromSchema(portextPmSchema)
+  const parser = DOMParser.fromSchema(portextPmSchema)
+  const hostOf = (value: Parameters<typeof ptToDoc>[0]) => {
+    const host = document.createElement('div')
+    host.append(serializer.serializeFragment(ptToDoc(value).content))
+    return host
+  }
+
+  it('renders a mention as one span with data-mention-* and the @label, and no key', () => {
+    const span = hostOf([mentionBlock({ kind: 'person' })]).querySelector('[data-mention-id]')!
+    expect(span.localName).toBe('span')
+    expect(span.getAttributeNames().toSorted()).toEqual([
+      'data-mention-id',
+      'data-mention-kind',
+      'data-mention-label'
+    ])
+    expect(span.getAttribute('data-mention-id')).toBe('rl')
+    expect(span.getAttribute('data-mention-label')).toBe('Robert Langdon')
+    expect(span.getAttribute('data-mention-kind')).toBe('person')
+    expect(span.textContent).toBe('@Robert Langdon')
+    expect(
+      hostOf([mentionBlock()]).querySelector('[data-mention-id]')!.hasAttribute('data-mention-kind')
+    ).toBe(false)
+  })
+
+  it('parses its own DOM back into a mention with the same fields', () => {
+    const back = parser.parse(hostOf([mentionBlock({ kind: 'person' })]))
+    const mention = back.firstChild!.lastChild!
+    expect(mention.type.name).toBe('mention')
+    expect(mention.attrs).toMatchObject({ id: 'rl', label: 'Robert Langdon', kind: 'person' })
+    expect(mention.attrs.key).toBeNull()
+    expect(back.firstChild!.textContent).toBe('Ask @Robert Langdon')
+  })
+
+  it('a span without an id or a label is text, not a mention', () => {
+    const host = document.createElement('div')
+    host.innerHTML =
+      '<p>Hi <span data-mention-id="x">@x</span> and <span data-mention-label="y">@y</span></p>'
+    const back = parser.parse(host)
+    let mentions = 0
+    back.descendants((node) => {
+      if (node.type.name === 'mention') mentions++
+      return true
+    })
+    expect(mentions).toBe(0)
+    expect(back.firstChild!.textContent).toBe('Hi @x and @y')
+  })
+
+  it('renders a snippet with its code as attributes only: no element of its own can run', () => {
+    const host = hostOf([
+      {
+        _type: 'snippet',
+        _key: 'ssssssssssss',
+        html: '<script>alert(1)</script><img src=x onerror=alert(2)>',
+        css: '</style><script>alert(3)</script>',
+        js: 'alert(4)',
+        mode: 'inline'
+      }
+    ])
+    expect(host.querySelector('script, style, img, iframe, [onerror]')).toBeNull()
+    const div = host.firstElementChild!
+    expect(div.getAttribute('data-portext')).toBe('snippet')
+    expect(div.getAttribute('data-mode')).toBe('inline')
+    expect(div.getAttribute('data-js')).toBe('alert(4)')
+    expect(div.childNodes).toHaveLength(0)
+  })
+
+  it('parses a snippet back with its four fields, and the isolated mode for any other', () => {
+    const value = [
+      {
+        _type: 'snippet',
+        _key: 'ssssssssssss',
+        html: '<p>x</p>',
+        css: 'p{}',
+        js: 'go()',
+        mode: 'inline'
+      }
+    ]
+    const snippet = parser.parse(hostOf(value)).firstChild!
+    expect(snippet.type.name).toBe('snippet')
+    expect(snippet.attrs).toMatchObject({
+      html: '<p>x</p>',
+      css: 'p{}',
+      js: 'go()',
+      mode: 'inline'
+    })
+    const host = document.createElement('div')
+    host.innerHTML = '<div data-portext="snippet" data-mode="popup" data-html="<b>"></div>'
+    expect(parser.parse(host).firstChild!.attrs).toMatchObject({
+      html: '<b>',
+      css: '',
+      js: '',
+      mode: 'isolated'
+    })
+  })
+
+  it('insertSnippet and insertMention take the key options of a stored document', () => {
+    const view = createEditor({ value: [paragraph('Harry', {}, 'pppppppppppp')] })
+    cursorAtEndOf(view, 0)
+    insertSnippet({ html: '<p>x</p>' }, { keyGenerator: () => 'snip-key' })(
+      view.state,
+      view.dispatch
+    )
+    expect(valueOf(view).map((block) => block._key)).toContain('snip-key')
   })
 })

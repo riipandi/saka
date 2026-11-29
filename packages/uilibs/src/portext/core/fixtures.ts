@@ -4,6 +4,7 @@ import type {
   PortextBlock,
   PortextCallout,
   PortextLinkMarkDef,
+  PortextMention,
   PortextSpan,
   PortextTable,
   PortextTableCell,
@@ -28,8 +29,16 @@ const span = (text: string, marks: string[] = []): PortextSpan => ({
 const link = (href: string, fields: { title?: string; blank?: boolean } = {}) =>
   ({ _type: 'link', _key: key(), href, ...fields }) satisfies PortextLinkMarkDef
 
+const mention = (id: string, label: string, kind?: string): PortextMention => ({
+  _type: 'mention',
+  _key: key(),
+  id,
+  label,
+  ...(kind ? { kind } : null)
+})
+
 const block = (
-  children: PortextSpan[],
+  children: Array<PortextSpan | PortextMention>,
   fields: Partial<Omit<PortextTextBlock, '_type' | '_key' | 'children' | 'markDefs'>> = {},
   markDefs: PortextLinkMarkDef[] = []
 ): PortextTextBlock => ({
@@ -354,6 +363,55 @@ const article: PortextValue = (() => {
   ]
 })()
 
+// Widths on two of three columns, the middle one takes its share (D28).
+const tableWidths: PortextValue = [
+  table({
+    headerRows: 1,
+    alignment: [null, 'center', null],
+    columnWidths: [120, null, 240],
+    rows: [
+      row(cell(text('House')), cell(text('Animal')), cell(text('Founder'))),
+      row(cell(text('Gryffindor')), cell(text('Lion')), cell(text('Godric Gryffindor'))),
+      row(cell(text('Slytherin')), cell(text('Serpent')), cell(text('Salazar Slytherin')))
+    ]
+  })
+]
+
+// Inline objects: a mention with and without `kind`, next to a mark and at the end of a block.
+const mentions: PortextValue = [
+  block([
+    span('Ask '),
+    mention('rl', 'Robert Langdon', 'person'),
+    span(' about '),
+    mention('sn', 'Sophie Neveu'),
+    span(' and the cryptex.', ['em'])
+  ]),
+  block([span('Handed to '), mention('hp', 'Harry Potter', 'person')], {
+    listItem: 'bullet',
+    level: 1
+  })
+]
+
+// Code and mode: an isolated snippet with all three, and an inline one that keeps its unused code.
+const snippets: PortextValue = [
+  {
+    _type: 'snippet',
+    _key: key(),
+    html: '<h2>The Great Hall</h2>\n<p>Dinner is served.</p>',
+    css: 'h2 { color: darkred; }',
+    js: "document.querySelector('p').append('!')",
+    mode: 'isolated'
+  },
+  {
+    _type: 'snippet',
+    _key: key(),
+    html: '<p>A <b>Horcrux</b> hides in <code>```</code> and `ticks`.</p>',
+    css: '',
+    js: '',
+    mode: 'inline'
+  }
+]
+
 /** Every fixture by name; `[]` (the empty value) is `empty`. */
 export const portextFixtures = {
   styles,
@@ -376,6 +434,9 @@ export const portextFixtures = {
   tableWithList,
   tableGrid,
   tableVariants,
+  tableWidths,
+  mentions,
+  snippets,
   malformedTable,
   customUnknown,
   article,

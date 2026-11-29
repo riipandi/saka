@@ -296,7 +296,8 @@ describe('portext block moving (Alt+Shift+Arrow)', () => {
     expect(view.state.selection.$from.node(1).type.name).toBe('table')
     expect(view.state.selection.$from.depth).toBeGreaterThan(1)
     press(view, 'ArrowDown', alt)
-    expect(shape(view)).toEqual(['normal:After', 'table'])
+    // A table that ends the document is followed by an empty paragraph (D21).
+    expect(shape(view)).toEqual(['normal:After', 'table', 'normal:'])
   })
 
   it('one undo puts the block back', () => {

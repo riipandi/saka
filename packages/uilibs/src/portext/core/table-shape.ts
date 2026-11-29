@@ -2,9 +2,9 @@ import type { Node } from 'prosemirror-model'
 import { portextTableAligns, type PortextTableAlign } from './schema'
 
 // What a ProseMirror `table` node means in Portable Text terms. The PT table has a number of header
-// rows, one alignment per column, and no merged cells, no header columns, and no widths; these
-// functions read those three facts off a table node, so the converter and the commands agree on
-// them. The converter is what makes the value canonical: whatever the document holds (a header
+// rows, one alignment and one optional width per column, and no merged cells and no header
+// columns; these functions read those facts off a table node, so the converter and the commands
+// agree on them. The converter is what makes the value canonical: whatever the document holds (a header
 // column from pasted HTML, a short row, a column whose cells disagree on alignment), the PT value
 // it writes has the shape above.
 
@@ -52,5 +52,25 @@ export function columnAlignments(table: Node): Array<PortextTableAlign | null> {
   return Array.from({ length: tableWidth(table) }, (_, column) => {
     const align = first?.maybeChild(column)?.attrs.align
     return isTableAlign(align) ? align : null
+  })
+}
+
+/** A width `columnResizing` wrote, as the whole CSS pixels PT stores; `null` for none or nonsense. */
+export function pixelWidth(width: unknown): number | null {
+  if (typeof width !== 'number' || !Number.isFinite(width)) return null
+  const rounded = Math.round(width)
+  return rounded >= 1 ? rounded : null
+}
+
+/**
+ * The width of each column in CSS pixels, `null` for a column that takes its share of the rest. A
+ * column's cells all carry it, and the first row's cell is the one that is read, as for alignment.
+ * `columnResizing` writes a fractional width when the page is zoomed; PT keeps whole pixels.
+ */
+export function columnWidths(table: Node): Array<number | null> {
+  const first = table.firstChild
+  return Array.from({ length: tableWidth(table) }, (_, column) => {
+    const widths: unknown = first?.maybeChild(column)?.attrs.colwidth
+    return Array.isArray(widths) ? pixelWidth(widths[0]) : null
   })
 }

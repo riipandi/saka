@@ -20,6 +20,12 @@ export interface PortextFeatures {
   subSuperscript: boolean
   sourceView: boolean
   previewView: boolean
+  /** `@` opens a mention menu (D25). Off everywhere by default: the consumer brings the search. */
+  mentions: boolean
+  /** An HTML, CSS, and JavaScript block (D31). Only the `full` preset offers it, and it starts off. */
+  snippets: boolean
+  /** A tab that shows the generated Portable Text (D32); there is no UI for it yet. */
+  outputView: boolean
 }
 
 export const portextPresetFeatures = {
@@ -39,7 +45,10 @@ export const portextPresetFeatures = {
     textAlign: false,
     subSuperscript: false,
     sourceView: true,
-    previewView: true
+    previewView: true,
+    mentions: false,
+    snippets: false,
+    outputView: false
   },
   // Slack: formatting on top, an action bar below, and no task lists, tables, or media blocks.
   compact: {
@@ -57,7 +66,10 @@ export const portextPresetFeatures = {
     textAlign: false,
     subSuperscript: false,
     sourceView: false,
-    previewView: false
+    previewView: false,
+    mentions: false,
+    snippets: false,
+    outputView: false
   },
   // EmDash: everything.
   full: {
@@ -75,7 +87,10 @@ export const portextPresetFeatures = {
     textAlign: true,
     subSuperscript: true,
     sourceView: true,
-    previewView: true
+    previewView: true,
+    mentions: false,
+    snippets: false,
+    outputView: false
   }
 } as const satisfies Record<PortextPreset, PortextFeatures>
 
@@ -84,7 +99,8 @@ const isFeatureName = (name: string): name is keyof PortextFeatures =>
 
 /**
  * The features of `preset`, with each feature in `overrides` replacing the preset's value. An
- * override that is `undefined` (a prop that was not passed) keeps the preset's value.
+ * override that is `undefined` (a prop that was not passed) keeps the preset's value. `snippets`
+ * stays off outside the `full` preset, whatever the override says (D31).
  */
 export function resolveFeatures(
   preset: PortextPreset = 'minimal',
@@ -94,5 +110,6 @@ export function resolveFeatures(
   for (const [name, value] of Object.entries(overrides)) {
     if (isFeatureName(name) && value !== undefined) features[name] = value
   }
+  if (preset !== 'full') features.snippets = false
   return features
 }

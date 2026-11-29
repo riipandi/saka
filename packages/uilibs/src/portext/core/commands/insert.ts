@@ -8,11 +8,12 @@ import {
   type Transaction
 } from 'prosemirror-state'
 import { matchEmbed } from '../embed'
-import { randomKey } from '../keys'
+import { createKey, type PortextKeyOptions } from '../keys'
 import { isHttpUrl, isSafeImageSrc } from '../safe-url'
-import type { PortextCalloutTone } from '../schema'
+import type { PortextCalloutTone, PortextSnippetMode } from '../schema'
 
-const emptyLine = (schema: Schema) => schema.nodes.textblock!.create({ key: randomKey() })
+const emptyLine = (schema: Schema, options: PortextKeyOptions) =>
+  schema.nodes.textblock!.create({ key: createKey(options) })
 
 /**
  * Puts `node` into the document at the selection of `tr`, and leaves the selection where the user
@@ -21,10 +22,15 @@ const emptyLine = (schema: Schema) => schema.nodes.textblock!.create({ key: rand
  * - Anything else inserts the node after the block the selection ends in, and after the callout
  *   when the node is not allowed inside it (a callout holds only text blocks).
  * - A node at the end of the document gets an empty paragraph after it, so a cursor can follow.
- * - The selection goes into a callout, onto a code block (its editor takes the focus, phase 9), and
- *   after any other node.
+ * - The selection goes into a callout, onto a code block or a snippet (their editors take the
+ *   focus, phase 9b), and after any other node.
+ * The empty paragraphs are keyed by `options.keyGenerator`.
  */
-export function placeBlock(tr: Transaction, node: Node): Transaction | null {
+export function placeBlock(
+  tr: Transaction,
+  node: Node,
+  options: PortextKeyOptions = {}
+): Transaction | null {
   const { doc, selection } = tr
   const { $from, $to } = selection
   const schema = doc.type.schema
@@ -40,7 +46,7 @@ export function placeBlock(tr: Transaction, node: Node): Transaction | null {
   if (replaces) {
     // The empty line the user was on becomes the node and a new empty line under it.
     at = $from.before()
-    tr.replaceWith(at, $from.after(), isCallout ? [node] : [node, emptyLine(schema)])
+    tr.replaceWith(at, $from.after(), isCallout ? [node] : [node, emptyLine(schema, options)])
   } else {
     let $at = $to.parent.inlineContent ? doc.resolve($to.after()) : $to
     while (!$at.parent.canReplaceWith($at.index(), $at.index(), node.type)) {
@@ -52,10 +58,10 @@ export function placeBlock(tr: Transaction, node: Node): Transaction | null {
   }
 
   const after = at + node.nodeSize
-  if (after === tr.doc.content.size) tr.insert(after, emptyLine(schema))
+  if (after === tr.doc.content.size) tr.insert(after, emptyLine(schema, options))
   if (node.type === schema.nodes.callout) {
     tr.setSelection(TextSelection.create(tr.doc, at + 2))
-  } else if (node.type === schema.nodes.code_block) {
+  } else if (node.type === schema.nodes.code_block || node.type === schema.nodes.snippet) {
     tr.setSelection(NodeSelection.create(tr.doc, at))
   } else {
     const $after = tr.doc.resolve(after)
@@ -65,25 +71,34 @@ export function placeBlock(tr: Transaction, node: Node): Transaction | null {
 }
 
 const insertNode =
-  (create: (state: EditorState) => Node | null): Command =>
+  (create: (state: EditorState) => Node | null, options: PortextKeyOptions): Command =>
   (state, dispatch) => {
     const node = create(state)
-    const tr = node ? placeBlock(state.tr, node) : null
+    const tr = node ? placeBlock(state.tr, node, options) : null
     if (!tr) return false
     if (dispatch) dispatch(tr.scrollIntoView())
     return true
   }
 
-export const insertCodeBlock = ({
-  language,
-  code = ''
-}: { language?: string; code?: string } = {}) =>
-  insertNode((state) =>
-    state.schema.nodes.code_block!.create({ language: language ?? null, code, key: randomKey() })
+export const insertCodeBlock = (
+  { language, code = '' }: { language?: string; code?: string } = {},
+  options: PortextKeyOptions = {}
+) =>
+  insertNode(
+    (state) =>
+      state.schema.nodes.code_block!.create({
+        language: language ?? null,
+        code,
+        key: createKey(options)
+      }),
+    options
   )
 
-export const insertDivider = (): Command =>
-  insertNode((state) => state.schema.nodes.horizontal_rule!.create({ key: randomKey() }))
+export const insertDivider = (options: PortextKeyOptions = {}): Command =>
+  insertNode(
+    (state) => state.schema.nodes.horizontal_rule!.create({ key: createKey(options) }),
+    options
+  )
 
 export interface PortextImageAttrs {
   src: string
@@ -94,7 +109,10 @@ export interface PortextImageAttrs {
 }
 
 /** An image block; the `src` must be `http`, `https`, or relative, or the command is false. */
-export const insertImage = ({ src, alt, title, width, height }: PortextImageAttrs): Command =>
+export const insertImage = (
+  { src, alt, title, width, height }: PortextImageAttrs,
+  options: PortextKeyOptions = {}
+): Command =>
   insertNode((state) => {
     const target = src.trim()
     if (target === '' || !isSafeImageSrc(target)) return null
@@ -104,27 +122,50 @@ export const insertImage = ({ src, alt, title, width, height }: PortextImageAttr
       title: title ?? null,
       width: width ?? null,
       height: height ?? null,
-      key: randomKey()
+      key: createKey(options)
     })
-  })
+  }, options)
 
 /**
  * An embed block for an `http` or `https` URL. The provider comes from the allowlist (`matchEmbed`);
  * any other URL is still an embed, with no provider, and renders as a link card (D11).
  */
-export const insertEmbed = (url: string): Command =>
+export const insertEmbed = (url: string, options: PortextKeyOptions = {}): Command =>
   insertNode((state) => {
     const target = url.trim()
     if (!isHttpUrl(target)) return null
     return state.schema.nodes.embed!.create({
       url: target,
       provider: matchEmbed(target)?.provider ?? null,
-      key: randomKey()
+      key: createKey(options)
     })
-  })
+  }, options)
 
 /** A callout with one empty paragraph, the cursor in it. */
-export const insertCallout = (tone: PortextCalloutTone = 'note'): Command =>
-  insertNode(({ schema }) =>
-    schema.nodes.callout!.create({ tone, key: randomKey() }, emptyLine(schema))
+export const insertCallout = (
+  tone: PortextCalloutTone = 'note',
+  options: PortextKeyOptions = {}
+): Command =>
+  insertNode(
+    ({ schema }) =>
+      schema.nodes.callout!.create({ tone, key: createKey(options) }, emptyLine(schema, options)),
+    options
+  )
+
+export interface PortextSnippetAttrs {
+  html?: string
+  css?: string
+  js?: string
+  /** `isolated` (the default) runs the code in a sandboxed frame; `inline` keeps sanitized HTML only. */
+  mode?: PortextSnippetMode
+}
+
+/** An empty snippet block, or one with the code given (D31); its editor takes the focus (9b). */
+export const insertSnippet = (
+  { html = '', css = '', js = '', mode = 'isolated' }: PortextSnippetAttrs = {},
+  options: PortextKeyOptions = {}
+): Command =>
+  insertNode(
+    (state) => state.schema.nodes.snippet!.create({ html, css, js, mode, key: createKey(options) }),
+    options
   )

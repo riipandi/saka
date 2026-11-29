@@ -9,12 +9,12 @@ import {
   type TagParseRule
 } from 'prosemirror-model'
 import { tableNodes } from 'prosemirror-tables'
-import { randomKey } from './keys'
 import { isHttpUrl, isSafeImageSrc, isSafeLinkHref } from './safe-url'
 import {
   portextCalloutTones,
   portextDecorators,
   portextLists,
+  portextSnippetModes,
   portextStyles,
   portextTextAligns,
   type PortextDecorator
@@ -44,9 +44,9 @@ export const decoratorMarkNames = {
 // What an `EditorView` renders and parses: plain semantic elements, the attributes as `data-*`,
 // and no inline style but one custom property, `--portext-level` (the indent of a list item, a
 // hook for `react/prose.stylex.ts`). A `key` is identity, not content, so it is never rendered: a
-// block, row, cell, or span parsed back from the DOM (a paste, a drop) arrives without one and
-// `./plugins/keys` stamps it; a link gets its key here, because no plugin stamps those. Atom nodes
-// render a placeholder that phase 9 replaces with a node view.
+// block, row, cell, span, link, or mention parsed back from the DOM (a paste, a drop) arrives
+// without one and `./plugins/keys` stamps it. Atom nodes render a placeholder that phase 9b
+// replaces with a node view.
 
 const styleTags = {
   normal: 'p',
@@ -62,6 +62,7 @@ const styleTags = {
 const listKinds = new Set<string>(portextLists)
 const textAligns = new Set<string>(portextTextAligns)
 const calloutTones = new Set<string>(portextCalloutTones)
+const snippetModes = new Set<string>(portextSnippetModes)
 
 /** The attributes of `fields` that are set, as strings (`''` and `0` are set). */
 const dataAttrs = (fields: Record<string, string | number | boolean | null | undefined>) =>
@@ -132,7 +133,10 @@ const keyAttr = { key: { default: null } }
 //   `null`), so a column added or removed takes its alignment with it;
 // - a cell holds text blocks, so a list can live in a cell, as in a callout;
 // - PT has no merged cells: `colspan` and `rowspan` stay because the library reads them
-//   everywhere, but they are fixed at 1, and `colwidth` is never set (PT stores no widths).
+//   everywhere, but they are fixed at 1;
+// - a column's width (D28) is the `colwidth` of its cells, `[pixels]` as `columnResizing` writes it
+//   or `null` for a column that takes its share; `ptToDoc` sets it on every cell of the column and
+//   `docToPt` reads it off the first row. A pasted cell never brings one (see `cellSpec`).
 
 const unitSpan = {
   default: 1,
@@ -157,7 +161,8 @@ const tableSpecs = tableNodes({
 const cellSpec = (spec: NodeSpec, tag: 'td' | 'th'): NodeSpec => ({
   ...spec,
   attrs: { ...spec.attrs, colspan: unitSpan, rowspan: unitSpan },
-  // `colspan` and `colwidth` of a pasted cell are not read: the cell is one cell, as PT has it.
+  // `colspan` and `colwidth` of a pasted cell are not read: the cell is one cell, as PT has it,
+  // and a width belongs to the table it was set in, not to the page it was copied from.
   parseDOM: [{ tag, getAttrs: (dom) => ({ align: readCellAlign(dom) }) }],
   toDOM: ({ attrs }) => [
     tag,
@@ -183,6 +188,35 @@ const nodes: Record<string, NodeSpec> = {
     parseDOM: textblockParseRules
   },
   text: { group: 'inline' },
+  // An inline atom (D25); the React layer draws it as a chip. `leafText` is what a text range of
+  // the document reads (stats, the trigger scan): `@label`, as markdown writes it.
+  mention: {
+    group: 'inline',
+    inline: true,
+    atom: true,
+    attrs: { id: {}, label: {}, kind: { default: null }, ...keyAttr },
+    leafText: (node) => `@${node.attrs.label}`,
+    toDOM: ({ attrs }) => [
+      'span',
+      dataAttrs({
+        'data-mention-id': attrs.id,
+        'data-mention-label': attrs.label,
+        'data-mention-kind': attrs.kind
+      }),
+      `@${attrs.label}`
+    ],
+    parseDOM: [
+      {
+        tag: 'span[data-mention-id]',
+        getAttrs: (dom) => {
+          const id = dom.getAttribute('data-mention-id')
+          const label = dom.getAttribute('data-mention-label')
+          if (!id || !label) return false
+          return { id, label, kind: dom.getAttribute('data-mention-kind') }
+        }
+      }
+    ]
+  },
   // PT keeps a line break as `\n` inside the span text.
   hard_break: {
     group: 'inline',
@@ -276,6 +310,44 @@ const nodes: Record<string, NodeSpec> = {
           const url = dom.getAttribute('data-url')
           if (url === null || !isHttpUrl(url)) return false
           return { url, provider: dom.getAttribute('data-provider') }
+        }
+      }
+    ]
+  },
+  // HTML, CSS, and JavaScript as attribute strings, as PT has them (D31). The DOM holds them as
+  // `data-*` text only, never as markup, so nothing in it can run; phase 9b replaces it with a
+  // node view that shows the preview in a sandboxed frame or through `./sanitize`.
+  snippet: {
+    group: 'block',
+    atom: true,
+    attrs: {
+      html: { default: '' },
+      css: { default: '' },
+      js: { default: '' },
+      mode: { default: portextSnippetModes[0] },
+      ...keyAttr
+    },
+    toDOM: ({ attrs }) => [
+      'div',
+      dataAttrs({
+        'data-portext': 'snippet',
+        'data-html': attrs.html,
+        'data-css': attrs.css,
+        'data-js': attrs.js,
+        'data-mode': attrs.mode
+      })
+    ],
+    parseDOM: [
+      {
+        tag: 'div[data-portext="snippet"]',
+        getAttrs: (dom) => {
+          const mode = dom.getAttribute('data-mode')
+          return {
+            html: dom.getAttribute('data-html') ?? '',
+            css: dom.getAttribute('data-css') ?? '',
+            js: dom.getAttribute('data-js') ?? '',
+            mode: mode !== null && snippetModes.has(mode) ? mode : portextSnippetModes[0]
+          }
         }
       }
     ]
@@ -399,8 +471,7 @@ const marks: Record<string, MarkSpec> = {
           return {
             href,
             title: dom.getAttribute('title') || null,
-            blank: dom.getAttribute('target') === '_blank' ? true : null,
-            key: randomKey()
+            blank: dom.getAttribute('target') === '_blank' ? true : null
           }
         }
       }

@@ -1,10 +1,25 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
-import { NodeSelection } from 'prosemirror-state'
+import { splitBlock } from 'prosemirror-commands'
+import { NodeSelection, TextSelection, type Command } from 'prosemirror-state'
 import { afterEach, describe, expect, it } from 'vitest'
-import { insertSlash } from './commands'
+import {
+  addTableColumnAfter,
+  addTableRowAfter,
+  insertCallout,
+  insertCodeBlock,
+  insertDivider,
+  insertEmbed,
+  insertImage,
+  insertMention,
+  insertSlash,
+  insertSnippet,
+  insertTable,
+  setLink
+} from './commands'
 import { docToPt, ptToDoc } from './convert'
 import { dismissSlash, slashKey } from './plugins/slash'
 import { computeStats, getStats } from './plugins/stats'
+import { getSuggestion } from './plugins/suggest'
 import { resolveFeatures } from './presets'
 import { filterSlashItems, runSlashItem, slashItemsFor } from './slash-items'
 import {
@@ -18,9 +33,10 @@ import {
   textBlocksOf,
   type,
   undoSteps,
+  spansOf,
   valueOf
 } from './test-editor'
-import type { PortextTextBlock } from './types'
+import type { PortextCodeBlock, PortextTextBlock, PortextValue } from './types'
 
 afterEach(destroyEditors)
 
@@ -448,7 +464,7 @@ describe('portext key stamping', () => {
     select(view, 4, 6)
     press(view, 'b', { mod: true })
     const [out] = textBlocksOf(view)
-    const spans = out!.children
+    const spans = spansOf(out!.children)
     expect(spans.map((span) => span.text)).toEqual(['Vol', 'de', 'mort'])
     expect(spans[0]!._key).toBe('ssssssssssss')
     expect(new Set(spans.map((span) => span._key)).size).toBe(3)
@@ -506,5 +522,518 @@ describe('portext key stamping', () => {
     press(view, 'z', { mod: true, shift: true })
     expect(shape(view)).toEqual(['normal:Harry'])
     expect(keysOf(view)[0]).toBe(stamped)
+  })
+})
+
+// ── Phase 9a: the `@` trigger, mentions, the trailing node, the key generator ───────────────
+
+const counterKeys = () => {
+  let count = 0
+  return () => `k${++count}`
+}
+const mentionsOn = { mentions: true }
+const at = (view: ReturnType<typeof createEditor>) => getSuggestion(view.state, '@')!
+const langdon = { id: 'rl', label: 'Robert Langdon', kind: 'person' }
+
+describe('portext @ trigger', () => {
+  it('is off by default, in every preset: no entry, and typing @ opens nothing', () => {
+    for (const preset of ['minimal', 'compact', 'full'] as const) {
+      expect(resolveFeatures(preset).mentions, preset).toBe(false)
+      const view = createEditor({ preset })
+      type(view, '@')
+      expect(getSuggestion(view.state, '@'), preset).toBeUndefined()
+    }
+  })
+
+  it('opens at the start of a block with the range and an empty query', () => {
+    const view = createEditor({ features: mentionsOn })
+    type(view, '@')
+    expect(at(view)).toMatchObject({ active: true, from: 1, to: 2, query: '' })
+  })
+
+  it('reads the query as it is typed, slashes included', () => {
+    const view = createEditor({ features: mentionsOn })
+    type(view, '@rob/x')
+    expect(at(view)).toMatchObject({ active: true, from: 1, to: 7, query: 'rob/x' })
+  })
+
+  it('opens after a space and after a line break, not in a word, an email, or after a bracket', () => {
+    const view = createEditor({ features: mentionsOn })
+    type(view, 'Ask @')
+    expect(at(view)).toMatchObject({ active: true, from: 5, query: '' })
+    const lines = createEditor({ features: mentionsOn })
+    type(lines, 'Ask')
+    press(lines, 'Enter', { shift: true })
+    type(lines, '@')
+    expect(at(lines).active).toBe(true)
+    for (const text of ['harry@hogwarts.example', 'a@', '(@', 'x-@', '@@']) {
+      const other = createEditor({ features: mentionsOn })
+      type(other, text)
+      expect(at(other).active, text).toBe(false)
+    }
+  })
+
+  it('closes when the query would hold a space, or the cursor leaves it', () => {
+    const view = createEditor({ features: mentionsOn })
+    type(view, '@ro')
+    expect(at(view).active).toBe(true)
+    type(view, ' ')
+    expect(at(view).active).toBe(false)
+    const moved = createEditor({ value: [paragraph('Hermione')], features: mentionsOn })
+    cursorAtEndOf(moved, 0)
+    type(moved, ' @x')
+    select(moved, 1)
+    expect(at(moved).active).toBe(false)
+  })
+
+  it('does not open inside inline code', () => {
+    const view = createEditor({ features: mentionsOn })
+    press(view, 'e', { mod: true })
+    type(view, '@')
+    expect(at(view).active).toBe(false)
+  })
+
+  it('Escape dismisses it, even with the slash menu off, and the same @ stays closed', () => {
+    const view = createEditor({ features: { mentions: true, slashMenu: false } })
+    type(view, '@ro')
+    expect(press(view, 'Escape')).toBe(true)
+    expect(at(view).active).toBe(false)
+    type(view, 'n')
+    expect(at(view).active).toBe(false)
+    type(view, ' @')
+    expect(at(view)).toMatchObject({ active: true, query: '' })
+    expect(getSuggestion(view.state, '/')).toBeUndefined()
+  })
+
+  it('works beside the slash menu: each trigger has its own entry, and one does not open the other', () => {
+    const view = createEditor({ features: mentionsOn })
+    type(view, '/he')
+    expect(getSuggestion(view.state, '/')).toMatchObject({ active: true, query: 'he' })
+    expect(at(view).active).toBe(false)
+    type(view, ' @r')
+    expect(getSuggestion(view.state, '/')!.active).toBe(false)
+    expect(at(view)).toMatchObject({ active: true, query: 'r' })
+    // Escape closes the open one only; the other keeps its state.
+    press(view, 'Escape')
+    expect(at(view).active).toBe(false)
+  })
+
+  it('a @ in a slash query is part of the slash query', () => {
+    const view = createEditor({ features: mentionsOn })
+    type(view, '/a@b')
+    expect(getSuggestion(view.state, '/')).toMatchObject({ active: true, query: 'a@b' })
+    expect(at(view).active).toBe(false)
+  })
+})
+
+const typed = (text: string, options: Parameters<typeof createEditor>[0] = {}) => {
+  const view = createEditor({ features: mentionsOn, ...options })
+  type(view, text)
+  return view
+}
+
+describe('portext insertMention', () => {
+  it('replaces @query with the mention and a space, and puts the cursor after the space', () => {
+    const view = typed('Ask @rob')
+    expect(insertMention(langdon)(view.state, view.dispatch)).toBe(true)
+    const [block] = textBlocksOf(view)
+    expect(block!.children).toMatchObject([
+      { _type: 'span', text: 'Ask ' },
+      { _type: 'mention', id: 'rl', label: 'Robert Langdon', kind: 'person' },
+      { _type: 'span', text: ' ' }
+    ])
+    // Block start, `Ask ` (4), the mention (1), the space (1): the cursor is at the end.
+    expect(view.state.selection.from).toBe(1 + 4 + 1 + 1)
+    expect(at(view).active).toBe(false)
+    type(view, 'now')
+    expect(
+      textBlocksOf(view)[0]!.children.map((child) => ('text' in child ? child.text : '@'))
+    ).toEqual(['Ask ', '@', ' now'])
+  })
+
+  it('leaves out `kind` when there is none, and carries no marks into the mention or the space', () => {
+    const view = typed('')
+    press(view, 'b', { mod: true })
+    type(view, '@x')
+    insertMention({ id: 'sn', label: 'Sophie Neveu' })(view.state, view.dispatch)
+    const [mention, space] = view.state.doc.firstChild!.children
+    expect(mention!.type.name).toBe('mention')
+    expect(mention!.attrs.kind).toBeNull()
+    expect(mention!.marks).toHaveLength(0)
+    expect(space!.marks.map((mark) => mark.type.name).filter((name) => name !== 'span')).toEqual([])
+    expect(textBlocksOf(view)[0]!.children[0]).not.toHaveProperty('kind')
+  })
+
+  it('is one history step after the typed text: one undo brings back @query with the menu open', () => {
+    const view = typed('Ask @rob')
+    const before = undoSteps(view)
+    insertMention(langdon)(view.state, view.dispatch)
+    expect(undoSteps(view)).toBe(before + 1)
+    press(view, 'z', { mod: true })
+    expect(shape(view)).toEqual(['normal:Ask @rob'])
+    expect(at(view)).toMatchObject({ active: true, query: 'rob' })
+  })
+
+  it('is false when no menu is open, the menu was dismissed, or the item has no id or label', () => {
+    const closed = typed('Ask')
+    expect(insertMention(langdon)(closed.state)).toBe(false)
+    const dismissed = typed('Ask @rob')
+    press(dismissed, 'Escape')
+    expect(insertMention(langdon)(dismissed.state, dismissed.dispatch)).toBe(false)
+    const open = typed('@')
+    expect(insertMention({ id: '', label: 'Ron' })(open.state)).toBe(false)
+    expect(insertMention({ id: 'rw', label: '' })(open.state)).toBe(false)
+    expect(shape(open)).toEqual(['normal:@'])
+  })
+
+  it('a dry run says yes and changes nothing', () => {
+    const view = typed('@ro')
+    expect(insertMention(langdon)(view.state)).toBe(true)
+    expect(shape(view)).toEqual(['normal:@ro'])
+  })
+
+  it('works inside a callout', () => {
+    const view = createEditor({ features: mentionsOn, value: [paragraph('')] })
+    insertCallout()(view.state, view.dispatch)
+    type(view, '@r')
+    expect(insertMention(langdon)(view.state, view.dispatch)).toBe(true)
+    expect(valueOf(view)[0]).toMatchObject({
+      _type: 'callout',
+      content: [{ children: [{ _type: 'mention', id: 'rl' }, { text: ' ' }] }]
+    })
+  })
+
+  it('keys the mention with the key generator, and keeps stored keys', () => {
+    const keyGenerator = counterKeys()
+    const view = typed('Ask @r', { keyGenerator })
+    insertMention(langdon, { keyGenerator })(view.state, view.dispatch)
+    const [block] = textBlocksOf(view)
+    const mention = block!.children.find((child) => child._type === 'mention')!
+    expect(mention._key).toMatch(/^k\d+$/)
+    // The same document read again gives the same keys.
+    expect(valueOf(view)).toEqual(valueOf(view))
+  })
+
+  it('counts as the words and letters it shows in the stats', () => {
+    const view = typed('Ask @r')
+    insertMention(langdon)(view.state, view.dispatch)
+    type(view, 'now')
+    // `Ask @Robert Langdon now`: four words, 23 letters.
+    expect(computeStats(view.state.doc)).toMatchObject({ words: 4, characters: 23 })
+  })
+})
+
+describe('portext trailing node', () => {
+  const codeBlock: PortextCodeBlock = {
+    _type: 'code',
+    _key: 'cccccccccccc',
+    language: 'js',
+    code: 'let a'
+  }
+  const endings: Array<[string, PortextValue[number]]> = [
+    ['a code block', codeBlock],
+    ['an image', { _type: 'image', _key: 'iiiiiiiiiiii', src: 'https://example.com/p.png' }],
+    ['a divider', { _type: 'horizontal-rule', _key: 'hhhhhhhhhhhh' }],
+    ['an embed', { _type: 'embed', _key: 'eeeeeeeeeeee', url: 'https://youtu.be/hiDaVinci1' }],
+    [
+      'a snippet',
+      {
+        _type: 'snippet',
+        _key: 'nnnnnnnnnnnn',
+        html: '<p>x</p>',
+        css: '',
+        js: '',
+        mode: 'isolated'
+      }
+    ],
+    // A block of a type the schema does not know, which is not a `PortextBlock` on purpose.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    ['an unknown block', { _type: 'quiz', _key: 'qqqqqqqqqqqq' } as never],
+    [
+      'a callout',
+      { _type: 'callout', _key: 'llllllllllll', tone: 'note', content: [paragraph('Note')] }
+    ],
+    [
+      'a table',
+      {
+        _type: 'table',
+        _key: 'tttttttttttt',
+        headerRows: 0,
+        rows: [
+          {
+            _type: 'row',
+            _key: 'rrrrrrrrrrrr',
+            cells: [{ _type: 'cell', _key: 'dddddddddddd', value: [paragraph('Owl')] }]
+          }
+        ]
+      }
+    ]
+  ]
+
+  it.each(endings)('puts an empty paragraph after %s once the document changes', (_name, last) => {
+    const view = createEditor({ value: [paragraph('Harry', {}, 'pppppppppppp'), last] })
+    expect(view.state.doc.lastChild!.type.name).not.toBe('textblock')
+    cursorAtEndOf(view, 0)
+    type(view, '!')
+    expect(view.state.doc.lastChild).toMatchObject({ type: { name: 'textblock' } })
+    expect(view.state.doc.lastChild!.content.size).toBe(0)
+    expect(view.state.doc.childCount).toBe(3)
+    expect(shape(view)[0]).toBe('normal:Harry!')
+  })
+
+  it('does not touch a document that ends in a text block, or one that is empty', () => {
+    const view = createEditor({ value: [codeBlock, paragraph('Harry', {}, 'pppppppppppp')] })
+    cursorAtEndOf(view, 1)
+    type(view, '!')
+    expect(view.state.doc.childCount).toBe(2)
+    const empty = createEditor()
+    type(empty, 'a')
+    expect(empty.state.doc.childCount).toBe(1)
+  })
+
+  it('waits for a change of the document: a selection alone adds nothing', () => {
+    const view = createEditor({ value: [paragraph('Harry', {}, 'pppppppppppp'), codeBlock] })
+    select(view, 2)
+    expect(shape(view)).toEqual(['normal:Harry', 'code(js):let a'])
+  })
+
+  it('gives the paragraph a key at once, so key stamping has nothing left to do', () => {
+    const view = createEditor({ value: [paragraph('Harry', {}, 'pppppppppppp'), codeBlock] })
+    cursorAtEndOf(view, 0)
+    const edit = view.state.tr.insertText('!', 6)
+    const { state: next, transactions } = view.state.applyTransaction(edit)
+    // The typed transaction and the trailing paragraph: nothing is appended after that.
+    expect(transactions).toHaveLength(2)
+    expect(next.doc.lastChild!.attrs.key).toMatch(hex12)
+    const again = next.applyTransaction(next.tr.insertText('?', 7))
+    expect(again.transactions).toHaveLength(1)
+  })
+
+  it('takes its key from the generator, and never a key a block holds', () => {
+    const answers = ['pppppppppppp', 'cccccccccccc', 'tail']
+    const view = createEditor({
+      value: [paragraph('Harry', {}, 'pppppppppppp'), codeBlock],
+      keyGenerator: () => answers.shift() ?? 'more'
+    })
+    cursorAtEndOf(view, 0)
+    type(view, '!')
+    expect(view.state.doc.lastChild!.attrs.key).toBe('tail')
+  })
+
+  it('is one undo step with the edit that made it: undo removes both, redo brings both back', () => {
+    const view = createEditor({ value: [paragraph('Harry', {}, 'pppppppppppp'), codeBlock] })
+    cursorAtEndOf(view, 0)
+    type(view, '!')
+    expect(undoSteps(view)).toBe(1)
+    press(view, 'z', { mod: true })
+    expect(shape(view)).toEqual(['normal:Harry', 'code(js):let a'])
+    press(view, 'z', { mod: true, shift: true })
+    expect(shape(view)).toEqual(['normal:Harry!', 'code(js):let a', 'normal:'])
+  })
+
+  it('puts the paragraph back when something deletes it', () => {
+    const view = createEditor({ value: [paragraph('Harry', {}, 'pppppppppppp'), codeBlock] })
+    cursorAtEndOf(view, 0)
+    type(view, '!')
+    const { content } = view.state.doc
+    const last = content.size - view.state.doc.lastChild!.nodeSize
+    view.dispatch(view.state.tr.delete(last, content.size))
+    expect(shape(view)).toEqual(['normal:Harry!', 'code(js):let a', 'normal:'])
+  })
+
+  it('leaves a value that ends in the empty paragraph stable, read any number of times', () => {
+    const view = createEditor({ value: [paragraph('Harry', {}, 'pppppppppppp'), codeBlock] })
+    cursorAtEndOf(view, 0)
+    type(view, '!')
+    const first = valueOf(view)
+    expect(first.at(-1)).toMatchObject({ _type: 'block', children: [{ text: '' }] })
+    expect(valueOf(view)).toStrictEqual(first)
+    expect(docToPt(ptToDoc(first))).toStrictEqual(first)
+    expect(docToPt(ptToDoc(docToPt(ptToDoc(first))))).toStrictEqual(first)
+  })
+
+  it('is on whatever the preset: the minimal and compact editors have it too', () => {
+    for (const preset of ['minimal', 'compact'] as const) {
+      const view = createEditor({
+        preset,
+        value: [paragraph('Harry', {}, 'pppppppppppp'), codeBlock]
+      })
+      cursorAtEndOf(view, 0)
+      type(view, '!')
+      expect(view.state.doc.childCount, preset).toBe(3)
+    }
+  })
+})
+
+describe('portext key generator in the editor', () => {
+  const everyKey = (value: unknown, keys: string[] = []): string[] => {
+    if (Array.isArray(value)) value.forEach((item) => everyKey(item, keys))
+    else if (typeof value === 'object' && value !== null) {
+      for (const [name, field] of Object.entries(value)) {
+        if (name === '_key') keys.push(String(field))
+        else everyKey(field, keys)
+      }
+    }
+    return keys
+  }
+
+  it('makes every key of a long session with the counter, and no key of the default kind', () => {
+    const keyGenerator = counterKeys()
+    const options = { keyGenerator }
+    const view = createEditor({
+      keyGenerator,
+      features: { mentions: true, snippets: true }
+    })
+    const apply = (command: Command) => command(view.state, view.dispatch, view)
+    type(view, 'Harry Potter')
+    press(view, 'Enter')
+    type(view, '**Ron** and *Hermione* and `Hedwig`')
+    press(view, 'Enter')
+    type(view, '- Owl')
+    press(view, 'Enter')
+    press(view, 'Enter')
+    type(view, '---')
+    type(view, '```rust ')
+    press(view, 'ArrowDown')
+    type(view, '> [!NOTE] ')
+    press(view, 'ArrowDown')
+    type(view, 'Ask @r')
+    apply(insertMention(langdon, options))
+    select(view, 3, 8)
+    apply(setLink({ href: 'https://example.com/hogwarts' }, options))
+    apply(insertTable(options))
+    apply(addTableRowAfter(options))
+    apply(addTableColumnAfter(options))
+    apply(insertImage({ src: 'https://example.com/p.png' }, options))
+    apply(insertEmbed('https://youtu.be/hiDaVinci1', options))
+    apply(insertCallout('tip', options))
+    apply(insertSnippet({ html: '<p>x</p>' }, options))
+    apply(insertCodeBlock({}, options))
+    apply(insertDivider(options))
+
+    const keys = everyKey(valueOf(view))
+    expect(keys.length).toBeGreaterThan(40)
+    for (const key of keys) {
+      // A key of the counter, or the key an empty span derives from its block's (reversed).
+      expect(key, key).toMatch(/^(?:k\d+|\d+k)$/)
+    }
+  })
+
+  it('makes 12-hex keys when no generator is given', () => {
+    const view = createEditor()
+    type(view, 'Harry')
+    press(view, 'Enter')
+    type(view, '- Ron')
+    for (const key of everyKey(valueOf(view))) expect(key).toMatch(hex12)
+  })
+
+  it('keeps the keys of the stored value, whatever generator the editor was given', () => {
+    const keyGenerator = counterKeys()
+    const view = createEditor({
+      keyGenerator,
+      value: [paragraph('Harry', {}, 'stored-block'), paragraph('Ron', {}, 'stored-two')]
+    })
+    cursorAtEndOf(view, 0)
+    type(view, '!')
+    press(view, 'Enter')
+    type(view, 'Hermione')
+    const out = textBlocksOf(view)
+    expect(out.map((block) => block._key).filter((key) => key.startsWith('stored'))).toEqual([
+      'stored-block',
+      'stored-two'
+    ])
+    expect(out.find((block) => !block._key.startsWith('stored'))!._key).toMatch(/^k\d+$/)
+  })
+
+  it('refuses to write a duplicate, and says which generator is wrong, when it only gives one key', () => {
+    const view = createEditor({ keyGenerator: () => 'same', value: [] })
+    type(view, 'Harry')
+    // A key press would swallow the error in its event listener; the command shows it.
+    expect(() => splitBlock(view.state, view.dispatch)).toThrow(/keyGenerator/)
+    // The state the failed transaction would have made was never applied.
+    expect(shape(view)).toEqual(['normal:Harry'])
+  })
+
+  it('applies the key options to the slash items and the insert commands, on a dry run too', () => {
+    const keyGenerator = counterKeys()
+    const view = createEditor({ keyGenerator, features: { snippets: true } })
+    type(view, '/')
+    const item = slashItemsFor(resolveFeatures('full', { snippets: true }), { keyGenerator }).find(
+      ({ id }) => id === 'snippet'
+    )!
+    expect(runSlashItem(item)(view.state)).toBe(true)
+    runSlashItem(item)(view.state, view.dispatch)
+    const [snippet] = valueOf(view)
+    expect(snippet).toMatchObject({ _type: 'snippet', mode: 'isolated' })
+    expect(snippet!._key).toMatch(/^k\d+$/)
+  })
+})
+
+describe('portext features: mentions, snippets, output view', () => {
+  it('has mentions, snippets, and outputView off in every preset by default', () => {
+    for (const preset of ['minimal', 'compact', 'full'] as const) {
+      expect(resolveFeatures(preset), preset).toMatchObject({
+        mentions: false,
+        snippets: false,
+        outputView: false
+      })
+    }
+  })
+
+  it('offers snippets only in the full preset, whatever the override says', () => {
+    expect(resolveFeatures('full', { snippets: true }).snippets).toBe(true)
+    expect(resolveFeatures('minimal', { snippets: true }).snippets).toBe(false)
+    expect(resolveFeatures('compact', { snippets: true }).snippets).toBe(false)
+    expect(resolveFeatures('minimal', { mentions: true, outputView: true })).toMatchObject({
+      mentions: true,
+      outputView: true
+    })
+  })
+
+  it('puts the snippet slash item in Advanced, after the callout, only when the feature is on', () => {
+    expect(ids({})).not.toContain('snippet')
+    expect(ids({ snippets: true }).slice(-2)).toEqual(['callout', 'snippet'])
+    const item = slashItemsFor(resolveFeatures('full', { snippets: true })).find(
+      ({ id }) => id === 'snippet'
+    )!
+    expect(item).toMatchObject({ category: 'advanced', feature: 'snippets', shortcut: null })
+    expect(
+      slashItemsFor(resolveFeatures('compact', { snippets: true })).map(({ id }) => id)
+    ).not.toContain('snippet')
+  })
+
+  it('the snippet item makes a snippet block, selects it, and leaves a paragraph after it', () => {
+    const view = createEditor()
+    type(view, '/')
+    const item = slashItemsFor(resolveFeatures('full', { snippets: true })).find(
+      ({ id }) => id === 'snippet'
+    )!
+    expect(runSlashItem(item)(view.state, view.dispatch)).toBe(true)
+    expect(shape(view)).toEqual(['snippet', 'normal:'])
+    expect(view.state.selection).toBeInstanceOf(NodeSelection)
+    expect(view.state.doc.firstChild!.attrs).toMatchObject({
+      html: '',
+      css: '',
+      js: '',
+      mode: 'isolated'
+    })
+  })
+
+  it('insertSnippet takes the code and the mode', () => {
+    const view = createEditor({ value: [paragraph('Harry')] })
+    select(view, 3)
+    insertSnippet({ html: '<b>x</b>', css: 'b{}', js: 'go()', mode: 'inline' })(
+      view.state,
+      view.dispatch
+    )
+    expect(valueOf(view)[1]).toMatchObject({
+      _type: 'snippet',
+      html: '<b>x</b>',
+      css: 'b{}',
+      js: 'go()',
+      mode: 'inline'
+    })
+    expect(view.state.selection).toBeInstanceOf(NodeSelection)
+    expect(view.state.selection).not.toBeInstanceOf(TextSelection)
   })
 })

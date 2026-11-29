@@ -2,16 +2,24 @@ import { dropCursor } from 'prosemirror-dropcursor'
 import { gapCursor } from 'prosemirror-gapcursor'
 import { history } from 'prosemirror-history'
 import type { Plugin } from 'prosemirror-state'
-import { tableEditing } from 'prosemirror-tables'
+import { columnResizing, tableEditing } from 'prosemirror-tables'
 import { portextInputRules } from '../input-rules'
 import { portextKeymap, type PortextKeymapOptions } from '../keymap'
+import type { PortextKeyOptions } from '../keys'
 import { keyStampingPlugin } from './keys'
 import { listNumberingPlugin } from './list-numbering'
 import { placeholderPlugin } from './placeholder'
-import { slashPlugin } from './slash'
 import { statsPlugin } from './stats'
+import { suggestPlugin, type PortextSuggestTrigger } from './suggest'
+import { trailingNodePlugin } from './trailing-node'
 
-export interface PortextPluginOptions extends PortextKeymapOptions {
+/** The narrowest a table column can be dragged to, in CSS pixels. */
+export const columnMinWidth = 48
+
+/** How wide the grab area on a column border is, in CSS pixels (the library's default is 5). */
+export const columnHandleWidth = 6
+
+export interface PortextPluginOptions extends PortextKeymapOptions, PortextKeyOptions {
   placeholder?: string
   /**
    * The class of the drop cursor element, which the view appends beside the editor. The host
@@ -24,28 +32,40 @@ export interface PortextPluginOptions extends PortextKeymapOptions {
 /**
  * Every plugin an editor needs, in the order they must run: input rules and keys first (they may
  * handle the event), then history, the cursors, and the plugins that only hold state or decorate.
- * Stats and slash state are on only where the features say so, and so is table editing.
+ * Stats, the suggestion state (`/` and `@`), and table editing are on only where the features say
+ * so. `keyGenerator` makes every key the plugins and the commands they run create (D33).
  *
- * `tableEditing` (cell selection, arrow keys across cells, cell-based paste, and the repair of a
- * table that is not rectangular) goes last, as the library asks: it handles mouse and arrow events
- * broadly. `columnResizing` is not used: it stores a width per column in the cells, PT has nowhere
- * to keep a width, and it would be lost on the next load; columns share the width equally.
+ * `columnResizing` (D28) goes before `tableEditing`, as the library asks: it handles the mouse on
+ * a column border and draws the drag handle. It writes `colwidth` into the cells, which the
+ * converter maps to the PT `columnWidths`. `tableEditing` (cell selection, arrow keys across
+ * cells, cell-based paste, and the repair of a table that is not rectangular) goes last: it
+ * handles mouse and arrow events broadly.
  */
 export function portextPlugins(options: PortextPluginOptions): Plugin[] {
-  const { features, placeholder, dropCursorClass = 'portext-drop-cursor' } = options
+  const { features, placeholder, dropCursorClass = 'portext-drop-cursor', keyGenerator } = options
+  const keys: PortextKeyOptions = { keyGenerator }
   const plugins: Plugin[] = [
-    portextInputRules(features),
+    portextInputRules(features, keys),
     portextKeymap(options),
     history(),
     // The line is drawn by the stylesheet: no color here, a class as the hook.
     dropCursor({ color: false, class: dropCursorClass }),
     gapCursor(),
-    keyStampingPlugin(),
+    keyStampingPlugin(keys),
+    trailingNodePlugin(keys),
     listNumberingPlugin()
   ]
   if (placeholder) plugins.push(placeholderPlugin(placeholder))
   if (features.stats) plugins.push(statsPlugin())
-  if (features.slashMenu) plugins.push(slashPlugin())
-  if (features.tables) plugins.push(tableEditing())
+  const triggers: PortextSuggestTrigger[] = []
+  if (features.slashMenu) triggers.push('/')
+  if (features.mentions) triggers.push('@')
+  if (triggers.length > 0) plugins.push(suggestPlugin(triggers))
+  if (features.tables) {
+    plugins.push(
+      columnResizing({ handleWidth: columnHandleWidth, cellMinWidth: columnMinWidth }),
+      tableEditing()
+    )
+  }
   return plugins
 }

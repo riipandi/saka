@@ -4,6 +4,7 @@ import * as React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fromMarkdown } from '../core/markdown'
+import { spansOf } from '../core/test-editor'
 import type { PortextBlock, PortextTextBlock, PortextValue } from '../core/types'
 import {
   PortextEditor,
@@ -110,7 +111,7 @@ describe('source view', () => {
       'normal',
       'normal'
     ])
-    expect(textBlockOf(emitted[3]).children[0]!.text).toBe('The Teacher waits.')
+    expect(spansOf(textBlockOf(emitted[3]).children)[0]!.text).toBe('The Teacher waits.')
     // The blocks the edit left alone are the stored ones, key for key.
     expect(emitted[0]).toEqual(letter[0])
     expect(emitted[1]).toEqual(letter[1])
@@ -147,7 +148,7 @@ describe('source view', () => {
     document.execCommand('insertText', false, '>')
     await vi.waitFor(() => expect(onChange).toHaveBeenCalled())
     const emitted = onChange.mock.lastCall![0]
-    expect(emitted.map((item) => textBlockOf(item).children[0]!.text)).toEqual([
+    expect(emitted.map((item) => spansOf(textBlockOf(item).children)[0]!.text)).toEqual([
       'The Priory of Sion',
       '>Sophie Neveu followed the cryptex.',
       'The Teacher waits.'

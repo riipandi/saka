@@ -1,6 +1,7 @@
-// The embed provider allowlist (D11). Only matching lives here: a URL either belongs to a provider
-// whose pages can be embedded, or it does not. Building the iframe `src` and rendering it are
-// phase 9; every URL that matches nothing stays a link.
+// The embed provider allowlist (D11). A URL either belongs to a provider whose pages can be
+// embedded, or it does not; every URL that matches nothing stays a link. `embedFrame` builds what
+// an iframe for a match is made of; rendering it is the React layer's (phase 9b) and the
+// sanitizer's (`./sanitize`).
 
 export const portextEmbedProviders = ['youtube', 'vimeo', 'twitter', 'codepen', 'figma'] as const
 
@@ -69,4 +70,59 @@ export function matchEmbed(input: string | URL): PortextEmbedMatch | null {
   if (url.username || url.password) return null
   const rule = rules.find((candidate) => candidate.hosts.includes(url.hostname))
   return rule?.accepts(url) ? { provider: rule.provider, url: text } : null
+}
+
+/** The `sandbox` of every embed iframe: the provider's scripts run, on the provider's own origin. */
+export const embedSandbox = 'allow-scripts allow-same-origin allow-popups'
+export const embedReferrerPolicy = 'strict-origin-when-cross-origin'
+
+export interface PortextEmbedFrame {
+  provider: PortextEmbedProvider
+  /** The iframe `src`: the provider's player or embed page, never the URL that was matched. */
+  src: string
+  sandbox: typeof embedSandbox
+  referrerPolicy: typeof embedReferrerPolicy
+}
+
+const segments = (url: URL) => url.pathname.split('/').filter(Boolean)
+
+// Every id below was already checked against `[\w-]+` (or digits) by `matchEmbed`'s rules.
+function frameSrc({ provider, url: text }: PortextEmbedMatch): string | null {
+  const url = URL.parse(text)
+  if (!url) return null
+  const [first, second, third] = segments(url)
+  switch (provider) {
+    case 'youtube': {
+      const video =
+        url.hostname === 'youtu.be'
+          ? first
+          : url.pathname === '/watch'
+            ? url.searchParams.get('v')
+            : second
+      return video ? `https://www.youtube.com/embed/${encodeURIComponent(video)}` : null
+    }
+    case 'vimeo': {
+      const [video, hash] =
+        url.hostname === 'player.vimeo.com' ? [second, undefined] : [first, second]
+      if (!video) return null
+      return `https://player.vimeo.com/video/${video}${hash ? `?h=${hash}` : ''}`
+    }
+    case 'twitter':
+      return third ? `https://platform.twitter.com/embed/Tweet.html?id=${third}` : null
+    case 'codepen':
+      return first && third ? `https://codepen.io/${first}/embed/${third}` : null
+    case 'figma':
+      return `https://www.figma.com/embed?embed_host=portext&url=${encodeURIComponent(url.href)}`
+    default:
+      return null
+  }
+}
+
+/** What an iframe for `input` is made of, or `null` when no provider embeds it. */
+export function embedFrame(input: string | URL): PortextEmbedFrame | null {
+  const match = matchEmbed(input)
+  const src = match && frameSrc(match)
+  return match && src
+    ? { provider: match.provider, src, sandbox: embedSandbox, referrerPolicy: embedReferrerPolicy }
+    : null
 }

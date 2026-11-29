@@ -4,7 +4,7 @@ import { createTableRule } from '@portabletext/html/rules'
 import { Slice, type Node, type Schema } from 'prosemirror-model'
 import { ptToDoc } from './convert'
 import { matchEmbed } from './embed'
-import { randomKey } from './keys'
+import { createKey, type PortextKeyOptions } from './keys'
 import { fromMarkdown } from './markdown'
 import { portextPmSchema } from './pm-schema'
 import { hasSafeProtocol, imageProtocols, linkProtocols } from './safe-url'
@@ -22,7 +22,11 @@ import { isTableAlign } from './table-shape'
 // 2. `text` that looks like markdown (`looksLikeMarkdown`).
 // 3. `text` as plain text: one paragraph per non-empty line.
 //
-// A table from HTML or markdown becomes a `table`; `fitTables` keeps its cells to text blocks.
+// A table from HTML or markdown becomes a `table`; `fitTables` keeps its cells to text blocks and
+// drops any column widths (D28): a width belongs to the table it was set in.
+//
+// A `<span data-mention-*>` that the editor's own DOM output carries (`pm-schema.ts`) becomes a
+// `mention` again (D25); `@name` text and HTML from elsewhere never does, because they carry no id.
 
 export interface PortextClipboard {
   /** `text/html` of the clipboard. */
@@ -97,12 +101,12 @@ function clean(node: unknown): unknown {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const textBlock = (text: string) => ({
+const textBlock = (text: string, options: PortextKeyOptions) => ({
   _type: 'block',
-  _key: randomKey(),
+  _key: createKey(options),
   style: 'normal',
   markDefs: [],
-  children: [{ _type: 'span', _key: randomKey(), text, marks: [] }]
+  children: [{ _type: 'span', _key: createKey(options), text, marks: [] }]
 })
 
 // ── Tables ───────────────────────────────────────────────────────────────────────────────────
@@ -125,22 +129,27 @@ function htmlAlignment(table: HTMLTableElement) {
 
 // The package's rule: header rows from `<thead>` or a row of `<th>`, rows padded to the widest, the
 // span of a cell ignored. It reads no alignment, so it is added to the block it creates.
-const tableRule = createTableRule({ schema: portextSchema, keyGenerator: () => randomKey() })
-const htmlTableRule: DeserializerRule = {
-  deserialize: (node, next, createBlock) =>
-    tableRule.deserialize(node, next, (props) => {
-      const alignment = node instanceof HTMLTableElement ? htmlAlignment(node) : []
-      return createBlock(
-        alignment.some((align) => align !== null) ? { ...props, alignment } : props
-      )
-    })
+const htmlTableRule = (options: PortextKeyOptions): DeserializerRule => {
+  const tableRule = createTableRule({
+    schema: portextSchema,
+    keyGenerator: () => createKey(options)
+  })
+  return {
+    deserialize: (node, next, createBlock) =>
+      tableRule.deserialize(node, next, (props) => {
+        const alignment = node instanceof HTMLTableElement ? htmlAlignment(node) : []
+        return createBlock(
+          alignment.some((align) => align !== null) ? { ...props, alignment } : props
+        )
+      })
+  }
 }
 
 /**
  * The text blocks a table cell can hold: a block object (an image, a code block) and an inline
  * object in a cell's text are dropped, and a cell left with nothing gets an empty paragraph.
  */
-function fitCell(value: unknown): unknown[] {
+function fitCell(value: unknown, options: PortextKeyOptions): unknown[] {
   const items: unknown[] = Array.isArray(value) ? value : []
   const blocks = items.filter(isRecord).filter((block) => block._type === 'block')
   const fitted = blocks.map((block) => {
@@ -150,43 +159,69 @@ function fitCell(value: unknown): unknown[] {
       children: children.filter((child) => isRecord(child) && child._type === 'span')
     }
   })
-  return fitted.length > 0 ? fitted : [textBlock('')]
+  return fitted.length > 0 ? fitted : [textBlock('', options)]
 }
 
-function fitTables(block: unknown): unknown {
-  if (!isRecord(block) || block._type !== 'table' || !Array.isArray(block.rows)) return block
-  return {
-    ...block,
-    rows: block.rows.map((row) =>
-      isRecord(row) && Array.isArray(row.cells)
-        ? {
-            ...row,
-            cells: row.cells.map((cell) =>
-              isRecord(cell) ? { ...cell, value: fitCell(cell.value) } : cell
-            )
-          }
-        : row
+const fitTables =
+  (options: PortextKeyOptions) =>
+  (block: unknown): unknown => {
+    if (!isRecord(block) || block._type !== 'table' || !Array.isArray(block.rows)) return block
+    const table = Object.fromEntries(
+      Object.entries(block).filter(([name]) => name !== 'columnWidths')
     )
+    return {
+      ...table,
+      rows: block.rows.map((row) =>
+        isRecord(row) && Array.isArray(row.cells)
+          ? {
+              ...row,
+              cells: row.cells.map((cell) =>
+                isRecord(cell) ? { ...cell, value: fitCell(cell.value, options) } : cell
+              )
+            }
+          : row
+      )
+    }
   }
-}
+
+/** The mention the editor's own DOM output holds, as the rule an HTML paste reads it with. */
+const mentionRule = (options: PortextKeyOptions): DeserializerRule => ({
+  deserialize: (node) => {
+    if (!(node instanceof HTMLElement) || !node.hasAttribute('data-mention-id')) return undefined
+    const id = node.getAttribute('data-mention-id')
+    const label = node.getAttribute('data-mention-label')
+    if (!id || !label) return undefined
+    const kind = node.getAttribute('data-mention-kind')
+    return {
+      _type: 'mention',
+      _key: createKey(options),
+      id,
+      label,
+      ...(kind ? { kind } : null)
+    }
+  }
+})
 
 /** The blocks of the clipboard, by the order in the header; empty when it holds nothing to paste. */
-function clipboardToBlocks({ html, text }: PortextClipboard): readonly unknown[] {
+function clipboardToBlocks(
+  { html, text }: PortextClipboard,
+  options: PortextKeyOptions
+): readonly unknown[] {
   if (html?.trim()) {
     const blocks = htmlToPortableText(html, {
       schema: portextSchema,
-      keyGenerator: () => randomKey(),
-      rules: [htmlTableRule]
+      keyGenerator: () => createKey(options),
+      rules: [htmlTableRule(options), mentionRule(options)]
     })
-    if (blocks.length > 0) return blocks.map(fitTables)
+    if (blocks.length > 0) return blocks.map(fitTables(options))
   }
   if (!text?.trim()) return []
-  if (looksLikeMarkdown(text)) return fromMarkdown(text).map(fitTables)
+  if (looksLikeMarkdown(text)) return fromMarkdown(text, options).map(fitTables(options))
   // Blank lines separate paragraphs; they do not make empty ones.
   return text
     .split(/\r\n?|\n/)
     .filter((line) => line.trim() !== '')
-    .map(textBlock)
+    .map((line) => textBlock(line, options))
 }
 
 const openDepth = (node: Node | null) => (node?.isTextblock ? 1 : 0)
@@ -198,10 +233,11 @@ const openDepth = (node: Node | null) => (node?.isTextblock ? 1 : 0)
  */
 export function pasteToSlice(
   clipboard: PortextClipboard,
-  schema: Schema = portextPmSchema
+  schema: Schema = portextPmSchema,
+  options: PortextKeyOptions = {}
 ): Slice | null {
-  const blocks = clean(clipboardToBlocks(clipboard))
+  const blocks = clean(clipboardToBlocks(clipboard, options))
   if (!Array.isArray(blocks) || blocks.length === 0) return null
-  const { content }: Node = ptToDoc(blocks, schema)
+  const { content }: Node = ptToDoc(blocks, schema, options)
   return new Slice(content, openDepth(content.firstChild), openDepth(content.lastChild))
 }

@@ -1,4 +1,5 @@
 import {
+  CodeXml,
   Heading1,
   Heading2,
   Heading3,
@@ -63,5 +64,6 @@ export const slashIcons = {
   code: Terminal,
   divider: Minus,
   table: Table,
-  callout: Info
+  callout: Info,
+  snippet: CodeXml
 } as const satisfies Record<PortextSlashItemId, Glyph>

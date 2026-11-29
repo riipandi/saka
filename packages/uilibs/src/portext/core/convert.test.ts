@@ -20,7 +20,8 @@ const nodeNameOf = (type: string) =>
     'horizontal-rule': 'horizontal_rule',
     embed: 'embed',
     callout: 'callout',
-    table: 'table'
+    table: 'table',
+    snippet: 'snippet'
   })[type] ?? 'unknown'
 // The one fixture whose table is not well formed (ragged rows) is an `unknown` node, not a table.
 const expectedNode = (fixture: string, type: string) =>
@@ -88,6 +89,8 @@ describe('portext ProseMirror schema', () => {
         'hard_break',
         'horizontal_rule',
         'image',
+        'mention',
+        'snippet',
         'table',
         'table_cell',
         'table_header',
@@ -490,5 +493,290 @@ describe('portext convert: a document built by hand', () => {
     expect(out!.children.map((span: Loose) => span.text)).toEqual(['Ha', 'rr', 'y'])
     expect(out!.children[0]!._key).toBe('ssssssssssss')
     expect(new Set(keysOf(out!.children)).size).toBe(3)
+  })
+})
+
+// ── Phase 9a: mentions, snippets, column widths, key generators ──────────────────────────────
+
+const counter = () => {
+  let count = 0
+  return () => `k${++count}`
+}
+const mentionOf = (key: string, fields: object = {}) => ({
+  _type: 'mention',
+  _key: key,
+  id: 'rl',
+  label: 'Robert Langdon',
+  ...fields
+})
+const snippetOf = (fields: object = {}) => ({
+  _type: 'snippet',
+  _key: 'sn',
+  html: '<p>Hogwarts</p>',
+  css: '',
+  js: '',
+  mode: 'isolated',
+  ...fields
+})
+const tableOf = (fields: object = {}) => ({
+  _type: 'table',
+  _key: 'tt',
+  headerRows: 0,
+  rows: [0, 1].map((row) => ({
+    _type: 'row',
+    _key: `r${row}`,
+    cells: [0, 1, 2].map((cell) => ({
+      _type: 'cell',
+      _key: `c${row}${cell}`,
+      value: [blockOf([spanOf('x', `s${row}${cell}`)], {}, `b${row}${cell}`)]
+    }))
+  })),
+  ...fields
+})
+const nameOf = (value: unknown) => ptToDoc(asValue(value)).firstChild!.type.name
+const colwidths = (value: unknown) =>
+  ptToDoc(asValue([value]))
+    .firstChild!.child(0)
+    .children.map((cell) => cell.attrs.colwidth)
+
+describe('portext convert: mentions', () => {
+  const block = blockOf([
+    spanOf('Ask ', 'sa'),
+    mentionOf('m1', { kind: 'person' }),
+    spanOf(' and ', 'sb'),
+    mentionOf('m2')
+  ])
+
+  it('is an inline atom with its id, label, kind, and key', () => {
+    const [mention] = ptToDoc(asValue([block])).firstChild!.children.filter(
+      (child) => child.type.name === 'mention'
+    )
+    expect(mention!.isAtom).toBe(true)
+    expect(mention!.attrs).toEqual({ id: 'rl', label: 'Robert Langdon', kind: 'person', key: 'm1' })
+  })
+
+  it('round-trips between two spans and at the end of a block, `kind` only when set', () => {
+    expect(convert([block])).toStrictEqual([block])
+  })
+
+  it('writes a mention a command marked as a mention without marks, and splits the span', () => {
+    const { strong } = schema.marks
+    const doc = schema.topNodeType.create(null, [
+      textblock({ key: 'b' }, [
+        schema.text('a', [schema.marks.span!.create({ key: 's1' })]),
+        schema.nodes.mention!.create({ id: 'x', label: 'Ron', key: 'm' }, null, [strong!.create()]),
+        schema.text('b', [schema.marks.span!.create({ key: 's2' })])
+      ])
+    ])
+    const [out] = loose(docToPt(doc))
+    expect(out!.children.map((child) => [child._key, child.marks])).toEqual([
+      ['s1', []],
+      ['m', undefined],
+      ['s2', []]
+    ])
+  })
+
+  it.each([
+    ['no id', { id: undefined }],
+    ['an empty id', { id: '' }],
+    ['a label that is not a string', { label: 3 }],
+    ['an empty label', { label: '' }],
+    ['a kind that is not a string', { kind: 5 }]
+  ])('leaves the block unknown, unchanged, for a mention with %s', (_name, fields) => {
+    const bad = blockOf([spanOf('Ask ', 'sa'), mentionOf('m1', fields)], {}, 'bad')
+    const good = blockOf([spanOf('Fine', 'sg')], {}, 'good')
+    expect(nameOf([bad])).toBe('unknown')
+    expect(convert([bad, good])).toStrictEqual([bad, good])
+  })
+
+  it('gives a mention a key of its own, unique among the spans of its block', () => {
+    const twice = blockOf([mentionOf('same'), mentionOf('same'), spanOf('x', 'same')])
+    const keys = loose(convert([twice]))[0]!.children.map((child) => child._key)
+    expect(keys[0]).toBe('same')
+    expect(new Set(keys).size).toBe(3)
+  })
+})
+
+describe('portext convert: snippets', () => {
+  it('round-trips all four fields', () => {
+    const value = [snippetOf({ css: 'p { color: red; }', js: 'alert(1)', mode: 'inline' })]
+    expect(convert(value)).toStrictEqual(value)
+    expect(ptToDoc(asValue(value)).firstChild!.attrs).toMatchObject({
+      html: '<p>Hogwarts</p>',
+      css: 'p { color: red; }',
+      js: 'alert(1)',
+      mode: 'inline'
+    })
+  })
+
+  it('fills the fields that are absent: empty code, and the isolated mode', () => {
+    expect(convert([{ _type: 'snippet', _key: 'sn', html: '<b>x</b>' }])).toStrictEqual([
+      snippetOf({ html: '<b>x</b>' })
+    ])
+  })
+
+  it.each([
+    ['html that is not a string', { html: 5 }],
+    ['css that is not a string', { css: ['a'] }],
+    ['js that is not a string', { js: {} }],
+    ['another mode', { mode: 'popup' }]
+  ])('leaves a snippet with %s unknown, unchanged', (_name, fields) => {
+    const bad = snippetOf(fields)
+    expect(nameOf([bad])).toBe('unknown')
+    expect(convert([bad])).toStrictEqual([bad])
+  })
+})
+
+describe('portext convert: column widths', () => {
+  it('sets the width on every cell of its column, and nothing on a column without one', () => {
+    const widths = colwidths(tableOf({ columnWidths: [120, null, 240] }))
+    expect(widths).toEqual([[120], null, [240]])
+    const lastRow = ptToDoc(
+      asValue([tableOf({ columnWidths: [120, null, 240] })])
+    ).firstChild!.child(1)
+    expect(lastRow.children.map((cell) => cell.attrs.colwidth)).toEqual([[120], null, [240]])
+  })
+
+  it('round-trips, and is absent when no column has a width', () => {
+    const wide = tableOf({ columnWidths: [120, null, 240] })
+    expect(convert([wide])).toStrictEqual([{ ...wide, headerRows: 0 }])
+    expect(convert([tableOf({ columnWidths: [null, null, null] })])[0]).not.toHaveProperty(
+      'columnWidths'
+    )
+    expect(convert([tableOf()])[0]).not.toHaveProperty('columnWidths')
+  })
+
+  it.each([
+    ['too few entries', [120, null]],
+    ['too many entries', [1, 2, 3, 4]],
+    ['a zero', [0, null, null]],
+    ['a negative number', [-5, null, null]],
+    ['a fraction', [10.5, null, null]],
+    ['a string', ['wide', null, null]],
+    ['a value that is not an array', 'wide']
+  ])('leaves a table with %s unknown, unchanged', (_name, columnWidths) => {
+    const bad = tableOf({ columnWidths })
+    expect(nameOf([bad])).toBe('unknown')
+    expect(convert([bad])).toStrictEqual([bad])
+  })
+
+  it('writes whole pixels from what `columnResizing` left, and none below half a pixel', () => {
+    const doc = ptToDoc(asValue([tableOf()]))
+    const { table_cell: cell } = schema.nodes
+    const withWidths = (widths: Array<number[] | null>) => {
+      const rows = doc.firstChild!.children.map((row) =>
+        row.type.create(
+          row.attrs,
+          row.children.map((c, index) =>
+            cell!.create({ ...c.attrs, colwidth: widths[index] }, c.content)
+          )
+        )
+      )
+      return docToPt(
+        schema.topNodeType.create(null, [doc.firstChild!.type.create(doc.firstChild!.attrs, rows)])
+      )
+    }
+    expect(loose(withWidths([[100.6], [0.4], [96.2]]))[0]).toHaveProperty('columnWidths', [
+      101,
+      null,
+      96
+    ])
+  })
+
+  it('reads the widths from the first row only', () => {
+    const doc = ptToDoc(asValue([tableOf({ columnWidths: [120, null, null] })]))
+    const [table] = doc.children
+    const [first, second] = table!.children
+    const { table_cell: cell } = schema.nodes
+    const reset = first!.type.create(
+      first!.attrs,
+      first!.children.map((c) => cell!.create({ ...c.attrs, colwidth: null }, c.content))
+    )
+    const next = schema.topNodeType.create(null, [
+      table!.type.create(table!.attrs, [reset, second!])
+    ])
+    expect(loose(docToPt(next))[0]).not.toHaveProperty('columnWidths')
+  })
+})
+
+const unkeyed = (text: string) => ({
+  _type: 'block',
+  style: 'normal',
+  markDefs: [],
+  children: [{ _type: 'span', text, marks: [] }]
+})
+
+describe('portext convert: the key generator', () => {
+  it('makes every missing key with the generator, and keeps the keys that are there', () => {
+    const keyGenerator = counter()
+    const doc = ptToDoc(
+      asValue([unkeyed('Harry'), blockOf([spanOf('Ron', 'sr')], {}, 'kept')]),
+      undefined,
+      { keyGenerator }
+    )
+    const out = loose(docToPt(doc, { keyGenerator }))
+    expect(out[1]!._key).toBe('kept')
+    expect(out[1]!.children[0]!._key).toBe('sr')
+    expect(out[0]!._key).toMatch(/^k\d+$/)
+    expect(out[0]!.children[0]!._key).toMatch(/^k\d+$/)
+    expect(out[0]!._key).not.toBe(out[0]!.children[0]!._key)
+  })
+
+  it('writes the keys a document lacks with the generator, and never touches the ones it has', () => {
+    const doc = schema.topNodeType.create(null, [
+      textblock({ key: 'stored' }, [schema.text('Harry')]),
+      textblock({}, [schema.text('Ron')])
+    ])
+    const out = loose(docToPt(doc, { keyGenerator: counter() }))
+    expect(out[0]!._key).toBe('stored')
+    expect(out[1]!._key).toMatch(/^k\d+$/)
+    expect(out[0]!.children[0]!._key).toMatch(/^k\d+$/)
+  })
+
+  it('asks again for a key that a sibling or a stored key has', () => {
+    const answers = ['stored', 'stored', 'fresh', 'fresh2']
+    const doc = schema.topNodeType.create(null, [
+      textblock({}, [schema.text('Harry')]),
+      textblock({ key: 'stored' }, [schema.text('Ron')])
+    ])
+    const out = loose(docToPt(doc, { keyGenerator: () => answers.shift() ?? 'zzz' }))
+    expect(out[1]!._key).toBe('stored')
+    // `stored` was answered twice and refused twice: it belongs to the second block.
+    expect(['fresh', 'fresh2']).toContain(out[0]!._key)
+    expect(out[0]!.children[0]!._key).not.toBe('stored')
+    expect(out[0]!.children[0]!._key).not.toBe(out[0]!._key)
+  })
+
+  it('ends a duplicate with a new key from the generator, the first one keeping its own', () => {
+    const value = [blockOf([spanOf('a', 'sa')], {}, 'dup'), blockOf([spanOf('b', 'sb')], {}, 'dup')]
+    const out = loose(convert(value))
+    expect(out[0]!._key).toBe('dup')
+    expect(out[1]!._key).not.toBe('dup')
+    const counted = loose(docToPt(ptToDoc(asValue(value), undefined, { keyGenerator: counter() })))
+    expect(counted[1]!._key).toMatch(/^k\d+$/)
+  })
+
+  it('throws, naming the generator, when it only ever gives one key', () => {
+    const constant = { keyGenerator: () => 'same' }
+    expect(() => ptToDoc(asValue([unkeyed('Harry'), unkeyed('Ron')]), undefined, constant)).toThrow(
+      /keyGenerator/
+    )
+    const doc = schema.topNodeType.create(null, [
+      textblock({}, [schema.text('Harry')]),
+      textblock({}, [schema.text('Ron')])
+    ])
+    expect(() => docToPt(doc, constant)).toThrow(/keyGenerator/)
+  })
+
+  it('is stable: a document that ends in an empty paragraph reads the same twice', () => {
+    const doc = ptToDoc(
+      asValue([snippetOf(), blockOf([spanOf('', 'se')], {}, 'tail')]),
+      undefined,
+      { keyGenerator: counter() }
+    )
+    const first = docToPt(doc)
+    expect(docToPt(doc)).toStrictEqual(first)
+    expect(docToPt(ptToDoc(asValue(first)))).toStrictEqual(first)
+    expect(loose(first)[1]!.children).toHaveLength(1)
   })
 })

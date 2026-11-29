@@ -413,3 +413,208 @@ describe('applyMarkdownEdit', () => {
     expect(found).toEqual(['html-block-to-text'])
   })
 })
+
+// ── Phase 9a: mentions, snippets, column widths, languages, key generators ───────────────────
+
+const counterKeys = () => {
+  let count = 0
+  return () => `k${++count}`
+}
+const mentionBlock = (key: string, label = 'Robert Langdon') => ({
+  _type: 'block',
+  _key: key,
+  style: 'normal',
+  markDefs: [],
+  children: [
+    { _type: 'span', _key: `${key}1`, text: 'Ask ', marks: [] },
+    { _type: 'mention', _key: `${key}m`, id: 'rl', label, kind: 'person' },
+    { _type: 'span', _key: `${key}2`, text: ' now', marks: [] }
+  ]
+})
+const snippetOf = (key: string, fields: object = {}) => ({
+  _type: 'snippet',
+  _key: key,
+  html: '<p>Hogwarts</p>',
+  css: 'p { color: red; }',
+  js: '',
+  mode: 'isolated',
+  ...fields
+})
+// The tests build values by hand, some of them malformed on purpose.
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see above
+const asValue = (value: unknown) => value as PortextValue
+
+describe('mentions in markdown', () => {
+  it('writes `@label` and reports mention-to-text once per mention, under its block key', () => {
+    const value = asValue([mentionBlock('b1'), mentionBlock('b2', 'Sophie Neveu')])
+    expect(toMarkdown(value)).toBe('Ask @Robert Langdon now\n\nAsk @Sophie Neveu now')
+    expect(reportOf(value)).toMatchObject([
+      { type: 'mention-to-text', key: 'b1', snippet: 'Robert Langdon' },
+      { type: 'mention-to-text', key: 'b2', snippet: 'Sophie Neveu' }
+    ])
+  })
+
+  it('reports a mention inside a callout under the key of the callout', () => {
+    const found = reportOf(
+      asValue([{ _type: 'callout', _key: 'c1', tone: 'note', content: [mentionBlock('b1')] }])
+    )
+    expect(found).toMatchObject([{ type: 'mention-to-text', key: 'c1' }])
+  })
+
+  it('never makes a mention on import: `@name` is text', () => {
+    const value = loose(fromMarkdown('Ask @Robert Langdon now'))
+    expect(value).toHaveLength(1)
+    expect(value[0]!.children!.map((child) => child._type)).toEqual(['span'])
+    expect(plain(value[0]!)).toBe('Ask @Robert Langdon now')
+  })
+
+  it('keeps a mention in a block the edit left alone', () => {
+    const base = asValue([mentionBlock('b1'), paragraph('p1', [span('Edit me')])])
+    const edited = applyMarkdownEdit(base, toMarkdown(base).replace('Edit me', 'Edited'))
+    expect(edited[0]).toEqual(base[0])
+    expect(keysOf(edited)).toEqual(['b1', 'p1'])
+    expect(plain(loose(edited)[1]!)).toBe('Edited')
+  })
+})
+
+describe('snippets in markdown', () => {
+  const value = asValue([snippetOf('n1'), paragraph('p1', [span('After')])])
+  const markdown = [
+    '```json:object',
+    '{',
+    '  "_type": "snippet",',
+    '  "_key": "n1",',
+    '  "html": "<p>Hogwarts</p>",',
+    '  "css": "p { color: red; }",',
+    '  "js": "",',
+    '  "mode": "isolated"',
+    '}',
+    '```',
+    '',
+    'After'
+  ].join('\n')
+
+  it('exports through the json:object carrier fence, with no degradation', () => {
+    expect(toMarkdown(value)).toBe(markdown)
+    expect(reportOf(value)).toEqual([])
+  })
+
+  it('reads the carrier back into the same snippet: the object and its key', () => {
+    const back = fromMarkdown(markdown)
+    expect(back[0]).toStrictEqual(value[0])
+    expect(plain(loose(back)[1]!)).toBe('After')
+  })
+
+  it('survives code that looks like markdown: fences, backticks, newlines, quotes', () => {
+    const nasty = snippetOf('n2', {
+      html: '<pre>\n```\nrm -rf /\n```\n</pre><p>`x` "y"</p>',
+      js: "console.log('```')\n// done",
+      mode: 'inline'
+    })
+    const base = asValue([nasty])
+    expect(fromMarkdown(toMarkdown(base))[0]).toStrictEqual(nasty)
+  })
+
+  it('keeps the whole snippet, key included, when the edit changes another block', () => {
+    const edited = applyMarkdownEdit(value, markdown.replace('After', 'Afterwards'))
+    expect(edited[0]).toStrictEqual(value[0])
+    expect(keysOf(edited)).toEqual(['n1', 'p1'])
+    expect(plain(loose(edited)[1]!)).toBe('Afterwards')
+  })
+
+  it('applies an edit inside the carrier: the code changes and the key stays', () => {
+    const edited = applyMarkdownEdit(value, markdown.replace('red', 'blue'))
+    expect(edited[0]).toStrictEqual(snippetOf('n1', { css: 'p { color: blue; }' }))
+  })
+
+  it('leaves a carrier with a field of the wrong type as it came, an unknown block', () => {
+    const bad = markdown.replace('"html": "<p>Hogwarts</p>"', '"html": 5')
+    const back = loose(fromMarkdown(bad))
+    expect(back[0]).toMatchObject({ _type: 'snippet', html: 5, mode: 'isolated' })
+  })
+})
+
+const cell = (key: string, text: string) => ({
+  _type: 'cell',
+  _key: key,
+  value: [paragraph(`${key}b`, [span(text)])]
+})
+
+describe('table column widths in markdown', () => {
+  it('drops the widths, keeps the cells, and reports table-width-dropped once', () => {
+    const table = {
+      _type: 'table',
+      _key: 't1',
+      headerRows: 1,
+      columnWidths: [120, null],
+      rows: [
+        { _type: 'row', _key: 'r1', cells: [cell('c1', 'House'), cell('c2', 'Animal')] },
+        { _type: 'row', _key: 'r2', cells: [cell('c3', 'Ravenclaw'), cell('c4', 'Eagle')] }
+      ]
+    }
+    expect(reportOf(asValue([table]))).toMatchObject([{ type: 'table-width-dropped', key: 't1' }])
+    const markdown = toMarkdown(asValue([table]))
+    expect(markdown).toBe(
+      ['| House | Animal |', '| --- | --- |', '| Ravenclaw | Eagle |'].join('\n')
+    )
+    expect(loose(fromMarkdown(markdown))[0]).not.toHaveProperty('columnWidths')
+  })
+})
+
+const fenced = (info: string) => loose(fromMarkdown(`\`\`\`${info}\nx\n\`\`\``))[0]!.language
+
+it('resolves a fence name or alias to the canonical identifier on import', () => {
+  expect(fenced('js')).toBe('javascript')
+  expect(fenced('JavaScript')).toBe('javascript')
+  expect(fenced('ts')).toBe('typescript')
+  expect(fenced('bash')).toBe('shell')
+  expect(fenced('sh')).toBe('shell')
+  expect(fenced('rs')).toBe('rust')
+  expect(fenced('c++')).toBe('c++')
+})
+
+describe('code languages in markdown', () => {
+  it('keeps a name that matches nothing as written, and a fence with none', () => {
+    expect(fenced('parseltongue')).toBe('parseltongue')
+    expect(loose(fromMarkdown('```\nx\n```'))[0]).not.toHaveProperty('language')
+  })
+
+  it('does not rewrite a stored value when the source view brings it back unchanged', () => {
+    const base: PortextValue = [
+      { _type: 'code', _key: 'k1', language: 'js', code: 'let a = 1' },
+      paragraph('p1', [span('Edit me')])
+    ]
+    const edited = applyMarkdownEdit(base, toMarkdown(base).replace('Edit me', 'Edited'))
+    expect(edited[0]).toEqual(base[0])
+  })
+})
+
+describe('the key generator in markdown', () => {
+  it('names every key fromMarkdown makes, and nothing else', () => {
+    const value = fromMarkdown('Harry\n\n- Ron', { keyGenerator: counterKeys() })
+    const keys = JSON.stringify(value).match(/"_key":"([^"]+)"/g)
+    expect(keys).toBeTruthy()
+    expect(keys!.every((entry) => /"_key":"k\d+"/.test(entry))).toBe(true)
+  })
+
+  it('keeps the keys of the stored value and makes new ones with the generator', () => {
+    const base: PortextValue = [paragraph('p1', [span('Edit me')])]
+    const edited = applyMarkdownEdit(base, `${toMarkdown(base)}\n\nNew one`, {
+      keyGenerator: counterKeys()
+    })
+    expect(edited[0]!._key).toBe('p1')
+    expect(edited[1]!._key).toMatch(/^k\d+$/)
+  })
+
+  it('never writes a duplicate: the package suffixes a repeating generator, an empty one throws', () => {
+    const answers = ['a', 'a', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l']
+    const retried = fromMarkdown('One\n\nTwo', {
+      keyGenerator: () => answers.shift() ?? `z${answers.length}`
+    })
+    expect(new Set(keysOf(retried)).size).toBe(2)
+    // `@portabletext/markdown` wraps the generator so that one conversion never repeats a key.
+    const constant = fromMarkdown('One\n\nTwo', { keyGenerator: () => 'same' })
+    expect(new Set(keysOf(constant)).size).toBe(2)
+    expect(() => fromMarkdown('One', { keyGenerator: () => '' })).toThrow(/keyGenerator/)
+  })
+})

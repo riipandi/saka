@@ -17,6 +17,7 @@ export const portextDecorators = [
 export const portextCalloutTones = ['note', 'tip', 'important', 'warning', 'caution'] as const
 export const portextTextAligns = ['start', 'center', 'end', 'justify'] as const
 export const portextTableAligns = ['left', 'center', 'right'] as const
+export const portextSnippetModes = ['isolated', 'inline'] as const
 
 export type PortextStyle = (typeof portextStyles)[number]
 export type PortextList = (typeof portextLists)[number]
@@ -24,6 +25,7 @@ export type PortextDecorator = (typeof portextDecorators)[number]
 export type PortextCalloutTone = (typeof portextCalloutTones)[number]
 export type PortextTextAlign = (typeof portextTextAligns)[number]
 export type PortextTableAlign = (typeof portextTableAligns)[number]
+export type PortextSnippetMode = (typeof portextSnippetModes)[number]
 
 const names = (list: readonly string[]) => list.map((name) => ({ name }))
 
@@ -44,6 +46,18 @@ export const portextSchemaDefinition = defineSchema({
         { name: 'href', type: 'string' },
         { name: 'title', type: 'string' },
         { name: 'blank', type: 'boolean' }
+      ]
+    }
+  ],
+  // An inline object, not an annotation: a mention is one atomic token that keeps its `id` when
+  // its label is renamed (D25).
+  inlineObjects: [
+    {
+      name: 'mention',
+      fields: [
+        { name: 'id', type: 'string' },
+        { name: 'label', type: 'string' },
+        { name: 'kind', type: 'string' }
       ]
     }
   ],
@@ -78,6 +92,7 @@ export const portextSchemaDefinition = defineSchema({
       fields: [
         { name: 'headerRows', type: 'number' },
         { name: 'alignment', type: 'array' },
+        { name: 'columnWidths', type: 'array' },
         {
           name: 'rows',
           type: 'array',
@@ -108,6 +123,16 @@ export const portextSchemaDefinition = defineSchema({
       fields: [
         { name: 'url', type: 'string' },
         { name: 'provider', type: 'string' }
+      ]
+    },
+    // HTML, CSS, and JavaScript the author wrote (D31); `mode` says how it is shown.
+    {
+      name: 'snippet',
+      fields: [
+        { name: 'html', type: 'string' },
+        { name: 'css', type: 'string' },
+        { name: 'js', type: 'string' },
+        { name: 'mode', type: 'string' }
       ]
     }
   ]

@@ -4,7 +4,8 @@ import type { Plugin } from 'prosemirror-state'
 import { findWrapping } from 'prosemirror-transform'
 import { noListAttrs } from './commands/blocks'
 import { placeBlock } from './commands/insert'
-import { randomKey } from './keys'
+import { createKey, type PortextKeyOptions } from './keys'
+import { canonicalLanguage } from './languages'
 import { decoratorMarkNames } from './pm-schema'
 import type { PortextFeatures } from './presets'
 import { portextCalloutTones, type PortextDecorator, type PortextList } from './schema'
@@ -40,7 +41,12 @@ function blockRule(match: RegExp, attrsOf: (match: RegExpMatchArray, block: Node
 }
 
 /** A rule for a block that holds nothing but the marker: it becomes the node `nodeType`. */
-function replaceRule(match: RegExp, nodeType: string, attrsOf: (match: RegExpMatchArray) => Attrs) {
+function replaceRule(
+  match: RegExp,
+  nodeType: string,
+  attrsOf: (match: RegExpMatchArray) => Attrs,
+  options: PortextKeyOptions
+) {
   return new InputRule(match, (state, matched, start, end) => {
     const $start = state.doc.resolve(start)
     const type = state.schema.nodes[nodeType]
@@ -52,8 +58,8 @@ function replaceRule(match: RegExp, nodeType: string, attrsOf: (match: RegExpMat
     ) {
       return null
     }
-    const node = type.create({ ...attrsOf(matched), key: randomKey() })
-    return placeBlock(state.tr.delete(start, end), node)
+    const node = type.create({ ...attrsOf(matched), key: createKey(options) })
+    return placeBlock(state.tr.delete(start, end), node, options)
   })
 }
 
@@ -63,7 +69,12 @@ function replaceRule(match: RegExp, nodeType: string, attrsOf: (match: RegExpMat
  * characters are. `x` starts with a new span key, so the rule does not leave two spans with one
  * key (and stamping afterwards would be a second transaction).
  */
-function markRule(match: RegExp, decorator: PortextDecorator, delimiter: number) {
+function markRule(
+  match: RegExp,
+  decorator: PortextDecorator,
+  delimiter: number,
+  options: PortextKeyOptions
+) {
   return new InputRule(
     match,
     (state, matched, start, end) => {
@@ -74,7 +85,7 @@ function markRule(match: RegExp, decorator: PortextDecorator, delimiter: number)
       const tr = state.tr
       if (delimiter > 1) tr.delete(end - (delimiter - 1), end)
       tr.delete(start, start + delimiter)
-      tr.addMark(start, start + text.length, spanType.create({ key: randomKey() }))
+      tr.addMark(start, start + text.length, spanType.create({ key: createKey(options) }))
       tr.addMark(start, start + text.length, mark.create())
       // What is typed next goes after the marked text, not into it.
       return tr.removeStoredMark(mark)
@@ -84,7 +95,7 @@ function markRule(match: RegExp, decorator: PortextDecorator, delimiter: number)
 }
 
 /** `> [!NOTE] ` on a quote: the quote becomes a callout of that tone, holding the (now plain) block. */
-function calloutRule() {
+function calloutRule(options: PortextKeyOptions) {
   const tones = portextCalloutTones.join('|')
   return new InputRule(
     new RegExp(String.raw`^\[!(${tones})\]\s$`, 'i'),
@@ -97,8 +108,18 @@ function calloutRule() {
       tr.setNodeMarkup($start.before(), undefined, { ...block.attrs, style: 'normal' })
       const range = tr.doc.resolve($start.start()).blockRange()
       const wrapping =
-        range && findWrapping(range, state.schema.nodes.callout!, { tone, key: randomKey() })
-      return wrapping ? tr.wrap(range, wrapping) : null
+        range && findWrapping(range, state.schema.nodes.callout!, { tone, key: createKey(options) })
+      if (!wrapping) return null
+      tr.wrap(range, wrapping)
+      // A callout that ends the document gets its paragraph here, in the rule's own transaction:
+      // one the trailing-node plugin appended would reset the state `undoInputRule` reads.
+      if (tr.doc.lastChild?.type === state.schema.nodes.callout) {
+        tr.insert(
+          tr.doc.content.size,
+          state.schema.nodes.textblock!.create({ key: createKey(options) })
+        )
+      }
+      return tr
     }
   )
 }
@@ -109,7 +130,10 @@ const run = (delimiter: string) =>
   String.raw`([^\s${delimiter}](?:[^${delimiter}]*[^\s${delimiter}])?)`
 
 /** The rules `features` allows; none when markdown shortcuts are off. */
-export function buildInputRules(features: PortextFeatures): InputRule[] {
+export function buildInputRules(
+  features: PortextFeatures,
+  options: PortextKeyOptions = {}
+): InputRule[] {
   if (!features.markdownShortcuts) return []
   const rules: InputRule[] = [
     blockRule(/^(#{1,6})\s$/, (matched, block) => {
@@ -125,7 +149,7 @@ export function buildInputRules(features: PortextFeatures): InputRule[] {
     blockRule(/^1\.\s$/, (_matched, block) =>
       block.attrs.listItem === 'number' ? null : listAttrs('number', block)
     ),
-    replaceRule(/^---$/, 'horizontal_rule', () => ({}))
+    replaceRule(/^---$/, 'horizontal_rule', () => ({}), options)
   ]
   if (features.taskLists) {
     rules.push(
@@ -137,21 +161,26 @@ export function buildInputRules(features: PortextFeatures): InputRule[] {
   if (features.codeBlocks) {
     // Three backticks, an optional language, and a space: `` ```rust ``.
     rules.push(
-      replaceRule(/^```([\w#+.-]*)\s$/, 'code_block', (matched) => ({
-        language: matched[1] || null
-      }))
+      replaceRule(
+        /^```([\w#+.-]*)\s$/,
+        'code_block',
+        (matched) => ({ language: matched[1] ? canonicalLanguage(matched[1]) : null }),
+        options
+      )
     )
   }
-  if (features.callouts) rules.push(calloutRule())
+  if (features.callouts) rules.push(calloutRule(options))
   rules.push(
-    markRule(new RegExp(String.raw`\*\*${run('*')}\*\*$`), 'strong', 2),
-    markRule(new RegExp(String.raw`(?<![*\w])\*${run('*')}\*$`), 'em', 1),
-    markRule(new RegExp(String.raw`~~${run('~')}~~$`), 'strike-through', 2),
-    markRule(new RegExp(String.raw`(?<![\`\w])\`${run('`')}\`$`), 'code', 1)
+    markRule(new RegExp(String.raw`\*\*${run('*')}\*\*$`), 'strong', 2, options),
+    markRule(new RegExp(String.raw`(?<![*\w])\*${run('*')}\*$`), 'em', 1, options),
+    markRule(new RegExp(String.raw`~~${run('~')}~~$`), 'strike-through', 2, options),
+    markRule(new RegExp(String.raw`(?<![\`\w])\`${run('`')}\`$`), 'code', 1, options)
   )
   return rules
 }
 
 /** The input rules plugin for `features`. */
-export const portextInputRules = (features: PortextFeatures): Plugin =>
-  inputRules({ rules: buildInputRules(features) })
+export const portextInputRules = (
+  features: PortextFeatures,
+  options: PortextKeyOptions = {}
+): Plugin => inputRules({ rules: buildInputRules(features, options) })

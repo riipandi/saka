@@ -61,13 +61,22 @@ describe('portext input rules: blocks', () => {
     expect(shape(view)).toEqual(['normal:```rust '])
   })
 
+  it('resolves the language name or alias to its canonical identifier (D29)', () => {
+    expect(shape(typed('```js '))).toEqual(['code(javascript):', 'normal:'])
+    expect(shape(typed('```Bash '))).toEqual(['code(shell):', 'normal:'])
+    expect(shape(typed('```c++ '))).toEqual(['code(c++):', 'normal:'])
+    // A name that matches nothing is kept as typed.
+    expect(shape(typed('```Parseltongue '))).toEqual(['code(Parseltongue):', 'normal:'])
+  })
+
   it('"``` " becomes a code block with no language', () => {
     expect(shape(typed('``` '))).toEqual(['code():', 'normal:'])
   })
 
   it('"> [!WARNING] " turns the quote into a callout of that tone, and Backspace undoes it', () => {
     const view = typed('> [!WARNING] ')
-    expect(shape(view)).toEqual(['callout(warning)[normal:]'])
+    // The callout ends the document, so the rule leaves a paragraph after it (D21).
+    expect(shape(view)).toEqual(['callout(warning)[normal:]', 'normal:'])
     press(view, 'Backspace')
     expect(shape(view)).toEqual(['blockquote:[!WARNING] '])
   })
@@ -79,7 +88,7 @@ describe('portext input rules: blocks', () => {
       ['[!Important] ', 'important'],
       ['[!CAUTION] ', 'caution']
     ]) {
-      expect(shape(typed(`> ${text}`))).toEqual([`callout(${tone})[normal:]`])
+      expect(shape(typed(`> ${text}`))).toEqual([`callout(${tone})[normal:]`, 'normal:'])
     }
   })
 
@@ -215,7 +224,7 @@ describe('portext input rules: features', () => {
   it('has no callout rule without callouts, so minimal keeps the quote', () => {
     expect(shape(typed('> [!NOTE] ', { preset: 'minimal' }))).toEqual(['blockquote:[!NOTE] '])
     expect(shape(typed('> [!NOTE] ', { preset: 'compact', features: { callouts: true } }))).toEqual(
-      ['callout(note)[normal:]']
+      ['callout(note)[normal:]', 'normal:']
     )
   })
 })

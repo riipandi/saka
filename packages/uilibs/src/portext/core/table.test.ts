@@ -1,8 +1,8 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
 import { redo, undo } from 'prosemirror-history'
-import type { Node } from 'prosemirror-model'
-import type { Command } from 'prosemirror-state'
-import { CellSelection, tableEditingKey } from 'prosemirror-tables'
+import { DOMParser, DOMSerializer, type Node } from 'prosemirror-model'
+import { EditorState, TextSelection, type Command } from 'prosemirror-state'
+import { CellSelection, columnResizingPluginKey, tableEditingKey } from 'prosemirror-tables'
 import type { EditorView } from 'prosemirror-view'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as allCommands from './commands'
@@ -15,6 +15,7 @@ import {
   deleteTableRow,
   deleteWholeTable,
   insertTable,
+  resetColumnWidths,
   setTableColumnAlign,
   toggleTableHeaderRow
 } from './commands'
@@ -22,6 +23,7 @@ import { docToPt, ptToDoc } from './convert'
 import { portextFixtures } from './fixtures'
 import { fromMarkdown, toMarkdown } from './markdown'
 import { pasteToSlice } from './paste'
+import { columnHandleWidth, columnMinWidth } from './plugins'
 import { portextPmSchema } from './pm-schema'
 import {
   createEditor,
@@ -31,6 +33,7 @@ import {
   select,
   type,
   undoSteps,
+  spansOf,
   valueOf
 } from './test-editor'
 import { canRun } from './toolbar-state'
@@ -357,7 +360,9 @@ describe('portext table: the converter', () => {
     ])
     const [out] = tablesIn(docToPt(doc))
     expect(out!.alignment).toEqual(['left', null, 'right'])
-    expect(out!.rows.map((r) => r.cells.map((c) => c.value[0]!.children[0]!.text))).toEqual([
+    expect(
+      out!.rows.map((r) => r.cells.map((c) => spansOf(c.value[0]!.children)[0]!.text))
+    ).toEqual([
       ['Harry', 'Ron', 'Hermione'],
       ['Hedwig', '', '']
     ])
@@ -484,7 +489,12 @@ describe('portext table: the DOM', () => {
     ).toEqual(['left', 'center', 'right'])
     expect(dom.querySelector('th')!.getAttribute('scope')).toBe('col')
     expect(dom.innerHTML).not.toMatch(/key|colspan|rowspan|colwidth/i)
-    expect(dom.querySelector('colgroup')).toBeNull()
+    // `columnResizing`'s view adds a `colgroup`; with no width set its columns carry none.
+    expect([...dom.querySelectorAll('col')].map((col) => col.getAttribute('style'))).toEqual([
+      null,
+      null,
+      null
+    ])
   })
 
   it('reads a copied table back from the DOM: cells, headers, and alignments', () => {
@@ -587,7 +597,7 @@ describe('portext table: rows and columns', () => {
   it('adds a body row after a body row, with the alignment of the columns', () => {
     const view = grid3()
     cursorInCell(view, 1, 0)
-    expect(run(view, addTableRowAfter)).toBe(true)
+    expect(run(view, addTableRowAfter())).toBe(true)
     expect(grid(view).map((row) => row[0])).toEqual(['Name', 'Robert Langdon', '', 'Sophie Neveu'])
     expect(headerFlags(view).map((row) => row[0])).toEqual([true, false, false, false])
     expect(alignGrid(view)[2]).toEqual(['left', 'center', 'right'])
@@ -597,7 +607,7 @@ describe('portext table: rows and columns', () => {
   it('adds a body row before the first body row, not a header row', () => {
     const view = grid3()
     cursorInCell(view, 1, 2)
-    expect(run(view, addTableRowBefore)).toBe(true)
+    expect(run(view, addTableRowBefore())).toBe(true)
     expect(grid(view).map((row) => row[0])).toEqual(['Name', '', 'Robert Langdon', 'Sophie Neveu'])
     expect(headerFlags(view).map((row) => row[0])).toEqual([true, false, false, false])
     expect(tablesOf(view)[0]!.headerRows).toBe(1)
@@ -607,7 +617,7 @@ describe('portext table: rows and columns', () => {
   it('adds a header row above or below the header, keeping every header row on top', () => {
     const above = grid3()
     cursorInCell(above, 0, 0)
-    run(above, addTableRowBefore)
+    run(above, addTableRowBefore())
     expect(headerFlags(above).map((row) => row[0])).toEqual([true, true, false, false])
     expect(grid(above).map((row) => row[0])).toEqual(['', 'Name', 'Robert Langdon', 'Sophie Neveu'])
     expectWellFormed(above)
@@ -615,7 +625,7 @@ describe('portext table: rows and columns', () => {
     // below the last header row is the first body row
     const below = grid3()
     cursorInCell(below, 0, 1)
-    run(below, addTableRowAfter)
+    run(below, addTableRowAfter())
     expect(headerFlags(below).map((row) => row[0])).toEqual([true, false, false, false])
     expect(grid(below).map((row) => row[0])).toEqual(['Name', '', 'Robert Langdon', 'Sophie Neveu'])
     expectWellFormed(below)
@@ -623,7 +633,7 @@ describe('portext table: rows and columns', () => {
     // between two header rows is a header row
     const two = createEditor({ value: [portextFixtures.tableVariants[1]!] })
     cursorInCell(two, 0, 0)
-    run(two, addTableRowAfter)
+    run(two, addTableRowAfter())
     expect(headerFlags(two).map((row) => row[0])).toEqual([true, true, true, false])
     expectWellFormed(two)
   })
@@ -631,7 +641,7 @@ describe('portext table: rows and columns', () => {
   it('adds a column before or after, with no alignment, a header cell in a header row', () => {
     const view = grid3()
     cursorInCell(view, 1, 1)
-    expect(run(view, addTableColumnBefore)).toBe(true)
+    expect(run(view, addTableColumnBefore())).toBe(true)
     expect(grid(view)[0]).toEqual(['Name', '', 'Role', 'Novel'])
     expect(headerFlags(view).map((row) => row[1])).toEqual([true, false, false])
     // the columns keep their alignment; the new one has none
@@ -639,7 +649,7 @@ describe('portext table: rows and columns', () => {
     expectWellFormed(view)
 
     cursorInCell(view, 2, 3)
-    expect(run(view, addTableColumnAfter)).toBe(true)
+    expect(run(view, addTableColumnAfter())).toBe(true)
     expect(grid(view)[2]).toEqual(['Sophie Neveu', '', 'Cryptologist', 'The Da Vinci Code', ''])
     expect(tablesOf(view)[0]!.alignment).toEqual(['left', null, 'center', 'right', null])
     expectWellFormed(view)
@@ -708,7 +718,7 @@ describe('portext table: rows and columns', () => {
 
     // a column goes left of the first column the selection spans
     selectCells(columns, [0, 1], [1, 2])
-    run(columns, addTableColumnBefore)
+    run(columns, addTableColumnBefore())
     expect(grid(columns)[0]).toEqual(['Name', '', 'Role', 'Novel'])
     expectWellFormed(columns)
   })
@@ -767,15 +777,15 @@ describe('portext table: rows and columns', () => {
     const view = grid3()
     cursorInCell(view, 1, 1)
     for (const command of [
-      addTableRowBefore,
-      addTableColumnAfter,
+      addTableRowBefore(),
+      addTableColumnAfter(),
       setTableColumnAlign('center'),
-      addTableRowAfter,
+      addTableRowAfter(),
       toggleTableHeaderRow,
-      addTableColumnBefore,
+      addTableColumnBefore(),
       toggleTableHeaderRow,
       deleteTableRow,
-      addTableRowBefore
+      addTableRowBefore()
     ]) {
       cursorInCell(view, 1, 1)
       run(view, command)
@@ -788,10 +798,10 @@ describe('portext table: rows and columns', () => {
     const view = createEditor({ value: [paragraph('Harry', {}, 'pppppppppppp')] })
     select(view, 2)
     for (const command of [
-      addTableRowBefore,
-      addTableRowAfter,
-      addTableColumnBefore,
-      addTableColumnAfter,
+      addTableRowBefore(),
+      addTableRowAfter(),
+      addTableColumnBefore(),
+      addTableColumnAfter(),
       deleteTableRow,
       deleteTableColumn,
       deleteWholeTable,
@@ -810,10 +820,10 @@ describe('portext table: keys', () => {
   it('has unique keys for the table, rows, and cells after a row is added and text is typed', () => {
     const view = createEditor({ value: portextFixtures.tableGrid })
     cursorInCell(view, 2, 2, true)
-    run(view, addTableRowAfter)
+    run(view, addTableRowAfter())
     cursorInCell(view, 3, 0)
     type(view, 'Silas')
-    run(view, addTableColumnAfter)
+    run(view, addTableColumnAfter())
     cursorInCell(view, 3, 3)
     type(view, 'Opus Dei')
     const [table] = tablesOf(view)
@@ -1124,7 +1134,7 @@ describe('portext table: markdown', () => {
     const view = createEditor({ value: portextFixtures.tableGrid })
     // a new column after the second, a new row at the end, both filled in
     cursorInCell(view, 1, 1)
-    run(view, addTableColumnAfter)
+    run(view, addTableColumnAfter())
     cursorInCell(view, 0, 2)
     type(view, 'Born')
     cursorInCell(view, 1, 2)
@@ -1132,7 +1142,7 @@ describe('portext table: markdown', () => {
     cursorInCell(view, 2, 2)
     type(view, '1990')
     cursorInCell(view, 2, 0)
-    run(view, addTableRowAfter)
+    run(view, addTableRowAfter())
     cursorInCell(view, 3, 0)
     type(view, 'Leigh Teabing')
     press(view, 'Tab')
@@ -1153,7 +1163,9 @@ describe('portext table: markdown', () => {
     const [back] = tablesIn(fromMarkdown(toMarkdown(valueOf(view))))
     expect(back!.headerRows).toBe(1)
     expect(back!.alignment).toEqual(['left', 'right', null, 'right'])
-    expect(back!.rows.map((r) => r.cells.map((c) => c.value[0]!.children[0]!.text))).toEqual([
+    expect(
+      back!.rows.map((r) => r.cells.map((c) => spansOf(c.value[0]!.children)[0]!.text))
+    ).toEqual([
       ['Name', 'Role', 'Born', 'Novel'],
       ['Robert Langdon', 'Symbologist', '1964', 'Angels & Demons'],
       ['Sophie Neveu', 'Cryptologist', '1990', 'The Da Vinci Code'],
@@ -1168,5 +1180,248 @@ describe('portext table: markdown', () => {
     const markdown = toMarkdown(valueOf(view))
     expect(markdown.split('\n')[0]).toBe('|  |  |  |')
     expect(tablesIn(fromMarkdown(markdown))[0]!.headerRows).toBe(0)
+  })
+})
+
+// ── Phase 9a: column widths (D28) ────────────────────────────────────────────────────────────
+
+/** The `colwidth` of every cell, row by row: `[120]` for a width, `null` for none. */
+const colwidthsOf = (view: EditorView) =>
+  view.state.doc.firstChild!.children.map((tr) => tr.children.map((box) => box.attrs.colwidth))
+const widthsOf = (view: EditorView) => tablesOf(view)[0]!.columnWidths
+const widthsEditor = () => createEditor({ value: portextFixtures.tableWidths })
+
+describe('portext table: column widths', () => {
+  it('is wired only with tables: columnResizing has state with them and none without', () => {
+    const view = widthsEditor()
+    expect(columnResizingPluginKey.getState(view.state)).toMatchObject({
+      activeHandle: -1,
+      dragging: false
+    })
+    const off = createEditor({ value: portextFixtures.tableWidths, features: { tables: false } })
+    expect(columnResizingPluginKey.getState(off.state)).toBeUndefined()
+    const minimal = createEditor({ preset: 'minimal' })
+    expect(columnResizingPluginKey.getState(minimal.state)).toBeUndefined()
+  })
+
+  it('draws the stored widths: a fixed column per width, the others take their share', () => {
+    const view = widthsEditor()
+    const cols = [...view.dom.querySelectorAll('col')]
+    expect(cols).toHaveLength(3)
+    expect(cols[0]!.style.width).toBe('120px')
+    expect(cols[1]!.style.width).toBe('')
+    expect(cols[2]!.style.width).toBe('240px')
+    // Every row carries the widths, not only the first.
+    expect(colwidthsOf(view)).toEqual([
+      [[120], null, [240]],
+      [[120], null, [240]],
+      [[120], null, [240]]
+    ])
+    expect(columnMinWidth).toBe(48)
+    expect(columnHandleWidth).toBe(6)
+  })
+
+  it('keeps the widths when a column is added: it takes none and the others keep theirs', () => {
+    const after = widthsEditor()
+    cursorInCell(after, 1, 0)
+    run(after, addTableColumnAfter())
+    expect(widthsOf(after)).toEqual([120, null, null, 240])
+    expect(colwidthsOf(after)[2]).toEqual([[120], null, null, [240]])
+
+    const before = widthsEditor()
+    cursorInCell(before, 1, 0)
+    run(before, addTableColumnBefore())
+    expect(widthsOf(before)).toEqual([null, 120, null, 240])
+
+    const end = widthsEditor()
+    cursorInCell(end, 1, 2)
+    run(end, addTableColumnAfter())
+    expect(widthsOf(end)).toEqual([120, null, 240, null])
+  })
+
+  it('takes a width away with its column', () => {
+    const middle = widthsEditor()
+    cursorInCell(middle, 1, 1)
+    run(middle, deleteTableColumn)
+    expect(widthsOf(middle)).toEqual([120, 240])
+    const first = widthsEditor()
+    cursorInCell(first, 1, 0)
+    run(first, deleteTableColumn)
+    expect(widthsOf(first)).toEqual([null, 240])
+    const last = widthsEditor()
+    cursorInCell(last, 1, 2)
+    run(last, deleteTableColumn)
+    expect(widthsOf(last)).toEqual([120, null])
+    // With the last width gone the field is absent.
+    const only = widthsEditor()
+    cursorInCell(only, 1, 0)
+    run(only, deleteTableColumn)
+    cursorInCell(only, 1, 1)
+    run(only, deleteTableColumn)
+    expect(tablesOf(only)[0]).not.toHaveProperty('columnWidths')
+  })
+
+  it('gives a row the widths of its columns, also a row above the first one', () => {
+    const above = widthsEditor()
+    cursorInCell(above, 0, 1)
+    run(above, addTableRowBefore())
+    expect(colwidthsOf(above)[0]).toEqual([[120], null, [240]])
+    expect(widthsOf(above)).toEqual([120, null, 240])
+    const below = widthsEditor()
+    cursorInCell(below, 2, 1)
+    run(below, addTableRowAfter())
+    expect(colwidthsOf(below)[3]).toEqual([[120], null, [240]])
+    expect(widthsOf(below)).toEqual([120, null, 240])
+  })
+
+  it('deleting the first row leaves the widths in the next one', () => {
+    const view = widthsEditor()
+    cursorInCell(view, 0, 0)
+    run(view, deleteTableRow)
+    expect(widthsOf(view)).toEqual([120, null, 240])
+  })
+
+  it('resetColumnWidths clears every width in one step, and one undo brings them back', () => {
+    const view = widthsEditor()
+    cursorInCell(view, 1, 1)
+    expect(canRun(view.state, resetColumnWidths, view)).toBe(true)
+    expect(run(view, resetColumnWidths)).toBe(true)
+    expect(colwidthsOf(view).flat()).toEqual([null, null, null, null, null, null, null, null, null])
+    expect(tablesOf(view)[0]).not.toHaveProperty('columnWidths')
+    expect(view.dom.querySelectorAll('col')[0]!.style.width).toBe('')
+    run(view, undo)
+    expect(widthsOf(view)).toEqual([120, null, 240])
+  })
+
+  it('resetColumnWidths is false outside a table and when no column has a width', () => {
+    const view = createEditor({ value: [paragraph('Harry', {}, 'pppppppppppp')] })
+    select(view, 2)
+    expect(run(view, resetColumnWidths)).toBe(false)
+    const plain = grid3()
+    cursorInCell(plain, 1, 1)
+    expect(canRun(plain.state, resetColumnWidths, plain)).toBe(false)
+    expect(run(plain, resetColumnWidths)).toBe(false)
+  })
+
+  it('resetColumnWidths from a cell selection resets the whole table, not only its columns', () => {
+    const view = widthsEditor()
+    selectCells(view, [1, 0], [1, 0])
+    run(view, resetColumnWidths)
+    expect(tablesOf(view)[0]).not.toHaveProperty('columnWidths')
+  })
+
+  it('writes what a drag leaves: whole pixels, on every cell of the column', () => {
+    const view = widthsEditor()
+    view.dispatch(
+      view.state.tr.setNodeMarkup(cellPos(view, 0, 1), undefined, {
+        ...view.state.doc.nodeAt(cellPos(view, 0, 1))!.attrs,
+        colwidth: [150.4]
+      })
+    )
+    // The library writes a column on every row; the value reads the first row only.
+    for (const rowIndex of [1, 2]) {
+      const pos = cellPos(view, rowIndex, 1)
+      view.dispatch(
+        view.state.tr.setNodeMarkup(pos, undefined, {
+          ...view.state.doc.nodeAt(pos)!.attrs,
+          colwidth: [150.4]
+        })
+      )
+    }
+    expect(widthsOf(view)).toEqual([120, 150, 240])
+  })
+
+  it('resizes with the mouse: a drag on a column border sets the width of that column', () => {
+    const view = widthsEditor()
+    const header = view.dom.querySelector('th')!
+    const rect = header.getBoundingClientRect()
+    const y = rect.top + rect.height / 2
+    const mouse = (kind: string, x: number) =>
+      new MouseEvent(kind, { clientX: x, clientY: y, bubbles: true, button: 0, buttons: 1 })
+    // On the right border of the first column, within the grab area of the handle.
+    header.dispatchEvent(mouse('mousemove', rect.right - 2))
+    expect(columnResizingPluginKey.getState(view.state)!.activeHandle).toBeGreaterThan(-1)
+    header.dispatchEvent(mouse('mousedown', rect.right - 2))
+    expect(columnResizingPluginKey.getState(view.state)!.dragging).toBeTruthy()
+    window.dispatchEvent(mouse('mouseup', rect.right - 2 + 60))
+    expect(widthsOf(view)).toEqual([180, null, 240])
+    expect(colwidthsOf(view).map((tr) => tr[0])).toEqual([[180], [180], [180]])
+  })
+
+  it('does not let a drag go under the minimum width', () => {
+    const view = widthsEditor()
+    const header = view.dom.querySelector('th')!
+    const rect = header.getBoundingClientRect()
+    const y = rect.top + rect.height / 2
+    const mouse = (kind: string, x: number) =>
+      new MouseEvent(kind, { clientX: x, clientY: y, bubbles: true, button: 0, buttons: 1 })
+    header.dispatchEvent(mouse('mousemove', rect.right - 2))
+    header.dispatchEvent(mouse('mousedown', rect.right - 2))
+    window.dispatchEvent(mouse('mouseup', rect.right - 2 - 500))
+    expect(widthsOf(view)![0]).toBe(columnMinWidth)
+  })
+})
+
+describe('portext table: widths and the clipboard', () => {
+  it('copying a table drops its widths from the DOM, and parsing one never reads a width', () => {
+    const doc = ptToDoc(portextFixtures.tableWidths)
+    const dom = DOMSerializer.fromSchema(portextPmSchema).serializeFragment(doc.content)
+    const host = document.createElement('div')
+    host.append(dom)
+    expect(host.innerHTML).not.toMatch(/colwidth|width/i)
+    // Cells that say a width, as a page or `prosemirror-tables` would write it.
+    host.innerHTML =
+      '<table><tr><th data-colwidth="120" colspan="1" style="width: 120px">A</th><th width="300">B</th></tr></table>'
+    const parsed = DOMParser.fromSchema(portextPmSchema).parse(host)
+    const cells = parsed.firstChild!.firstChild!.children
+    expect(cells.map((box) => box.attrs.colwidth)).toEqual([null, null])
+    expect(docToPt(parsed)[0]).not.toHaveProperty('columnWidths')
+  })
+
+  it('pasted HTML with column widths gives a table without them', () => {
+    const slice = pasteToSlice({
+      html: '<table><colgroup><col width="200"><col width="100"></colgroup><tr><th width="200" style="width:200px">House</th><th>Animal</th></tr><tr><td>Ravenclaw</td><td>Eagle</td></tr></table>'
+    })!
+    const [table] = docToPt(portextPmSchema.topNodeType.create(null, slice.content))
+    expect(table).toMatchObject({ _type: 'table', headerRows: 1 })
+    expect(table).not.toHaveProperty('columnWidths')
+    expect(slice.content.firstChild!.firstChild!.firstChild!.attrs.colwidth).toBeNull()
+  })
+})
+
+// No plugins: `tableEditing` would repair a width mismatch on its own and hide the command.
+const bare = () => {
+  const doc = ptToDoc(portextFixtures.tableWidths)
+  // The table at 0, its first row at 1, its first cell at 2, the block in it at 3, its text at 4.
+  return EditorState.create({ doc, selection: TextSelection.create(doc, 4) })
+}
+const widthsOfRow = (doc: Node, index: number) =>
+  doc.firstChild!.child(index).children.map((box) => box.attrs.colwidth)
+
+describe('portext table: widths carried by the commands themselves', () => {
+  it('a row added above the first row has the widths of the columns', () => {
+    const state = bare()
+    let result: Node | null = null
+    expect(
+      addTableRowBefore()(state, (tr) => {
+        result = tr.doc
+      })
+    ).toBe(true)
+    expect(widthsOfRow(result!, 0)).toEqual([[120], null, [240]])
+    expect(widthsOfRow(result!, 1)).toEqual([[120], null, [240]])
+  })
+
+  it('a row added below has them too, and a column added has none', () => {
+    const state = bare()
+    let below: Node | null = null
+    addTableRowAfter()(state, (tr) => {
+      below = tr.doc
+    })
+    expect(widthsOfRow(below!, 1)).toEqual([[120], null, [240]])
+    let wider: Node | null = null
+    addTableColumnAfter()(state, (tr) => {
+      wider = tr.doc
+    })
+    expect(widthsOfRow(wider!, 0)).toEqual([[120], null, null, [240]])
   })
 })

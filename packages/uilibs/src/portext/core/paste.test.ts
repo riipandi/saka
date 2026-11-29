@@ -1,6 +1,8 @@
-import type { Node } from 'prosemirror-model'
+import { DOMSerializer, type Node } from 'prosemirror-model'
 import { describe, expect, it } from 'vitest'
+import { ptToDoc } from './convert'
 import { looksLikeMarkdown, pasteToSlice } from './paste'
+import { portextPmSchema } from './pm-schema'
 
 // A flat view of a slice's top-level nodes, read from the ProseMirror nodes (not from `docToPt`),
 // so the expectations are about what the view would insert.
@@ -235,5 +237,168 @@ describe('looksLikeMarkdown', () => {
     ]) {
       expect([text, looksLikeMarkdown(text)]).toEqual([text, false])
     }
+  })
+})
+
+// ── Phase 9a: mentions, column widths, the key generator ─────────────────────────────────────
+
+const mentionsIn = (slice: ReturnType<typeof pasteToSlice>) => {
+  const found: Array<Record<string, unknown>> = []
+  slice?.content.descendants((node) => {
+    if (node.type.name === 'mention') found.push({ ...node.attrs })
+    return true
+  })
+  return found
+}
+
+const ownHtml = () => {
+  const doc = ptToDoc([
+    {
+      _type: 'block',
+      _key: 'bbbbbbbbbbbb',
+      style: 'normal',
+      markDefs: [],
+      children: [
+        { _type: 'span', _key: 'aaaaaaaaaaaa', text: 'Ask ', marks: [] },
+        {
+          _type: 'mention',
+          _key: 'mmmmmmmmmmmm',
+          id: 'rl',
+          label: 'Robert Langdon',
+          kind: 'person'
+        },
+        { _type: 'span', _key: 'cccccccccccc', text: ' about ', marks: [] },
+        { _type: 'mention', _key: 'nnnnnnnnnnnn', id: 'sn', label: 'Sophie Neveu' }
+      ]
+    }
+  ])
+  const host = document.createElement('div')
+  host.append(DOMSerializer.fromSchema(portextPmSchema).serializeFragment(doc.content))
+  return host.innerHTML
+}
+
+describe('paste: mentions', () => {
+  // The DOM the editor itself writes when the user copies a block that holds mentions.
+
+  it("keeps the mentions of the editor's own DOM, with id, label, and kind but a new key", () => {
+    const slice = pasteToSlice({ html: ownHtml() })
+    expect(mentionsIn(slice)).toMatchObject([
+      { id: 'rl', label: 'Robert Langdon', kind: 'person' },
+      { id: 'sn', label: 'Sophie Neveu', kind: null }
+    ])
+    const [first, second] = mentionsIn(slice)
+    expect(first!.key).toMatch(/^[0-9a-f]{12}$/)
+    expect(second!.key).not.toBe(first!.key)
+    // A mention reads as the `@label` it shows.
+    expect(slice!.content.firstChild!.textContent).toBe('Ask @Robert Langdon about @Sophie Neveu')
+  })
+
+  it('does not make a mention of @name text, of plain text, or of markdown', () => {
+    expect(mentionsIn(pasteToSlice({ text: 'Ask @Robert Langdon' }))).toEqual([])
+    expect(mentionsIn(pasteToSlice({ text: '**Ask** @Robert Langdon' }))).toEqual([])
+    expect(
+      mentionsIn(pasteToSlice({ html: '<p>Ask <a href="/u/1">@Robert Langdon</a></p>' }))
+    ).toEqual([])
+    expect(
+      mentionsIn(
+        pasteToSlice({ html: '<p>Ask <span class="mention" data-user="1">@Ron</span></p>' })
+      )
+    ).toEqual([])
+  })
+
+  it('drops the mention of a span that lacks an id or a label, keeping its text', () => {
+    for (const span of [
+      '<span data-mention-id="x">@x</span>',
+      '<span data-mention-label="Ron">@Ron</span>',
+      '<span data-mention-id="" data-mention-label="Ron">@Ron</span>'
+    ]) {
+      const slice = pasteToSlice({ html: `<p>Hi ${span}</p>` })
+      expect(mentionsIn(slice), span).toEqual([])
+      expect(slice!.content.firstChild!.textContent, span).toMatch(/^Hi @/)
+    }
+  })
+})
+
+describe('paste: column widths and keys', () => {
+  it('ignores the widths a pasted table says, in HTML', () => {
+    const { nodes } = nodesOf({
+      html: '<table><colgroup><col style="width:300px"></colgroup><tr><th style="width:300px" width="300">A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>'
+    })
+    const [table] = nodes
+    expect(table!.type.name).toBe('table')
+    table!.descendants((node) => {
+      if (node.type.name === 'table_cell' || node.type.name === 'table_header') {
+        expect(node.attrs.colwidth, node.textContent).toBeNull()
+      }
+      return true
+    })
+  })
+
+  it('makes every key it needs with the generator, and is the default kind without one', () => {
+    let count = 0
+    const slice = pasteToSlice(
+      { html: '<h2>Harry</h2><ul><li>Ron</li></ul><table><tr><td>x</td></tr></table>' },
+      undefined,
+      { keyGenerator: () => `k${++count}` }
+    )!
+    const keys: unknown[] = []
+    slice.content.descendants((node) => {
+      if ('key' in node.attrs) keys.push(node.attrs.key)
+      node.marks.forEach((mark) => keys.push(mark.attrs.key))
+      return true
+    })
+    expect(keys.length).toBeGreaterThan(6)
+    expect(keys.every((key) => /^k\d+$/.test(String(key)))).toBe(true)
+    expect(count).toBeGreaterThan(6)
+    const plain = pasteToSlice({ text: 'Harry' })!
+    expect(plain.content.firstChild!.attrs.key).toMatch(/^[0-9a-f]{12}$/)
+  })
+
+  it('uses the generator for a markdown paste and a plain text paste too', () => {
+    let count = 0
+    const options = { keyGenerator: () => `k${++count}` }
+    expect(
+      pasteToSlice({ text: '# Harry\n\n- Ron' }, undefined, options)!.content.firstChild!.attrs.key
+    ).toMatch(/^k\d+$/)
+    expect(
+      pasteToSlice({ text: 'Harry\nRon' }, undefined, options)!.content.lastChild!.attrs.key
+    ).toMatch(/^k\d+$/)
+  })
+})
+
+describe('paste: widths in a markdown carrier', () => {
+  it('drops the column widths of a table that a json:object fence brings', () => {
+    const table = {
+      _type: 'table',
+      _key: 'tttttttttttt',
+      headerRows: 1,
+      columnWidths: [120, null],
+      rows: [
+        {
+          _type: 'row',
+          _key: 'rrrrrrrrrrrr',
+          cells: ['House', 'Animal'].map((text, index) => ({
+            _type: 'cell',
+            _key: `cccccccccc${index}0`,
+            value: [
+              {
+                _type: 'block',
+                _key: `bbbbbbbbbb${index}0`,
+                style: 'normal',
+                markDefs: [],
+                children: [{ _type: 'span', _key: `ssssssssss${index}0`, text, marks: [] }]
+              }
+            ]
+          }))
+        }
+      ]
+    }
+    const text = `\`\`\`json:object\n${JSON.stringify(table, null, 2)}\n\`\`\``
+    const { nodes } = nodesOf({ text })
+    expect(nodes.map((node) => node.type.name)).toEqual(['table'])
+    nodes[0]!.descendants((node) => {
+      if (node.type.name === 'table_header') expect(node.attrs.colwidth).toBeNull()
+      return true
+    })
   })
 })

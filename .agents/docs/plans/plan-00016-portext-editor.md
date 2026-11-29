@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-11-29T22:49:17+07:00
-updated: 2026-11-30T03:45:10+07:00
+updated: 2026-11-30T05:14:04+07:00
 branch: feat/portext-editor
 phases:
     - { id: 1, title: "Portable Text contract (schema, types, keys) and the core split", status: committed, note: "1ad73c8" }
@@ -11,8 +11,8 @@ phases:
     - { id: 5, title: "Tables", status: committed, note: "d3dbad5" }
     - { id: 6, title: "PortextEditor minimal preset (React + uilibs)", status: committed, note: "c47644c" }
     - { id: 7, title: "Source and preview views, PortextViewer", status: committed, note: "5d8e1bc" }
-    - { id: 8, title: "Full preset part 1 (slash menu, link bubble menu, footer, drag handle) and the compact preset", status: in_progress, note: "—" }
-    - { id: 9, title: "Full preset part 2 (node views, CodeMirror, images, embeds, callouts, table UI)", status: pending, note: "—" }
+    - { id: 8, title: "Full preset part 1 (slash menu, link bubble menu, footer, drag handle) and the compact preset", status: committed, note: "89bd7cf" }
+    - { id: 9, title: "Full preset part 2 (node views, CodeMirror, images, embeds, callouts, table UI)", status: in_progress, note: "9a" }
     - { id: 10, title: "Docs sync, ledger, handover", status: pending, note: "—" }
     - { id: 11, title: "Final validation", status: pending, note: "—" }
 ---
@@ -170,6 +170,16 @@ riipandi made every decision on 2026-11-29 through choice dialogs in the plannin
   - The compact writing area grows from 40 px to 160 px (240 px at `large`), then scrolls. Slash rows are 36, 40, and 48 px high for `small`, `medium`, and `large`.
 - **D35 (2026-11-30), phase 9 lands in two commits.** D23–D33 more than doubled phase 9, so it runs as 9a and 9b, each validated and committed on its own:
   - 9a, core (no React): `keyGenerator` through core (D33); the PT and ProseMirror schema for `mention` (D25), `snippet` (D31), and `table.columnWidths` (D28), with the converter, repair, markdown (degradations `mention-to-text`, `table-width-dropped`, the snippet carrier), and paste; `core/sanitize.ts` (D31) with XSS fixtures; the suggestion plugin generalized for `/` and `@` (D25); the trailing-node plugin (D21); `columnResizing`; the code language identifiers (D29); `features.mentions`, `snippets`, `outputView`. Commit `feat(uilibs): add portext core for mentions, snippets, column widths, and key generators`.
+  - 9a decisions (2026-11-30):
+    - Canonical code languages follow the `@codemirror/language-data` name, so Bash is stored as `shell` ("Bash" is an alias of "Shell" there); D29's example `bash` reads `shell`. The picker lists "Shell", and searching `bash` or `sh` finds it.
+    - The snippet CSP adds `base-uri 'none'; form-action 'none'` to D31's string, because `default-src` does not cover them.
+    - The `json:object` carrier round-trips a snippet through `toMarkdown`, `fromMarkdown`, and `applyMarkdownEdit`, so D31's `snippet-to-code` fallback is not built.
+    - `toMarkdown` takes no `keyGenerator` (it creates no keys). Inside `@portabletext/markdown` a repeating generator is suffixed by the package (`same`, `same-2`); everywhere else `createKey`'s retry-then-throw rule applies.
+    - Commands that create nodes are factories taking `PortextKeyOptions`. Link keys are stamped by `keyStampingPlugin`; touching equal links share one key.
+    - The trailing node runs only on document-changing transactions that are not undo or redo; a loaded document is unchanged until the first edit.
+    - Inline snippets keep `https` and relative `<img src>`, as markdown images do; backend GET routes must stay free of side effects.
+    - `core/` imports `@codemirror/language` through `@codemirror/language-data` (for language names); importing it loads no parser and works in Node, so server-side use of core is not affected.
+    - 9b must route every paste through `pasteToSlice` (ProseMirror's default HTML paste would accept `data-portext` markup from any page) and accept a snippet height message only when `event.source` is the frame's `contentWindow`, read through `readSnippetHeight`.
   - 9b, React: the node views (CodeMirror code block with the language picker and copy, image with `onUploadImage`, embed iframe, callout tone, snippet, table UI with the size grid and resizing), the context menu (D23), the mention menu, the Output view (D32), the `keyGenerator` prop, and the viewer additions. Commit: phase 9's own message.
 
 ## Code shape

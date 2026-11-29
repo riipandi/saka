@@ -1,9 +1,10 @@
 import { closeHistory } from 'prosemirror-history'
 import { Selection, type Command, type Transaction } from 'prosemirror-state'
 import { noListAttrs, setStyle, setTextblockAttrs } from './commands/blocks'
-import { insertCallout, insertCodeBlock, insertDivider } from './commands/insert'
+import { insertCallout, insertCodeBlock, insertDivider, insertSnippet } from './commands/insert'
 import { toggleList } from './commands/lists'
 import { insertTable } from './commands/table'
+import type { PortextKeyOptions } from './keys'
 import { slashKey } from './plugins/slash'
 import type { PortextFeatures } from './presets'
 
@@ -28,6 +29,7 @@ export type PortextSlashItemId =
   | 'divider'
   | 'table'
   | 'callout'
+  | 'snippet'
 
 export interface PortextSlashItem {
   id: PortextSlashItemId
@@ -44,8 +46,10 @@ export interface PortextSlashItem {
 // `setStyle('normal')` would leave a list item a list item; the paragraph item clears it too.
 const makeParagraph = setTextblockAttrs(() => ({ style: 'normal', ...noListAttrs }))
 
-// The media items (image, embed) arrive with their dialogs in phase 9.
-export const portextSlashItems: readonly PortextSlashItem[] = [
+// The media items (image, embed) arrive with their dialogs in phase 9b.
+//
+// The commands that create nodes take the key options (D33), so the list is built per editor.
+const createSlashItems = (options: PortextKeyOptions): PortextSlashItem[] => [
   {
     id: 'paragraph',
     category: 'basic',
@@ -116,7 +120,7 @@ export const portextSlashItems: readonly PortextSlashItem[] = [
     aliases: ['code', 'codeblock', 'snippet'],
     shortcut: '```',
     feature: 'codeBlocks',
-    command: insertCodeBlock()
+    command: insertCodeBlock({}, options)
   },
   {
     id: 'divider',
@@ -124,7 +128,7 @@ export const portextSlashItems: readonly PortextSlashItem[] = [
     aliases: ['divider', 'rule', 'hr', 'line'],
     shortcut: '---',
     feature: null,
-    command: insertDivider()
+    command: insertDivider(options)
   },
   {
     id: 'table',
@@ -132,7 +136,7 @@ export const portextSlashItems: readonly PortextSlashItem[] = [
     aliases: ['table', 'grid'],
     shortcut: null,
     feature: 'tables',
-    command: insertTable()
+    command: insertTable(options)
   },
   {
     id: 'callout',
@@ -140,13 +144,32 @@ export const portextSlashItems: readonly PortextSlashItem[] = [
     aliases: ['callout', 'note', 'alert', 'admonition'],
     shortcut: '> [!NOTE]',
     feature: 'callouts',
-    command: insertCallout()
+    command: insertCallout('note', options)
+  },
+  {
+    id: 'snippet',
+    category: 'advanced',
+    aliases: ['html', 'css', 'javascript', 'widget', 'embedcode'],
+    shortcut: null,
+    feature: 'snippets',
+    command: insertSnippet({}, options)
   }
 ]
 
-/** The items `features` allow, in menu order. */
-export const slashItemsFor = (features: PortextFeatures): PortextSlashItem[] =>
-  portextSlashItems.filter(({ feature }) => feature === null || features[feature])
+/** Every item, with the default key generator. */
+export const portextSlashItems: readonly PortextSlashItem[] = createSlashItems({})
+
+/**
+ * The items `features` allow, in menu order. `options.keyGenerator` makes the keys of the nodes
+ * the items insert; without it the default generator does.
+ */
+export const slashItemsFor = (
+  features: PortextFeatures,
+  options?: PortextKeyOptions
+): PortextSlashItem[] =>
+  (options ? createSlashItems(options) : portextSlashItems).filter(
+    ({ feature }) => feature === null || features[feature]
+  )
 
 /** What the user reads of an item: the words a query is matched against. */
 export interface PortextSlashText {

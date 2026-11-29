@@ -1,5 +1,5 @@
 import type { Command, EditorState } from 'prosemirror-state'
-import { randomKey } from '../keys'
+import { createKey, type PortextKeyOptions } from '../keys'
 import { markTypeOf } from '../pm-schema'
 import { isSafeLinkHref } from '../safe-url'
 import { activeLink } from '../toolbar-state'
@@ -38,7 +38,10 @@ const hasInline = (state: EditorState, { from, to }: Range) => {
  * stays). The link mark allows several on one text, so any link already in the range is removed
  * first. An `href` that is not `http`, `https`, `mailto`, `tel`, or relative is refused.
  */
-export function setLink({ href, title, blank }: PortextLinkAttrs): Command {
+export function setLink(
+  { href, title, blank }: PortextLinkAttrs,
+  options: PortextKeyOptions = {}
+): Command {
   return (state, dispatch) => {
     const target = href.trim()
     if (target === '' || !isSafeLinkHref(target)) return false
@@ -53,7 +56,7 @@ export function setLink({ href, title, blank }: PortextLinkAttrs): Command {
         href: target,
         title: title || null,
         blank: blank ? true : null,
-        key: existing?.mark.attrs.key ?? randomKey()
+        key: existing?.mark.attrs.key ?? createKey(options)
       })
       const tr = state.tr
       for (const { from, to } of ranges) tr.removeMark(from, to, type).addMark(from, to, mark)

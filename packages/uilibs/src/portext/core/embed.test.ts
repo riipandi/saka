@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchEmbed } from './embed'
+import { embedFrame, matchEmbed } from './embed'
 
 describe('matchEmbed', () => {
   it('matches a page of each allowlisted provider', () => {
@@ -75,5 +75,71 @@ describe('matchEmbed', () => {
     ]) {
       expect([text, matchEmbed(text)]).toEqual([text, null])
     }
+  })
+})
+
+describe('embedFrame', () => {
+  const sandbox = 'allow-scripts allow-same-origin allow-popups'
+  const policy = 'strict-origin-when-cross-origin'
+
+  it.each([
+    [
+      'https://www.youtube.com/watch?v=hiDaVinci1',
+      'youtube',
+      'https://www.youtube.com/embed/hiDaVinci1'
+    ],
+    ['https://youtu.be/hiDaVinci1', 'youtube', 'https://www.youtube.com/embed/hiDaVinci1'],
+    [
+      'https://www.youtube.com/shorts/hiDaVinci1',
+      'youtube',
+      'https://www.youtube.com/embed/hiDaVinci1'
+    ],
+    [
+      'https://www.youtube.com/embed/hiDaVinci1?autoplay=1',
+      'youtube',
+      'https://www.youtube.com/embed/hiDaVinci1'
+    ],
+    ['https://vimeo.com/76979871', 'vimeo', 'https://player.vimeo.com/video/76979871'],
+    [
+      'https://vimeo.com/76979871/abc123ef',
+      'vimeo',
+      'https://player.vimeo.com/video/76979871?h=abc123ef'
+    ],
+    ['https://player.vimeo.com/video/76979871', 'vimeo', 'https://player.vimeo.com/video/76979871'],
+    [
+      'https://x.com/hogwarts/status/123456',
+      'twitter',
+      'https://platform.twitter.com/embed/Tweet.html?id=123456'
+    ],
+    [
+      'https://codepen.io/hermione/pen/AbCdEf',
+      'codepen',
+      'https://codepen.io/hermione/embed/AbCdEf'
+    ],
+    [
+      'https://www.figma.com/design/AbC123/Louvre',
+      'figma',
+      'https://www.figma.com/embed?embed_host=portext&url=https%3A%2F%2Fwww.figma.com%2Fdesign%2FAbC123%2FLouvre'
+    ]
+  ])('builds the frame of %s', (url, provider, src) => {
+    expect(embedFrame(url)).toEqual({ provider, src, sandbox, referrerPolicy: policy })
+  })
+
+  it('is null for any URL no provider embeds', () => {
+    for (const url of [
+      'https://example.com/watch?v=hiDaVinci1',
+      'https://www.youtube.com/',
+      'https://www.youtube.com/@Louvre',
+      'javascript:alert(1)',
+      'https://user:pw@youtu.be/hiDaVinci1',
+      ''
+    ]) {
+      expect(embedFrame(url), url).toBeNull()
+    }
+  })
+
+  it('never lets the id of a URL leave its path segment', () => {
+    expect(embedFrame('https://www.youtube.com/watch?v=a/../b')).toBeNull()
+    expect(embedFrame('https://youtu.be/ab%2Fcd')?.src ?? '').not.toContain('/ab/cd')
   })
 })

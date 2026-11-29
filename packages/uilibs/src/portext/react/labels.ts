@@ -182,7 +182,8 @@ const slashTitles = {
   code: 'Code block',
   divider: 'Divider',
   table: 'Table',
-  callout: 'Callout'
+  callout: 'Callout',
+  snippet: 'HTML'
 } as const satisfies Record<PortextSlashItemId, string>
 
 const slashDescriptions = {
@@ -197,7 +198,8 @@ const slashDescriptions = {
   code: 'A block of code',
   divider: 'A line between sections',
   table: 'Rows and columns',
-  callout: 'Make a note stand out'
+  callout: 'Make a note stand out',
+  snippet: 'HTML, CSS, and JavaScript'
 } as const satisfies Record<PortextSlashItemId, string>
 
 const plural = (count: number, one: string, many: string) =>
@@ -208,6 +210,8 @@ const degradationNames: Record<PortextDegradationType, string> = {
   'decorator-dropped': 'subscript and superscript',
   'link-target-dropped': 'links that open in a new tab',
   'image-size-dropped': 'image sizes',
+  'table-width-dropped': 'table column widths',
+  'mention-to-text': 'mentions, which become plain text',
   'annotation-dropped': 'some formatting',
   'style-fallback': 'some formatting',
   'list-item-fallback': 'some formatting'

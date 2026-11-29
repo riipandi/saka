@@ -3,7 +3,13 @@ import type {
   PortableTextMarkDefinition,
   PortableTextSpan
 } from '@portabletext/types'
-import type { PortextCalloutTone, PortextList, PortextStyle, PortextTextAlign } from './schema'
+import type {
+  PortextCalloutTone,
+  PortextList,
+  PortextSnippetMode,
+  PortextStyle,
+  PortextTextAlign
+} from './schema'
 
 export interface PortextLinkMarkDef extends PortableTextMarkDefinition {
   _type: 'link'
@@ -16,9 +22,27 @@ export interface PortextSpan extends PortableTextSpan {
   _key: string
 }
 
+/** An inline object: one atomic `@name` token that keeps its `id` when the label changes. */
+export interface PortextMention {
+  _type: 'mention'
+  _key: string
+  id: string
+  label: string
+  kind?: string
+}
+
+/** What the mention menu offers; choosing it inserts a `PortextMention`. */
+export interface PortextMentionItem {
+  id: string
+  label: string
+  kind?: string
+  /** The line under the label in the menu; never stored. */
+  description?: string
+}
+
 export interface PortextTextBlock extends PortableTextBlock<
   PortextLinkMarkDef,
-  PortextSpan,
+  PortextSpan | PortextMention,
   PortextStyle,
   PortextList
 > {
@@ -74,6 +98,8 @@ export interface PortextTable {
   _key: string
   headerRows?: number
   alignment?: Array<'left' | 'center' | 'right' | null>
+  /** One entry per column: CSS pixels, or `null` for a column that takes its share. Absent when none is set. */
+  columnWidths?: Array<number | null>
   rows: PortextTableRow[]
 }
 
@@ -84,6 +110,15 @@ export interface PortextEmbed {
   provider?: string
 }
 
+export interface PortextSnippet {
+  _type: 'snippet'
+  _key: string
+  html: string
+  css: string
+  js: string
+  mode: PortextSnippetMode
+}
+
 export type PortextBlock =
   | PortextTextBlock
   | PortextCodeBlock
@@ -92,5 +127,6 @@ export type PortextBlock =
   | PortextCallout
   | PortextTable
   | PortextEmbed
+  | PortextSnippet
 
 export type PortextValue = PortextBlock[]

@@ -31,6 +31,7 @@
         "@codemirror/commands": "catalog:",
         "@codemirror/lang-markdown": "catalog:",
         "@codemirror/language": "catalog:",
+        "@codemirror/language-data": "catalog:",
         "@codemirror/state": "catalog:",
         "@codemirror/view": "catalog:",
         "@dnd-kit/core": "^6.3.1",

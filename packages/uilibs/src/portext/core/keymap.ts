@@ -12,7 +12,7 @@ import { toggleDecorator } from './commands/marks'
 import { moveBlockDown, moveBlockUp } from './commands/move-block'
 import { submit, type PortextSubmit } from './commands/submit'
 import { goToNextTableCell, goToPreviousTableCell } from './commands/table'
-import { dismissSlash } from './plugins/slash'
+import { dismissSuggestion } from './plugins/suggest'
 import type { PortextFeatures, PortextPreset } from './presets'
 import { isDocEmpty } from './toolbar-state'
 
@@ -73,7 +73,7 @@ export function portextBindings({
     bindings[`Mod-Alt-${level}`] = toggleStyle(`h${level}`)
   }
   if (features.taskLists) bindings['Shift-Mod-9'] = toggleList('task')
-  if (features.slashMenu) bindings.Escape = dismissSlash
+  if (features.slashMenu || features.mentions) bindings.Escape = dismissSuggestion()
   // The keyboard path of the drag handle: it moves the block (or the blocks) holding the selection.
   if (features.dragHandle) {
     bindings['Alt-Shift-ArrowUp'] = moveBlockUp

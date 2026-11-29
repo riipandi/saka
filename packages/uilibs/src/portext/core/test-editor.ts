@@ -4,10 +4,16 @@ import type { Node } from 'prosemirror-model'
 import { EditorState, TextSelection } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { docToPt, ptToDoc } from './convert'
-import { randomKey } from './keys'
+import { createKey } from './keys'
 import { portextPlugins, type PortextPluginOptions } from './plugins'
 import { resolveFeatures, type PortextPreset } from './presets'
-import type { PortextBlock, PortextTextBlock, PortextValue } from './types'
+import type {
+  PortextBlock,
+  PortextMention,
+  PortextSpan,
+  PortextTextBlock,
+  PortextValue
+} from './types'
 
 // A real `EditorView` in the page for the behavior tests (the `unit` project runs in a browser).
 // It is driven the way a user drives it: keys are `keydown` events on the editor, and typing goes
@@ -32,7 +38,7 @@ export function createEditor({
 }: TestEditorOptions = {}) {
   const resolved = resolveFeatures(preset, features)
   const state = EditorState.create({
-    doc: ptToDoc(value),
+    doc: ptToDoc(value, undefined, { keyGenerator: rest.keyGenerator }),
     plugins: portextPlugins({ preset, ...rest, features: resolved })
   })
   const host = document.createElement('div')
@@ -101,6 +107,10 @@ export const valueOf = (view: EditorView) => docToPt(view.state.doc)
 
 const isTextBlock = (block: PortextBlock): block is PortextTextBlock => block._type === 'block'
 
+/** The spans among the children of a text block, mentions left out. */
+export const spansOf = (children: ReadonlyArray<PortextSpan | PortextMention>): PortextSpan[] =>
+  children.filter((child): child is PortextSpan => child._type === 'span')
+
 /** The text blocks of the value the editor would emit. */
 export const textBlocksOf = (view: EditorView): PortextTextBlock[] =>
   valueOf(view).filter(isTextBlock)
@@ -117,14 +127,14 @@ export const paragraph = (
   fields: Partial<
     Pick<PortextTextBlock, 'style' | 'listItem' | 'level' | 'checked' | 'textAlign'>
   > = {},
-  key = randomKey()
+  key = createKey()
 ): PortextTextBlock => ({
   _type: 'block',
   _key: key,
   style: 'normal',
   ...fields,
   markDefs: [],
-  children: [{ _type: 'span', _key: randomKey(), text, marks: [] }]
+  children: [{ _type: 'span', _key: createKey(), text, marks: [] }]
 })
 
 /** One line per node, for comparing a document by hand: `h1:Title`, `bullet2:Item`, `task1[x]:Done`. */

@@ -26,9 +26,12 @@ export {
   insertDivider,
   insertEmbed,
   insertImage,
+  insertSnippet,
   placeBlock
 } from './insert'
-export type { PortextImageAttrs } from './insert'
+export type { PortextImageAttrs, PortextSnippetAttrs } from './insert'
+export { insertMention } from './mention'
+export type { PortextMentionAttrs } from './mention'
 export { redo, undo } from 'prosemirror-history'
 export { moveBlockDown, moveBlockUp } from './move-block'
 export { insertSlash } from './slash'
@@ -45,6 +48,7 @@ export {
   goToNextTableCell,
   goToPreviousTableCell,
   insertTable,
+  resetColumnWidths,
   setTableColumnAlign,
   toggleTableHeaderRow
 } from './table'

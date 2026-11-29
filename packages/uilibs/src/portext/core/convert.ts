@@ -1,20 +1,29 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
 import { getStructuralCorrection } from '@portabletext/repair'
 import { Mark, type Node, type Schema } from 'prosemirror-model'
-import { randomKey } from './keys'
+import { claimKey, createKey, type PortextKeyOptions } from './keys'
 import { decoratorMarkNames, portextPmSchema } from './pm-schema'
 import {
   portextCalloutTones,
   portextDecorators,
   portextSchema,
+  portextSnippetModes,
   type PortextCalloutTone,
   type PortextDecorator,
+  type PortextSnippetMode,
   type PortextTableAlign
 } from './schema'
-import { columnAlignments, headerRowCount, isTableAlign, tableWidth } from './table-shape'
+import {
+  columnAlignments,
+  columnWidths,
+  headerRowCount,
+  isTableAlign,
+  tableWidth
+} from './table-shape'
 import type {
   PortextBlock,
   PortextLinkMarkDef,
+  PortextMention,
   PortextSpan,
   PortextTable,
   PortextTableCell,
@@ -27,6 +36,10 @@ import type {
 //
 // - Text block: `_type`, `_key`, `style` (`normal` when absent), `listItem`, `level` (only with a
 //   `listItem`), `checked`, `textAlign` (each only when set), `markDefs` (always an array), `children`.
+// - Mention (an inline object among a block's `children`): `_type`, `_key`, `id`, `label`, and
+//   `kind` when set. `id` and `label` are non-empty strings and `kind`, when present, a string;
+//   anything else makes the whole block an `unknown` node. A mention carries no marks: one that a
+//   command marked is written without them, and it ends the span before it.
 // - Span: `_type`, `_key`, `text`, `marks` (always an array): the decorators in schema order, then
 //   the annotation keys in `markDefs` order. An empty span is dropped; a block with no text gets
 //   one empty span (a PM text node cannot be empty, so its key is not kept: it is the block's key
@@ -49,7 +62,9 @@ import type {
 //     image, a callout, a span without `text` text);
 //   - `headerRows` is set and is not an integer from 0 to the number of rows;
 //   - `alignment` is set and is not an array with one entry per column, each `left`, `center`,
-//     `right`, or `null`.
+//     `right`, or `null`;
+//   - `columnWidths` is set and is not an array with one entry per column, each a positive
+//     integer or `null`.
 //   The `unknown` node holds the table as it was after its own `_key` was repaired and before its
 //   rows and cells were (a missing row `_key` stays missing).
 // - `[]` is a document of one empty `textblock` with `key: null`, and back.
@@ -77,7 +92,34 @@ const decoratorOfMark = new Map<string, PortextDecorator>(
 
 // ── Repair ───────────────────────────────────────────────────────────────────────────────────
 
-const repairContext = { schema: portextSchema, keyGenerator: () => randomKey() }
+/** Every `_key` string in `value`, at any depth. */
+function collectKeys(value: unknown, keys = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) {
+    for (const item of value) collectKeys(item, keys)
+  } else if (isRecord(value)) {
+    if (typeof value._key === 'string' && value._key !== '') keys.add(value._key)
+    for (const field of Object.values(value)) collectKeys(field, keys)
+  }
+  return keys
+}
+
+/**
+ * The repair's context. Its generator is the caller's, and avoids every key the value holds, so a
+ * key that is stored is never taken by a block that has none, and the repair never needs a second
+ * pass for a duplicate it made itself.
+ */
+function repairContextOf(value: unknown, options: PortextKeyOptions) {
+  const taken = collectKeys(value)
+  return {
+    schema: portextSchema,
+    keyGenerator: () => {
+      const key = createKey(options, taken)
+      taken.add(key)
+      return key
+    }
+  }
+}
+type RepairContext = ReturnType<typeof repairContextOf>
 
 /** `@portabletext/repair` only emits `set` patches; the paths are the ones this walk hands it. */
 function applySet(root: unknown, path: readonly unknown[], value: unknown) {
@@ -93,6 +135,7 @@ function applySet(root: unknown, path: readonly unknown[], value: unknown) {
 }
 
 function repairNode(
+  repairContext: RepairContext,
   root: unknown[],
   node: Json,
   path: PathSegment[],
@@ -131,7 +174,12 @@ const untouchedTables = new WeakMap<Json, Json>()
  * its position, not a guess: the repair would take a missing one for `block`. An array with a
  * hole in it is left alone; `tableToNode` finds the table malformed.
  */
-function repairTable(root: unknown[], table: Json, path: PathSegment[]) {
+function repairTable(
+  repairContext: RepairContext,
+  root: unknown[],
+  table: Json,
+  path: PathSegment[]
+) {
   untouchedTables.set(table, structuredClone(table))
   const rows = recordItems(table.rows)
   if (!rows) return
@@ -144,7 +192,14 @@ function repairTable(root: unknown[], table: Json, path: PathSegment[]) {
   ) => {
     items.forEach((item, index) => {
       item._type ??= type
-      repairNode(root, item, [...arrayPath, index], { node: parent, path: parentPath }, items)
+      repairNode(
+        repairContext,
+        root,
+        item,
+        [...arrayPath, index],
+        { node: parent, path: parentPath },
+        items
+      )
     })
   }
   repairAll(rows, [...path, 'rows'], 'row', table, path)
@@ -156,7 +211,12 @@ function repairTable(root: unknown[], table: Json, path: PathSegment[]) {
     cells.forEach((cell, cellIndex) => {
       const cellPath = [...rowPath, 'cells', cellIndex]
       const value = recordItems(cell.value)
-      if (value) repairBlocks(root, value, [...cellPath, 'value'], { node: cell, path: cellPath })
+      if (value) {
+        repairBlocks(repairContext, root, value, [...cellPath, 'value'], {
+          node: cell,
+          path: cellPath
+        })
+      }
     })
   })
 }
@@ -166,6 +226,7 @@ function repairTable(root: unknown[], table: Json, path: PathSegment[]) {
  * and cells in place.
  */
 function repairBlocks(
+  repairContext: RepairContext,
   root: unknown[],
   blocks: Json[],
   arrayPath: PathSegment[],
@@ -174,9 +235,9 @@ function repairBlocks(
   for (let index = 0; index < blocks.length; index++) {
     const block = blocks[index]!
     const path = [...arrayPath, index]
-    repairNode(root, block, path, parent, blocks)
+    repairNode(repairContext, root, block, path, parent, blocks)
     if (block._type === 'table') {
-      repairTable(root, block, path)
+      repairTable(repairContext, root, block, path)
       continue
     }
     const child =
@@ -185,15 +246,15 @@ function repairBlocks(
     if (child && Array.isArray(nested)) {
       const items = nested.filter(isRecord)
       block[child] = items
-      repairBlocks(root, items, [...path, child], { node: block, path })
+      repairBlocks(repairContext, root, items, [...path, child], { node: block, path })
     }
   }
 }
 
 /** A deep copy of `value` with every missing `_type`, missing or duplicate `_key`, and the like fixed. */
-function repair(value: unknown): Json[] {
+function repair(value: unknown, options: PortextKeyOptions): Json[] {
   const root = (Array.isArray(value) ? structuredClone(value) : []).filter(isRecord)
-  repairBlocks(root, root, [], { node: root, path: [] })
+  repairBlocks(repairContextOf(root, options), root, root, [], { node: root, path: [] })
   return root
 }
 
@@ -221,29 +282,41 @@ function linkMarks(schema: Schema, block: Json) {
   return marks
 }
 
+/** The mention node of `mention`, or null when it is malformed (see the header). */
+function mentionToNode(schema: Schema, mention: Json): Node | null {
+  const { id, label, kind } = mention
+  if (typeof id !== 'string' || id === '' || typeof label !== 'string' || label === '') return null
+  if (kind != null && typeof kind !== 'string') return null
+  return schema.nodes.mention!.create({ id, label, kind: kind ?? null, key: mention._key })
+}
+
 function textBlockToNode(schema: Schema, block: Json): Node | null {
   const { children } = block
   if (block._type !== 'block' || !Array.isArray(children)) return null
-  const spans = children.filter(isRecord)
-  if (!spans.every((span) => span._type === 'span' && typeof span.text === 'string')) return null
-  if (spans.length !== children.length) return null
+  const items = children.filter(isRecord)
+  if (items.length !== children.length) return null
   const links = linkMarks(schema, block)
   const content: Node[] = []
 
-  for (const span of spans) {
-    let marks = schema.marks.span!.create({ key: span._key }).addToSet(Mark.none)
-    for (const name of Array.isArray(span.marks) ? span.marks : []) {
+  for (const item of items) {
+    if (item._type === 'mention') {
+      const mention = mentionToNode(schema, item)
+      if (!mention) return null
+      content.push(mention)
+      continue
+    }
+    if (item._type !== 'span' || typeof item.text !== 'string') return null
+    let marks = schema.marks.span!.create({ key: item._key }).addToSet(Mark.none)
+    for (const name of Array.isArray(item.marks) ? item.marks : []) {
       const mark = isDecorator(name)
         ? schema.marks[decoratorMarkNames[name]]!.create()
         : links.get(name)
       if (mark) marks = mark.addToSet(marks)
     }
-    String(span.text)
-      .split('\n')
-      .forEach((line, index) => {
-        if (index > 0) content.push(schema.nodes.hard_break!.create(null, null, marks))
-        if (line) content.push(schema.text(line, marks))
-      })
+    item.text.split('\n').forEach((line, index) => {
+      if (index > 0) content.push(schema.nodes.hard_break!.create(null, null, marks))
+      if (line) content.push(schema.text(line, marks))
+    })
   }
 
   return schema.nodes.textblock!.create(
@@ -285,6 +358,23 @@ function readAlignment(
   return entries.every((entry) => entry !== undefined) ? entries : undefined
 }
 
+/**
+ * The width of each column of a table with `width` columns, `null` for a column with none, or
+ * `undefined` when `columnWidths` is set and is not one positive integer or `null` per column.
+ */
+function readColumnWidths(widths: unknown, width: number): Array<number | null> | undefined {
+  if (widths === undefined || widths === null) return Array.from({ length: width }, () => null)
+  if (!Array.isArray(widths) || widths.length !== width) return undefined
+  const entries = widths.map((entry) =>
+    entry === null
+      ? null
+      : typeof entry === 'number' && Number.isInteger(entry) && entry >= 1
+        ? entry
+        : undefined
+  )
+  return entries.every((entry) => entry !== undefined) ? entries : undefined
+}
+
 /** The table node of `table`, or null when it is not well formed (see the header). */
 function tableToNode(schema: Schema, table: Json): Node | null {
   const { rows, headerRows } = table
@@ -295,7 +385,8 @@ function tableToNode(schema: Schema, table: Json): Node | null {
   const first = recordItems(rows)?.[0]
   const width = Array.isArray(first?.cells) ? first.cells.length : 0
   const alignment = readAlignment(table.alignment, width)
-  if (width === 0 || !alignment) return null
+  const widths = readColumnWidths(table.columnWidths, width)
+  if (width === 0 || !alignment || !widths) return null
 
   const {
     table: tableType,
@@ -326,11 +417,36 @@ function tableToNode(schema: Schema, table: Json): Node | null {
       )
       if (!blocks.every((block) => block !== null)) return null
       const type = rowIndex < headerCount ? headerType : cellType
-      cellNodes.push(type!.create({ key: cell._key, align: alignment[column] }, blocks))
+      const colwidth = widths[column] ?? null
+      cellNodes.push(
+        type!.create(
+          { key: cell._key, align: alignment[column], colwidth: colwidth && [colwidth] },
+          blocks
+        )
+      )
     }
     rowNodes.push(rowType!.create({ key: row._key }, cellNodes))
   }
   return tableType!.create({ key: table._key }, rowNodes)
+}
+
+const snippetModes = new Set<string>(portextSnippetModes)
+const isSnippetMode = (mode: unknown): mode is PortextSnippetMode =>
+  typeof mode === 'string' && snippetModes.has(mode)
+
+/** The snippet node of `snippet`, or null when a field has the wrong type (see the header). */
+function snippetToNode(schema: Schema, snippet: Json): Node | null {
+  const { html, css, js, mode } = snippet
+  const code = [html, css, js]
+  if (code.some((field) => field != null && typeof field !== 'string')) return null
+  if (mode != null && !isSnippetMode(mode)) return null
+  return schema.nodes.snippet!.create({
+    html: asString(html) ?? '',
+    css: asString(css) ?? '',
+    js: asString(js) ?? '',
+    mode: mode ?? portextSnippetModes[0],
+    key: snippet._key
+  })
 }
 
 function blockToNode(schema: Schema, block: Json): Node {
@@ -371,6 +487,9 @@ function blockToNode(schema: Schema, block: Json): Node {
     case 'horizontal-rule':
       node = schema.nodes.horizontal_rule!.create({ key })
       break
+    case 'snippet':
+      node = snippetToNode(schema, block)
+      break
     case 'embed':
       if (typeof block.url === 'string') {
         node = schema.nodes.embed!.create({
@@ -387,29 +506,63 @@ function blockToNode(schema: Schema, block: Json): Node {
 /**
  * The ProseMirror document of a PT value, after repairing it; a node without a `_key` gets one.
  * The parameter is `readonly unknown[]` because the repair accepts any shape: the output of
- * `@portabletext/markdown` and `@portabletext/html` goes in as it comes.
+ * `@portabletext/markdown` and `@portabletext/html` goes in as it comes. A key the value holds is
+ * never changed except to end a duplicate; the others come from `options.keyGenerator`.
  */
-export function ptToDoc(value: readonly unknown[], schema: Schema = portextPmSchema): Node {
-  const blocks = repair(value).map((block) => blockToNode(schema, block))
+export function ptToDoc(
+  value: readonly unknown[],
+  schema: Schema = portextPmSchema,
+  options: PortextKeyOptions = {}
+): Node {
+  const blocks = repair(value, options).map((block) => blockToNode(schema, block))
   const content = blocks.length > 0 ? blocks : [schema.nodes.textblock!.create()]
   return schema.topNodeType.create(null, content)
 }
 
 // ── ProseMirror → PT ─────────────────────────────────────────────────────────────────────────
 
-/** `key` when it is usable and not taken, else a fresh one; the result is taken. */
-function claimKey(taken: Set<string>, key: unknown) {
-  let claimed = typeof key === 'string' && key !== '' ? key : randomKey()
-  while (taken.has(claimed)) claimed = randomKey()
-  taken.add(claimed)
-  return claimed
+/**
+ * What one `docToPt` call carries: the generator, and every key the document already holds, which
+ * no new key may take (`claimKey`).
+ */
+interface WriteContext {
+  options: PortextKeyOptions
+  reserved: ReadonlySet<string>
 }
+
+const isUsableKey = (key: unknown): key is string => typeof key === 'string' && key !== ''
+
+function storedKeys(doc: Node): Set<string> {
+  const keys = new Set<string>()
+  const add = (key: unknown) => {
+    if (isUsableKey(key)) keys.add(key)
+  }
+  doc.descendants((node) => {
+    add(node.attrs.key)
+    // An `unknown` node's own key is the raw object's.
+    if (node.type.name === 'unknown' && isRecord(node.attrs.value)) add(node.attrs.value._key)
+    for (const mark of node.marks) add(mark.attrs.key)
+    return true
+  })
+  return keys
+}
+
+const claim = (ctx: WriteContext, taken: Set<string>, key: unknown) =>
+  claimKey(taken, key, ctx.options, ctx.reserved)
 
 /** `fields` without the `null` and `undefined` ones. */
 const present = (fields: object) =>
   Object.fromEntries(Object.entries(fields).filter(([, value]) => value != null))
 
-function textBlockToPt(node: Node, takenBlockKeys: Set<string>): PortextTextBlock {
+type ChildGroup =
+  | { kind: 'span'; key: unknown; marks: string[]; text: string }
+  | { kind: 'mention'; node: Node }
+
+function textBlockToPt(
+  ctx: WriteContext,
+  node: Node,
+  takenBlockKeys: Set<string>
+): PortextTextBlock {
   const { style, listItem, level, checked, textAlign, key } = node.attrs
   const takenSpanKeys = new Set<string>()
   const takenDefKeys = new Set<string>()
@@ -417,9 +570,14 @@ function textBlockToPt(node: Node, takenBlockKeys: Set<string>): PortextTextBloc
   // A link's identity is its key and attributes; an unkeyed link, or one whose key another link
   // already took, gets a key here, so equal adjacent links share one `markDef` and others do not.
   const defKeyOf = new Map<string, string>()
-  const groups: Array<{ key: unknown; marks: string[]; text: string }> = []
+  const groups: ChildGroup[] = []
 
   node.forEach((child) => {
+    // A mention carries no marks and ends the span before it.
+    if (child.type.name === 'mention') {
+      groups.push({ kind: 'mention', node: child })
+      return
+    }
     const decorators = new Set<PortextDecorator>()
     const annotations: string[] = []
     let spanKey: unknown = null
@@ -432,7 +590,7 @@ function textBlockToPt(node: Node, takenBlockKeys: Set<string>): PortextTextBloc
         const signature = JSON.stringify([markKey, href, title, blank])
         let defKey = defKeyOf.get(signature)
         if (!defKey) {
-          defKey = claimKey(takenDefKeys, markKey)
+          defKey = claim(ctx, takenDefKeys, markKey)
           defKeyOf.set(signature, defKey)
           markDefs.push({ _type: 'link', _key: defKey, href, ...present({ title, blank }) })
         }
@@ -449,30 +607,45 @@ function textBlockToPt(node: Node, takenBlockKeys: Set<string>): PortextTextBloc
     ]
     const text = child.isText ? child.text! : '\n'
     const last = groups.at(-1)
-    if (last && last.key === spanKey && last.marks.join('\0') === marks.join('\0')) {
+    if (
+      last?.kind === 'span' &&
+      last.key === spanKey &&
+      last.marks.join('\0') === marks.join('\0')
+    ) {
       last.text += text
     } else {
-      groups.push({ key: spanKey, marks, text })
+      groups.push({ kind: 'span', key: spanKey, marks, text })
     }
   })
 
-  const children: PortextSpan[] = groups.map(({ key: spanKey, marks, text }) => ({
-    _type: 'span',
-    _key: claimKey(takenSpanKeys, spanKey),
-    text,
-    marks
-  }))
+  const children: Array<PortextSpan | PortextMention> = groups.map((group) => {
+    if (group.kind === 'mention') {
+      const { id, label, kind, key: mentionKey } = group.node.attrs
+      return {
+        _type: 'mention',
+        _key: claim(ctx, takenSpanKeys, mentionKey),
+        id,
+        label,
+        ...present({ kind })
+      }
+    }
+    return {
+      _type: 'span',
+      _key: claim(ctx, takenSpanKeys, group.key),
+      text: group.text,
+      marks: group.marks
+    }
+  })
   if (children.length === 0) {
     // No text node can hold the key of an empty span, so it is derived from the block's key: two
     // calls agree, which a fresh key per call would not.
-    const derived =
-      typeof key === 'string' && key !== '' ? key.split('').toReversed().join('') : undefined
-    children.push({ _type: 'span', _key: claimKey(takenSpanKeys, derived), text: '', marks: [] })
+    const derived = isUsableKey(key) ? key.split('').toReversed().join('') : undefined
+    children.push({ _type: 'span', _key: claim(ctx, takenSpanKeys, derived), text: '', marks: [] })
   }
 
   return {
     _type: 'block',
-    _key: claimKey(takenBlockKeys, key),
+    _key: claim(ctx, takenBlockKeys, key),
     style,
     ...present({ listItem, level: listItem ? level : null, checked, textAlign }),
     markDefs,
@@ -480,11 +653,12 @@ function textBlockToPt(node: Node, takenBlockKeys: Set<string>): PortextTextBloc
   }
 }
 
-function tableToPt(node: Node, takenKeys: Set<string>): PortextTable {
-  const _key = claimKey(takenKeys, node.attrs.key)
+function tableToPt(ctx: WriteContext, node: Node, takenKeys: Set<string>): PortextTable {
+  const _key = claim(ctx, takenKeys, node.attrs.key)
   const width = tableWidth(node)
   const headerRows = headerRowCount(node)
   const alignment = columnAlignments(node)
+  const widths = columnWidths(node)
   const takenRowKeys = new Set<string>()
   const rows: PortextTableRow[] = []
   node.forEach((row) => {
@@ -493,37 +667,38 @@ function tableToPt(node: Node, takenKeys: Set<string>): PortextTable {
     row.forEach((cell) => {
       const takenBlockKeys = new Set<string>()
       const value: PortextTextBlock[] = []
-      cell.forEach((block) => value.push(textBlockToPt(block, takenBlockKeys)))
-      cells.push({ _type: 'cell', _key: claimKey(takenCellKeys, cell.attrs.key), value })
+      cell.forEach((block) => value.push(textBlockToPt(ctx, block, takenBlockKeys)))
+      cells.push({ _type: 'cell', _key: claim(ctx, takenCellKeys, cell.attrs.key), value })
     })
     // A broken table (no `tableEditing` to pad it) must not become a malformed PT value.
     while (cells.length < width) {
-      const value = [textBlockToPt(node.type.schema.nodes.textblock!.create(), new Set())]
-      cells.push({ _type: 'cell', _key: claimKey(takenCellKeys, null), value })
+      const value = [textBlockToPt(ctx, node.type.schema.nodes.textblock!.create(), new Set())]
+      cells.push({ _type: 'cell', _key: claim(ctx, takenCellKeys, null), value })
     }
-    rows.push({ _type: 'row', _key: claimKey(takenRowKeys, row.attrs.key), cells })
+    rows.push({ _type: 'row', _key: claim(ctx, takenRowKeys, row.attrs.key), cells })
   })
   return {
     _type: 'table',
     _key,
     headerRows,
     ...(alignment.some((align) => align !== null) ? { alignment } : null),
+    ...(widths.some((columnWidth) => columnWidth !== null) ? { columnWidths: widths } : null),
     rows
   }
 }
 
-function blockToPt(node: Node, takenKeys: Set<string>): PortextBlock {
+function blockToPt(ctx: WriteContext, node: Node, takenKeys: Set<string>): PortextBlock {
   const { attrs } = node
   switch (node.type.name) {
     case 'textblock':
-      return textBlockToPt(node, takenKeys)
+      return textBlockToPt(ctx, node, takenKeys)
     case 'table':
-      return tableToPt(node, takenKeys)
+      return tableToPt(ctx, node, takenKeys)
     case 'callout': {
-      const _key = claimKey(takenKeys, attrs.key)
+      const _key = claim(ctx, takenKeys, attrs.key)
       const takenContentKeys = new Set<string>()
       const content: PortextTextBlock[] = []
-      node.forEach((child) => content.push(textBlockToPt(child, takenContentKeys)))
+      node.forEach((child) => content.push(textBlockToPt(ctx, child, takenContentKeys)))
       return {
         _type: 'callout',
         _key,
@@ -534,14 +709,14 @@ function blockToPt(node: Node, takenKeys: Set<string>): PortextBlock {
     case 'code_block':
       return {
         _type: 'code',
-        _key: claimKey(takenKeys, attrs.key),
+        _key: claim(ctx, takenKeys, attrs.key),
         ...present({ language: attrs.language }),
         code: attrs.code
       }
     case 'image':
       return {
         _type: 'image',
-        _key: claimKey(takenKeys, attrs.key),
+        _key: claim(ctx, takenKeys, attrs.key),
         src: attrs.src,
         ...present({
           alt: attrs.alt,
@@ -551,13 +726,22 @@ function blockToPt(node: Node, takenKeys: Set<string>): PortextBlock {
         })
       }
     case 'horizontal_rule':
-      return { _type: 'horizontal-rule', _key: claimKey(takenKeys, attrs.key) }
+      return { _type: 'horizontal-rule', _key: claim(ctx, takenKeys, attrs.key) }
     case 'embed':
       return {
         _type: 'embed',
-        _key: claimKey(takenKeys, attrs.key),
+        _key: claim(ctx, takenKeys, attrs.key),
         url: attrs.url,
         ...present({ provider: attrs.provider })
+      }
+    case 'snippet':
+      return {
+        _type: 'snippet',
+        _key: claim(ctx, takenKeys, attrs.key),
+        html: attrs.html,
+        css: attrs.css,
+        js: attrs.js,
+        mode: isSnippetMode(attrs.mode) ? attrs.mode : portextSnippetModes[0]
       }
     default: {
       // `unknown`: the raw PT object, with its own key (a later sibling cannot take it).
@@ -570,14 +754,16 @@ function blockToPt(node: Node, takenKeys: Set<string>): PortextBlock {
 
 /**
  * The PT value of a document, in canonical form. A node whose `key` is `null`, or one that
- * repeats a sibling's (ProseMirror copies attributes when it splits a node), gets a fresh key on
- * every call; a plugin that stamps keys into the document keeps them stable.
+ * repeats a sibling's (ProseMirror copies attributes when it splits a node), gets a new key from
+ * `options.keyGenerator` on every call; a plugin that stamps keys into the document keeps them
+ * stable. A key the document holds is never changed except to end a duplicate.
  */
-export function docToPt(doc: Node): PortextValue {
+export function docToPt(doc: Node, options: PortextKeyOptions = {}): PortextValue {
   const { schema } = doc.type
   if (doc.childCount === 1 && doc.firstChild!.eq(schema.nodes.textblock!.create())) return []
+  const ctx: WriteContext = { options, reserved: storedKeys(doc) }
   const takenKeys = new Set<string>()
   const value: PortextValue = []
-  doc.forEach((block) => value.push(blockToPt(block, takenKeys)))
+  doc.forEach((block) => value.push(blockToPt(ctx, block, takenKeys)))
   return value
 }

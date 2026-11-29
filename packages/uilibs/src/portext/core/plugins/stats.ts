@@ -35,7 +35,12 @@ function blockTexts(doc: Node): string[] {
   const texts: string[] = []
   doc.descendants((node) => {
     if (node.isTextblock) {
-      texts.push(node.textBetween(0, node.content.size, undefined, ' '))
+      // A line break reads as a space; a mention as the `@label` it shows.
+      texts.push(
+        node.textBetween(0, node.content.size, undefined, (leaf) =>
+          leaf.type.name === 'mention' ? `@${leaf.attrs.label}` : ' '
+        )
+      )
       return false
     }
     if (node.type.name === 'code_block') texts.push(node.attrs.code)
