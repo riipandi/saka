@@ -10,7 +10,13 @@ import { pressUntil } from '../../../contracts/keyboard'
 import { untilGone } from '../../../contracts/overlay'
 import { Axis } from '../../../contracts/story-axes'
 import { colors } from '../../../styles/colors.stylex'
-import { fontFamily, fontSize, fontLineHeight, unit } from '../../../styles/tokens.stylex'
+import {
+  container,
+  fontFamily,
+  fontSize,
+  fontLineHeight,
+  unit
+} from '../../../styles/tokens.stylex'
 import type { PortextValue } from '../../core/types'
 import { PortextEditor, type PortextEditorProps } from '../portext-editor.component'
 import {
@@ -24,7 +30,7 @@ import {
 } from './_fixtures'
 
 // No `component`: the editor needs a name by type, so a story has no default args to infer from.
-const meta = { title: 'Portext/Editor' } satisfies Meta
+const meta = { title: 'Rich Editor/Editor' } satisfies Meta
 
 type Story = StoryObj
 
@@ -72,7 +78,16 @@ const listItems = (editor: HTMLElement) => [...editor.querySelectorAll('[data-li
 
 type PlaygroundArgs = Pick<
   PortextEditorProps,
-  'placeholder' | 'readOnly' | 'disabled' | 'size' | 'preset' | 'defaultView'
+  | 'placeholder'
+  | 'readOnly'
+  | 'disabled'
+  | 'size'
+  | 'preset'
+  | 'defaultView'
+  | 'formattingVisible'
+  | 'defaultFormattingVisible'
+  | 'tooltips'
+  | 'tooltipDelay'
 > & { 'aria-label': string }
 
 export const Playground: StoryObj<PlaygroundArgs> = {
@@ -86,7 +101,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         'defaultView',
         'size',
         'readOnly',
-        'disabled'
+        'disabled',
+        'formattingVisible',
+        'defaultFormattingVisible',
+        'tooltips',
+        'tooltipDelay'
       ]
     },
     docs: {
@@ -106,7 +125,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     defaultView: { control: 'radio', options: ['rich', 'preview', 'source'] },
     size: { control: 'radio', options: [...controlSizeNames] },
     readOnly: { control: 'boolean' },
-    disabled: { control: 'boolean' }
+    disabled: { control: 'boolean' },
+    formattingVisible: { control: 'boolean' },
+    defaultFormattingVisible: { control: 'boolean' },
+    tooltips: { control: 'boolean' },
+    tooltipDelay: { control: 'number' }
   },
   args: {
     'aria-label': 'Letter body',
@@ -115,11 +138,17 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     defaultView: 'rich',
     size: 'medium',
     readOnly: false,
-    disabled: false
+    disabled: false,
+    tooltips: true,
+    tooltipDelay: 700
   },
-  // `defaultView` is read once, so a new one remounts the editor.
+  // `defaultView` is read once, and a preset draws a different frame, so a new one remounts the editor.
   render: (args) => (
-    <PortextEditor key={args.defaultView} {...args} defaultValue={acceptanceLetter} />
+    <PortextEditor
+      key={`${args.preset}-${args.defaultView}-${args.defaultFormattingVisible}`}
+      {...args}
+      defaultValue={acceptanceLetter}
+    />
   ),
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Letter body')
@@ -139,14 +168,23 @@ export const Playground: StoryObj<PlaygroundArgs> = {
 
 // ── Variants ──────────────────────────────────────────────────────────────────────────────────
 
-const variants = ['minimal', 'trimmed'] as const
+const variants = ['minimal', 'compact', 'full', 'trimmed'] as const
 
-/** `minimal` is the preset as it ships; `trimmed` switches two of its features off with `features`. */
+/**
+ * The three presets as they ship, and `trimmed`, which switches two features of `minimal` off with
+ * `features`. `minimal` is GitHub's short toolbar and Write/Preview tabs; `compact` is Slack's
+ * composer, with an action bar under the writing area; `full` has the whole toolbar, the three
+ * views, and a footer.
+ */
 export const Variants: Story = {
   parameters: {
     docs: {
       source: {
         code: `<PortextEditor aria-label='Minimal' defaultValue={letter} />
+
+<PortextEditor aria-label='Compact' preset='compact' onSubmit={send} defaultValue={letter} />
+
+<PortextEditor aria-label='Full' preset='full' defaultValue={letter} />
 
 <PortextEditor
   aria-label='Trimmed'
@@ -161,22 +199,178 @@ export const Variants: Story = {
       {(preset) => (
         <PortextEditor
           aria-label={`Letter ${preset}`}
+          preset={preset === 'trimmed' ? 'minimal' : preset}
           features={preset === 'trimmed' ? { taskLists: false, codeBlocks: false } : undefined}
+          onSubmit={preset === 'compact' ? () => {} : undefined}
           defaultValue={shortLetter}
         />
       )}
     </Axis>
   ),
   play: async ({ canvasElement }) => {
-    const minimal = within(cellOf(canvasElement, 'preset', 'minimal'))
-    const trimmed = within(cellOf(canvasElement, 'preset', 'trimmed'))
+    const cell = (preset: (typeof variants)[number]) =>
+      within(cellOf(canvasElement, 'preset', preset))
+    const minimal = cell('minimal')
+    const compact = cell('compact')
+    const full = cell('full')
+    const trimmed = cell('trimmed')
     await minimal.findByRole('textbox', { name: 'Letter minimal' })
-    await expect(minimal.getByRole('button', { name: 'Task list' })).toBeInTheDocument()
-    await expect(minimal.getByRole('button', { name: 'Code block' })).toBeInTheDocument()
-    await expect(trimmed.queryByRole('button', { name: 'Task list' })).toBeNull()
-    await expect(trimmed.queryByRole('button', { name: 'Code block' })).toBeNull()
-    // The rest of the toolbar is the same.
-    await expect(trimmed.getByRole('button', { name: 'Bold' })).toBeInTheDocument()
+    const has = (scope: typeof minimal, name: string) => scope.queryByRole('button', { name })
+
+    // Minimal: the short toolbar, with the task list and the code block.
+    await expect(has(minimal, 'Task list')).toBeInTheDocument()
+    await expect(has(minimal, 'Code block')).toBeInTheDocument()
+    await expect(has(minimal, 'Underline')).toBeNull()
+    await expect(has(minimal, 'Align left')).toBeNull()
+    await expect(minimal.queryByRole('toolbar', { name: 'Message actions' })).toBeNull()
+
+    // Compact: underline, a divider, and the action bar; no task list.
+    await compact.findByRole('textbox', { name: 'Letter compact' })
+    await expect(has(compact, 'Underline')).toBeInTheDocument()
+    await expect(has(compact, 'Divider')).toBeInTheDocument()
+    await expect(has(compact, 'Task list')).toBeNull()
+    await expect(has(compact, 'Subscript')).toBeNull()
+    await expect(compact.getByRole('toolbar', { name: 'Message actions' })).toBeInTheDocument()
+    await expect(has(compact, 'Send')).toHaveAttribute('aria-disabled', 'false')
+
+    // Full: everything of the compact toolbar but the divider button, plus alignment, subscript
+    // and superscript, the insert menu, undo and redo, and the footer.
+    await full.findByRole('textbox', { name: 'Letter full' })
+    for (const name of ['Underline', 'Subscript', 'Superscript', 'Align left', 'Insert', 'Undo']) {
+      await expect(has(full, name)).toBeInTheDocument()
+    }
+    await expect(full.getByRole('tab', { name: 'Source' })).toBeInTheDocument()
+    await expect(
+      cellOf(canvasElement, 'preset', 'full').querySelector('[data-portext="stats"]')
+    ).not.toBeNull()
+    await expect(
+      cellOf(canvasElement, 'preset', 'minimal').querySelector('[data-portext="stats"]')
+    ).toBeNull()
+
+    // Trimmed: the minimal toolbar without the two features that are off.
+    await trimmed.findByRole('textbox', { name: 'Letter trimmed' })
+    await expect(has(trimmed, 'Task list')).toBeNull()
+    await expect(has(trimmed, 'Code block')).toBeNull()
+    await expect(has(trimmed, 'Bold')).toBeInTheDocument()
+  }
+}
+
+// ── Wrapping ──────────────────────────────────────────────────────────────────────────────────
+
+const widths = [
+  ['xsmall', container.xsmall],
+  ['small', container.small],
+  ['medium', container.medium]
+] as const
+
+const wrapStyles = stylex.create({
+  xsmall: { maxWidth: '100%', width: container.xsmall },
+  small: { maxWidth: '100%', width: container.small },
+  medium: { maxWidth: '100%', width: container.medium }
+})
+
+const middleOf = (element: Element) => {
+  const { top, bottom } = element.getBoundingClientRect()
+  return (top + bottom) / 2
+}
+
+/** Whether the separator sits at the start or the end of a line of the wrapped toolbar. */
+const onBreak = (separator: Element) => {
+  const before = separator.previousElementSibling
+  const after = separator.nextElementSibling
+  return (
+    !before ||
+    !after ||
+    Math.abs(middleOf(separator) - middleOf(before)) >= 8 ||
+    Math.abs(middleOf(separator) - middleOf(after)) >= 8
+  )
+}
+
+const tablet = { viewport: { value: 'desktop', isRotated: false } } as const
+
+/** Whether every button of a group is on one line: a wrap never lands inside a group. */
+const groupIsWhole = (group: Element) => {
+  const items = [...group.querySelectorAll('button, [role="combobox"]')]
+  return items.every((item) => Math.abs(middleOf(item) - middleOf(items[0]!)) < 8)
+}
+
+/**
+ * From the `medium` breakpoint up the full toolbar wraps by whole group in a narrow box. A group
+ * is never split across two lines. A separator that lands on a line break (the end of a line, or
+ * the start of the next) is not drawn, so a line never ends with a stray rule; the separators
+ * inside a line are drawn.
+ */
+export const Wrapping: Story = {
+  globals: tablet,
+  render: () => (
+    <Axis axis='width' rows={widths.map(([name]) => name)} wide>
+      {(width) => (
+        <div {...stylex.props(wrapStyles[width])}>
+          <PortextEditor aria-label={`Letter ${width}`} preset='full' defaultValue={shortLetter} />
+        </div>
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    let broken = 0
+    let drawn = 0
+    for (const [width] of widths) {
+      const cell = within(cellOf(canvasElement, 'width', width))
+      await cell.findByRole('textbox', { name: `Letter ${width}` })
+      const toolbar = cell.getByRole('toolbar', { name: 'Formatting' })
+      // It wraps: more than one line of 28 px buttons.
+      await waitFor(() => expect(toolbar.getBoundingClientRect().height).toBeGreaterThan(48))
+      await expect(getComputedStyle(toolbar).flexWrap).toBe('wrap')
+      for (const group of toolbar.querySelectorAll('[role="group"]')) {
+        await expect(groupIsWhole(group)).toBe(true)
+      }
+      // The hook measures after layout, so the drawing settles a frame later.
+      await waitFor(async () => {
+        for (const separator of toolbar.querySelectorAll('[role="separator"]')) {
+          const hidden = getComputedStyle(separator).opacity === '0'
+          await expect(hidden).toBe(onBreak(separator))
+          await expect(separator.hasAttribute('aria-hidden')).toBe(hidden)
+        }
+      })
+      for (const separator of toolbar.querySelectorAll('[role="separator"]')) {
+        if (onBreak(separator)) broken += 1
+        else drawn += 1
+      }
+    }
+    // The three widths put separators on both sides of the rule.
+    await expect(broken).toBeGreaterThan(0)
+    await expect(drawn).toBeGreaterThan(0)
+  }
+}
+
+/**
+ * Under the `medium` breakpoint (a phone) the full toolbar is one row that scrolls sideways: it
+ * never wraps, so no separator is ever at the end of a row, and the page does not grow wider.
+ */
+export const Scrolling: Story = {
+  render: () => (
+    <PortextEditor aria-label='Letter phone' preset='full' defaultValue={shortLetter} />
+  ),
+  play: async ({ canvas }) => {
+    await canvas.findByRole('textbox', { name: 'Letter phone' })
+    const toolbar = canvas.getByRole('toolbar', { name: 'Formatting' })
+    const style = getComputedStyle(toolbar)
+    await expect(style.flexWrap).toBe('nowrap')
+    await expect(style.overflowX).toBe('auto')
+    // One row of 28 px buttons with the toolbar's padding, and more content than room.
+    await expect(toolbar.getBoundingClientRect().height).toBeLessThan(48)
+    await expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth)
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+    const separators = [...toolbar.querySelectorAll('[role="separator"]')]
+    await expect(separators.length).toBeGreaterThan(0)
+    for (const separator of separators) {
+      await expect(getComputedStyle(separator).opacity).toBe('1')
+      await expect(separator.hasAttribute('aria-hidden')).toBe(false)
+    }
+    // The first and last things in the row are controls, not separators.
+    await expect(toolbar.firstElementChild?.getAttribute('role')).not.toBe('separator')
+    await expect(toolbar.lastElementChild?.getAttribute('role')).not.toBe('separator')
+    // The tabs and the plain text button of a non-full preset share one row; see `Views`.
   }
 }
 

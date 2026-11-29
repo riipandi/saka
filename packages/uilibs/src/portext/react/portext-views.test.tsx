@@ -41,8 +41,12 @@ const byName = (host: HTMLElement, role: string, name: string) =>
     (element) => element.getAttribute('aria-label') === name || element.textContent === name
   ) ?? null
 const tab = (host: HTMLElement, name: string) => byName(host, 'tab', name)
+// The plain text button shows its text from 660 px up and only its icon under it; its name is the
+// `aria-label` either way.
 const button = (host: HTMLElement, name: string) =>
-  [...host.querySelectorAll('button')].find((element) => element.textContent === name) ?? null
+  [...host.querySelectorAll('button')].find(
+    (element) => element.getAttribute('aria-label') === name
+  ) ?? null
 
 /** The CodeMirror document of the source view in `host`. */
 function sourceView(host: HTMLElement) {

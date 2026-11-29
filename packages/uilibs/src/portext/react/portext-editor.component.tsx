@@ -8,8 +8,13 @@
  * Anatomy:
  * <PortextEditor>              the frame (a Field control)
  *   <Tabs />                   Write, Preview, and (full preset) Source; or a plain text button
- *     <Toolbar />              the formatting toolbar (not while read only)
+ *     <Toolbar />              the formatting toolbar (not while read only; compact: Aa shows it)
  *     <div role='textbox' />   the ProseMirror editable, drawn by `prose.stylex.ts`
+ *     <DragHandle />           the grip beside a block (full)
+ *     <StatsFooter />          characters, words, reading time (full)
+ *     <ActionBar />            Aa, the `actions` slot, the slash button, Send (compact)
+ *     <SlashMenu />            a `Command` list in a `Popover` on the `/` (compact, full)
+ *     <LinkBubble />           a popover over the link under the cursor (compact, full)
  *     <PortextSourceView />    the markdown text, a CodeMirror editor
  *     <PortextViewer />        the Preview tab
  * </PortextEditor>
@@ -23,24 +28,35 @@ import * as React from 'react'
 import { Button } from '../../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../base/tabs'
 import { Alert, AlertDescription } from '../../extra/alert'
+import { useMediaQuery } from '../../hooks/use-media-query'
 import { controlBase } from '../../styles/control.stylex'
 import type { StyleProp } from '../../styles/types'
+import { insertSlash } from '../core/commands'
 import { docToPt } from '../core/convert'
 import type { PortextMarkdownDegradation } from '../core/markdown'
 import { resolveFeatures, type PortextFeatures, type PortextPreset } from '../core/presets'
+import { isDocEmpty } from '../core/toolbar-state'
 import type { PortextValue } from '../core/types'
 import { defaultPortextEditorLabels, type PortextEditorLabels } from './labels'
+import { PortextActionBar } from './menus/action-bar'
+import { PortextDragHandle } from './menus/drag-handle'
+import { PortextLinkBubble } from './menus/link-bubble'
+import { PortextSlashMenu } from './menus/slash-menu'
+import { PortextStatsFooter } from './menus/stats-footer'
+import { useEditorFocus, useSlashMenu, type PortextKeyHandler } from './menus/use-slash-menu'
 import {
   portextEditorSizes,
   portextEditorStyles as s,
   portextSurfaceSizes
 } from './portext-editor.stylex'
 import { editableMarker } from './portext-marker.stylex'
+import { portextCompactSizes } from './portext-menus.stylex'
 import { PortextViewer } from './portext-viewer.component'
 import { prose, proseSizes } from './prose.stylex'
 import { PortextSourceView } from './source-view'
 import { PortextLinkControl } from './toolbar/link-popover'
 import { PortextToolbar } from './toolbar/portext-toolbar'
+import { PortextTips, Tip } from './toolbar/tips'
 import { usePortextView } from './use-portext-view'
 import { useSourceSession } from './use-source-session'
 
@@ -84,6 +100,20 @@ export type PortextEditorProps = PortextEditorName &
     preset?: PortextPreset
     /** Overrides the preset one feature at a time. */
     features?: Partial<PortextFeatures>
+    /**
+     * Compact only: called with the Portable Text when the user sends, by Enter (in a list item or
+     * a code block Enter is a new line), Mod+Enter, or the Send button. Nothing is sent while the
+     * text is empty. The editor does not clear itself: set `value` to `[]` to start the next message.
+     */
+    onSubmit?: (value: PortextValue) => void
+    /** Compact only: the consumer's buttons in the action bar, after the Aa toggle. */
+    actions?: React.ReactNode
+    /** Compact only: whether the formatting toolbar is shown, when the parent owns it. Pair it with `onFormattingVisibleChange`. */
+    formattingVisible?: boolean
+    /** Compact only: whether the formatting toolbar starts shown, when the editor owns it. Default `true`. */
+    defaultFormattingVisible?: boolean
+    /** Compact only: called when the Aa toggle shows or hides the formatting toolbar. */
+    onFormattingVisibleChange?: (visible: boolean) => void
     /** Shown in the empty first paragraph. */
     placeholder?: string
     /** Shows the content and hides the toolbar; the text can still be selected and copied. */
@@ -94,6 +124,13 @@ export type PortextEditorProps = PortextEditorName &
     size?: PortextEditorSize
     /** Every string the editor renders or names, in English by default. */
     labels?: Partial<PortextEditorLabels>
+    /**
+     * Whether the buttons show a tooltip with their name and shortcut. `false` draws none; every
+     * button keeps its `aria-label`. There are never tooltips on touch input. Default `true`.
+     */
+    tooltips?: boolean
+    /** Milliseconds before the first tooltip opens; its neighbors then open at once. Default `700`. */
+    tooltipDelay?: number
   }
 
 type FieldRender = Extract<
@@ -104,7 +141,7 @@ type FieldRender = Extract<
 type FieldProps = Parameters<FieldRender>[0]
 type FieldState = Parameters<FieldRender>[1]
 
-interface BodyProps extends Omit<PortextEditorProps, 'disabled'> {
+interface BodyProps extends Omit<PortextEditorProps, 'disabled' | 'tooltips' | 'tooltipDelay'> {
   fieldProps: FieldProps
   fieldState: FieldState
 }
@@ -121,6 +158,11 @@ function PortextEditorBody({
   onDegradation,
   preset = 'minimal',
   features: featureOverrides,
+  onSubmit,
+  actions,
+  formattingVisible: formattingProp,
+  defaultFormattingVisible = true,
+  onFormattingVisibleChange,
   placeholder,
   readOnly = false,
   size = 'medium',
@@ -134,14 +176,30 @@ function PortextEditorBody({
   const disabled = fieldState.disabled
   const editable = !readOnly && !disabled
   const [linkOpen, setLinkOpen] = React.useState(false)
+  const compact = preset === 'compact'
+
+  // The Aa toggle of the compact preset shows and hides the formatting toolbar. Every other preset
+  // always shows it (a read only editor shows none).
+  const [ownFormatting, setOwnFormatting] = React.useState(defaultFormattingVisible)
+  const formattingVisible = formattingProp ?? ownFormatting
+  const toolbarShown = !readOnly && (!compact || formattingVisible)
+  const changeFormatting = (next: boolean) => {
+    if (formattingProp === undefined) setOwnFormatting(next)
+    onFormattingVisibleChange?.(next)
+  }
 
   const className = stylex.props(
     editableMarker,
     prose.root,
     s.editable,
     proseSizes[size],
-    portextEditorSizes[size]
+    portextEditorSizes[size],
+    features.dragHandle && s.gutter
   ).className
+
+  // The slash menu keeps the focus in the writing area, so it names its highlighted option on the
+  // textbox: `aria-activedescendant`, and `aria-controls` for the list it points into.
+  const [slashAria, setSlashAria] = React.useState<{ active?: string; controls?: string }>({})
 
   // The name, description, and invalid state come from the surrounding `Field` when there is one
   // (its `FieldLabel`, `FieldDescription`, and `FieldError`); they belong on the textbox, not the frame.
@@ -157,6 +215,8 @@ function PortextEditorBody({
       ['aria-describedby', describedBy],
       ['aria-invalid', invalid === undefined ? undefined : String(invalid)],
       ['aria-placeholder', placeholder],
+      ['aria-activedescendant', slashAria.active],
+      ['aria-controls', slashAria.controls],
       ['aria-readonly', readOnly ? 'true' : undefined],
       ['aria-disabled', disabled ? 'true' : undefined],
       // A read only editor is still a place to read and select, so it keeps its tab stop.
@@ -176,7 +236,9 @@ function PortextEditorBody({
     readOnly,
     disabled,
     fieldProps.id,
-    className
+    className,
+    slashAria.active,
+    slashAria.controls
   ])
 
   // ── Views ────────────────────────────────────────────────────────────────────────────────
@@ -206,6 +268,11 @@ function PortextEditorBody({
     onViewChange?.(next)
   }
 
+  // The keys of the slash menu are decided from the view and the state that `usePortextView`
+  // returns, and the view needs them to exist: a ref the menu fills in after each render.
+  const menuKeys = React.useRef<PortextKeyHandler>(() => false)
+  const writeArea = React.useRef<HTMLDivElement>(null)
+
   const { hostRef, view, state, replace } = usePortextView({
     value,
     defaultValue,
@@ -219,8 +286,36 @@ function PortextEditorBody({
       if (editable) setLinkOpen(true)
     },
     taskLabel: labels.taskCheckbox,
-    paused: current === 'source'
+    paused: current === 'source',
+    onSubmit: compact && onSubmit ? (submitted) => onSubmit(docToPt(submitted.doc)) : undefined,
+    onKeyDown: (target, event) => menuKeys.current(target, event)
   })
+
+  const focused = useEditorFocus(view)
+  const slash = useSlashMenu({ view, state, features, labels, editable, focused })
+  React.useLayoutEffect(() => {
+    menuKeys.current = slash.handleKeyDown
+  })
+  const slashActive = slash.activeId
+  const slashControls = slash.open ? slash.listId : undefined
+  React.useEffect(() => {
+    setSlashAria((previous) =>
+      previous.active === slashActive && previous.controls === slashControls
+        ? previous
+        : { active: slashActive, controls: slashControls }
+    )
+  }, [slashActive, slashControls])
+
+  const empty = isDocEmpty(state.doc)
+  const send = () => {
+    if (view && !isDocEmpty(view.state.doc)) onSubmit?.(docToPt(view.state.doc))
+    view?.focus()
+  }
+  const openSlash = () => {
+    if (!view) return
+    view.focus()
+    insertSlash(view.state, view.dispatch, view)
+  }
 
   const { session, edit } = useSourceSession({
     active: current === 'source',
@@ -289,11 +384,12 @@ function PortextEditorBody({
 
   const write = (
     <>
-      <div {...stylex.props(current !== 'rich' && s.offscreen)}>
-        {readOnly ? null : (
+      <div ref={writeArea} {...stylex.props(s.writeArea, current !== 'rich' && s.offscreen)}>
+        {toolbarShown ? (
           <PortextToolbar
             view={view}
             state={state}
+            preset={preset}
             features={features}
             labels={labels}
             disabled={disabled}
@@ -308,7 +404,7 @@ function PortextEditorBody({
               />
             }
           />
-        )}
+        ) : null}
         <div
           ref={hostRef}
           // A click below the last line, or in the padding, still lands in the writing area.
@@ -322,11 +418,46 @@ function PortextEditorBody({
           {...stylex.props(
             s.surface,
             surfaceProps.resizable && s.resizable,
-            portextSurfaceSizes[size]
+            compact ? portextCompactSizes[size] : portextSurfaceSizes[size]
           )}
         />
+        {features.dragHandle && editable ? (
+          <PortextDragHandle view={view} state={state} labels={labels} area={writeArea} />
+        ) : null}
+        {features.stats ? <PortextStatsFooter state={state} labels={labels} /> : null}
+        {compact && !readOnly ? (
+          <PortextActionBar
+            labels={labels}
+            disabled={disabled}
+            formattingVisible={formattingVisible}
+            onFormattingVisibleChange={changeFormatting}
+            actions={actions}
+            onSlash={openSlash}
+            empty={empty}
+            onSend={send}
+          />
+        ) : null}
       </div>
       {!sourceTab && current === 'source' ? source : null}
+    </>
+  )
+
+  const menus = (
+    <>
+      {features.slashMenu ? (
+        <PortextSlashMenu view={view} menu={slash} labels={labels} size={size} />
+      ) : null}
+      {features.bubbleMenu && editable ? (
+        <PortextLinkBubble
+          view={view}
+          state={state}
+          labels={labels}
+          focused={focused}
+          toolbarOpen={linkOpen && toolbarShown}
+          formOpen={linkOpen && !toolbarShown}
+          onFormOpenChange={setLinkOpen}
+        />
+      ) : null}
     </>
   )
 
@@ -341,21 +472,31 @@ function PortextEditorBody({
       </div>
     )
 
+  // Under the `medium` breakpoint the tabs and this button share one row, so the button shrinks to
+  // its icon: it keeps its name as an `aria-label` and shows it in a tooltip.
+  const narrow = useMediaQuery('max-medium')
+  const plainTextLabel = current === 'source' ? labels.switchToRich : labels.switchToSource
   const plainTextButton = sourceButton ? (
-    <Button
-      variant='ghost'
-      size='xsmall'
-      icon={FileText}
-      disabled={disabled || current === 'preview'}
-      style={s.headerAction}
-      onClick={() => {
-        const next = current === 'source' ? 'rich' : 'source'
-        setHandoff(next)
-        changeView(next)
-      }}
+    <Tip
+      label={plainTextLabel}
+      render={
+        <Button
+          variant='ghost'
+          size='xsmall'
+          icon={FileText}
+          aria-label={plainTextLabel}
+          disabled={disabled || current === 'preview'}
+          style={s.headerAction}
+          onClick={() => {
+            const next = current === 'source' ? 'rich' : 'source'
+            setHandoff(next)
+            changeView(next)
+          }}
+        />
+      }
     >
-      {current === 'source' ? labels.switchToRich : labels.switchToSource}
-    </Button>
+      {narrow ? undefined : plainTextLabel}
+    </Tip>
   ) : null
 
   const frameProps = {
@@ -373,6 +514,7 @@ function PortextEditorBody({
           <div {...stylex.props(s.header, s.headerEnd)}>{plainTextButton}</div>
         ) : null}
         {write}
+        {menus}
       </div>
     )
   }
@@ -412,6 +554,7 @@ function PortextEditorBody({
       </div>
       <TabsContent value='write' keepMounted tabIndex={-1} style={s.panel}>
         {write}
+        {menus}
       </TabsContent>
       {hasPreview ? (
         <TabsContent value='preview' tabIndex={-1} style={s.panel}>
@@ -431,15 +574,22 @@ function PortextEditorBody({
  * Renders as a `Field` control: inside a `Field` the label names the textbox, the description and
  * error describe it, and `invalid` and `disabled` draw the frame as they do for an `Input`.
  */
-export function PortextEditor({ disabled, ...props }: PortextEditorProps) {
+export function PortextEditor({
+  disabled,
+  tooltips = true,
+  tooltipDelay = 700,
+  ...props
+}: PortextEditorProps) {
   return (
     <ProsemirrorAdapterProvider>
-      <BaseField.Control
-        disabled={disabled}
-        render={(fieldProps, fieldState) => (
-          <PortextEditorBody {...props} fieldProps={fieldProps} fieldState={fieldState} />
-        )}
-      />
+      <PortextTips enabled={tooltips} delay={tooltipDelay}>
+        <BaseField.Control
+          disabled={disabled}
+          render={(fieldProps, fieldState) => (
+            <PortextEditorBody {...props} fieldProps={fieldProps} fieldState={fieldState} />
+          )}
+        />
+      </PortextTips>
     </ProsemirrorAdapterProvider>
   )
 }

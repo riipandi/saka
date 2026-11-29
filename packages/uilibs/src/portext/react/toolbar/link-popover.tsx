@@ -9,30 +9,35 @@ import { Input } from '../../../base/input'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '../../../base/popover'
 import { Toggle } from '../../../base/toggle'
 import { ToolbarButton } from '../../../base/toolbar'
-import { Tooltip, TooltipTrigger } from '../../../base/tooltip'
 import { glyphSize } from '../../../styles/glyph'
 import { setLink, unsetLink } from '../../core/commands'
 import { isSafeLinkHref } from '../../core/safe-url'
 import { activeLink, canRun } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
 import { portextEditorStyles as s } from '../portext-editor.stylex'
-import { ItemTooltip, keepEditorFocus } from './portext-toolbar'
+import { keepEditorFocus } from './portext-toolbar'
 import { ariaKeyShortcuts } from './shortcuts'
+import { Tip } from './tips'
 
 const linkShortcut = ['Mod', 'K'] as const
 
-interface LinkFormProps {
+export interface LinkFormProps {
   view: EditorView
   initialHref: string
   labels: PortextEditorLabels
   onDone: () => void
 }
 
-/** The body of the popover. It mounts on open, so `initialHref` seeds the field once. */
-function LinkForm({ view, initialHref, labels, onDone }: LinkFormProps) {
+/**
+ * The body of a link popover: the toolbar's and the bubble's. It mounts on open, so `initialHref`
+ * seeds the field once, and it takes the focus into the field when it mounts.
+ */
+export function LinkForm({ view, initialHref, labels, onDone }: LinkFormProps) {
   const [href, setHref] = React.useState(initialHref)
   const [error, setError] = React.useState<string | null>(null)
   const linked = canRun(view.state, unsetLink, view)
+  const input = React.useRef<HTMLInputElement>(null)
+  React.useEffect(() => input.current?.focus(), [])
 
   const apply = (event: React.FormEvent) => {
     event.preventDefault()
@@ -55,6 +60,7 @@ function LinkForm({ view, initialHref, labels, onDone }: LinkFormProps) {
       <Field invalid={error !== null}>
         <FieldLabel>{labels.linkAddress}</FieldLabel>
         <Input
+          ref={input}
           inputMode='url'
           autoComplete='off'
           placeholder='https://hogwarts.edu'
@@ -92,7 +98,7 @@ export interface PortextLinkControlProps {
 /**
  * The link button of the toolbar and the popover it opens: the address, Apply, and Remove. Mod-K
  * opens the same popover (`open` is the host's), and Escape or a finished edit closes it and puts
- * the focus back in the writing area. The bubble menu of the full preset is phase 8.
+ * the focus back in the writing area.
  */
 export function PortextLinkControl({
   view,
@@ -105,31 +111,31 @@ export function PortextLinkControl({
   const pressed = activeLink(state) !== null
   return (
     <Popover open={open && !disabled} onOpenChange={onOpenChange}>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <PopoverTrigger
-              render={
-                <ToolbarButton
-                  render={
-                    <Toggle
-                      size='xsmall'
-                      pressed={pressed}
-                      disabled={disabled}
-                      aria-label={labels.link}
-                      aria-keyshortcuts={ariaKeyShortcuts(linkShortcut)}
-                      onMouseDown={keepEditorFocus}
-                    />
-                  }
-                />
-              }
-            />
-          }
-        >
-          <Link size={glyphSize.xsmall} aria-hidden />
-        </TooltipTrigger>
-        <ItemTooltip label={labels.link} shortcut={linkShortcut} />
-      </Tooltip>
+      <Tip
+        label={labels.link}
+        shortcut={linkShortcut}
+        render={
+          <PopoverTrigger
+            render={
+              <ToolbarButton
+                disabled={disabled}
+                render={
+                  <Toggle
+                    size='xsmall'
+                    pressed={pressed}
+                    disabled={disabled}
+                    aria-label={labels.link}
+                    aria-keyshortcuts={ariaKeyShortcuts(linkShortcut)}
+                    onMouseDown={keepEditorFocus}
+                  />
+                }
+              />
+            }
+          />
+        }
+      >
+        <Link size={glyphSize.xsmall} aria-hidden />
+      </Tip>
       <PopoverContent align='start' style={s.linkPopup} finalFocus={() => view?.dom ?? true}>
         {view ? (
           <LinkForm

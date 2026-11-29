@@ -199,3 +199,121 @@ describe('portext shortcuts', () => {
     expect(shape(view)).toEqual(['normal:SophieX'])
   })
 })
+
+const three = () => [paragraph('Dumbledore'), paragraph('Hagrid'), paragraph('Snape')]
+
+describe('portext block moving (Alt+Shift+Arrow)', () => {
+  const alt = { alt: true, shift: true }
+
+  it('Alt+Shift+ArrowDown moves the block down and the cursor goes with it', () => {
+    const view = createEditor({ value: three() })
+    cursorAtEndOf(view, 1)
+    expect(press(view, 'ArrowDown', alt)).toBe(true)
+    expect(shape(view)).toEqual(['normal:Dumbledore', 'normal:Snape', 'normal:Hagrid'])
+    expect(view.state.selection.$from.parent.textContent).toBe('Hagrid')
+    // Two blocks of 12 and 7 before it, its own opening token, then its text.
+    expect(view.state.selection.from).toBe(12 + 7 + 1 + 'Hagrid'.length)
+  })
+
+  it('Alt+Shift+ArrowUp moves it up, and a second press goes on to the top', () => {
+    const view = createEditor({ value: three() })
+    cursorAtEndOf(view, 2)
+    press(view, 'ArrowUp', alt)
+    press(view, 'ArrowUp', alt)
+    expect(shape(view)).toEqual(['normal:Snape', 'normal:Dumbledore', 'normal:Hagrid'])
+    expect(press(view, 'ArrowUp', alt)).toBe(false)
+    expect(shape(view)).toEqual(['normal:Snape', 'normal:Dumbledore', 'normal:Hagrid'])
+  })
+
+  it('does nothing past the last block', () => {
+    const view = createEditor({ value: three() })
+    cursorAtEndOf(view, 2)
+    expect(press(view, 'ArrowDown', alt)).toBe(false)
+    expect(shape(view)).toEqual(['normal:Dumbledore', 'normal:Hagrid', 'normal:Snape'])
+  })
+
+  it('moves every block a selection spans, in their order', () => {
+    const view = createEditor({ value: three() })
+    // From inside the first block to inside the second.
+    select(view, 3, 'Dumbledore'.length + 5)
+    press(view, 'ArrowDown', alt)
+    expect(shape(view)).toEqual(['normal:Snape', 'normal:Dumbledore', 'normal:Hagrid'])
+    expect(view.state.selection.from).toBe('Snape'.length + 2 + 3)
+  })
+
+  it('moves a list item as one block with its level', () => {
+    const view = createEditor({
+      value: [
+        paragraph('Wand', { listItem: 'bullet', level: 2 }),
+        paragraph('Cauldron', { listItem: 'bullet', level: 1 })
+      ]
+    })
+    cursorAtEndOf(view, 0)
+    press(view, 'ArrowDown', alt)
+    expect(shape(view)).toEqual(['bullet1:Cauldron', 'bullet2:Wand'])
+  })
+
+  it('moves a code block that is the selection, and it stays selected', () => {
+    const view = createEditor({
+      value: [
+        paragraph('Before'),
+        { _type: 'code', _key: 'cccccccccccc', language: 'rust', code: 'fn main() {}' }
+      ]
+    })
+    const codeAt = 'Before'.length + 2
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, codeAt)))
+    press(view, 'ArrowUp', alt)
+    expect(shape(view)).toEqual(['code(rust):fn main() {}', 'normal:Before'])
+    expect(view.state.selection).toBeInstanceOf(NodeSelection)
+    expect(view.state.selection.from).toBe(0)
+  })
+
+  it('moves a whole table when the cursor is in one of its cells', () => {
+    const view = createEditor({
+      value: [
+        {
+          _type: 'table',
+          _key: 'tttttttttttt',
+          headerRows: 1,
+          alignment: [null],
+          rows: [
+            {
+              _type: 'row',
+              _key: 'rrrrrrrrrrrr',
+              cells: [{ _type: 'cell', _key: 'dddddddddddd', value: [paragraph('Owl')] }]
+            }
+          ]
+        },
+        paragraph('After')
+      ]
+    })
+    let owl = 0
+    view.state.doc.descendants((node, pos) => {
+      if (node.isText && node.text === 'Owl') owl = pos
+    })
+    select(view, owl)
+    // The selection is inside the table (document, table, row, cell, block), not on it.
+    expect(view.state.selection.$from.node(1).type.name).toBe('table')
+    expect(view.state.selection.$from.depth).toBeGreaterThan(1)
+    press(view, 'ArrowDown', alt)
+    expect(shape(view)).toEqual(['normal:After', 'table'])
+  })
+
+  it('one undo puts the block back', () => {
+    const view = createEditor({ value: three() })
+    cursorAtEndOf(view, 0)
+    press(view, 'ArrowDown', alt)
+    press(view, 'z', { mod: true })
+    expect(shape(view)).toEqual(['normal:Dumbledore', 'normal:Hagrid', 'normal:Snape'])
+  })
+
+  it('is bound with the drag handle only', () => {
+    const view = createEditor({ preset: 'minimal', value: three() })
+    cursorAtEndOf(view, 1)
+    expect(press(view, 'ArrowDown', alt)).toBe(false)
+    expect(shape(view)).toEqual(['normal:Dumbledore', 'normal:Hagrid', 'normal:Snape'])
+    const off = createEditor({ preset: 'full', features: { dragHandle: false }, value: three() })
+    cursorAtEndOf(off, 1)
+    expect(press(off, 'ArrowDown', alt)).toBe(false)
+  })
+})

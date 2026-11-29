@@ -1,8 +1,12 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
+import { NodeSelection } from 'prosemirror-state'
 import { afterEach, describe, expect, it } from 'vitest'
+import { insertSlash } from './commands'
 import { docToPt, ptToDoc } from './convert'
 import { dismissSlash, slashKey } from './plugins/slash'
 import { computeStats, getStats } from './plugins/stats'
+import { resolveFeatures } from './presets'
+import { filterSlashItems, runSlashItem, slashItemsFor } from './slash-items'
 import {
   createEditor,
   cursorAtEndOf,
@@ -161,6 +165,201 @@ describe('portext slash state', () => {
     const view = createEditor({ preset: 'minimal' })
     type(view, '/')
     expect(slashKey.getState(view.state)).toBeUndefined()
+  })
+})
+
+const features = resolveFeatures('full')
+const items = slashItemsFor(features)
+const titles: Record<string, string> = { h1: 'Heading 1', h2: 'Heading 2', h3: 'Heading 3' }
+const descriptions: Record<string, string> = {
+  h1: 'The biggest heading',
+  h2: 'A section heading',
+  h3: 'A subsection heading',
+  divider: 'A line between sections',
+  table: 'Rows and columns'
+}
+const titleOf = ({ id }: { id: string }) => ({ title: titles[id] ?? id, description: '' })
+const textOf = ({ id }: { id: string }) => ({
+  title: titles[id] ?? id,
+  description: descriptions[id] ?? ''
+})
+
+/** The first item the query finds, run the way Enter on the highlighted item runs it. */
+const choose = (view: ReturnType<typeof createEditor>) => {
+  const [first] = filterSlashItems(items, state(view).query, titleOf)
+  return runSlashItem(first!)(view.state, view.dispatch)
+}
+
+const ids = (overrides: Parameters<typeof resolveFeatures>[1]) =>
+  slashItemsFor(resolveFeatures('full', overrides)).map(({ id }) => id)
+
+describe('portext slash menu items', () => {
+  it('/h2 then Enter makes the block a heading 2 and removes the /h2 text', () => {
+    const view = createEditor()
+    type(view, '/h2')
+    expect(choose(view)).toBe(true)
+    expect(shape(view)).toEqual(['h2:'])
+    expect(state(view).active).toBe(false)
+    expect(textBlocksOf(view)[0]!.style).toBe('h2')
+  })
+
+  it('keeps the text before the / when the block is not empty', () => {
+    const view = createEditor({ value: [paragraph('Accio ')] })
+    cursorAtEndOf(view, 0)
+    type(view, '/h2')
+    choose(view)
+    expect(shape(view)).toEqual(['h2:Accio '])
+  })
+
+  it('one undo brings the typed /h2 back, with the menu open again', () => {
+    const view = createEditor()
+    type(view, '/h2')
+    choose(view)
+    expect(undoSteps(view)).toBeGreaterThan(0)
+    press(view, 'z', { mod: true })
+    expect(shape(view)).toEqual(['normal:/h2'])
+    expect(state(view)).toMatchObject({ active: true, query: 'h2' })
+  })
+
+  it('/divider puts a rule in place of the empty line, then an empty line to type in', () => {
+    const view = createEditor()
+    type(view, '/divider')
+    choose(view)
+    expect(shape(view)).toEqual(['hr', 'normal:'])
+  })
+
+  it('a list item turns into a heading 1 and loses its list attributes', () => {
+    const view = createEditor({ value: [paragraph('Sword', { listItem: 'bullet', level: 2 })] })
+    cursorAtEndOf(view, 0)
+    type(view, ' /h1')
+    choose(view)
+    expect(shape(view)).toEqual(['h1:Sword '])
+  })
+
+  it('is false, and changes nothing, when no menu is open', () => {
+    const view = createEditor({ value: [paragraph('Harry')] })
+    cursorAtEndOf(view, 0)
+    const [h2] = filterSlashItems(items, 'h2', titleOf)
+    expect(runSlashItem(h2!)(view.state, view.dispatch)).toBe(false)
+    expect(shape(view)).toEqual(['normal:Harry'])
+  })
+
+  it('a dry run does not change the document', () => {
+    const view = createEditor()
+    type(view, '/h2')
+    const [h2] = filterSlashItems(items, 'h2', titleOf)
+    expect(runSlashItem(h2!)(view.state)).toBe(true)
+    expect(shape(view)).toEqual(['normal:/h2'])
+  })
+
+  it('does not open when a code block is the selection', () => {
+    const view = createEditor({
+      value: [{ _type: 'code', _key: 'cccccccccccc', language: 'rust', code: 'fn main() {}' }]
+    })
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 0)))
+    expect(state(view).active).toBe(false)
+    press(view, '/')
+    expect(state(view).active).toBe(false)
+  })
+
+  it('offers no table, task, code, or callout item when their features are off', () => {
+    expect(ids({})).toContain('table')
+    expect(ids({ tables: false })).not.toContain('table')
+    expect(ids({ taskLists: false })).not.toContain('task')
+    expect(ids({ codeBlocks: false })).not.toContain('code')
+    expect(ids({ callouts: false })).not.toContain('callout')
+    expect(slashItemsFor(resolveFeatures('compact')).map(({ id }) => id)).not.toContain('table')
+  })
+
+  it('finds an item by its title or an alias, the exact word first', () => {
+    const found = (query: string) => filterSlashItems(items, query, titleOf).map(({ id }) => id)
+    expect(found('')).toHaveLength(items.length)
+    expect(found('h2')[0]).toBe('h2')
+    expect(found('heading')).toEqual(['h1', 'h2', 'h3'])
+    expect(found('list')).toEqual(['bullet', 'number', 'task'])
+    expect(found('TODO')).toEqual(['task'])
+    expect(found('zzz')).toEqual([])
+  })
+})
+
+const found = (query: string, text = textOf) =>
+  filterSlashItems(items, query, text).map(({ id }) => id)
+
+const accented = (item: { id: string }) => ({
+  title: item.id === 'quote' ? 'Citação' : item.id,
+  description: item.id === 'table' ? 'Linhas e colunas — éclair' : ''
+})
+
+describe('portext slash menu search', () => {
+  it('/hea keeps the headings, in the order of the menu, and nothing else', () => {
+    expect(found('hea')).toEqual(['h1', 'h2', 'h3'])
+  })
+
+  it('finds an item by an alias that is not in its title', () => {
+    expect(found('todo')).toEqual(['task'])
+    expect(found('hr')).toEqual(['divider'])
+    // The alias of the numbered list, then "columns" holding it in a description.
+    expect(found('ol')).toEqual(['number', 'table'])
+    expect(found('admonition')).toEqual(['callout'])
+  })
+
+  it('finds an item by its description, a prefix of a word before a part of one', () => {
+    // "section" starts a word in two descriptions; "subsection" only holds it, so it comes last.
+    expect(found('sec')).toEqual(['h2', 'divider', 'h3'])
+    expect(found('columns')).toEqual(['table'])
+  })
+
+  it('puts an exact alias before a longer prefix', () => {
+    expect(found('h1')[0]).toBe('h1')
+    expect(found('line')[0]).toBe('divider')
+  })
+
+  it('ignores case and accents in the query and in the words', () => {
+    expect(found('HÉADING')).toEqual(['h1', 'h2', 'h3'])
+    expect(found('citacao', accented)).toEqual(['quote'])
+    expect(found('CITAÇÃO', accented)).toEqual(['quote'])
+    expect(found('eclair', accented)).toEqual(['table'])
+  })
+
+  it('finds nothing for a query that is no title, alias, or description, and a space is not matched', () => {
+    expect(found('zzz')).toEqual([])
+    expect(found('   ')).toHaveLength(items.length)
+  })
+
+  it('a space after a query that found nothing closes the menu', () => {
+    const view = createEditor()
+    type(view, '/zzz')
+    expect(state(view).active).toBe(true)
+    expect(filterSlashItems(items, state(view).query, textOf)).toEqual([])
+    type(view, ' ')
+    expect(state(view).active).toBe(false)
+  })
+})
+
+describe('portext insertSlash', () => {
+  it('types a / in an empty block and opens the menu', () => {
+    const view = createEditor()
+    expect(insertSlash(view.state, view.dispatch)).toBe(true)
+    expect(shape(view)).toEqual(['normal:/'])
+    expect(state(view)).toMatchObject({ active: true, query: '' })
+  })
+
+  it('puts a space first after a word, so the / is allowed to open the menu', () => {
+    const view = createEditor({ value: [paragraph('Harry')] })
+    cursorAtEndOf(view, 0)
+    insertSlash(view.state, view.dispatch)
+    expect(shape(view)).toEqual(['normal:Harry /'])
+    expect(state(view).active).toBe(true)
+  })
+
+  it('adds no space after a space, and is false in inline code', () => {
+    const view = createEditor({ value: [paragraph('Harry ')] })
+    cursorAtEndOf(view, 0)
+    insertSlash(view.state, view.dispatch)
+    expect(shape(view)).toEqual(['normal:Harry /'])
+    const code = createEditor()
+    press(code, 'e', { mod: true })
+    expect(insertSlash(code.state, code.dispatch)).toBe(false)
   })
 })
 

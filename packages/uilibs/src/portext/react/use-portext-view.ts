@@ -2,6 +2,7 @@
 import { EditorState } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import * as React from 'react'
+import type { PortextSubmit } from '../core/commands'
 import { docToPt, ptToDoc } from '../core/convert'
 import { portextPlugins } from '../core/plugins'
 import type { PortextFeatures, PortextPreset } from '../core/presets'
@@ -28,6 +29,13 @@ export interface UsePortextViewOptions {
   taskLabel: string
   /** True while another view (the markdown source) holds the content: the outside `value` waits. */
   paused?: boolean
+  /** Compact: what Enter and Mod+Enter send. Without it Enter is the plain Enter. */
+  onSubmit?: PortextSubmit
+  /**
+   * Keys the host takes before the view's keymap does (the arrows and Enter of the slash menu).
+   * Return true to handle the key.
+   */
+  onKeyDown?: (view: EditorView, event: KeyboardEvent) => boolean
 }
 
 /** The text of a value without its keys: two values with this text and shape are the same content. */
@@ -72,7 +80,9 @@ export function usePortextView({
   attributes,
   onLink,
   taskLabel,
-  paused = false
+  paused = false,
+  onSubmit,
+  onKeyDown
 }: UsePortextViewOptions) {
   const hostRef = React.useRef<HTMLDivElement>(null)
   const [view, setView] = React.useState<EditorView | null>(null)
@@ -82,6 +92,9 @@ export function usePortextView({
   const taskLabelRef = useLatest(taskLabel)
   const editableRef = useLatest(editable)
   const attributesRef = useLatest(attributes)
+  const onSubmitRef = useLatest(onSubmit)
+  const onKeyDownRef = useLatest(onKeyDown)
+  const hasSubmit = onSubmit !== undefined
 
   const featuresKey = JSON.stringify(features)
   const plugins = React.useMemo(
@@ -91,13 +104,14 @@ export function usePortextView({
         features,
         placeholder,
         dropCursorClass: proseDropCursorClass(),
-        onLink: () => onLinkRef.current()
+        onLink: () => onLinkRef.current(),
+        onSubmit: hasSubmit ? (submitted) => onSubmitRef.current?.(submitted) : undefined
       }),
       ...prosePlugins({ taskLabel: () => taskLabelRef.current })
     ],
     // `features` is a new object every render; its content is the key.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [preset, featuresKey, placeholder]
+    [preset, featuresKey, placeholder, hasSubmit]
   )
 
   const [state, setState] = React.useState(() =>
@@ -114,6 +128,7 @@ export function usePortextView({
       state: stateRef.current,
       editable: () => editableRef.current,
       attributes: attributesRef.current,
+      handleKeyDown: (target, event) => onKeyDownRef.current?.(target, event) ?? false,
       markViews: proseMarkViews(),
       dispatchTransaction(transaction) {
         const next = created.state.apply(transaction)
@@ -134,7 +149,7 @@ export function usePortextView({
       viewRef.current = null
       setView(null)
     }
-  }, [attributesRef, editableRef, onChangeRef])
+  }, [attributesRef, editableRef, onChangeRef, onKeyDownRef])
 
   // A new preset, feature set, or placeholder rebuilds the plugins; the document stays.
   const appliedPlugins = React.useRef(plugins)

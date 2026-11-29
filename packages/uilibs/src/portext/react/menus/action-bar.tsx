@@ -1,0 +1,103 @@
+import { SendHorizontal, Slash } from '@keyline-icons/react'
+import * as stylex from '@stylexjs/stylex'
+import * as React from 'react'
+import { Button } from '../../../base/button'
+import { Toggle } from '../../../base/toggle'
+import { Toolbar, ToolbarButton, ToolbarGroup } from '../../../base/toolbar'
+import { glyphSize } from '../../../styles/glyph'
+import type { PortextEditorLabels } from '../labels'
+import { portextMenuStyles as s } from '../portext-menus.stylex'
+import { FormattingGlyph } from '../toolbar/glyphs'
+import { PortextToolbarAction, keepEditorFocus } from '../toolbar/portext-toolbar'
+import { ariaKeyShortcuts } from '../toolbar/shortcuts'
+import { Tip } from '../toolbar/tips'
+
+export interface PortextActionBarProps {
+  labels: PortextEditorLabels
+  disabled: boolean
+  /** Whether the formatting toolbar on top is shown. */
+  formattingVisible: boolean
+  onFormattingVisibleChange: (visible: boolean) => void
+  /** The consumer's buttons: attachments, emoji, mentions. */
+  actions: React.ReactNode
+  /** Types a `/` and opens the slash menu. */
+  onSlash: () => void
+  /** Whether there is nothing to send. */
+  empty: boolean
+  onSend: () => void
+}
+
+const sendShortcut = ['Enter'] as const
+
+/**
+ * The row under the writing area of the compact preset (D18, D20): the Aa toggle that shows and
+ * hides the formatting toolbar, the consumer's `actions`, the slash button, and Send. The editor
+ * owns only these three; every other button is the consumer's. A pointer press on any of them
+ * keeps the focus in the writing area.
+ */
+export function PortextActionBar({
+  labels,
+  disabled,
+  formattingVisible,
+  onFormattingVisibleChange,
+  actions,
+  onSlash,
+  empty,
+  onSend
+}: PortextActionBarProps) {
+  return (
+    <Toolbar aria-label={labels.actions} disabled={disabled} style={s.actionBar}>
+      <ToolbarGroup style={s.actionGroup}>
+        <Tip
+          label={labels.formatting}
+          render={
+            <ToolbarButton
+              disabled={disabled}
+              render={
+                <Toggle
+                  size='xsmall'
+                  pressed={formattingVisible}
+                  onPressedChange={onFormattingVisibleChange}
+                  disabled={disabled}
+                  aria-label={labels.formatting}
+                  onMouseDown={keepEditorFocus}
+                />
+              }
+            />
+          }
+        >
+          <FormattingGlyph size={glyphSize.xsmall} aria-hidden />
+        </Tip>
+        {actions}
+        <PortextToolbarAction
+          icon={Slash}
+          label={labels.slashButton}
+          disabled={disabled}
+          onPress={onSlash}
+        />
+      </ToolbarGroup>
+      <div aria-hidden {...stylex.props(s.actionSpacer)} />
+      <Tip
+        label={labels.send}
+        shortcut={sendShortcut}
+        render={
+          <ToolbarButton
+            disabled={disabled || empty}
+            render={
+              <Button
+                size='xsmall'
+                color='primary'
+                icon={SendHorizontal}
+                disabled={disabled || empty}
+                aria-label={labels.send}
+                aria-keyshortcuts={ariaKeyShortcuts(sendShortcut)}
+                onMouseDown={keepEditorFocus}
+                onClick={onSend}
+              />
+            }
+          />
+        }
+      />
+    </Toolbar>
+  )
+}

@@ -6,7 +6,7 @@ import { PortextViewer, type PortextViewerProps } from '../portext-viewer.compon
 import { everyBlock, shortLetter, unknownValue, unsafeValue } from './_fixtures'
 
 const meta = {
-  title: 'Portext/Viewer',
+  title: 'Rich Editor/Viewer',
   component: PortextViewer
 } satisfies Meta<typeof PortextViewer>
 

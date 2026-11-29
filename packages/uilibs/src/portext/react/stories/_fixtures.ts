@@ -273,3 +273,35 @@ export const alignedValue: PortextValue = [
   block('The Louvre, midnight.', { textAlign: 'center' }),
   block('Robert Langdon found the curator on the floor of the Grand Gallery.')
 ]
+
+// ── Phase 8: the full and compact presets ─────────────────────────────────────────────────────
+
+/** The message of the compact composer: a Camerlengo line with two marks. */
+export const camerlengoMessage: PortextValue = [
+  block([
+    span('Langdon, the four '),
+    span('preferiti', ['em']),
+    span(' are missing from the '),
+    span('Sistine Chapel', ['strong']),
+    span('.')
+  ])
+]
+
+/** Three short blocks, to move around with the keyboard and the drag handle. */
+export const vaticanBlocks: PortextValue = [
+  block('The Vatican Archives', { style: 'h2' }),
+  block('Vittoria Vetra studied the canister.'),
+  block('Antimatter does not forgive.')
+]
+
+/** A text of exactly 40 characters and 6 words, for the footer. */
+export const stonePage: PortextValue = [block("Harry Potter and the Philosopher's Stone")]
+
+/** A line with a link in it, for the bubble menu. */
+export const diagramNote: PortextValue = [
+  block(
+    [span('Read the '), span('Illuminati diagram', ['diagram']), span(' before midnight.')],
+    {},
+    [{ _type: 'link', _key: 'diagram', href: 'https://www.vatican.va' }]
+  )
+]

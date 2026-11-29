@@ -1,39 +1,72 @@
 import {
   Bold,
+  ChevronDown,
   Code,
   Italic,
   List,
   ListChecks,
   ListOrdered,
+  Minus,
+  Plus,
   Quote,
+  Redo,
   Strikethrough,
-  Terminal
+  Terminal,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignJustify,
+  TextAlignStart,
+  Underline,
+  Undo
 } from '@keyline-icons/react'
+import * as stylex from '@stylexjs/stylex'
 import type { Command, EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import * as React from 'react'
 import { Button } from '../../../base/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '../../../base/dropdown-menu'
 import { Field } from '../../../base/field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../base/select'
 import { Toggle } from '../../../base/toggle'
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from '../../../base/toolbar'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../../base/tooltip'
-import { Kbd, KbdGroup } from '../../../extra/kbd'
 import { glyphSize } from '../../../styles/glyph'
 import type { Glyph, StyleProp } from '../../../styles/types'
 import {
   insertCodeBlock,
+  insertDivider,
+  redo,
+  setAlign,
   setStyle,
   toggleDecorator,
   toggleList,
-  toggleStyle
+  toggleStyle,
+  undo
 } from '../../core/commands'
-import type { PortextFeatures } from '../../core/presets'
-import { portextStyles, type PortextStyle } from '../../core/schema'
-import { activeList, activeStyle, canRun, isMarkActive } from '../../core/toolbar-state'
+import type { PortextFeatures, PortextPreset } from '../../core/presets'
+import {
+  portextStyles,
+  type PortextDecorator,
+  type PortextStyle,
+  type PortextTextAlign
+} from '../../core/schema'
+import { slashItemsFor, type PortextSlashItemId } from '../../core/slash-items'
+import {
+  activeAlign,
+  activeList,
+  activeStyle,
+  canRun,
+  isMarkActive
+} from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
-import { portextEditorStyles as s } from '../portext-editor.stylex'
-import { ariaKeyShortcuts, keyCaps, type Shortcut } from './shortcuts'
+import { portextEditorStyles as s, stylePreviews } from '../portext-editor.stylex'
+import { SubscriptGlyph, SuperscriptGlyph, slashIcons } from './glyphs'
+import { ariaKeyShortcuts, type Shortcut } from './shortcuts'
+import { Tip } from './tips'
 
 interface ToolbarItemProps {
   icon: Glyph
@@ -47,24 +80,6 @@ interface ToolbarItemProps {
 /** What a pointer press on a toolbar control must not do: take the focus, and with it the selection, out of the editor. */
 export const keepEditorFocus = (event: React.MouseEvent) => event.preventDefault()
 
-export function ItemTooltip({ label, shortcut }: { label: string; shortcut?: Shortcut }) {
-  return (
-    <TooltipContent>
-      {label}
-      {shortcut ? (
-        <>
-          {' '}
-          <KbdGroup aria-hidden>
-            {keyCaps(shortcut).map((key) => (
-              <Kbd key={key}>{key}</Kbd>
-            ))}
-          </KbdGroup>
-        </>
-      ) : null}
-    </TooltipContent>
-  )
-}
-
 /** A toggle in the toolbar: named by `label`, with the tooltip and the shortcut it advertises. */
 export function PortextToolbarToggle({
   icon: Icon,
@@ -75,60 +90,109 @@ export function PortextToolbarToggle({
   onPress
 }: ToolbarItemProps) {
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <ToolbarButton
-            render={
-              <Toggle
-                size='xsmall'
-                pressed={pressed}
-                onPressedChange={onPress}
-                disabled={disabled}
-                aria-label={label}
-                aria-keyshortcuts={shortcut ? ariaKeyShortcuts(shortcut) : undefined}
-                onMouseDown={keepEditorFocus}
-              />
-            }
-          />
-        }
-      >
-        <Icon size={glyphSize.xsmall} aria-hidden />
-      </TooltipTrigger>
-      <ItemTooltip label={label} shortcut={shortcut} />
-    </Tooltip>
+    <Tip
+      label={label}
+      shortcut={shortcut}
+      render={
+        <ToolbarButton
+          disabled={disabled}
+          render={
+            <Toggle
+              size='xsmall'
+              pressed={pressed}
+              onPressedChange={onPress}
+              disabled={disabled}
+              aria-label={label}
+              aria-keyshortcuts={shortcut ? ariaKeyShortcuts(shortcut) : undefined}
+              onMouseDown={keepEditorFocus}
+            />
+          }
+        />
+      }
+    >
+      <Icon size={glyphSize.xsmall} aria-hidden />
+    </Tip>
   )
 }
 
-function ToolbarAction({ icon, label, disabled, onPress }: ToolbarItemProps) {
+export function PortextToolbarAction({
+  icon,
+  label,
+  shortcut,
+  disabled,
+  onPress
+}: ToolbarItemProps) {
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <ToolbarButton
-            render={
-              <Button
-                variant='ghost'
-                size='xsmall'
-                icon={icon}
-                disabled={disabled}
-                aria-label={label}
-                onClick={onPress}
-                onMouseDown={keepEditorFocus}
-              />
-            }
-          />
-        }
-      />
-      <ItemTooltip label={label} />
-    </Tooltip>
+    <Tip
+      label={label}
+      shortcut={shortcut}
+      render={
+        <ToolbarButton
+          disabled={disabled}
+          render={
+            <Button
+              variant='ghost'
+              size='xsmall'
+              icon={icon}
+              disabled={disabled}
+              aria-label={label}
+              aria-keyshortcuts={shortcut ? ariaKeyShortcuts(shortcut) : undefined}
+              onClick={onPress}
+              onMouseDown={keepEditorFocus}
+            />
+          }
+        />
+      }
+    />
   )
+}
+
+const middleOf = (element: Element) => {
+  const { top, bottom } = element.getBoundingClientRect()
+  return (top + bottom) / 2
+}
+const sameLine = (a: Element, b: Element) => Math.abs(middleOf(a) - middleOf(b)) < 8
+
+/**
+ * Which separators stand on a line break when the toolbar wraps, or at either end of it, in the
+ * order they are drawn. A flex row has no selector for the first or last item of a line, so this
+ * reads whether both neighbours of a separator share its line. The toolbar draws such a separator
+ * transparent and hidden from assistive technology, and it keeps its room: giving the room back
+ * could let a neighbour move up a line, which would put the separator inside a line again and
+ * the toolbar would never settle.
+ */
+function useSeparatorEdges(ref: React.RefObject<HTMLElement | null>) {
+  const [edges, setEdges] = React.useState<boolean[]>([])
+  React.useLayoutEffect(() => {
+    const toolbar = ref.current
+    if (!toolbar) return undefined
+    const update = () => {
+      const next = [...toolbar.querySelectorAll<HTMLElement>('[role="separator"]')].map(
+        (separator) => {
+          const before = separator.previousElementSibling
+          const after = separator.nextElementSibling
+          return !before || !after || !sameLine(separator, before) || !sameLine(separator, after)
+        }
+      )
+      setEdges((previous) =>
+        previous.length === next.length && previous.every((edge, i) => edge === next[i])
+          ? previous
+          : next
+      )
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(toolbar)
+    return () => observer.disconnect()
+  })
+  return edges
 }
 
 export interface PortextToolbarProps extends StyleProp {
   view: EditorView | null
   /** The state the view holds, so the pressed and disabled looks follow every transaction. */
   state: EditorState
+  preset: PortextPreset
   features: PortextFeatures
   labels: PortextEditorLabels
   disabled: boolean
@@ -138,33 +202,60 @@ export interface PortextToolbarProps extends StyleProp {
 
 const styleItems = portextStyles.map((value) => ({ value }))
 
+const aligns = [
+  ['start', TextAlignStart],
+  ['center', TextAlignCenter],
+  ['end', TextAlignEnd],
+  ['justify', TextAlignJustify]
+] as const satisfies ReadonlyArray<readonly [PortextTextAlign, Glyph]>
+
+const insertIds: readonly PortextSlashItemId[] = ['table', 'callout', 'code', 'divider']
+
 /**
- * The toolbar of the minimal preset: style, bold, italic, strike, code, link, the three lists,
- * quote, and code block. Every button runs the same core command a key does and reads its look
- * from `toolbar-state.ts`: pressed from the selection, disabled from a dry run (`canRun`).
+ * The formatting toolbar. The `preset` draws it (plan-00016, "Three presets"):
+ * - `minimal`: style, bold, italic, strike, code, link, lists, quote, code block;
+ * - `compact`: style, bold, italic, underline, strike, code, link, bullets and numbers, quote,
+ *   code block, divider;
+ * - `full`: all of the above, subscript and superscript, alignment, tasks, the insert menu
+ *   (table, callout, code block, divider), and undo and redo.
+ * The features of the editor switch single buttons off. Every button runs the same core command a
+ * key does and reads its look from `toolbar-state.ts`: pressed from the selection, disabled from
+ * a dry run (`canRun`).
  */
 export function PortextToolbar({
   view,
   state,
+  preset,
   features,
   labels,
   disabled,
   link,
   style
 }: PortextToolbarProps) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const edges = useSeparatorEdges(ref)
+  let drawn = 0
+  const separator = () => {
+    const edge = edges[drawn] === true
+    drawn += 1
+    return (
+      <ToolbarSeparator
+        aria-hidden={edge || undefined}
+        style={edge ? s.toolbarSeparatorEdge : undefined}
+      />
+    )
+  }
   const run = (command: Command) => {
     if (view) command(view.state, view.dispatch, view)
   }
   const unavailable = (command: Command) => disabled || !canRun(state, command, view ?? undefined)
   const list = activeList(state)
   const activeBlock = activeStyle(state)
+  const align = activeAlign(state)
+  const compact = preset !== 'minimal'
+  const full = preset === 'full'
 
-  const mark = (
-    decorator: 'strong' | 'em' | 'strike-through' | 'code',
-    icon: Glyph,
-    label: string,
-    shortcut: Shortcut
-  ) => (
+  const mark = (decorator: PortextDecorator, icon: Glyph, label: string, shortcut?: Shortcut) => (
     <PortextToolbarToggle
       icon={icon}
       label={label}
@@ -191,74 +282,170 @@ export function PortextToolbar({
     />
   )
 
+  const insertItems = slashItemsFor(features).filter(({ id }) => insertIds.includes(id))
+
   return (
-    <TooltipProvider>
-      <Toolbar aria-label={labels.toolbar} disabled={disabled} style={[s.toolbar, style]}>
-        <ToolbarGroup>
-          <Field invalid={false} disabled={disabled} style={s.pickerField}>
-            <Select
-              items={styleItems.map(({ value }) => ({ value, label: labels.styleName(value) }))}
-              value={activeBlock}
-              onValueChange={(value: PortextStyle | null) => {
-                if (value) run(setStyle(value))
-              }}
-              disabled={disabled}
+    <Toolbar ref={ref} aria-label={labels.toolbar} disabled={disabled} style={[s.toolbar, style]}>
+      <ToolbarGroup style={s.toolbarGroup}>
+        <Field invalid={false} disabled={disabled} style={s.pickerField}>
+          <Select
+            items={styleItems.map(({ value }) => ({ value, label: labels.styleName(value) }))}
+            value={activeBlock}
+            onValueChange={(value: PortextStyle | null) => {
+              if (value) run(setStyle(value))
+            }}
+            disabled={disabled}
+          >
+            <SelectTrigger
+              size='small'
+              variant='ghost'
+              aria-label={labels.styleSelect}
+              render={<ToolbarButton />}
+              style={s.styleSelect}
+              onMouseDown={keepEditorFocus}
             >
-              <SelectTrigger
-                size='small'
-                variant='ghost'
-                aria-label={labels.styleSelect}
-                render={<ToolbarButton />}
-                style={s.styleSelect}
-                onMouseDown={keepEditorFocus}
-              >
-                <SelectValue placeholder={labels.styleSelect} />
-              </SelectTrigger>
-              <SelectContent>
-                {styleItems.map(({ value }) => (
-                  <SelectItem key={value} value={value}>
-                    {labels.styleName(value)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-        </ToolbarGroup>
-        <ToolbarSeparator />
-        <ToolbarGroup>
-          {mark('strong', Bold, labels.bold, ['Mod', 'B'])}
-          {mark('em', Italic, labels.italic, ['Mod', 'I'])}
-          {mark('strike-through', Strikethrough, labels.strike, ['Mod', 'Shift', 'X'])}
-          {mark('code', Code, labels.code, ['Mod', 'E'])}
-          {link}
-        </ToolbarGroup>
-        <ToolbarSeparator />
-        <ToolbarGroup>
-          {listToggle('bullet', List, labels.bulletList, ['Mod', 'Shift', '8'])}
-          {listToggle('number', ListOrdered, labels.numberList, ['Mod', 'Shift', '7'])}
-          {features.taskLists
-            ? listToggle('task', ListChecks, labels.taskList, ['Mod', 'Shift', '9'])
-            : null}
-        </ToolbarGroup>
-        <ToolbarSeparator />
-        <ToolbarGroup>
-          <PortextToolbarToggle
-            icon={Quote}
-            label={labels.quote}
-            pressed={activeBlock === 'blockquote'}
-            disabled={unavailable(toggleStyle('blockquote'))}
-            onPress={() => run(toggleStyle('blockquote'))}
+              <SelectValue placeholder={labels.styleSelect} />
+            </SelectTrigger>
+            <SelectContent collisionPadding={8} style={s.stylePopup}>
+              {styleItems.map(({ value }) => (
+                <SelectItem key={value} value={value} style={s.styleItem}>
+                  <span {...stylex.props(stylePreviews[value])}>{labels.styleName(value)}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      </ToolbarGroup>
+      {separator()}
+      <ToolbarGroup style={s.toolbarGroup}>
+        {mark('strong', Bold, labels.bold, ['Mod', 'B'])}
+        {mark('em', Italic, labels.italic, ['Mod', 'I'])}
+        {compact ? mark('underline', Underline, labels.underline, ['Mod', 'U']) : null}
+        {mark('strike-through', Strikethrough, labels.strike, ['Mod', 'Shift', 'X'])}
+        {mark('code', Code, labels.code, ['Mod', 'E'])}
+        {full && features.subSuperscript ? (
+          <>
+            {mark('sub', SubscriptGlyph, labels.subscript)}
+            {mark('sup', SuperscriptGlyph, labels.superscript)}
+          </>
+        ) : null}
+        {link}
+      </ToolbarGroup>
+      {full && features.textAlign ? (
+        <>
+          {separator()}
+          <ToolbarGroup style={s.toolbarGroup}>
+            {aligns.map(([value, icon]) => (
+              <PortextToolbarToggle
+                key={value}
+                icon={icon}
+                label={labels.align(value)}
+                pressed={align === value}
+                disabled={unavailable(setAlign(value))}
+                onPress={() => run(setAlign(align === value ? null : value))}
+              />
+            ))}
+          </ToolbarGroup>
+        </>
+      ) : null}
+      {separator()}
+      <ToolbarGroup style={s.toolbarGroup}>
+        {listToggle('bullet', List, labels.bulletList, ['Mod', 'Shift', '8'])}
+        {listToggle('number', ListOrdered, labels.numberList, ['Mod', 'Shift', '7'])}
+        {features.taskLists
+          ? listToggle('task', ListChecks, labels.taskList, ['Mod', 'Shift', '9'])
+          : null}
+      </ToolbarGroup>
+      {separator()}
+      <ToolbarGroup style={s.toolbarGroup}>
+        <PortextToolbarToggle
+          icon={Quote}
+          label={labels.quote}
+          pressed={activeBlock === 'blockquote'}
+          disabled={unavailable(toggleStyle('blockquote'))}
+          onPress={() => run(toggleStyle('blockquote'))}
+        />
+        {features.codeBlocks && !full ? (
+          <PortextToolbarAction
+            icon={Terminal}
+            label={labels.codeBlock}
+            disabled={unavailable(insertCodeBlock())}
+            onPress={() => run(insertCodeBlock())}
           />
-          {features.codeBlocks ? (
-            <ToolbarAction
-              icon={Terminal}
-              label={labels.codeBlock}
-              disabled={unavailable(insertCodeBlock())}
-              onPress={() => run(insertCodeBlock())}
+        ) : null}
+        {preset === 'compact' ? (
+          <PortextToolbarAction
+            icon={Minus}
+            label={labels.divider}
+            disabled={unavailable(insertDivider())}
+            onPress={() => run(insertDivider())}
+          />
+        ) : null}
+        {full && insertItems.length > 0 ? (
+          <DropdownMenu>
+            <Tip
+              label={labels.insert}
+              render={
+                <DropdownMenuTrigger
+                  render={
+                    <ToolbarButton
+                      disabled={disabled}
+                      render={
+                        <Button
+                          variant='ghost'
+                          size='xsmall'
+                          icon={Plus}
+                          endIcon={ChevronDown}
+                          disabled={disabled}
+                          aria-label={labels.insert}
+                          onMouseDown={keepEditorFocus}
+                        />
+                      }
+                    />
+                  }
+                />
+              }
             />
-          ) : null}
-        </ToolbarGroup>
-      </Toolbar>
-    </TooltipProvider>
+            <DropdownMenuContent
+              align='start'
+              collisionPadding={8}
+              finalFocus={() => view?.dom ?? true}
+            >
+              {insertItems.map(({ id, command }) => (
+                <DropdownMenuItem
+                  key={id}
+                  icon={slashIcons[id]}
+                  disabled={unavailable(command)}
+                  onClick={() => run(command)}
+                >
+                  {labels.slashTitle(id)}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
+      </ToolbarGroup>
+      {full ? (
+        <>
+          {separator()}
+          <ToolbarGroup style={s.toolbarGroup}>
+            <PortextToolbarAction
+              icon={Undo}
+              label={labels.undo}
+              shortcut={['Mod', 'Z']}
+              disabled={unavailable(undo)}
+              onPress={() => run(undo)}
+            />
+            <PortextToolbarAction
+              icon={Redo}
+              label={labels.redo}
+              shortcut={['Mod', 'Shift', 'Z']}
+              disabled={unavailable(redo)}
+              onPress={() => run(redo)}
+            />
+          </ToolbarGroup>
+        </>
+      ) : null}
+    </Toolbar>
   )
 }

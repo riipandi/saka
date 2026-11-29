@@ -29,9 +29,18 @@ export { listNumberingPlugin, numberListItems } from './core/plugins/list-number
 export { placeholderPlugin } from './core/plugins/placeholder'
 export { dismissSlash, slashKey, slashPlugin } from './core/plugins/slash'
 export type { PortextSlashState } from './core/plugins/slash'
+export {
+  filterSlashItems,
+  portextSlashCategories,
+  portextSlashItems,
+  runSlashItem,
+  slashItemsFor
+} from './core/slash-items'
+export type { PortextSlashCategory, PortextSlashItem, PortextSlashItemId } from './core/slash-items'
 export { computeStats, getStats, statsKey, statsPlugin, wordsPerMinute } from './core/plugins/stats'
 export type { PortextStats } from './core/plugins/stats'
 export {
+  activeAlign,
   activeLink,
   activeList,
   activeStyle,

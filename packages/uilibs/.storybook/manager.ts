@@ -21,7 +21,7 @@ const syncManagerTheme = (mode: unknown) => {
 addons.setConfig({
   layout: { showPanel: false, panelPosition: 'right' },
   sidebar: {
-    collapsedRoots: ['extra-components', 'data-grid', 'portext', 'visualizations', 'contracts']
+    collapsedRoots: ['extra-components', 'data-grid', 'rich-editor', 'visualizations', 'contracts']
   }
 })
 

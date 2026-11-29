@@ -5,9 +5,11 @@ import { markTypeOf } from './pm-schema'
 import {
   portextLists,
   portextStyles,
+  portextTextAligns,
   type PortextDecorator,
   type PortextList,
-  type PortextStyle
+  type PortextStyle,
+  type PortextTextAlign
 } from './schema'
 
 // Pure selectors over an `EditorState`: what the toolbar, the menus, and the commands need to know
@@ -56,6 +58,16 @@ export function activeList(state: EditorState): PortextList | null {
   const kinds = new Set(selectedTextblocks(state).map(({ node }) => node.attrs.listItem))
   const [kind] = kinds
   return kinds.size === 1 && isList(kind) ? kind : null
+}
+
+const isAlign = (value: unknown): value is PortextTextAlign =>
+  portextTextAligns.some((a) => a === value)
+
+/** The alignment every selected block has, or `null` when none is set, they differ, or nothing is selected. */
+export function activeAlign(state: EditorState): PortextTextAlign | null {
+  const aligns = new Set(selectedTextblocks(state).map(({ node }) => node.attrs.textAlign))
+  const [align] = aligns
+  return aligns.size === 1 && isAlign(align) ? align : null
 }
 
 export interface ActiveLink {

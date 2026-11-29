@@ -180,7 +180,7 @@ const preview: Preview = {
           'Base Components',
           'Extra Components',
           'Data Grid',
-          'Portext',
+          'Rich Editor',
           'Visualizations',
           'Contracts'
         ]

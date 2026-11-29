@@ -1,10 +1,12 @@
 import * as stylex from '@stylexjs/stylex'
 import { colors } from '../../styles/colors.stylex'
 import {
+  breakpoints,
   container,
   fontFamily,
   fontLineHeight,
   fontSize,
+  fontWeight,
   stroke,
   unit
 } from '../../styles/tokens.stylex'
@@ -32,13 +34,34 @@ export const portextEditorStyles = stylex.create({
     },
     width: '100%'
   },
+  // At mobile width (under the `medium` breakpoint) the toolbar is one row that scrolls sideways,
+  // so it never wraps and never leaves a separator at the end of a row; from `medium` up it wraps
+  // by whole group (a group is one flex item, so a wrap never lands inside it).
   toolbar: {
     borderBlockEndWidth: stroke.ring1,
     borderRadius: 0,
     borderWidth: 0,
-    flexWrap: 'wrap',
+    boxSizing: 'border-box',
+    flexWrap: { default: 'nowrap', [breakpoints.medium]: 'wrap' },
+    minWidth: 0,
+    overflowX: { default: 'auto', [breakpoints.medium]: 'visible' },
+    scrollbarWidth: 'thin',
     width: '100%'
   },
+  // A group keeps its width in a row that scrolls.
+  toolbarGroup: { flexShrink: 0 },
+  // A separator that lands on a line break of the wrapped toolbar is not drawn (`useSeparatorEdges`).
+  // It keeps its room: taking it back could let a neighbour move up a line and put the separator
+  // inside a line again, and the toolbar would never settle.
+  toolbarSeparatorEdge: { opacity: 0 },
+  // The style picker's list sizes to its longest item and never wraps, and is never narrower than
+  // its trigger (`--anchor-width`). Its cap is the viewport: the popup scrolls past it.
+  stylePopup: {
+    maxWidth: 'var(--available-width)',
+    minWidth: 'var(--anchor-width)',
+    width: 'max-content'
+  },
+  styleItem: { whiteSpace: 'nowrap' },
   // The toolbar is one dense row; the style picker matches the 28 px toggles beside it.
   styleSelect: {
     fontSize: fontSize.body2,
@@ -50,6 +73,10 @@ export const portextEditorStyles = stylex.create({
   // the grip moves the bottom edge and the content area follows.
   surface: { flexGrow: 1, minHeight: 0, overflowY: 'auto', position: 'relative' },
   resizable: { resize: 'vertical' },
+  // The box the drag handle is placed in: the writing area and what is drawn over its gutter.
+  writeArea: { position: 'relative' },
+  // The room the drag handle stands in, on the inline start of the writing area.
+  gutter: { paddingInlineStart: unit.x8 },
   // The editable element (the one with `role='textbox'`) fills the surface so a click below the
   // last line still lands in it.
   editable: { boxSizing: 'border-box', minHeight: '100%', outline: 'none' },
@@ -64,9 +91,12 @@ export const portextEditorStyles = stylex.create({
     borderBlockEndStyle: 'solid',
     borderBlockEndWidth: stroke.ring1,
     display: 'flex',
-    flexWrap: 'wrap',
+    // The tabs and the plain text button share one row at every width: under `medium` the button is
+    // only its icon.
+    flexWrap: 'nowrap',
     gap: unit.x2,
     justifyContent: 'space-between',
+    minWidth: 0,
     paddingBlockStart: unit.x1,
     paddingInline: unit.x2
   },
@@ -90,7 +120,7 @@ export const portextEditorStyles = stylex.create({
   // The notice above the source text, set in from the frame's edge like the tabs.
   notice: { flexShrink: 0, padding: unit.x2 },
   linkForm: { display: 'flex', flexDirection: 'column', gap: unit.x3 },
-  linkPopup: { maxWidth: '100%', width: container.small },
+  linkPopup: { maxWidth: 'var(--available-width)', width: container.small },
   linkActions: {
     display: 'flex',
     gap: unit.x2,
@@ -111,4 +141,36 @@ export const portextSurfaceSizes = stylex.create({
   small: { minHeight: unit.x20 },
   medium: { minHeight: `calc(${unit.x20} * 2)` },
   large: { minHeight: `calc(${unit.x20} * 3)` }
+})
+
+/**
+ * Each style in the picker is drawn as it will look, at a reduced scale: the headings step down
+ * from the heading size of the editor (28 px for a heading 1) to the picker's own text, so the
+ * list stays compact.
+ */
+export const stylePreviews = stylex.create({
+  normal: {},
+  h1: {
+    fontSize: fontSize.featured6,
+    fontWeight: fontWeight.semibold,
+    lineHeight: fontLineHeight.featured6
+  },
+  h2: {
+    fontSize: fontSize.body1,
+    fontWeight: fontWeight.semibold,
+    lineHeight: fontLineHeight.body1
+  },
+  h3: { fontSize: fontSize.body2, fontWeight: fontWeight.semibold },
+  h4: { fontSize: fontSize.body2, fontWeight: fontWeight.medium },
+  h5: {
+    color: colors.foregroundNeutralFaded,
+    fontSize: fontSize.body2,
+    fontWeight: fontWeight.medium
+  },
+  h6: {
+    color: colors.foregroundNeutralFaded,
+    fontSize: fontSize.caption1,
+    fontWeight: fontWeight.semibold
+  },
+  blockquote: { color: colors.foregroundNeutralFaded, fontStyle: 'italic' }
 })

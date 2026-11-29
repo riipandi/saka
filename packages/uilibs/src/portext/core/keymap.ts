@@ -9,6 +9,7 @@ import { resetEmptyStyle, softBreak } from './commands/breaks'
 import { enterInCodeBlock } from './commands/code-block'
 import { backspaceInList, dedentList, enterInList, indentList, toggleList } from './commands/lists'
 import { toggleDecorator } from './commands/marks'
+import { moveBlockDown, moveBlockUp } from './commands/move-block'
 import { submit, type PortextSubmit } from './commands/submit'
 import { goToNextTableCell, goToPreviousTableCell } from './commands/table'
 import { dismissSlash } from './plugins/slash'
@@ -73,6 +74,11 @@ export function portextBindings({
   }
   if (features.taskLists) bindings['Shift-Mod-9'] = toggleList('task')
   if (features.slashMenu) bindings.Escape = dismissSlash
+  // The keyboard path of the drag handle: it moves the block (or the blocks) holding the selection.
+  if (features.dragHandle) {
+    bindings['Alt-Shift-ArrowUp'] = moveBlockUp
+    bindings['Alt-Shift-ArrowDown'] = moveBlockDown
+  }
 
   if (preset === 'compact' && onSubmit) {
     const send = submit(onSubmit)

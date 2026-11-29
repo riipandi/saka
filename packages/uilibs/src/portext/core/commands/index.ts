@@ -29,6 +29,9 @@ export {
   placeBlock
 } from './insert'
 export type { PortextImageAttrs } from './insert'
+export { redo, undo } from 'prosemirror-history'
+export { moveBlockDown, moveBlockUp } from './move-block'
+export { insertSlash } from './slash'
 export { submit } from './submit'
 export type { PortextSubmit } from './submit'
 export {
