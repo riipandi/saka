@@ -243,8 +243,12 @@ function blockToNode(schema: Schema, block: Json): Node {
   return node ?? unknownNode(schema, block)
 }
 
-/** The ProseMirror document of a PT value, after repairing it; a node without a `_key` gets one. */
-export function ptToDoc(value: PortextValue, schema: Schema = portextPmSchema): Node {
+/**
+ * The ProseMirror document of a PT value, after repairing it; a node without a `_key` gets one.
+ * The parameter is `readonly unknown[]` because the repair accepts any shape: the output of
+ * `@portabletext/markdown` and `@portabletext/html` goes in as it comes.
+ */
+export function ptToDoc(value: readonly unknown[], schema: Schema = portextPmSchema): Node {
   const blocks = repair(value).map((block) => blockToNode(schema, block))
   const content = blocks.length > 0 ? blocks : [schema.nodes.textblock!.create()]
   return schema.topNodeType.create(null, content)

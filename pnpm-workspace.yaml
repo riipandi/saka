@@ -48,6 +48,8 @@ catalog:
   '@jsx-email/plugin-url': ^1.0.0
   '@keyline-icons/react': ^2.9.0
   '@playwright/test': ^1.65.1
+  '@portabletext/html': ^2.0.4
+  '@portabletext/markdown': ^2.9.7
   '@portabletext/repair': ^1.0.6
   '@portabletext/schema': ^3.1.2
   '@portabletext/types': ^4.0.3

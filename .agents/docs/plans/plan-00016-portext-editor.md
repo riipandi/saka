@@ -1,12 +1,12 @@
 ---
 status: in-progress
 created: 2026-11-29T22:49:17+07:00
-updated: 2026-11-29T23:05:07+07:00
+updated: 2026-11-29T23:19:12+07:00
 branch: feat/portext-editor
 phases:
     - { id: 1, title: "Portable Text contract (schema, types, keys) and the core split", status: committed, note: "1ad73c8" }
-    - { id: 2, title: "ProseMirror schema and the PT ↔ PM converter", status: in_progress, note: "—" }
-    - { id: 3, title: "Markdown and paste (PT as the hub)", status: pending, note: "—" }
+    - { id: 2, title: "ProseMirror schema and the PT ↔ PM converter", status: committed, note: "78d059d" }
+    - { id: 3, title: "Markdown and paste (PT as the hub)", status: in_progress, note: "—" }
     - { id: 4, title: "Editor behavior in core (commands, keymaps, input rules, plugins)", status: pending, note: "—" }
     - { id: 5, title: "Tables", status: pending, note: "—" }
     - { id: 6, title: "PortextEditor minimal preset (React + uilibs)", status: pending, note: "—" }
