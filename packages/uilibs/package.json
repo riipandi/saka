@@ -33,6 +33,8 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@keyline-icons/react": "catalog:",
+        "@portabletext/schema": "catalog:",
+        "@portabletext/types": "catalog:",
         "@stylexjs/atoms": "catalog:",
         "@stylexjs/stylex": "catalog:",
         "@tanstack/charts": "catalog:",

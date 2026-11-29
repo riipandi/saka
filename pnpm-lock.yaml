@@ -203,6 +203,12 @@ catalogs:
     '@playwright/test':
       specifier: ^1.65.1
       version: 1.65.1
+    '@portabletext/schema':
+      specifier: ^3.1.2
+      version: 3.1.2
+    '@portabletext/types':
+      specifier: ^4.0.3
+      version: 4.0.3
     '@storybook/addon-a11y':
       specifier: 10.6.8
       version: 10.6.8
@@ -440,6 +446,12 @@ importers:
       '@keyline-icons/react':
         specifier: 'catalog:'
         version: 2.9.0(react@19.3.1)
+      '@portabletext/schema':
+        specifier: 'catalog:'
+        version: 3.1.2
+      '@portabletext/types':
+        specifier: 'catalog:'
+        version: 4.0.3
       '@stylexjs/atoms':
         specifier: 'catalog:'
         version: 0.19.2(@stylexjs/stylex@0.19.2)
@@ -2398,6 +2410,14 @@ packages:
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
+
+  '@portabletext/schema@3.1.2':
+    resolution: {integrity: sha512-JCb5fyfp5vsUCmn5RiNYCQcjnAHraajhrqooK0qDPNt73fst07IQaLZTjFzm2PvHSh8J2mss+Vo1azJdbMJzuA==}
+    engines: {node: '>=22.12'}
+
+  '@portabletext/types@4.0.3':
+    resolution: {integrity: sha512-jSCKrutPWitTg6gC9uf4qBbVjPZflFvZl2rSzqtMlypmP7AChg5ZJ2u4sDf2C9d9YyeTotqfT3sHZOoX1LlZIg==}
+    engines: {node: '>=20.19 <22 || >=22.12'}
 
   '@quansync/fs@1.1.0':
     resolution: {integrity: sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg==}
@@ -7536,6 +7556,10 @@ snapshots:
   '@polka/url@1.0.0-next.29': {}
 
   '@popperjs/core@2.11.8': {}
+
+  '@portabletext/schema@3.1.2': {}
+
+  '@portabletext/types@4.0.3': {}
 
   '@quansync/fs@1.1.0':
     dependencies:
