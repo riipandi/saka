@@ -17,7 +17,10 @@ Built on [ProseMirror](https://prosemirror.net/docs/) and [prosemirror-adapter](
 
 ## Anatomy
 
-- **PortextEditor:** the frame, with the toolbar above the writing area.
+- **PortextEditor:** the frame, with the view tabs or the plain text button on top, then the toolbar and the writing area.
+- **Views:** a [Tabs](?path=/docs/base-components-tabs--docs) list, `Write` and `Preview`; the `full` preset adds `Source`. Every other preset has a [Button](?path=/docs/base-components-button--docs) that swaps the writing area for the markdown, "Switch to plain text editing". `features.previewView` and `features.sourceView` switch them off.
+- **Source view:** the markdown of the content in a [CodeMirror](https://codemirror.net) editor, with a notice above it when markdown cannot hold something the content has.
+- **Preview:** the content as [PortextViewer](?path=/docs/portext-viewer--docs) draws it.
 - **Toolbar:** a [Toolbar](?path=/docs/base-components-toolbar--docs) of the text style picker, bold, italic, strikethrough, inline code, link, bulleted, numbered, and task lists, quote, and code block. Each button runs the command its shortcut runs. It is hidden while the editor is `readOnly`.
 - **Writing area:** the ProseMirror element, `role='textbox'`. The minimal preset is resizable.
 - **Link popover:** a [Popover](?path=/docs/base-components-popover--docs) with a [Field](?path=/docs/base-components-field--docs), an [Input](?path=/docs/base-components-input--docs), and Apply and Remove buttons. The Link button and `Mod + K` open it.
@@ -56,19 +59,41 @@ A placeholder shows in the empty first paragraph. `readOnly` hides the toolbar; 
 
 <Canvas of={Stories.Controlled} />
 
+### Views
+
+The minimal preset has Write and Preview tabs and a button to edit the markdown; the full preset has a Write, Preview, and Source tab. The `view` prop picks the one in front, `defaultView` the one it starts in.
+
+<Canvas of={Stories.Views} />
+
+### Source
+
+The source view opens from `toMarkdown` of the content. What markdown cannot hold (text alignment, subscript and superscript, a link that opens in a new tab, an image size) is left out of the text, and a notice above it says so. `onDegradation` reports the same list.
+
+<Canvas of={Stories.Source} />
+
+#### How the markdown and the content stay in step
+
+- **Opening** the source converts the content to markdown once. The rich text editor is not touched, so its undo history stays.
+- **Each edit** in the source is converted at once (`applyMarkdownEdit` against the content the source opened with) and reported through `onChange`. A controlled `value` is therefore never behind the text on screen. A paragraph the edit left alone keeps its `_key` and every field, aligned paragraphs included. A visit that changes nothing reports nothing.
+- **Leaving** the source puts the last value it reported into the rich text editor, without reporting it again.
+- A `value` the parent sets while the source is open, and that is not what the source reported, reopens the source from it.
+
 ## Accessibility
 
 The writing area is a `textbox` that is `aria-multiline`, named by the prop `aria-label` or `aria-labelledby` (one is required by type). Inside a `Field` it is named by the `FieldLabel` and described by the `FieldDescription` and `FieldError`, and `aria-invalid` follows the field. The toolbar is a named `toolbar`; every button is named and shows its shortcut in a tooltip and in `aria-keyshortcuts`. The `Keyboard` and `Open` stories walk the table below.
 
-| Key                  | Action                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------- |
-| `Mod + B`            | Bolds the selection, or turns bold on for what is typed next.                         |
-| `Tab`, `Shift + Tab` | In a list item, moves it one level deeper or shallower. Elsewhere, leaves the editor. |
-| `Mod + K`            | Opens the link popover for the selection, or for the link under the cursor.           |
-| `Escape`             | Closes the link popover and returns focus to the writing area.                        |
+| Key                       | Action                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `Mod + B`                 | Bolds the selection, or turns bold on for what is typed next.                         |
+| `Tab`, `Shift + Tab`      | In a list item, moves it one level deeper or shallower. Elsewhere, leaves the editor. |
+| `Mod + K`                 | Opens the link popover for the selection, or for the link under the cursor.           |
+| `Escape`                  | Closes the link popover and returns focus to the writing area.                        |
+| `ArrowLeft`, `ArrowRight` | On the view tabs, moves to the previous or next tab. `Enter` or `Space` selects it.   |
 
 - `Mod` is `Command` on macOS and `Control` elsewhere. The other formatting keys are listed in each button's tooltip.
 - A toolbar button does not take focus from the writing area when it is pressed with a pointer, so the selection stays. With the keyboard, `Tab` moves to the toolbar and the arrows move along it.
+- The source text is a `textbox` with the same name and description as the writing area. The notice about what markdown leaves out is a polite live region (`role='status'`).
+- Switching with the plain text button moves focus into the view it opens.
 - A `readOnly` editor keeps its tab stop, so its text can be read and selected with the keyboard. A `disabled` one has none.
 
 ## API reference
@@ -77,29 +102,35 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 
 ### PortextEditor
 
-| Prop           | Description                                                                                                                 |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `value`        | `PortextValue`<br />The Portable Text, when the parent owns it. Pair it with `onChange`.                                    |
-| `defaultValue` | `PortextValue`<br />The Portable Text the editor starts from, when it owns it.                                              |
-| `onChange`     | `(value: PortextValue) => void`<br />Called once per edit with the Portable Text of the result, every block and span keyed. |
-| `preset`       | `minimal`, `compact`, `full`<br />The features switched on. Default `minimal`.                                              |
-| `features`     | `Partial<PortextFeatures>`<br />Overrides the preset one feature at a time.                                                 |
-| `placeholder`  | `string`<br />Shown in the empty first paragraph.                                                                           |
-| `readOnly`     | `boolean`<br />Shows the content and hides the toolbar. Default `false`.                                                    |
-| `disabled`     | `boolean`<br />Dims the editor and takes it out of the tab order. A disabled `Field` does the same. Default `false`.        |
-| `size`         | `small`, `medium`, `large`<br />The type and padding of the writing area. Default `medium`.                                 |
-| `labels`       | `Partial<PortextEditorLabels>`<br />Every string the editor renders or names, in English by default.                        |
+| Prop            | Description                                                                                                                                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`         | `PortextValue`<br />The Portable Text, when the parent owns it. Pair it with `onChange`.                                                                                                                                    |
+| `defaultValue`  | `PortextValue`<br />The Portable Text the editor starts from, when it owns it.                                                                                                                                              |
+| `onChange`      | `(value: PortextValue) => void`<br />Called once per edit with the Portable Text of the result, every block and span keyed. In the source view an edit is converted from the markdown at once, so it is reported there too. |
+| `view`          | `rich`, `source`, `preview`<br />The view in front, when the parent owns it. Pair it with `onViewChange`. A view the features turn off shows `rich`.                                                                        |
+| `defaultView`   | `rich`, `source`, `preview`<br />The view the editor starts in, when it owns it. Default `rich`.                                                                                                                            |
+| `onViewChange`  | `(view: PortextView) => void`<br />Called when the user switches view.                                                                                                                                                      |
+| `onDegradation` | `(degradations: PortextMarkdownDegradation[]) => void`<br />Called when the source opens on content that markdown cannot hold in full.                                                                                      |
+| `preset`        | `minimal`, `compact`, `full`<br />The features switched on. Default `minimal`.                                                                                                                                              |
+| `features`      | `Partial<PortextFeatures>`<br />Overrides the preset one feature at a time.                                                                                                                                                 |
+| `placeholder`   | `string`<br />Shown in the empty first paragraph.                                                                                                                                                                           |
+| `readOnly`      | `boolean`<br />Shows the content and hides the toolbar. Default `false`.                                                                                                                                                    |
+| `disabled`      | `boolean`<br />Dims the editor and takes it out of the tab order. A disabled `Field` does the same. Default `false`.                                                                                                        |
+| `size`          | `small`, `medium`, `large`<br />The type and padding of the writing area. Default `medium`.                                                                                                                                 |
+| `labels`        | `Partial<PortextEditorLabels>`<br />Every string the editor renders or names, in English by default.                                                                                                                        |
 
 | Data attribute                 | Description                                                           |
 | ------------------------------ | --------------------------------------------------------------------- |
 | `data-invalid`                 | Present on the frame when the surrounding `Field` is invalid.         |
 | `data-disabled`                | Present on the frame when the editor or its `Field` is disabled.      |
+| `data-portext`                 | `editor` on the frame.                                                |
 | `data-placeholder`             | On the empty first paragraph, with the placeholder text.              |
 | `data-list-item`, `data-level` | On a list block: its kind (`bullet`, `number`, `task`) and its level. |
 
 ## Caveats
 
 - The editor draws the toolbar of the minimal preset for every `preset`. `compact` and `full` already resolve their own `features`, but their menus, action bar, footer, and block views come in later releases.
-- `view`, `onSubmit`, `actions`, `onUploadImage`, and the formatting visibility props are not implemented yet.
+- `onSubmit`, `actions`, `onUploadImage`, and the formatting visibility props are not implemented yet. The `full` preset has the view tabs but not its own toolbar yet.
+- Code blocks in the Preview tab are highlighted only for Markdown until the language grammars land.
 - Images, embeds, code blocks, and callouts render as plain boxes until their block views land. Their content is kept and returned unchanged.
 - A new `value` that is not what the editor last emitted replaces the document and clears its undo history. An edit never does.

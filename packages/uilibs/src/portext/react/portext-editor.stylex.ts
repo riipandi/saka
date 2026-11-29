@@ -1,6 +1,13 @@
 import * as stylex from '@stylexjs/stylex'
 import { colors } from '../../styles/colors.stylex'
-import { container, fontLineHeight, fontSize, stroke, unit } from '../../styles/tokens.stylex'
+import {
+  container,
+  fontFamily,
+  fontLineHeight,
+  fontSize,
+  stroke,
+  unit
+} from '../../styles/tokens.stylex'
 import { editableMarker } from './portext-marker.stylex'
 
 // The frame is a text-entry box (`controlBase.root` gives it the surface, the edge, the radius, and
@@ -49,6 +56,39 @@ export const portextEditorStyles = stylex.create({
   // The toolbar's own `Field`, so the style picker is not the control of a surrounding `Field`:
   // it would take that field's invalid state and its label. It adds no box of its own.
   pickerField: { display: 'contents' },
+  // The row above the content: the view tabs on the inline start, the plain text button on the end.
+  // The tabs sit on its bottom edge so the active bar meets the rule.
+  header: {
+    alignItems: 'flex-end',
+    borderBlockEndColor: colors.borderNeutralFaded,
+    borderBlockEndStyle: 'solid',
+    borderBlockEndWidth: stroke.ring1,
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: unit.x2,
+    justifyContent: 'space-between',
+    paddingBlockStart: unit.x1,
+    paddingInline: unit.x2
+  },
+  headerEnd: { justifyContent: 'flex-end', paddingBlockEnd: unit.x1 },
+  headerAction: { marginBlockEnd: unit.x1 },
+  previewSurface: { boxSizing: 'border-box', overflowY: 'auto' },
+  // `Tabs` is a column with a gap; the frame has no gap between its header and its content.
+  tabsRoot: { gap: 0, minWidth: 0 },
+  // A panel is a tab stop of `Tabs`; the editor's own controls are the stops here, so it has no ring.
+  panel: { outline: 'none' },
+  // A view that stays mounted while another shows (the rich text editor keeps its undo history).
+  offscreen: { display: 'none' },
+  // The source text: a monospace column over the same surface as the rich text.
+  sourceSurface: { cursor: 'text' },
+  sourceContent: {
+    color: colors.foregroundNeutral,
+    fontFamily: fontFamily.monospace,
+    fontVariantLigatures: 'none'
+  },
+  sourceEditor: { minHeight: '100%' },
+  // The notice above the source text, set in from the frame's edge like the tabs.
+  notice: { flexShrink: 0, padding: unit.x2 },
   linkForm: { display: 'flex', flexDirection: 'column', gap: unit.x3 },
   linkPopup: { maxWidth: '100%', width: container.small },
   linkActions: {
@@ -59,26 +99,11 @@ export const portextEditorStyles = stylex.create({
   }
 })
 
-/** Height and type of the writing area; the single-line scale of `controlSizes` does not apply. */
+/** The padding of the writing area at each size; the type is `proseSizes`, shared with the viewer. */
 export const portextEditorSizes = stylex.create({
-  small: {
-    fontSize: fontSize.body2,
-    lineHeight: fontLineHeight.body2,
-    paddingBlock: unit.x2,
-    paddingInline: unit.x3
-  },
-  medium: {
-    fontSize: fontSize.body2,
-    lineHeight: fontLineHeight.body2,
-    paddingBlock: unit.x3,
-    paddingInline: unit.x3
-  },
-  large: {
-    fontSize: fontSize.body1,
-    lineHeight: fontLineHeight.body1,
-    paddingBlock: unit.x3,
-    paddingInline: unit.x4
-  }
+  small: { paddingBlock: unit.x2, paddingInline: unit.x3 },
+  medium: { paddingBlock: unit.x3, paddingInline: unit.x3 },
+  large: { paddingBlock: unit.x3, paddingInline: unit.x4 }
 })
 
 /** The least height of the surface, so an empty editor is a box and not a line. */

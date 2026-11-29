@@ -1,4 +1,3 @@
-import * as stylex from '@stylexjs/stylex'
 import { GapCursor } from 'prosemirror-gapcursor'
 import { DOMSerializer, type Node } from 'prosemirror-model'
 import { NodeSelection, Plugin, PluginKey } from 'prosemirror-state'
@@ -10,7 +9,17 @@ import {
   type MarkViewConstructor
 } from 'prosemirror-view'
 import { toggleTaskChecked } from '../core/commands'
-import type { PortextStyle } from '../core/schema'
+import {
+  alignStyles,
+  calloutToneStyles,
+  cellAlignStyles,
+  classOf,
+  isAlign,
+  isCellAlign,
+  isStyle,
+  isTone,
+  styleStyles
+} from './prose-maps'
 import { prose } from './prose.stylex'
 
 // Where the prose styles meet ProseMirror's DOM (see the note in `prose.stylex.ts`). Each function
@@ -18,49 +27,8 @@ import { prose } from './prose.stylex'
 // inline code and links, a widget for the task checkbox and the gap cursor, and the `class` option
 // of the drop cursor. The classes are the ones `stylex.props` generates, never written by hand.
 
-type Style = stylex.CompiledStyles | null | undefined | false
-
-const classes = new Map<string, string>()
-
-/** The class of a set of styles, generated once per `key` (the same key always means the same styles). */
-function classOf(key: string, ...styles: Style[]): string {
-  let value = classes.get(key)
-  if (value === undefined) {
-    value = stylex.props(...styles).className ?? ''
-    classes.set(key, value)
-  }
-  return value
-}
-
 /** The class of the drop cursor element, for the `dropCursorClass` option of `portextPlugins`. */
 export const proseDropCursorClass = () => classOf('drop-cursor', prose.dropCursor)
-
-const styleStyles = {
-  normal: prose.normal,
-  h1: prose.h1,
-  h2: prose.h2,
-  h3: prose.h3,
-  h4: prose.h4,
-  h5: prose.h5,
-  h6: prose.h6,
-  blockquote: prose.blockquote
-} as const satisfies Record<PortextStyle, stylex.CompiledStyles>
-
-const alignStyles = {
-  start: prose.alignStart,
-  center: prose.alignCenter,
-  end: prose.alignEnd,
-  justify: prose.alignJustify
-} as const
-
-const cellAlignStyles = { left: prose.cellStart, center: prose.cellCenter, right: prose.cellEnd }
-
-const isStyle = (value: unknown): value is PortextStyle =>
-  typeof value === 'string' && Object.hasOwn(styleStyles, value)
-const isAlign = (value: unknown): value is keyof typeof alignStyles =>
-  typeof value === 'string' && Object.hasOwn(alignStyles, value)
-const isCellAlign = (value: unknown): value is keyof typeof cellAlignStyles =>
-  typeof value === 'string' && Object.hasOwn(cellAlignStyles, value)
 
 interface Position {
   first: boolean
@@ -172,17 +140,20 @@ function decorateChildren(
         }
         break
       }
-      case 'callout':
+      case 'callout': {
+        const tone = isTone(child.attrs.tone) ? child.attrs.tone : 'note'
         add(
           classOf(
-            `callout|${edges}`,
+            `callout|${tone}|${edges}`,
             prose.callout,
+            calloutToneStyles[tone],
             position.first && prose.first,
             position.last && prose.last
           )
         )
         decorateChildren(child, pos + 1, decorations, options)
         break
+      }
       case 'code_block':
         add(
           classOf(
@@ -221,7 +192,7 @@ function decorateChildren(
       default:
         // An image, an embed, or an unknown block: a labelled box until phase 9 draws them.
         if (child.isAtom && child.isBlock) {
-          add(classOf(`atom|${edges}`, prose.atom, position.last && prose.last))
+          add(classOf(`atom|${edges}`, prose.box, prose.atom, position.last && prose.last))
         }
     }
   })

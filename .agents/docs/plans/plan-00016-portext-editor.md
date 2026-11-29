@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-11-29T22:49:17+07:00
-updated: 2026-11-30T01:46:06+07:00
+updated: 2026-11-30T02:54:53+07:00
 branch: feat/portext-editor
 phases:
     - { id: 1, title: "Portable Text contract (schema, types, keys) and the core split", status: committed, note: "1ad73c8" }
@@ -9,8 +9,8 @@ phases:
     - { id: 3, title: "Markdown and paste (PT as the hub)", status: committed, note: "a60b9fc" }
     - { id: 4, title: "Editor behavior in core (commands, keymaps, input rules, plugins)", status: committed, note: "a04fe2d" }
     - { id: 5, title: "Tables", status: committed, note: "d3dbad5" }
-    - { id: 6, title: "PortextEditor minimal preset (React + uilibs)", status: in_progress, note: "—" }
-    - { id: 7, title: "Source and preview views, PortextViewer", status: pending, note: "—" }
+    - { id: 6, title: "PortextEditor minimal preset (React + uilibs)", status: committed, note: "c47644c" }
+    - { id: 7, title: "Source and preview views, PortextViewer", status: in_progress, note: "—" }
     - { id: 8, title: "Full preset part 1 (slash menu, link bubble menu, footer, drag handle) and the compact preset", status: pending, note: "—" }
     - { id: 9, title: "Full preset part 2 (node views, CodeMirror, images, embeds, callouts, table UI)", status: pending, note: "—" }
     - { id: 10, title: "Docs sync, ledger, handover", status: pending, note: "—" }

@@ -26,6 +26,8 @@ export interface UsePortextViewOptions {
   onLink: () => void
   /** The name of a task checkbox. */
   taskLabel: string
+  /** True while another view (the markdown source) holds the content: the outside `value` waits. */
+  paused?: boolean
 }
 
 /** The text of a value without its keys: two values with this text and shape are the same content. */
@@ -33,11 +35,11 @@ const contentOf = (value: PortextValue) =>
   JSON.stringify(value, (key, field: unknown) => (key === '_key' ? undefined : field))
 
 /** Whether `incoming` is what `current` (the document's own value) already says, keys aside. */
-const sameContent = (incoming: PortextValue, current: PortextValue) =>
+export const sameContent = (incoming: PortextValue, current: PortextValue) =>
   contentOf(docToPt(ptToDoc(incoming))) === contentOf(current)
 
 /** Keeps the newest `value` in a ref, so a long-lived callback reads it without being recreated. */
-function useLatest<T>(value: T) {
+export function useLatest<T>(value: T) {
   const ref = React.useRef(value)
   React.useLayoutEffect(() => {
     ref.current = value
@@ -69,7 +71,8 @@ export function usePortextView({
   editable,
   attributes,
   onLink,
-  taskLabel
+  taskLabel,
+  paused = false
 }: UsePortextViewOptions) {
   const hostRef = React.useRef<HTMLDivElement>(null)
   const [view, setView] = React.useState<EditorView | null>(null)
@@ -148,16 +151,26 @@ export function usePortextView({
     viewRef.current?.setProps({ editable: () => editable, attributes })
   }, [editable, attributes])
 
+  /** Replaces the document with `next`, which the editor does not report: the caller already did. */
+  const replace = React.useCallback((next: PortextValue) => {
+    const current = viewRef.current
+    if (!current) return
+    lastValue.current = next
+    const replaced = EditorState.create({ doc: ptToDoc(next), plugins: current.state.plugins })
+    stateRef.current = replaced
+    current.updateState(replaced)
+    setState(replaced)
+  }, [])
+
   React.useEffect(() => {
     const current = viewRef.current
-    if (value === undefined || !current || value === lastValue.current) return
-    lastValue.current = value
-    if (sameContent(value, docToPt(current.state.doc))) return
-    const next = EditorState.create({ doc: ptToDoc(value), plugins: current.state.plugins })
-    stateRef.current = next
-    current.updateState(next)
-    setState(next)
-  }, [value])
+    if (paused || value === undefined || !current || value === lastValue.current) return
+    if (sameContent(value, docToPt(current.state.doc))) {
+      lastValue.current = value
+      return
+    }
+    replace(value)
+  }, [value, paused, replace])
 
-  return { hostRef, view, state }
+  return { hostRef, view, state, replace }
 }

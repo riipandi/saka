@@ -47,6 +47,11 @@ const known: Known[] = [
     reason: '`visible` is the controlled twin of `defaultVisible`, which the Playground offers.'
   },
   {
+    file: 'portext/react/stories/portext-editor.stories.tsx',
+    finding: 'Playground: `PortextEditor` documents `view` and `include` does not offer it',
+    reason: '`view` is the controlled twin of `defaultView`, which the Playground offers.'
+  },
+  {
     file: 'extra/pagination/pagination.stories.tsx',
     finding: 'Playground: `PaginationLink` documents `current` and `include` does not offer it',
     reason: "The Playground's `page` control sets `current` on the matching link."

@@ -38,6 +38,11 @@ catalog:
   "@vitest/browser-playwright": ^5.1.1
   "@vitest/coverage-v8": ^5.1.1
   "@vitest/ui": ^5.1.1
+  '@codemirror/commands': ^6.11.2
+  '@codemirror/lang-markdown': ^6.5.3
+  '@codemirror/language': ^6.13.1
+  '@codemirror/state': ^6.7.6
+  '@codemirror/view': ^6.44.2
   '@formisch/react': ^1.2.0
   '@inlang/paraglide-js': ^3.2.2
   '@inlang/plugin-message-format': ^4.6.0
@@ -47,11 +52,14 @@ catalog:
   '@jsx-email/plugin-pretty': ^2.0.0
   '@jsx-email/plugin-url': ^1.0.0
   '@keyline-icons/react': ^2.9.0
+  '@lezer/highlight': ^1.2.5
   '@playwright/test': ^1.65.1
   '@portabletext/html': ^2.0.4
   '@portabletext/markdown': ^2.9.7
+  '@portabletext/react': ^8.0.2
   '@portabletext/repair': ^1.0.6
   '@portabletext/schema': ^3.1.2
+  '@portabletext/toolkit': ^6.1.1
   '@portabletext/types': ^4.0.3
   '@prosemirror-adapter/react': ^0.5.5
   '@storybook/addon-a11y': 10.6.8

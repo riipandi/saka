@@ -1,3 +1,4 @@
+import { EditorView } from '@codemirror/view'
 import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
@@ -14,8 +15,10 @@ import type { PortextValue } from '../../core/types'
 import { PortextEditor, type PortextEditorProps } from '../portext-editor.component'
 import {
   acceptanceLetter,
+  alignedValue,
   emptyValue,
   keyboardLetter,
+  priorySource,
   secondLetter,
   shortLetter
 } from './_fixtures'
@@ -60,8 +63,8 @@ function firstTextNode(element: Element): Text {
   return node
 }
 
-/** The frame around the writing area: the surface is the editor's parent, the frame the surface's. */
-const frameOf = (editor: HTMLElement) => editor.parentElement!.parentElement!
+/** The frame around the writing area. */
+const frameOf = (editor: HTMLElement) => editor.closest<HTMLElement>('[data-portext="editor"]')!
 
 const listItems = (editor: HTMLElement) => [...editor.querySelectorAll('[data-list-item]')]
 
@@ -69,14 +72,22 @@ const listItems = (editor: HTMLElement) => [...editor.querySelectorAll('[data-li
 
 type PlaygroundArgs = Pick<
   PortextEditorProps,
-  'placeholder' | 'readOnly' | 'disabled' | 'size' | 'preset'
+  'placeholder' | 'readOnly' | 'disabled' | 'size' | 'preset' | 'defaultView'
 > & { 'aria-label': string }
 
 export const Playground: StoryObj<PlaygroundArgs> = {
   parameters: {
     controls: {
       disable: false,
-      include: ['aria-label', 'placeholder', 'preset', 'size', 'readOnly', 'disabled']
+      include: [
+        'aria-label',
+        'placeholder',
+        'preset',
+        'defaultView',
+        'size',
+        'readOnly',
+        'disabled'
+      ]
     },
     docs: {
       source: {
@@ -92,6 +103,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     'aria-label': { control: 'text' },
     placeholder: { control: 'text' },
     preset: { control: 'radio', options: ['minimal', 'compact', 'full'] },
+    defaultView: { control: 'radio', options: ['rich', 'preview', 'source'] },
     size: { control: 'radio', options: [...controlSizeNames] },
     readOnly: { control: 'boolean' },
     disabled: { control: 'boolean' }
@@ -100,11 +112,15 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     'aria-label': 'Letter body',
     placeholder: 'Write to Hogwarts…',
     preset: 'minimal',
+    defaultView: 'rich',
     size: 'medium',
     readOnly: false,
     disabled: false
   },
-  render: (args) => <PortextEditor {...args} defaultValue={acceptanceLetter} />,
+  // `defaultView` is read once, so a new one remounts the editor.
+  render: (args) => (
+    <PortextEditor key={args.defaultView} {...args} defaultValue={acceptanceLetter} />
+  ),
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Letter body')
     // The textbox is the ProseMirror element itself, named and multiline.
@@ -419,5 +435,133 @@ export const Controlled: Story = {
       expect(editor.querySelector('h2')).toHaveTextContent('Message from the Priory')
     )
     await expect(canvas.getByRole('status')).toHaveTextContent('2 block(s)')
+  }
+}
+
+// ── Views ─────────────────────────────────────────────────────────────────────────────────────
+
+const viewPresets = ['minimal', 'full'] as const
+
+/** The text of the source view of the editor named `name`: the CodeMirror document. */
+const sourceOf = (root: HTMLElement, name: string) => {
+  const content = within(root).getByRole('textbox', { name })
+  return { content, view: EditorView.findFromDOM(content.closest<HTMLElement>('.cm-editor')!)! }
+}
+
+/** Types `text` at the end of the CodeMirror document, as the keyboard would. */
+function typeAtEnd(view: EditorView, text: string) {
+  view.focus()
+  view.dispatch({ selection: { anchor: view.state.doc.length } })
+  document.execCommand('insertText', false, text)
+}
+
+/**
+ * The same content in three views. `minimal` has Write and Preview tabs and a button that swaps
+ * the writing area for the markdown; `full` has a Write, Preview, and Source tab. An edit made in
+ * the source reaches the rich text when you come back, and the paragraphs it left alone are the
+ * same blocks as before.
+ */
+export const Views: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' defaultValue={chapter} />
+
+<PortextEditor aria-label='Chapter' preset='full' defaultValue={chapter} />
+
+<PortextEditor aria-label='Chapter' defaultView='source' defaultValue={chapter} />`
+      }
+    }
+  },
+  render: () => (
+    <Axis axis='preset' rows={viewPresets} wide>
+      {(preset) => (
+        <PortextEditor
+          aria-label={`Chapter ${preset}`}
+          preset={preset}
+          defaultValue={priorySource}
+        />
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    const minimal = within(cellOf(canvasElement, 'preset', 'minimal'))
+    const full = within(cellOf(canvasElement, 'preset', 'full'))
+
+    // Minimal: the rich text, then the preview, then the markdown text.
+    await minimal.findByRole('textbox', { name: 'Chapter minimal' })
+    await expect(minimal.queryByRole('tab', { name: 'Source' })).toBeNull()
+    await userEvent.click(minimal.getByRole('tab', { name: 'Preview' }))
+    const preview = await minimal.findByRole('tabpanel', { name: 'Preview' })
+    await expect(within(preview).getByRole('heading', { level: 2 })).toHaveTextContent(
+      'The Priory of Sion'
+    )
+    await expect(within(preview).getAllByRole('listitem')).toHaveLength(2)
+    await userEvent.click(minimal.getByRole('tab', { name: 'Write' }))
+
+    await userEvent.click(minimal.getByRole('button', { name: 'Switch to plain text editing' }))
+    const { content, view } = await waitFor(() =>
+      sourceOf(cellOf(canvasElement, 'preset', 'minimal'), 'Chapter minimal')
+    )
+    await expect(view.state.doc.toString()).toBe(
+      '## The Priory of Sion\n\n**Sophie Neveu** followed the cryptex to the Temple Church.\n\n- Robert Langdon\n- Sophie Neveu'
+    )
+    await expect(content).toHaveAccessibleName('Chapter minimal')
+    typeAtEnd(view, '\n\nThe Teacher waits in the Temple.')
+    await userEvent.click(minimal.getByRole('button', { name: 'Switch to rich text editing' }))
+
+    // Back in the rich text: the new paragraph is there, and the heading is still a heading.
+    const rich = await minimal.findByRole('textbox', { name: 'Chapter minimal' })
+    await waitFor(() => expect(rich).toHaveTextContent('The Teacher waits in the Temple.'))
+    await expect(rich.querySelector('h2')).toHaveTextContent('The Priory of Sion')
+    await expect(listItems(rich)).toHaveLength(2)
+    await waitFor(() => expect(rich).toHaveFocus())
+
+    // Full: the tabs are the views.
+    await full.findByRole('textbox', { name: 'Chapter full' })
+    await userEvent.click(full.getByRole('tab', { name: 'Source' }))
+    const fullSource = await waitFor(() =>
+      sourceOf(cellOf(canvasElement, 'preset', 'full'), 'Chapter full')
+    )
+    await expect(fullSource.view.state.doc.toString()).toContain('## The Priory of Sion')
+    await expect(full.queryByRole('button', { name: /plain text editing/ })).toBeNull()
+    await userEvent.click(full.getByRole('tab', { name: 'Preview' }))
+    await expect(await full.findByRole('tabpanel', { name: 'Preview' })).toHaveTextContent(
+      'The Priory of Sion'
+    )
+  }
+}
+
+/** The source view on content markdown cannot hold in full: a notice says what is left out. */
+export const Source: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Chapter'
+  defaultView='source'
+  defaultValue={centeredChapter}
+  onDegradation={(found) => console.log(found.map(({ type }) => type))}
+/>`
+      }
+    }
+  },
+  render: () => (
+    <PortextEditor aria-label='Chapter source' defaultView='source' defaultValue={alignedValue} />
+  ),
+  play: async ({ canvasElement, canvas }) => {
+    await canvas.findByRole('textbox', { name: 'Chapter source' })
+    await expect(await canvas.findByRole('status')).toHaveTextContent(
+      'Markdown cannot hold text alignment, so it is left out of this text.'
+    )
+    const { view } = sourceOf(canvasElement, 'Chapter source')
+    await expect(view.state.doc.toString()).toBe(
+      'The Louvre, midnight.\n\nRobert Langdon found the curator on the floor of the Grand Gallery.'
+    )
+    // The source is a textbox named as the editor is, and the frame is not read-only.
+    await expect(canvas.getByRole('textbox', { name: 'Chapter source' })).toHaveAttribute(
+      'aria-multiline',
+      'true'
+    )
   }
 }

@@ -12,7 +12,7 @@ import {
 } from '../../styles/tokens.stylex'
 import { editableMarker } from './portext-marker.stylex'
 
-// Prose styles from tokens, for the editor now and the viewer later (plan-00016, phase 7).
+// Prose styles from tokens, shared by the editor and the viewer (plan-00016, phase 7).
 //
 // How they reach the DOM. A StyleX style cannot select a tag or a class it did not generate, and the
 // content of an editor is DOM that ProseMirror renders, so there is no `p` or `h2` rule to write.
@@ -24,6 +24,10 @@ import { editableMarker } from './portext-marker.stylex'
 // `reset.css` zeroes the margin of headings, paragraphs, quotes, and `pre`, so the vertical rhythm
 // is set here: a block ends with `unit.x3`, a heading also starts with `unit.x4`, and the first and
 // last block of a container drop the outer margin (`first`, `last`, chosen by the decorations).
+//
+// The viewer draws real elements (`ul`, `li`, `table`), so it composes the same styles on them and
+// adds the few that only it needs (`viewer*`, `image`, `embed`). `PortextViewer` and `PortextEditor`
+// both read `proseSizes` for the type, which is why a preview looks like the text it came from.
 
 /** The indent of a list item at its level; level 1 is one step. */
 const indent = `calc(var(--portext-level, 1) * ${unit.x6})`
@@ -31,6 +35,35 @@ const indent = `calc(var(--portext-level, 1) * ${unit.x6})`
 const markerStart = `calc((var(--portext-level, 1) - 1) * ${unit.x6})`
 
 const caretBlink = stylex.keyframes({ to: { visibility: 'hidden' } })
+
+/** The type of the prose at each `size`; the editor adds its padding apart (`portext-editor.stylex.ts`). */
+export const proseSizes = stylex.create({
+  small: { fontSize: fontSize.body2, lineHeight: fontLineHeight.body2 },
+  medium: { fontSize: fontSize.body2, lineHeight: fontLineHeight.body2 },
+  large: { fontSize: fontSize.body1, lineHeight: fontLineHeight.body1 }
+})
+
+// The look of each kind of token (`core/highlight.ts`). A token can have several kinds, outer
+// first, and they are composed in one `stylex.props` call so the innermost wins a shared property
+// (a `meta` mark inside a `link`). Colors are the role colors, so a theme moves them.
+export const proseTokens = stylex.create({
+  keyword: { color: colors.foregroundPrimary },
+  string: { color: colors.foregroundPositive },
+  constant: { color: colors.foregroundWarning },
+  comment: { color: colors.foregroundNeutralFaded, fontStyle: 'italic' },
+  type: { fontWeight: fontWeight.semibold },
+  operator: { color: colors.foregroundNeutralFaded },
+  punctuation: { color: colors.foregroundNeutralFaded },
+  meta: { color: colors.foregroundNeutralFaded },
+  heading: { fontWeight: fontWeight.semibold },
+  emphasis: { fontStyle: 'italic' },
+  strong: { fontWeight: fontWeight.semibold },
+  strikethrough: { textDecorationLine: 'line-through' },
+  link: { color: colors.foregroundPrimary },
+  quote: { color: colors.foregroundNeutralFaded },
+  monospace: {},
+  invalid: { color: colors.foregroundCritical, textDecorationLine: 'underline' }
+})
 
 export const prose = stylex.create({
   // ── Container ────────────────────────────────────────────────────────────────────────────
@@ -186,17 +219,19 @@ export const prose = stylex.create({
     marginBlockEnd: unit.x4,
     marginBlockStart: unit.x4
   },
-  // An image, an embed, or a type the schema does not know, until phase 9 draws it: a labelled box.
-  atom: {
+  // A labelled box: what the editor draws for an image, an embed, or a type the schema does not
+  // know until phase 9, and what the viewer draws for a type it has no component for.
+  box: {
     borderColor: colors.borderNeutral,
     borderRadius: radius.medium,
     borderStyle: 'dashed',
     borderWidth: stroke.ring1,
     color: colors.foregroundNeutralFaded,
     marginBlockEnd: unit.x3,
-    padding: unit.x3,
-    '::before': { content: 'attr(data-portext)' }
+    padding: unit.x3
   },
+  // The editor's box has no text of its own: the label comes from `data-portext`.
+  atom: { '::before': { content: 'attr(data-portext)' } },
   callout: {
     backgroundColor: colors.backgroundNeutralFaded,
     borderInlineStartColor: colors.borderNeutral,
@@ -205,6 +240,24 @@ export const prose = stylex.create({
     borderRadius: radius.medium,
     marginBlockEnd: unit.x3,
     padding: unit.x3
+  },
+  // The tone of a callout: its edge and its fill. `note` keeps the neutral callout.
+  calloutNote: {},
+  calloutTip: {
+    backgroundColor: colors.backgroundPositiveFaded,
+    borderInlineStartColor: colors.borderPositive
+  },
+  calloutImportant: {
+    backgroundColor: colors.backgroundPrimaryFaded,
+    borderInlineStartColor: colors.borderPrimary
+  },
+  calloutWarning: {
+    backgroundColor: colors.backgroundWarningFaded,
+    borderInlineStartColor: colors.borderWarning
+  },
+  calloutCaution: {
+    backgroundColor: colors.backgroundCriticalFaded,
+    borderInlineStartColor: colors.borderCritical
   },
 
   // ── Table ────────────────────────────────────────────────────────────────────────────────
@@ -232,6 +285,33 @@ export const prose = stylex.create({
   cellCenter: { textAlign: 'center' },
   cellEnd: { textAlign: 'end' },
   selectedCell: { backgroundColor: colors.backgroundPrimaryFaded },
+
+  // ── Viewer only ──────────────────────────────────────────────────────────────────────────
+  // The viewer draws real elements. Its root has no `white-space` rule of the editor's: markup,
+  // not a contenteditable, so spaces collapse as in any text.
+  viewer: {
+    color: colors.foregroundNeutral,
+    fontFamily: fontFamily.body,
+    fontVariantLigatures: 'none',
+    overflowWrap: 'break-word'
+  },
+  // Lists are real `ul` and `ol`, a nested one inside the `li` of its parent: an item is one step
+  // in from its list, and the level is the nesting, so `--portext-level` stays unset and the
+  // marker of `prose.marker` sits at the start of the item's own step. The items sit close and the
+  // list takes the gap after it; a nested list takes none.
+  viewerList: { marginBlockEnd: unit.x3 },
+  viewerListNested: { marginBlockEnd: 0, marginBlockStart: unit.x1 },
+  viewerItem: {
+    marginBlockStart: unit.x1,
+    paddingInlineStart: unit.x6,
+    position: 'relative'
+  },
+  viewerItemFirst: { marginBlockStart: 0 },
+  image: { borderRadius: radius.medium, display: 'block', height: 'auto', maxWidth: '100%' },
+  calloutTitle: { fontWeight: fontWeight.semibold, marginBlockEnd: unit.x1 },
+  embedLink: { overflowWrap: 'anywhere' },
+  // What an empty viewer holds in the Preview tab.
+  empty: { color: colors.foregroundNeutralFaded },
 
   // ── Selection ────────────────────────────────────────────────────────────────────────────
   selectedNode: {

@@ -1,0 +1,95 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './stories/portext-viewer.stories'
+
+<Meta of={Stories} name='Docs' />
+
+# PortextViewer
+
+Draws a [Portable Text](https://www.portabletext.org) value as read-only content. It is what the Preview tab of [Portext](?path=/docs/portext-editor--docs) shows, and it takes the same prose styles as the editor, so a preview looks like the text it came from.
+
+## Import
+
+```jsx
+import { PortextViewer, type PortextValue } from 'uilibs/portext'
+```
+
+Built on [@portabletext/react](https://github.com/portabletext/react-portabletext) and [@portabletext/toolkit](https://github.com/portabletext/toolkit). Code blocks are highlighted with [Lezer](https://lezer.codemirror.net/).
+
+## Anatomy
+
+- **PortextViewer:** a `div` that draws one element per block of the value.
+- **Text blocks:** `p`, `h1` to `h6`, and `blockquote`, with the decorators (`strong`, `em`, `u`, `del`, `code`, `sub`, `sup`) and links inside. A block with `textAlign` is aligned.
+- **Lists:** `ul` and `ol`, one list nested in the item of its parent, so a level is its nesting. A number list counts each level apart. A task is a list item with a read-only [checkbox](?path=/docs/base-components-checkbox--docs) named by `labels.taskDone` or `labels.taskTodo`.
+- **Code:** a `pre` that scrolls and takes the keyboard, with the tokens of the code as spans.
+- **Image and divider:** an `img` and an `hr`.
+- **Callout:** a `note` with a title for its tone, and its own blocks inside.
+- **Table:** a `table` with `th` cells for the header rows (`scope='col'`), `td` for the rest, and the alignment of each column.
+- **Embed:** a [Card](?path=/docs/extra-components-card--docs) with the provider name and a [text link](?path=/docs/extra-components-link--docs) to the address, for now; iframes come in a later release.
+- **Unsupported block:** a box that names the type, for a block the viewer has no component for.
+
+```jsx
+<PortextViewer value={value} />
+```
+
+## Examples
+
+### Playground
+
+The value is the one block of every type that the next example lists.
+
+<Canvas of={Stories.Playground} />
+
+### Every block
+
+One block of every type, with a mark of every kind.
+
+<Canvas of={Stories.EveryBlock} />
+
+### Sizes
+
+`size` sets the type, the same scale the editor's writing area uses.
+
+<Canvas of={Stories.Sizes} />
+
+### States
+
+An empty value draws nothing. A block type the viewer does not know is a box that names it, and the rest of the content still shows. A link or image with an address that is not safe loses the address.
+
+<Canvas of={Stories.States} />
+
+## Accessibility
+
+The viewer is plain markup, so a screen reader reads it as any page does: headings, lists, tables with header cells, links, and images with their `alt`. It has no keys of its own.
+
+- A link is an `<a>` only when its address is `http`, `https`, `mailto`, `tel`, or relative; any other address (`javascript:`, `data:`) draws the text alone. A link with `blank` gets `target='_blank'` and `rel='noopener noreferrer'`.
+- An image is drawn only when its address is `http`, `https`, or relative. An image with no `alt` is drawn with an empty one, which a screen reader skips.
+- A long line of code scrolls inside its block, so the block takes a tab stop and shows the focus ring.
+- A task checkbox is read-only and named; a press leaves it as it is.
+- A callout is a `note` and starts with its tone as a title.
+
+## Code highlighting
+
+A code block is highlighted when its `language` has a grammar: `markdown` and `md` now. A block in any other language is drawn as plain text, still in the code box. The block and its tokens never run the code, and a text over 50,000 characters is not parsed.
+
+## API reference
+
+`style` takes StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/styling--docs).
+
+### PortextViewer
+
+| Prop     | Description                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------ |
+| `value`  | `PortextValue`<br />The Portable Text to draw. A block of a type the viewer does not know is a labelled box. |
+| `size`   | `small`, `medium`, `large`<br />The type of the text, the same as the editor's. Default `medium`.            |
+| `labels` | `Partial<PortextViewerLabels>`<br />Every string the viewer renders or names, in English by default.         |
+
+| Data attribute  | Description                                       |
+| --------------- | ------------------------------------------------- |
+| `data-language` | On a code block: its `language`, when it has one. |
+| `data-number`   | On a number list item: its count within its list. |
+
+## Caveats
+
+- An embed is a link card for every provider until the iframe views land.
+- Only Markdown code blocks are highlighted until the language grammars land; the rest are plain.
+- A callout, a table cell, and a list item draw the blocks inside them with the same components as the top level.

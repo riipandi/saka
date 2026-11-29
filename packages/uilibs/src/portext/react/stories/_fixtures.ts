@@ -1,7 +1,10 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
 import type {
+  PortextBlock,
+  PortextCallout,
   PortextLinkMarkDef,
   PortextSpan,
+  PortextTable,
   PortextTextBlock,
   PortextValue
 } from '../../core/types'
@@ -18,7 +21,9 @@ export const span = (text: string, marks: string[] = []): PortextSpan => ({
   marks
 })
 
-type BlockFields = Partial<Pick<PortextTextBlock, 'style' | 'listItem' | 'level' | 'checked'>>
+type BlockFields = Partial<
+  Pick<PortextTextBlock, 'style' | 'listItem' | 'level' | 'checked' | 'textAlign'>
+>
 
 /** A text block of the given spans; a plain string is one span. */
 export function block(
@@ -83,4 +88,188 @@ export const keyboardLetter: PortextValue = [
   block('Sophie Neveu followed the cryptex to the Temple Church.'),
   block('Robert Langdon', { listItem: 'bullet', level: 1 }),
   block('Sophie Neveu', { listItem: 'bullet', level: 1 })
+]
+
+// ── Every block ───────────────────────────────────────────────────────────────────────────────
+
+const link = (markKey: string, href: string, blank?: boolean): PortextLinkMarkDef => ({
+  _type: 'link',
+  _key: markKey,
+  href,
+  ...(blank === undefined ? null : { blank })
+})
+
+/** A callout of one paragraph. */
+const callout = (tone: PortextCallout['tone'], text: string): PortextCallout => ({
+  _type: 'callout',
+  _key: key(),
+  tone,
+  content: [block(text)]
+})
+
+/** A table of plain text cells; the first `headerRows` rows are the header. */
+function table(
+  headerRows: number,
+  alignment: PortextTable['alignment'],
+  rows: string[][]
+): PortextTable {
+  return {
+    _type: 'table',
+    _key: key(),
+    headerRows,
+    alignment,
+    rows: rows.map((cells) => ({
+      _type: 'row',
+      _key: key(),
+      cells: cells.map((text) => ({ _type: 'cell', _key: key(), value: [block(text)] }))
+    }))
+  }
+}
+
+/** A block of a type the viewer has no component for, as a newer schema could store it. */
+export function unknownBlock(type: string): PortextBlock {
+  const custom: unknown = { _type: type, _key: key(), title: 'The Ministry of Magic' }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a custom block is not in the `PortextBlock` union
+  return custom as PortextBlock
+}
+
+const markdownCode = `# The Da Vinci Code
+
+- [x] Find the cryptex
+- [ ] Solve the *riddle*
+
+> The Grail is **not** a cup.
+
+\`\`\`js
+const key = 'Sophie Neveu'
+\`\`\``
+
+/** One block of every type, with a mark of every kind: the viewer's whole vocabulary. */
+export const everyBlock: PortextValue = [
+  block('The Order of the Phoenix', { style: 'h1' }),
+  block(
+    [
+      span('Harry opened the letter: '),
+      span('bold', ['strong']),
+      span(', '),
+      span('italic', ['em']),
+      span(', '),
+      span('underlined', ['underline']),
+      span(', '),
+      span('struck', ['strike-through']),
+      span(', '),
+      span('code', ['code']),
+      span(', H'),
+      span('2', ['sub']),
+      span('O and E=mc'),
+      span('2', ['sup']),
+      span(', and a '),
+      span('link to the Ministry', ['ministry']),
+      span('.')
+    ],
+    {},
+    [link('ministry', 'https://www.wizardingworld.com', true)]
+  ),
+  block('Centered, like the Great Hall banner.', { textAlign: 'center' }),
+  block('The Philosopher’s Stone', { style: 'h2' }),
+  block('The Chamber of Secrets', { style: 'h3' }),
+  block('The Prisoner of Azkaban', { style: 'h4' }),
+  block('The Goblet of Fire', { style: 'h5' }),
+  block('The Half-Blood Prince', { style: 'h6' }),
+  block('It does not do to dwell on dreams and forget to live.', { style: 'blockquote' }),
+  block('Bring with you', { style: 'h3' }),
+  block('Three sets of plain work robes', { listItem: 'bullet', level: 1 }),
+  block('One wand', { listItem: 'bullet', level: 1 }),
+  block('Core: phoenix feather', { listItem: 'bullet', level: 2 }),
+  block('Wood: holly', { listItem: 'bullet', level: 2 }),
+  block('Eleven inches', { listItem: 'bullet', level: 3 }),
+  block('Climb the stairs', { listItem: 'number', level: 1 }),
+  block('Find the corridor', { listItem: 'number', level: 1 }),
+  block('Mind the third floor', { listItem: 'number', level: 2 }),
+  block('Open the trapdoor', { listItem: 'number', level: 1 }),
+  block('Buy the books', { listItem: 'task', level: 1, checked: true }),
+  block('Find platform nine and three-quarters', { listItem: 'task', level: 1, checked: false }),
+  {
+    _type: 'code',
+    _key: key(),
+    language: 'markdown',
+    code: markdownCode
+  },
+  { _type: 'code', _key: key(), language: 'js', code: "const wand = 'holly'\nwand.cast('lumos')" },
+  {
+    _type: 'image',
+    _key: key(),
+    src: '/favicon.svg',
+    alt: 'The Hogwarts crest',
+    width: 64,
+    height: 64
+  },
+  { _type: 'horizontal-rule', _key: key() },
+  callout('note', 'The Philosopher’s Stone is kept in Gringotts, vault 713.'),
+  callout('tip', 'Tap the brick three up and two across.'),
+  callout('important', 'Platform nine and three-quarters closes at eleven.'),
+  callout('warning', 'Do not trust the Teacher.'),
+  callout('caution', 'The Whomping Willow fights back.'),
+  table(
+    1,
+    ['left', 'center', 'right'],
+    [
+      ['House', 'Founder', 'Points'],
+      ['Gryffindor', 'Godric', '482'],
+      ['Slytherin', 'Salazar', '472']
+    ]
+  ),
+  {
+    _type: 'embed',
+    _key: key(),
+    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    provider: 'youtube'
+  },
+  { _type: 'embed', _key: key(), url: 'https://www.wizardingworld.com/news' },
+  unknownBlock('prophecy')
+]
+
+/** Links and an image that must not become what they ask to be. */
+export const unsafeValue: PortextValue = [
+  block(
+    [
+      span('Click '),
+      span('this', ['bad']),
+      span(' or '),
+      span('that', ['worse']),
+      span(' or '),
+      span('the owl', ['good']),
+      span('.')
+    ],
+    {},
+    [
+      link('bad', 'javascript:alert(1)'),
+      link('worse', 'data:text/html,<b>x</b>'),
+      link('good', 'https://www.wizardingworld.com')
+    ]
+  ),
+  { _type: 'image', _key: key(), src: 'javascript:alert(1)', alt: 'A trap' },
+  block('The image above has an address that is not safe, so it is not drawn.')
+]
+
+/** A blocks of types the viewer does not know, between two it does. */
+export const unknownValue: PortextValue = [
+  block('A prophecy follows.'),
+  unknownBlock('prophecy'),
+  unknownBlock('horcrux'),
+  block('Nothing else is lost.')
+]
+
+/** A value for the Views story: a heading, a paragraph with marks, and a list. */
+export const priorySource: PortextValue = [
+  block('The Priory of Sion', { style: 'h2' }),
+  block([span('Sophie Neveu', ['strong']), span(' followed the cryptex to the Temple Church.')]),
+  block('Robert Langdon', { listItem: 'bullet', level: 1 }),
+  block('Sophie Neveu', { listItem: 'bullet', level: 1 })
+]
+
+/** The source of the Views story with a paragraph that markdown cannot hold in full. */
+export const alignedValue: PortextValue = [
+  block('The Louvre, midnight.', { textAlign: 'center' }),
+  block('Robert Langdon found the curator on the floor of the Grand Gallery.')
 ]

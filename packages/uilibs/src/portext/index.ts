@@ -41,10 +41,15 @@ export {
   selectedTextblocks
 } from './core/toolbar-state'
 export type { ActiveLink, SelectedTextblock } from './core/toolbar-state'
+export { highlightCode, portextTokenKinds } from './core/highlight'
+export type { PortextCodeParser, PortextCodeToken, PortextTokenKind } from './core/highlight'
 export { PortextEditor } from './react/portext-editor.component'
 export type {
   PortextEditorName,
   PortextEditorProps,
-  PortextEditorSize
+  PortextEditorSize,
+  PortextView
 } from './react/portext-editor.component'
-export type { PortextEditorLabels } from './react/labels'
+export { PortextViewer } from './react/portext-viewer.component'
+export type { PortextViewerProps, PortextViewerSize } from './react/portext-viewer.component'
+export type { PortextEditorLabels, PortextViewerLabels } from './react/labels'
