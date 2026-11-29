@@ -24,7 +24,8 @@ import type {
 //   `listItem`), `checked`, `textAlign` (each only when set), `markDefs` (always an array), `children`.
 // - Span: `_type`, `_key`, `text`, `marks` (always an array): the decorators in schema order, then
 //   the annotation keys in `markDefs` order. An empty span is dropped; a block with no text gets
-//   one empty span with a fresh key (a PM text node cannot be empty, so its key is not kept).
+//   one empty span (a PM text node cannot be empty, so its key is not kept: it is the block's key
+//   reversed, or a fresh key when the block has none).
 // - `markDefs`: one `link` per key in use, in first-use order. Unreferenced definitions, marks that
 //   name neither a decorator nor a link, and fields the schema does not list are dropped.
 // - Optional fields that are `null` or `undefined` are omitted; `false`, `0`, and `''` stay.
@@ -322,7 +323,11 @@ function textBlockToPt(node: Node, takenBlockKeys: Set<string>): PortextTextBloc
     marks
   }))
   if (children.length === 0) {
-    children.push({ _type: 'span', _key: randomKey(), text: '', marks: [] })
+    // No text node can hold the key of an empty span, so it is derived from the block's key: two
+    // calls agree, which a fresh key per call would not.
+    const derived =
+      typeof key === 'string' && key !== '' ? key.split('').toReversed().join('') : undefined
+    children.push({ _type: 'span', _key: claimKey(takenSpanKeys, derived), text: '', marks: [] })
   }
 
   return {

@@ -1,7 +1,7 @@
 export * from './core/schema'
 export type * from './core/types'
 export { randomKey } from './core/keys'
-export { portextPmSchema } from './core/pm-schema'
+export { decoratorMarkNames, markTypeOf, portextPmSchema } from './core/pm-schema'
 export { docToPt, ptToDoc } from './core/convert'
 export { applyMarkdownEdit, fromMarkdown, toMarkdown } from './core/markdown'
 export type {
@@ -14,3 +14,29 @@ export { matchEmbed, portextEmbedProviders } from './core/embed'
 export type { PortextEmbedMatch, PortextEmbedProvider } from './core/embed'
 export { looksLikeMarkdown, pasteToSlice } from './core/paste'
 export type { PortextClipboard } from './core/paste'
+export { hasSafeProtocol, isHttpUrl, isSafeImageSrc, isSafeLinkHref } from './core/safe-url'
+export { portextPresetFeatures, resolveFeatures } from './core/presets'
+export type { PortextFeatures, PortextPreset } from './core/presets'
+export * from './core/commands'
+export { portextBindings, portextKeymap } from './core/keymap'
+export type { PortextKeymapOptions } from './core/keymap'
+export { buildInputRules, portextInputRules } from './core/input-rules'
+export { portextPlugins } from './core/plugins'
+export type { PortextPluginOptions } from './core/plugins'
+export { keyStampingPlugin } from './core/plugins/keys'
+export { listNumberingPlugin, numberListItems } from './core/plugins/list-numbering'
+export { placeholderPlugin } from './core/plugins/placeholder'
+export { dismissSlash, slashKey, slashPlugin } from './core/plugins/slash'
+export type { PortextSlashState } from './core/plugins/slash'
+export { computeStats, getStats, statsKey, statsPlugin, wordsPerMinute } from './core/plugins/stats'
+export type { PortextStats } from './core/plugins/stats'
+export {
+  activeLink,
+  activeList,
+  activeStyle,
+  canRun,
+  isDocEmpty,
+  isMarkActive,
+  selectedTextblocks
+} from './core/toolbar-state'
+export type { ActiveLink, SelectedTextblock } from './core/toolbar-state'

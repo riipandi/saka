@@ -6,6 +6,7 @@ import { matchEmbed } from './embed'
 import { randomKey } from './keys'
 import { fromMarkdown } from './markdown'
 import { portextPmSchema } from './pm-schema'
+import { hasSafeProtocol, imageProtocols, linkProtocols } from './safe-url'
 import { portextSchema } from './schema'
 
 // Paste: whatever the clipboard holds becomes Portable Text first, then a ProseMirror `Slice`
@@ -53,19 +54,6 @@ export function looksLikeMarkdown(text: string): boolean {
 }
 
 // ── Safety ───────────────────────────────────────────────────────────────────────────────────
-
-// The same protocol list as `uriLooksSafe` of `@portabletext/toolkit` (the viewer uses that one,
-// phase 7); a relative reference has no protocol and is safe.
-const linkProtocols = ['http:', 'https:', 'mailto:', 'tel:']
-const imageProtocols = ['http:', 'https:']
-
-function hasSafeProtocol(url: string, protocols: readonly string[]) {
-  const trimmed = url.trim()
-  // A colon that comes after `/`, `?`, or `#` is part of a path, not a protocol.
-  if (!/^[^/?#]*:/.test(trimmed)) return true
-  const parsed = URL.parse(trimmed)
-  return parsed !== null && protocols.includes(parsed.protocol)
-}
 
 const dropped = Symbol('dropped')
 const stringOf = (value: unknown) => (typeof value === 'string' ? value : '')

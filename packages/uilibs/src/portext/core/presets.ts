@@ -1,0 +1,98 @@
+// The features of each preset (plan-00016, "Three presets"). `features` on the editor overrides
+// the preset per feature; core reads the resolved object to decide which input rules, keys, and
+// plugins to build, and the React layer reads it to decide which controls to mount.
+
+export type PortextPreset = 'minimal' | 'compact' | 'full'
+
+export interface PortextFeatures {
+  slashMenu: boolean
+  markdownShortcuts: boolean
+  bubbleMenu: boolean
+  stats: boolean
+  dragHandle: boolean
+  tables: boolean
+  images: boolean
+  embeds: boolean
+  callouts: boolean
+  codeBlocks: boolean
+  taskLists: boolean
+  textAlign: boolean
+  subSuperscript: boolean
+  sourceView: boolean
+  previewView: boolean
+}
+
+export const portextPresetFeatures = {
+  // GitHub and GitLab: a short toolbar, Write/Preview tabs, and a way to the markdown source.
+  minimal: {
+    slashMenu: false,
+    markdownShortcuts: true,
+    bubbleMenu: false,
+    stats: false,
+    dragHandle: false,
+    tables: false,
+    images: false,
+    embeds: false,
+    callouts: false,
+    codeBlocks: true,
+    taskLists: true,
+    textAlign: false,
+    subSuperscript: false,
+    sourceView: true,
+    previewView: true
+  },
+  // Slack: formatting on top, an action bar below, and no task lists, tables, or media blocks.
+  compact: {
+    slashMenu: true,
+    markdownShortcuts: true,
+    bubbleMenu: true,
+    stats: false,
+    dragHandle: false,
+    tables: false,
+    images: false,
+    embeds: false,
+    callouts: false,
+    codeBlocks: true,
+    taskLists: false,
+    textAlign: false,
+    subSuperscript: false,
+    sourceView: false,
+    previewView: false
+  },
+  // EmDash: everything.
+  full: {
+    slashMenu: true,
+    markdownShortcuts: true,
+    bubbleMenu: true,
+    stats: true,
+    dragHandle: true,
+    tables: true,
+    images: true,
+    embeds: true,
+    callouts: true,
+    codeBlocks: true,
+    taskLists: true,
+    textAlign: true,
+    subSuperscript: true,
+    sourceView: true,
+    previewView: true
+  }
+} as const satisfies Record<PortextPreset, PortextFeatures>
+
+const isFeatureName = (name: string): name is keyof PortextFeatures =>
+  Object.hasOwn(portextPresetFeatures.full, name)
+
+/**
+ * The features of `preset`, with each feature in `overrides` replacing the preset's value. An
+ * override that is `undefined` (a prop that was not passed) keeps the preset's value.
+ */
+export function resolveFeatures(
+  preset: PortextPreset = 'minimal',
+  overrides: Partial<PortextFeatures> = {}
+): PortextFeatures {
+  const features: PortextFeatures = { ...portextPresetFeatures[preset] }
+  for (const [name, value] of Object.entries(overrides)) {
+    if (isFeatureName(name) && value !== undefined) features[name] = value
+  }
+  return features
+}
