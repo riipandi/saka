@@ -74,6 +74,8 @@ jobs:
         run: pnpm --filter uilibs exec playwright install --with-deps chromium
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: pnpm --filter uilibs exec playwright install-deps chromium
+      # Its own test: a stale story index in a copy of the build must fail it.
+      - run: pnpm --filter uilibs check:docs:render:test
       - run: pnpm --filter uilibs check:docs:render
 
   tests:

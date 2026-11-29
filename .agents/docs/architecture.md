@@ -492,7 +492,7 @@ Context (2026-11-28): the owner's 13 items (`plan-00015`) were inspected in the 
 Decisions:
 
 - D1: `/storybook` is served `no-cache` for every file (a 304 through the ETag); rejected: `no-cache` for a list of unhashed files (a list to maintain), `enable_hashed_routes` (the original route keeps its headers).
-- D2: a Node script, `check:docs:render`, opens every docs entry of a built Storybook; rejected: a story (docs entries are not tests) and the story gate (it never opens a docs page, which is how the error shipped).
+- D2: a Node script, `check:docs:render`, opens every docs entry of a built Storybook; rejected: a story (docs entries are not tests) and the story gate (it never opens a docs page, which is how the error shipped). It first imports every index entry, stories included, through the preview's `StoryStore`, so an index that names a file the bundle lacks fails the gate (`FJ[e] is not a function`) even on a story no docs entry embeds; it cannot see a browser's cache, which is the server's `no-cache` (backend.md, "Errors and transport").
 - D4, D5: the `UIProvider` story moved to `Contracts` as `ProviderDirection` rather than disappearing (its play is the only proof that `direction` reaches Base UI); the docs container reads the theme from the preview store, not the iframe URL (D5 expected no code change and the reproduction overturned it).
 - D6, D7, D8: `Toaster` takes `position`; a status shows in edge, tint, title, and glyph; a loading toast shows the library `Spinner` in the glyph slot. Toast now imports `Spinner` from `extra`, the second exception to the `base`/`extra` rule.
 - D9: Tabs get one sliding `Tabs.Indicator` and a panel entrance, no new prop.
