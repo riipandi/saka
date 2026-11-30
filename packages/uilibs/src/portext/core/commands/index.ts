@@ -19,7 +19,8 @@ export {
 export { setLink, unsetLink } from './link'
 export type { PortextLinkAttrs } from './link'
 export { enterInCodeBlock } from './code-block'
-export { toggleDecorator } from './marks'
+export { clearFormatting, toggleDecorator } from './marks'
+export { deleteBlock, duplicateBlock } from './block-actions'
 export {
   insertCallout,
   insertCodeBlock,

@@ -82,6 +82,23 @@ export const portextMenuStyles = stylex.create({
     whiteSpace: 'nowrap'
   },
 
+  // What a source that answers later says in place of the list: a line, set in like a row.
+  suggestStatus: {
+    color: colors.foregroundNeutralFaded,
+    paddingBlock: unit.x3,
+    paddingInline: unit.x3
+  },
+
+  // ── Context menu ─────────────────────────────────────────────────────────────────────────
+  // The popup is as wide as its longest item and never wider than the room beside the viewport edge.
+  contextPopup: {
+    maxWidth: 'var(--available-width)',
+    minWidth: container.xsmall,
+    width: 'max-content'
+  },
+  // The trigger is the writing area: its text must stay selectable (the trigger part sets `none`).
+  contextTrigger: { userSelect: 'text' },
+
   // ── Link bubble ──────────────────────────────────────────────────────────────────────────
   bubblePopup: { maxWidth: 'var(--available-width)', width: 'fit-content' },
   bubble: { alignItems: 'center', display: 'flex', gap: unit.x1, minWidth: 0 },
@@ -243,4 +260,35 @@ export const slashGroupSizes = stylex.create({
   small: { display: 'block', marginInlineStart: `calc(${unit.x2} - ${unit.x3})` },
   medium: { display: 'block' },
   large: { display: 'block', marginInlineStart: `calc(${unit.x4} - ${unit.x3})` }
+})
+
+/**
+ * The items of the context menu, by the editor's `size` (D24): text one step under the editor's own
+ * (12, 12, 14 px), and a row height, padding, and gap that grow with the size.
+ */
+export const contextItemSizes = stylex.create({
+  small: {
+    fontSize: fontSize.caption1,
+    gap: unit.x2,
+    lineHeight: fontLineHeight.caption1,
+    minHeight: unit.x7,
+    paddingBlock: unit.x1,
+    paddingInline: unit.x2
+  },
+  medium: {
+    fontSize: fontSize.caption1,
+    gap: unit.x2,
+    lineHeight: fontLineHeight.caption1,
+    minHeight: unit.x8,
+    paddingBlock: unit.x1_5,
+    paddingInline: unit.x2
+  },
+  large: {
+    fontSize: fontSize.body2,
+    gap: unit.x3,
+    lineHeight: fontLineHeight.body2,
+    minHeight: unit.x10,
+    paddingBlock: unit.x2,
+    paddingInline: unit.x3
+  }
 })

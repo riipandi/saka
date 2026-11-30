@@ -1,6 +1,8 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks'
 import * as Stories from './stories/portext-editor.stories'
 import * as Presets from './stories/portext-presets.stories'
+import * as Nodes from './stories/portext-nodes.stories'
+import * as Menus from './stories/portext-menus.stories'
 
 <Meta of={Stories} name='Docs' />
 
@@ -20,15 +22,25 @@ Built on [ProseMirror](https://prosemirror.net/docs/) and [prosemirror-adapter](
 
 - **PortextEditor:** the frame, with the view tabs or the plain text button on top, then the toolbar and the writing area.
 - **Views:** a [Tabs](?path=/docs/base-components-tabs--docs) list, `Write` and `Preview`; the `full` preset adds `Source`. Every other preset has a [Button](?path=/docs/base-components-button--docs) that swaps the writing area for the markdown, "Switch to plain text editing". `features.previewView` and `features.sourceView` switch them off.
+- **Output view** (`features.outputView`): the Portable Text the editor emits, as read-only JSON in a [CodeMirror](https://codemirror.net) editor with line numbers, folding, and a copy button. It follows the edits made in Write.
 - **Source view:** the markdown of the content in a [CodeMirror](https://codemirror.net) editor, with a notice above it when markdown cannot hold something the content has.
 - **Preview:** the content as [PortextViewer](?path=/docs/rich-editor-viewer--docs) draws it.
 - **Toolbar:** a [Toolbar](?path=/docs/base-components-toolbar--docs) of the text style picker and the formatting buttons. Each button runs the command its shortcut runs. It is hidden while the editor is `readOnly`, and in the compact preset while Aa is off. What it holds depends on the preset:
   - `minimal`: style, bold, italic, strikethrough, inline code, link, bulleted, numbered, and task lists, quote, and code block.
   - `compact`: style, bold, italic, underline, strikethrough, inline code, link, bulleted and numbered lists, quote, code block, and divider.
-  - `full`: the compact buttons with task lists, subscript and superscript, alignment, an insert menu (table, callout, code block, divider) in a [DropdownMenu](?path=/docs/base-components-dropdown-menu--docs), and undo and redo.
+  - `full`: the compact buttons with task lists, subscript and superscript, alignment, an insert menu (image, embed, callout, code block, divider) in a [DropdownMenu](?path=/docs/base-components-dropdown-menu--docs), a table button that opens a size grid, an HTML snippet button (`features.snippets`), and undo and redo.
 - **Writing area:** the ProseMirror element, `role='textbox'`. The minimal preset is resizable; the compact preset grows to a limit and then scrolls.
 - **Link popover:** a [Popover](?path=/docs/base-components-popover--docs) with a [Field](?path=/docs/base-components-field--docs), an [Input](?path=/docs/base-components-input--docs), and Apply and Remove buttons. The Link button and `Mod + K` open it.
 - **Slash menu** (`compact`, `full`): a [Command](?path=/docs/extra-components-command--docs) list in a Popover anchored to the `/` the user typed, with a header that shows the query ("Type to search" while it is empty) and the blocks in three groups: Basic blocks, Media, and Advanced (a group with no block is not drawn). A block is a title, a description, an icon, and the markdown that makes it. Only the blocks the features allow are offered: no table without `tables`, no task list without `taskLists`, no code block without `codeBlocks`, no callout without `callouts`.
+- **Mention menu** (`features.mentions` with `onMentionSearch`): the slash menu's popup over the people the search returns, opened by `@`, with loading, empty, and failed states. A chosen person is an inline chip.
+- **Context menu** (`full`, `compact`, and `minimal`, when editable): a [ContextMenu](?path=/docs/base-components-context-menu--docs) around the writing area. Cut, copy, and paste; format; link; turn into; the row and column actions with \"Reset column widths\" inside a table cell; and duplicate, move, and delete for the block. Each item follows the preset's features and whether its command can run. A read-only or disabled editor, the source view, and the code editors keep the browser's own menu.
+- **Node views:** `@prosemirror-adapter/react` mounts these inside the writing area, each a React component with its own chrome (`data-portext-chrome`):
+  - **Code block:** a CodeMirror editor with a language picker ([Popover](?path=/docs/base-components-popover--docs) and [Command](?path=/docs/extra-components-command--docs), searchable by alias, Plain text first) and a copy button.
+  - **Image:** a figure; an image is added by address or by upload in a [Dialog](?path=/docs/base-components-dialog--docs) that requires alt text.
+  - **Embed:** a sandboxed iframe for an allowlisted provider, else a link [Card](?path=/docs/extra-components-card--docs).
+  - **Callout:** a [Select](?path=/docs/base-components-select--docs) for the tone, and its own blocks.
+  - **Snippet:** tabs for HTML, CSS, JS, and Preview, each with CodeMirror, and a ⋮ menu for the render mode and Delete.
+  - **Table:** resizable columns, a floating bar with Row, Column, and Header row, and the size grid.
 - **Link bubble** (`compact`, `full`): a Popover over the link the cursor is in, with its address, Edit, and Remove. Edit opens the same form the toolbar's Link button does.
 - **Footer** (`full`): characters, words, and reading time in a [Text](?path=/docs/extra-components-text--docs) caption, from the stats plugin.
 - **Drag handle** (`full`): a grip in the gutter beside the block under the pointer.
@@ -155,24 +167,111 @@ The grip drags a block with ProseMirror's own drag and drop; a click on it selec
 
 <Canvas of={Presets.Handle} />
 
+## Nodes
+
+The `full` preset draws a block with its own React component (a node view) for code, images, embeds, callouts, snippets, and tables. Their text and settings are stored in the Portable Text, and each node view's controls sit in a strip marked `data-portext-chrome`, which the editor's own keys and drag do not reach.
+
+### Code block
+
+A CodeMirror editor with a language picker and a copy button. `ArrowDown` and `ArrowUp` cross between the text and the code; on the last (or first) line the key leaves for the next (or previous) block, and `Ctrl + Enter` leaves for the paragraph after the code, which is made when there is none. `Mod + Z` goes through the editor's own history. The picker lists Plain text first, then every language, searchable by name and alias (`sh` finds Shell), and stores the canonical identifier. Grammars load on demand.
+
+<Canvas of={Nodes.CodeBlock} />
+
+<Canvas of={Nodes.LanguagePickerOpen} />
+
+### Image
+
+The Insert menu, the slash menu, a drop, or a pasted file opens the image dialog. It takes an address, or a file when `onUploadImage` is set, and always asks for alt text. A placeholder shows where the image will go while the upload runs; a rejected upload shows a notice and inserts no image.
+
+<Canvas of={Nodes.Image} />
+
+<Canvas of={Nodes.ImageDialogOpen} />
+
+<Canvas of={Nodes.ImageUpload} />
+
+<Canvas of={Nodes.ImageUploadRejected} />
+
+### Embed
+
+A YouTube, Vimeo, or other allowlisted address is an `iframe` (sandboxed, lazy, titled). Any other `http` or `https` address is a link card. The story is not drawn on this page, because a docs page that loaded the provider's player would load it on every render: open `Rich Editor/Nodes/Embed` in Storybook.
+
+### Callout
+
+The tone is a Select in the callout's header; the body is ordinary blocks.
+
+<Canvas of={Nodes.Callout} />
+
+### Snippet
+
+`features.snippets` (full preset only, off by default) turns on an HTML, CSS, and JavaScript block with tabs and a preview. The ⋮ menu chooses the render mode. `Isolated` (default) runs everything in a sandboxed frame; `Inline` keeps sanitized HTML only, hides the CSS and JS tabs, and draws it in the page's own styles.
+
+<Canvas of={Nodes.Snippet} />
+
+<Canvas of={Nodes.SnippetMenuOpen} />
+
+<Canvas of={Nodes.SnippetTabs} />
+
+### Tables
+
+Columns resize by dragging the border; the widths are stored as `columnWidths` and `Reset column widths` clears them. A floating bar over the table holds Row and Column menus, the header toggle, and more. The toolbar's table button opens a size grid (10 by 10, 6 by 6 on a phone) with a Header row switch.
+
+<Canvas of={Nodes.Tables} />
+
+<Canvas of={Nodes.TableMenuOpen} />
+
+<Canvas of={Nodes.TableInsert} />
+
+### Mentions
+
+`features.mentions` with `onMentionSearch` turns on `@`. The menu uses the slash menu's popup. Only the answer to the latest query is shown, and there are loading, empty, and failed states.
+
+<Canvas of={Menus.Mentions} />
+
+<Canvas of={Menus.MentionsOpen} />
+
+<Canvas of={Menus.MentionsStates} />
+
+<Canvas of={Menus.MentionsEmpty} />
+
+### Context menu
+
+<Canvas of={Menus.ContextMenuOpen} />
+
+<Canvas of={Menus.ContextMenuTable} />
+
+<Canvas of={Menus.ContextMenuKeyboard} />
+
+<Canvas of={Menus.ContextMenuDuplicate} />
+
+### Output
+
+<Canvas of={Menus.Output} />
+
 ## Accessibility
 
 The writing area is a `textbox` that is `aria-multiline`, named by the prop `aria-label` or `aria-labelledby` (one is required by type). Inside a `Field` it is named by the `FieldLabel` and described by the `FieldDescription` and `FieldError`, and `aria-invalid` follows the field. The toolbar is a named `toolbar`; every button is named and shows its shortcut in a tooltip and in `aria-keyshortcuts`. The `Keyboard` and `Open` stories walk the first rows of the table below; `SlashKeyboard`, `SlashSizes`, `CompactKeyboard`, and `BlockKeyboard` in the presets walk the rest.
 
-| Key                                                | Action                                                                                |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `Mod + B`                                          | Bolds the selection, or turns bold on for what is typed next.                         |
-| `Tab`, `Shift + Tab`                               | In a list item, moves it one level deeper or shallower. Elsewhere, leaves the editor. |
-| `Mod + K`                                          | Opens the link popover for the selection, or for the link under the cursor.           |
-| `Escape`                                           | Closes the link popover and returns focus to the writing area.                        |
-| `/`                                                | `compact`, `full`: at the start of a line or after a space, opens the slash menu.     |
-| `ArrowDown`, `ArrowUp`                             | In the open slash menu, moves the highlight, and wraps.                               |
-| `Enter`, `Tab`                                     | In the open slash menu, makes the highlighted block. In `compact`, otherwise sends.   |
-| `Escape`                                           | In the open slash menu, closes it and keeps the text.                                 |
-| `Shift + Enter`                                    | `compact`: a new line.                                                                |
-| `Mod + Enter`                                      | `compact`: sends, in a list item and a code block too.                                |
-| `Alt + Shift + ArrowUp`, `Alt + Shift + ArrowDown` | `full`: moves the block the selection is in.                                          |
-| `ArrowLeft`, `ArrowRight`                          | On the view tabs, moves to the previous or next tab. `Enter` or `Space` selects it.   |
+| Key                                                | Action                                                                                                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Mod + B`                                          | Bolds the selection, or turns bold on for what is typed next.                                                                               |
+| `Tab`, `Shift + Tab`                               | In a list item, moves it one level deeper or shallower. Elsewhere, leaves the editor.                                                       |
+| `Mod + K`                                          | Opens the link popover for the selection, or for the link under the cursor.                                                                 |
+| `Escape`                                           | Closes the link popover and returns focus to the writing area.                                                                              |
+| `/`                                                | `compact`, `full`: at the start of a line or after a space, opens the slash menu.                                                           |
+| `ArrowDown`, `ArrowUp`                             | In the open slash menu, moves the highlight, and wraps.                                                                                     |
+| `Enter`, `Tab`                                     | In the open slash menu, makes the highlighted block. In `compact`, otherwise sends.                                                         |
+| `Escape`                                           | In the open slash menu, closes it and keeps the text.                                                                                       |
+| `Shift + Enter`                                    | `compact`: a new line.                                                                                                                      |
+| `Mod + Enter`                                      | `compact`: sends, in a list item and a code block too.                                                                                      |
+| `Alt + Shift + ArrowUp`, `Alt + Shift + ArrowDown` | `full`: moves the block the selection is in.                                                                                                |
+| `ArrowLeft`, `ArrowRight`                          | On the view tabs, moves to the previous or next tab. `Enter` or `Space` selects it.                                                         |
+| `ArrowDown`, `ArrowUp`                             | In a code block or a snippet tab: on its last or first line, leaves for the next or previous block.                                         |
+| `Ctrl + Enter`                                     | In a code block or a snippet tab: leaves for the paragraph after it, which is made when there is none.                                      |
+| `Mod + Z`, `Mod + Shift + Z`                       | In a code block or a snippet tab: undo and redo through the editor's history.                                                               |
+| `Backspace`                                        | In an empty code block: removes it.                                                                                                         |
+| `@`                                                | With `features.mentions` and `onMentionSearch`: opens the mention menu; the arrows, `Enter`, `Tab`, and `Escape` work as in the slash menu. |
+| `Shift + F10`, `ContextMenu`                       | Opens the context menu at the caret. `Escape` closes it and returns to the writing area.                                                    |
+| `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`  | In the table size grid: moves one cell. `Enter` or `Space` inserts the highlighted size.                                                    |
 
 - `Mod` is `Command` on macOS and `Control` elsewhere. The other formatting keys are listed in each button's tooltip.
 - A toolbar button does not take focus from the writing area when it is pressed with a pointer, so the selection stays. With the keyboard, `Tab` moves to the toolbar and the arrows move along it.
@@ -182,7 +281,13 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The link bubble is a `dialog` named by `labels.linkBubble` and takes no focus while it only shows the link; `Mod + K` opens the form for the link under the cursor, which does. Where the toolbar is hidden (the compact preset with Aa off) the form opens in the bubble, on the text.
 - A separator at a line break of a wrapped toolbar is `aria-hidden`.
 - Tooltips are a hint for a pointer: every button is named by its `aria-label`, so `tooltips={false}` and touch input lose nothing a screen reader reads.
-- A `readOnly` editor keeps its tab stop, so its text can be read and selected with the keyboard. A `disabled` one has none.
+- The writing area is a tab stop (so is a `readOnly` one, to read and select); a `disabled` one has none.
+- A code block is a `textbox` named by `labels.codeEditor`, its language picker a button named `Language: <name>` that opens a `listbox`, and its copy button says `Copied` or `Could not copy` in a polite live region.
+- A tab list of a snippet is named by `labels.snippetTabs`; its ⋮ menu by `labels.snippetMenu`. An embed frame is titled by `labels.embedTitle`.
+- The image dialog names each field and its error; a rejected upload and a clipboard refusal are announced in a polite notice above the writing area.
+- The mention menu is a `dialog` named by `labels.mentionMenu` whose list is a `listbox`; its status (searching, nobody, failed) is a polite `status`.
+- The context menu is a `menu` named by `labels.contextMenu`. In a read only or disabled editor, in the source view, and inside a code editor the browser's own menu stays.
+- The size grid is a `grid` named by `labels.tableGrid`; its cells are named by `labels.tableGridCell` (`N rows by M columns`), and the title (`labels.tableSize`) says the size.
 
 ## API reference
 
@@ -190,45 +295,58 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 
 ### PortextEditor
 
-| Prop                        | Description                                                                                                                                                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `value`                     | `PortextValue`<br />The Portable Text, when the parent owns it. Pair it with `onChange`.                                                                                                                                             |
-| `defaultValue`              | `PortextValue`<br />The Portable Text the editor starts from, when it owns it.                                                                                                                                                       |
-| `onChange`                  | `(value: PortextValue) => void`<br />Called once per edit with the Portable Text of the result, every block and span keyed. In the source view an edit is converted from the markdown at once, so it is reported there too.          |
-| `view`                      | `rich`, `source`, `preview`<br />The view in front, when the parent owns it. Pair it with `onViewChange`. A view the features turn off shows `rich`.                                                                                 |
-| `defaultView`               | `rich`, `source`, `preview`<br />The view the editor starts in, when it owns it. Default `rich`.                                                                                                                                     |
-| `onViewChange`              | `(view: PortextView) => void`<br />Called when the user switches view.                                                                                                                                                               |
-| `onDegradation`             | `(degradations: PortextMarkdownDegradation[]) => void`<br />Called when the source opens on content that markdown cannot hold in full.                                                                                               |
-| `preset`                    | `minimal`, `compact`, `full`<br />The features switched on. Default `minimal`.                                                                                                                                                       |
-| `features`                  | `Partial<PortextFeatures>`<br />Overrides the preset one feature at a time.                                                                                                                                                          |
-| `onSubmit`                  | `(value: PortextValue) => void`<br />`compact` only. Called with the Portable Text when the user sends, by Enter, `Mod + Enter`, or Send. Never called while the text is empty. The editor does not clear itself.                    |
-| `actions`                   | `ReactNode`<br />`compact` only. Your buttons in the action bar, after Aa. Give each one a name.                                                                                                                                     |
-| `formattingVisible`         | `boolean`<br />`compact` only. Whether the formatting toolbar is shown, when the parent owns it. Pair it with `onFormattingVisibleChange`.                                                                                           |
-| `defaultFormattingVisible`  | `boolean`<br />`compact` only. Whether it starts shown, when the editor owns it. Default `true`.                                                                                                                                     |
-| `onFormattingVisibleChange` | `(visible: boolean) => void`<br />`compact` only. Called when Aa shows or hides the toolbar.                                                                                                                                         |
-| `placeholder`               | `string`<br />Shown in the empty first paragraph.                                                                                                                                                                                    |
-| `readOnly`                  | `boolean`<br />Shows the content and hides the toolbar. Default `false`.                                                                                                                                                             |
-| `disabled`                  | `boolean`<br />Dims the editor and takes it out of the tab order. A disabled `Field` does the same. Default `false`.                                                                                                                 |
-| `size`                      | `small`, `medium`, `large`<br />The type and padding of the writing area. Default `medium`.                                                                                                                                          |
-| `tooltips`                  | `boolean`<br />Whether the buttons show a tooltip with their name and shortcut. `false` draws none and every button keeps its `aria-label`. There are never tooltips on touch input (no hover, or a coarse pointer). Default `true`. |
-| `tooltipDelay`              | `number`<br />Milliseconds before the first tooltip opens, so a pointer crossing the toolbar opens none. A tooltip closes at once, and while one is open or has just closed its neighbors open without the delay. Default `700`.     |
-| `labels`                    | `Partial<PortextEditorLabels>`<br />Every string the editor renders or names, in English by default.                                                                                                                                 |
+| Prop                        | Description                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                     | `PortextValue`<br />The Portable Text, when the parent owns it. Pair it with `onChange`.                                                                                                                                                                                                                                                                                                                                      |
+| `defaultValue`              | `PortextValue`<br />The Portable Text the editor starts from, when it owns it.                                                                                                                                                                                                                                                                                                                                                |
+| `onChange`                  | `(value: PortextValue) => void`<br />Called once per edit with the Portable Text of the result, every block and span keyed. In the source view an edit is converted from the markdown at once, so it is reported there too.                                                                                                                                                                                                   |
+| `view`                      | `rich`, `source`, `preview`, `output`<br />The view in front, when the parent owns it. Pair it with `onViewChange`. A view the features turn off shows `rich`.                                                                                                                                                                                                                                                                |
+| `defaultView`               | `rich`, `source`, `preview`, `output`<br />The view the editor starts in, when it owns it. Default `rich`.                                                                                                                                                                                                                                                                                                                    |
+| `onViewChange`              | `(view: PortextView) => void`<br />Called when the user switches view.                                                                                                                                                                                                                                                                                                                                                        |
+| `onDegradation`             | `(degradations: PortextMarkdownDegradation[]) => void`<br />Called when the source opens on content that markdown cannot hold in full.                                                                                                                                                                                                                                                                                        |
+| `preset`                    | `minimal`, `compact`, `full`<br />The features switched on. Default `minimal`.                                                                                                                                                                                                                                                                                                                                                |
+| `features`                  | `Partial<PortextFeatures>`<br />Overrides the preset one feature at a time.                                                                                                                                                                                                                                                                                                                                                   |
+| `keyGenerator`              | `() => string`<br />Makes every `_key` the editor creates (a split, a paste, a block you insert, markdown typed in the source). It must return a non-empty string that is not in use among siblings; a key already taken is asked for again, and after 100 tries the editor throws. Keys already in the value are kept. Read through a ref, so a new function every render changes nothing. Default 12 random hex characters. |
+| `onUploadImage`             | `(file: File) => Promise<{ url: string; alt?: string; width?: number; height?: number }>`<br />Stores an image file and says where it is. Without it the image dialog takes an address only, and a dropped or pasted file is ignored. A rejection shows a notice and inserts no image; the alt text the user wrote wins over `alt`.                                                                                           |
+| `onMentionSearch`           | `(query: string) => Promise<Array<{ id: string; label: string; description?: string; kind?: string }>>`<br />Answers an `@` search. The latest request wins. Needed for `features.mentions`; without it that feature is off.                                                                                                                                                                                                  |
+| `onSubmit`                  | `(value: PortextValue) => void`<br />`compact` only. Called with the Portable Text when the user sends, by Enter, `Mod + Enter`, or Send. Never called while the text is empty. The editor does not clear itself.                                                                                                                                                                                                             |
+| `actions`                   | `ReactNode`<br />`compact` only. Your buttons in the action bar, after Aa. Give each one a name.                                                                                                                                                                                                                                                                                                                              |
+| `formattingVisible`         | `boolean`<br />`compact` only. Whether the formatting toolbar is shown, when the parent owns it. Pair it with `onFormattingVisibleChange`.                                                                                                                                                                                                                                                                                    |
+| `defaultFormattingVisible`  | `boolean`<br />`compact` only. Whether it starts shown, when the editor owns it. Default `true`.                                                                                                                                                                                                                                                                                                                              |
+| `onFormattingVisibleChange` | `(visible: boolean) => void`<br />`compact` only. Called when Aa shows or hides the toolbar.                                                                                                                                                                                                                                                                                                                                  |
+| `placeholder`               | `string`<br />Shown in the empty first paragraph.                                                                                                                                                                                                                                                                                                                                                                             |
+| `readOnly`                  | `boolean`<br />Shows the content and hides the toolbar. Default `false`.                                                                                                                                                                                                                                                                                                                                                      |
+| `disabled`                  | `boolean`<br />Dims the editor and takes it out of the tab order. A disabled `Field` does the same. Default `false`.                                                                                                                                                                                                                                                                                                          |
+| `size`                      | `small`, `medium`, `large`<br />The type and padding of the writing area. Default `medium`.                                                                                                                                                                                                                                                                                                                                   |
+| `tooltips`                  | `boolean`<br />Whether the buttons show a tooltip with their name and shortcut. `false` draws none and every button keeps its `aria-label`. There are never tooltips on touch input (no hover, or a coarse pointer). Default `true`.                                                                                                                                                                                          |
+| `tooltipDelay`              | `number`<br />Milliseconds before the first tooltip opens, so a pointer crossing the toolbar opens none. A tooltip closes at once, and while one is open or has just closed its neighbors open without the delay. Default `700`.                                                                                                                                                                                              |
+| `labels`                    | `Partial<PortextEditorLabels>`<br />Every string the editor renders or names, in English by default.                                                                                                                                                                                                                                                                                                                          |
 
-| Data attribute                 | Description                                                           |
-| ------------------------------ | --------------------------------------------------------------------- |
-| `data-invalid`                 | Present on the frame when the surrounding `Field` is invalid.         |
-| `data-disabled`                | Present on the frame when the editor or its `Field` is disabled.      |
-| `data-portext`                 | `editor` on the frame.                                                |
-| `data-placeholder`             | On the empty first paragraph, with the placeholder text.              |
-| `data-list-item`, `data-level` | On a list block: its kind (`bullet`, `number`, `task`) and its level. |
-| `data-portext`                 | `stats` on the footer of the `full` preset.                           |
-| `data-portext-handle`          | On the drag handle of the `full` preset.                              |
+| Data attribute                 | Description                                                               |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| `data-invalid`                 | Present on the frame when the surrounding `Field` is invalid.             |
+| `data-disabled`                | Present on the frame when the editor or its `Field` is disabled.          |
+| `data-portext`                 | `editor` on the frame.                                                    |
+| `data-placeholder`             | On the empty first paragraph, with the placeholder text.                  |
+| `data-list-item`, `data-level` | On a list block: its kind (`bullet`, `number`, `task`) and its level.     |
+| `data-portext`                 | `stats` on the footer of the `full` preset.                               |
+| `data-portext-handle`          | On the drag handle of the `full` preset.                                  |
+| `data-portext`                 | `output` on the frame of the Output view.                                 |
+| `data-portext-chrome`          | On the controls strip of a node view, which the editor's own events skip. |
+| `data-mention-id`              | On a mention chip: the mention's `id`.                                    |
+| `data-language`                | On the content of a code editor: its stored `language`.                   |
 
 ## Caveats
 
-- The `Media` group of the slash menu is empty until images and embeds come with their dialogs, so it is not drawn.
-- Code blocks in the Preview tab are highlighted only for Markdown until the language grammars land.
-- Images, embeds, code blocks, and callouts render as plain boxes until their block views land. Their content is kept and returned unchanged. A callout and a table are inserted from the `full` menus and edited in place.
+- Mentions need `onMentionSearch`: `features.mentions` alone does nothing, because the editor does not know where people come from.
+- `features.snippets` is off by default and only the `full` preset offers it. An `isolated` snippet runs the author's JavaScript in a sandboxed frame without `allow-same-origin`, and the editor reads the frame's height only from messages sent by that frame itself. Run the stored value through your own policy before you serve it as a page.
+- An `inline` snippet is sanitized to an allowlist: no `script`, `style`, `iframe`, event handler, or `javascript:` address. What it removes is gone from the value only when the author edits it.
+- Every paste goes through the schema: HTML that carries `data-portext` markup from outside (a snippet, a mention) does not make that node. Only a copy made inside the editor keeps its blocks.
+- Column widths are stored in CSS pixels. A table with no widths keeps equal columns.
+- The image dialog needs alt text; an uploaded file is only added once `onUploadImage` resolves, and a rejection adds nothing.
+- Code blocks load a grammar chunk per language on demand: the first paint is plain text.
+- The browser's own context menu stays in a read only or disabled editor, in the source view, and inside code editors.
+- The Output view is the exact JSON of what `onChange` emits; it is read only and follows the Write edits.
 - A separator at a line break of a wrapped toolbar is not drawn but keeps its room, so a line can start a little in from the edge.
 - Tooltips need a hover-capable pointer: on a touch device `tooltips` has no effect.
 - A new `value` that is not what the editor last emitted replaces the document and clears its undo history. An edit never does.

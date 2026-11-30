@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-11-29T22:49:17+07:00
-updated: 2026-11-30T05:14:04+07:00
+updated: 2026-11-30T06:06:33+07:00
 branch: feat/portext-editor
 phases:
     - { id: 1, title: "Portable Text contract (schema, types, keys) and the core split", status: committed, note: "1ad73c8" }
@@ -12,7 +12,7 @@ phases:
     - { id: 6, title: "PortextEditor minimal preset (React + uilibs)", status: committed, note: "c47644c" }
     - { id: 7, title: "Source and preview views, PortextViewer", status: committed, note: "5d8e1bc" }
     - { id: 8, title: "Full preset part 1 (slash menu, link bubble menu, footer, drag handle) and the compact preset", status: committed, note: "89bd7cf" }
-    - { id: 9, title: "Full preset part 2 (node views, CodeMirror, images, embeds, callouts, table UI)", status: in_progress, note: "9a" }
+    - { id: 9, title: "Full preset part 2 (node views, CodeMirror, images, embeds, callouts, table UI)", status: in_progress, note: "9a 3a934d0; 9b in progress" }
     - { id: 10, title: "Docs sync, ledger, handover", status: pending, note: "—" }
     - { id: 11, title: "Final validation", status: pending, note: "—" }
 ---
@@ -180,6 +180,14 @@ riipandi made every decision on 2026-11-29 through choice dialogs in the plannin
     - Inline snippets keep `https` and relative `<img src>`, as markdown images do; backend GET routes must stay free of side effects.
     - `core/` imports `@codemirror/language` through `@codemirror/language-data` (for language names); importing it loads no parser and works in Node, so server-side use of core is not affected.
     - 9b must route every paste through `pasteToSlice` (ProseMirror's default HTML paste would accept `data-portext` markup from any page) and accept a snippet height message only when `event.source` is the frame's `contentWindow`, read through `readSnippetHeight`.
+  - 9b decisions (2026-11-30):
+    - Node views come from `@prosemirror-adapter/react` with an env store above the adapter provider; `code_block` and `snippet` claim every event, `callout` only events from its chrome.
+    - Every paste goes through `pasteToSlice` in `handlePaste`; `clipboardParser` drops the `data-portext` rules as a second guard. The one exception is a copy made in this editor (`data-pm-slice` and the same plain text), which keeps its own slice so code blocks and snippets survive.
+    - The slash Image and Embed items clear `/query` and open their dialogs (`opens` field). Mentions stay off without `onMentionSearch`.
+    - CodeMirror wraps lines, and the writing area is a tab stop unless disabled, both for axe `scrollable-region-focusable`.
+    - No docs page embeds a story with a live provider frame (editor `Embed`, viewer `Embeds`), so `check:docs:render` stays offline-safe; the stories remain in Storybook.
+    - `portext-nodes.test.tsx` runs with a 30 s test timeout: under the full `just test-ui` load its clicks took 6–12 s; alone the file takes about 6 s.
+    - The table size grid is 6 × 6 below the 660 px toolbar breakpoint; the viewer table is a named, focusable scroll region with a minimum width from its stored widths.
   - 9b, React: the node views (CodeMirror code block with the language picker and copy, image with `onUploadImage`, embed iframe, callout tone, snippet, table UI with the size grid and resizing), the context menu (D23), the mention menu, the Output view (D32), the `keyGenerator` prop, and the viewer additions. Commit: phase 9's own message.
 
 ## Code shape

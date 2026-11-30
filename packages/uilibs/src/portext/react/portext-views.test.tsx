@@ -429,33 +429,45 @@ describe('PortextViewer', () => {
     expect(box.checked).toBe(true)
   })
 
-  it('marks the tokens of a code block in a language it has a grammar for, and leaves the others plain', () => {
+  it('marks the tokens of a code block once its grammar has loaded, and leaves an unknown language plain', async () => {
     const { host } = mount(
       <PortextViewer
         value={[
           { _type: 'code', _key: 'a', language: 'markdown', code: '# Hi\n**b**' },
-          { _type: 'code', _key: 'b', language: 'rust', code: 'let wand = 1;' }
+          { _type: 'code', _key: 'b', language: 'rust', code: 'let wand = 1;' },
+          { _type: 'code', _key: 'c', language: 'parseltongue', code: 'let wand = 1;' }
         ]}
       />
     )
-    const [markdown, rust] = host.querySelectorAll('pre')
-    expect(markdown!.querySelectorAll('code span').length).toBeGreaterThan(3)
+    const [markdown, rust, unknown] = host.querySelectorAll('pre')
+    // The grammars are loaded on demand; until they arrive the code is plain.
+    await vi.waitFor(() => {
+      expect(markdown!.querySelectorAll('code span').length).toBeGreaterThan(3)
+      expect(rust!.querySelectorAll('code span').length).toBeGreaterThan(0)
+    })
     expect(markdown!.textContent).toBe('# Hi\n**b**')
-    expect(rust!.querySelectorAll('code span')).toHaveLength(0)
     expect(rust!.textContent).toBe('let wand = 1;')
+    expect(unknown!.querySelectorAll('code span')).toHaveLength(0)
+    expect(unknown!.textContent).toBe('let wand = 1;')
   })
 
-  it('draws an embed as a link card, and drops one whose address is not http', () => {
+  it('draws a provider embed as a sandboxed frame, any other address as a link card, and drops one that is not http', () => {
     const { host } = mount(
       <PortextViewer
         value={[
           { _type: 'embed', _key: 'a', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
-          { _type: 'embed', _key: 'b', url: 'javascript:alert(1)' }
+          { _type: 'embed', _key: 'b', url: 'https://example.com/the-priory-of-sion' },
+          { _type: 'embed', _key: 'c', url: 'javascript:alert(1)' }
         ]}
       />
     )
-    expect(host.querySelectorAll('a')).toHaveLength(1)
-    expect(host.textContent).toContain('YouTube')
-    expect(host.querySelector('iframe')).toBeNull()
+    const frames = host.querySelectorAll('iframe')
+    expect(frames).toHaveLength(1)
+    expect(frames[0]!.getAttribute('src')).toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
+    expect(frames[0]!.getAttribute('sandbox')).toBe('allow-scripts allow-same-origin allow-popups')
+    // The card is the only link: the second embed.
+    const links = host.querySelectorAll('a')
+    expect(links).toHaveLength(1)
+    expect(links[0]!.getAttribute('href')).toBe('https://example.com/the-priory-of-sion')
   })
 })

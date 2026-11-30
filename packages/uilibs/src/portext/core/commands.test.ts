@@ -2,6 +2,9 @@
 import { DOMParser, DOMSerializer } from 'prosemirror-model'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  clearFormatting,
+  deleteBlock,
+  duplicateBlock,
   insertCallout,
   insertCodeBlock,
   insertDivider,
@@ -20,6 +23,8 @@ import {
 import { docToPt, ptToDoc } from './convert'
 import { portextFixtures } from './fixtures'
 import { portextPmSchema } from './pm-schema'
+import { resolveFeatures } from './presets'
+import { portextSlashCategories, runSlashItem, slashItemsFor } from './slash-items'
 import {
   createEditor,
   cursorAtEndOf,
@@ -28,8 +33,9 @@ import {
   select,
   shape,
   textBlocksOf,
-  textMarks,
   spansOf,
+  textMarks,
+  type,
   valueOf
 } from './test-editor'
 import { activeLink, activeList, activeStyle, canRun, isMarkActive } from './toolbar-state'
@@ -654,5 +660,68 @@ describe('portext DOM: mentions and snippets', () => {
       view.dispatch
     )
     expect(valueOf(view).map((block) => block._key)).toContain('snip-key')
+  })
+})
+
+describe('portext context menu commands (phase 9b)', () => {
+  it('duplicates the block under the caret after itself and moves the caret to the copy', () => {
+    const view = createEditor({ value: [paragraph('Sophie'), paragraph('Robert')] })
+    select(view, 3)
+    expect(run(view, duplicateBlock)).toBe(true)
+    expect(shape(view)).toEqual(['normal:Sophie', 'normal:Sophie', 'normal:Robert'])
+    // The caret is in the copy (offset 3 into the second block).
+    expect(view.state.selection.from).toBe(1 + 'Sophie'.length + 1 + 1 + 3 - 1)
+    const keys = valueOf(view).map((block) => block._key)
+    expect(new Set(keys).size).toBe(3)
+  })
+
+  it('duplicates every block a selection across blocks touches', () => {
+    const view = createEditor({ value: [paragraph('A'), paragraph('B'), paragraph('C')] })
+    select(view, 2, 5)
+    run(view, duplicateBlock)
+    expect(shape(view)).toEqual(['normal:A', 'normal:B', 'normal:A', 'normal:B', 'normal:C'])
+  })
+
+  it('deletes the block and leaves one empty paragraph when it was the only one', () => {
+    const view = createEditor({ value: [paragraph('Sophie'), paragraph('Robert')] })
+    select(view, 3)
+    run(view, deleteBlock())
+    expect(shape(view)).toEqual(['normal:Robert'])
+    run(view, deleteBlock({ keyGenerator: () => 'fresh-key' }))
+    expect(shape(view)).toEqual(['normal:'])
+    expect(valueOf(view)[0]!._key).toBe('fresh-key')
+  })
+
+  it('clears every decorator and link of the selected text, and is false when there is nothing to clear', () => {
+    const view = createEditor({ value: [paragraph('Teabing')] })
+    select(view, 1, 8)
+    expect(canRun(view.state, clearFormatting, view)).toBe(false)
+    run(view, toggleDecorator('strong'))
+    run(view, toggleDecorator('em'))
+    run(view, setLink({ href: 'https://example.com' }))
+    expect(run(view, clearFormatting)).toBe(true)
+    const [block] = textBlocksOf(view)
+    expect(block!.markDefs).toEqual([])
+    expect(textMarks(view)).toEqual([['Teabing', []]])
+    expect(canRun(view.state, clearFormatting, view)).toBe(false)
+  })
+
+  it('offers an image and an embed in Media, in order, only when their features are on', () => {
+    const on = slashItemsFor(resolveFeatures('full'))
+    const media = on.filter((item) => item.category === 'media')
+    expect(media.map((item) => item.id)).toEqual(['image', 'embed'])
+    expect(media.map((item) => item.opens)).toEqual(['image', 'embed'])
+    const off = slashItemsFor(resolveFeatures('full', { images: false, embeds: false }))
+    expect(off.some((item) => item.category === 'media')).toBe(false)
+    // The categories keep their order: media sits between basic and advanced.
+    expect(portextSlashCategories).toEqual(['basic', 'media', 'advanced'])
+  })
+
+  it('an image or embed item only clears the slash text: the dialog makes the block', () => {
+    const view = createEditor()
+    type(view, '/ima')
+    const item = slashItemsFor(resolveFeatures('full')).find(({ id }) => id === 'image')!
+    expect(runSlashItem(item)(view.state, view.dispatch)).toBe(true)
+    expect(shape(view)).toEqual(['normal:'])
   })
 })

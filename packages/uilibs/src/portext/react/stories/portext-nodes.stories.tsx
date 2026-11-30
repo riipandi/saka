@@ -1,0 +1,469 @@
+import type { Meta, StoryObj } from '@storybook/tanstack-react'
+import * as stylex from '@stylexjs/stylex'
+import * as React from 'react'
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import { Button } from '../../../base/button'
+import { pressUntil } from '../../../contracts/keyboard'
+import { untilGone } from '../../../contracts/overlay'
+import { unit } from '../../../styles/tokens.stylex'
+import type { PortextUploadedImage } from '../dialogs/image-flow'
+import { PortextEditor } from '../portext-editor.component'
+import { block, callout, code, cryptex, resizedTable, snippet } from './_fixtures'
+import { editorIn, placeCursor } from './_helpers'
+
+// The node views of the full preset (plan-00016, phase 9b): the code block, images, embeds,
+// callouts, snippets, and tables. Menus, mentions, and the Output view are in
+// `portext-menus.stories.tsx`.
+const meta = { title: 'Rich Editor/Nodes' } satisfies Meta
+
+type Story = StoryObj
+
+export default meta
+
+const styles = stylex.create({
+  column: { display: 'flex', flexDirection: 'column', gap: unit.x3, width: '100%' },
+  row: { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: unit.x2 }
+})
+
+const desktop = { viewport: { value: 'desktop', isRotated: false } } as const
+
+// ── Code block ────────────────────────────────────────────────────────────────────────────────
+
+const codeBlocks = [block('Sophie Neveu typed the word.'), cryptex, block('Then she looked up.')]
+
+/**
+ * A code block is a CodeMirror editor in a node view, with its language and a copy button in a strip
+ * above the code. The arrow keys cross between the text and the code.
+ */
+export const CodeBlock: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  defaultValue={[
+    { _type: 'code', _key: 'a1', language: 'javascript', code: "console.log('VITRU')" }
+  ]}
+/>`
+      }
+    }
+  },
+  render: () => <PortextEditor aria-label='Chapter' preset='full' defaultValue={codeBlocks} />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const codeEditor = await canvas.findByRole('textbox', { name: 'Code, JavaScript' })
+    await expect(canvas.getByRole('button', { name: 'Language: JavaScript' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Copy code' })).toBeVisible()
+    await waitFor(() => expect(codeEditor.querySelectorAll('span').length).toBeGreaterThan(3))
+
+    // A click puts the cursor in the code. ArrowDown moves down its lines, and on the last one it
+    // leaves for the start of the next block: `userEvent` sends the keys but moves no native
+    // caret, so the way in (ArrowDown from the paragraph above) is proved by the unit tests.
+    await userEvent.click(codeEditor)
+    await expect(codeEditor).toHaveFocus()
+    await pressUntil('{ArrowDown}', () => expect(editor).toHaveFocus(), {
+      when: () => document.activeElement === codeEditor
+    })
+    await waitFor(() =>
+      expect(window.getSelection()?.anchorNode?.textContent).toBe('Then she looked up.')
+    )
+  }
+}
+
+/** The language picker: a search field and every language, the current one checked. */
+export const LanguagePickerOpen: Story = {
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultValue={[code('javascript', "log('VITRU')")]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await canvas.findByRole('textbox', { name: 'Code, JavaScript' })
+    await userEvent.click(canvas.getByRole('button', { name: 'Language: JavaScript' }))
+    const search = await screen.findByPlaceholderText('Search languages…')
+    await waitFor(() => expect(search).toBeVisible())
+    // A search matches the aliases: `sh` finds Shell, whose alias it is.
+    await userEvent.type(search, 'sh')
+    await expect(await screen.findByRole('option', { name: 'Shell' })).toBeVisible()
+    await userEvent.clear(search)
+    await waitFor(() => expect(screen.getAllByRole('option').length).toBeGreaterThan(20))
+    await expect(screen.getAllByRole('option')[0]).toHaveTextContent('Plain text')
+  }
+}
+
+// ── Images ────────────────────────────────────────────────────────────────────────────────────
+
+const crest = [
+  block('The Hogwarts crest hangs above the staff table.'),
+  {
+    _type: 'image' as const,
+    _key: 'crest0000001',
+    src: '/favicon.svg',
+    alt: 'The Hogwarts crest',
+    width: 64,
+    height: 64
+  },
+  block('Below it, the students’ four tables.')
+]
+
+/** An image block. One that cannot load keeps its box and names itself by its alt text. */
+export const Image: Story = {
+  render: () => <PortextEditor aria-label='Chapter' preset='full' defaultValue={crest} />,
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    await waitFor(() =>
+      expect(within(editor).getByRole('img', { name: 'The Hogwarts crest' })).toBeVisible()
+    )
+  }
+}
+
+/** The image dialog: a file or an address, and alt text, which is required. */
+export const ImageDialogOpen: Story = {
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultValue={crest}
+      onUploadImage={() => Promise.resolve({ url: '/favicon.svg' })}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Insert' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Image' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Insert image' })
+    await waitFor(() => expect(dialog).toBeVisible())
+    await expect(within(dialog).getByRole('textbox', { name: 'Alt text' })).toBeVisible()
+    await expect(within(dialog).getByRole('textbox', { name: 'Image address' })).toBeVisible()
+    // Without alt text nothing is inserted: the dialog says so and stays.
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Insert' }))
+    await expect(await within(dialog).findByText('Alt text is required.')).toBeVisible()
+  }
+}
+
+/**
+ * A backend that answers when the story says so: no timers, so the story reads the same every run.
+ * `finish` and `reject` settle the one upload that is waiting.
+ */
+function UploadDemo() {
+  const pending = React.useRef<{
+    resolve: (image: PortextUploadedImage) => void
+    reject: (reason: unknown) => void
+  } | null>(null)
+  const [waiting, setWaiting] = React.useState(false)
+  const settle = (outcome: 'finish' | 'reject') => {
+    if (outcome === 'finish')
+      pending.current?.resolve({ url: '/favicon.svg', width: 64, height: 64 })
+    else pending.current?.reject(new Error('The upload was refused'))
+    pending.current = null
+    setWaiting(false)
+  }
+  return (
+    <div {...stylex.props(styles.column)}>
+      <PortextEditor
+        aria-label='Chapter'
+        preset='full'
+        defaultValue={[block('The Louvre, midnight.')]}
+        onUploadImage={() =>
+          new Promise<PortextUploadedImage>((resolve, reject) => {
+            pending.current = { resolve, reject }
+            setWaiting(true)
+          })
+        }
+      />
+      <div {...stylex.props(styles.row)}>
+        <Button size='small' variant='outline' disabled={!waiting} onClick={() => settle('finish')}>
+          Finish upload
+        </Button>
+        <Button
+          size='small'
+          variant='outline'
+          color='critical'
+          disabled={!waiting}
+          onClick={() => settle('reject')}
+        >
+          Reject upload
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+async function startUpload(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement)
+  await userEvent.click(await canvas.findByRole('button', { name: 'Insert' }))
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Image' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Insert image' })
+  const input = dialog.querySelector<HTMLInputElement>('input[type=file]')
+  if (!input) throw new Error('The dialog has no file input')
+  await userEvent.upload(input, new File(['owl'], 'owl.png', { type: 'image/png' }))
+  await userEvent.type(within(dialog).getByRole('textbox', { name: 'Alt text' }), 'Hedwig')
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Insert' }))
+  await untilGone(() => screen.queryByRole('dialog'))
+  // A placeholder holds the place while the file is on its way.
+  await expect(await canvas.findByText('Uploading owl.png…')).toBeVisible()
+  return canvas
+}
+
+/** A file chosen in the dialog uploads through `onUploadImage`; the image lands where the placeholder was. */
+export const ImageUpload: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  onUploadImage={async (file) => {
+    const { url } = await storage.put(file)
+    return { url, width: 64, height: 64 }
+  }}
+/>`
+      }
+    }
+  },
+  render: () => <UploadDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = await startUpload(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Finish upload' }))
+    const editor = await editorIn(canvasElement, 'Chapter')
+    await waitFor(() => expect(within(editor).getByRole('img', { name: 'Hedwig' })).toBeVisible())
+    await expect(canvas.queryByText('Uploading owl.png…')).toBeNull()
+  }
+}
+
+/** A rejected upload says so and inserts no image. */
+export const ImageUploadRejected: Story = {
+  render: () => <UploadDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = await startUpload(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Reject upload' }))
+    await expect(
+      await canvas.findByText('Could not upload owl.png. No image was added.')
+    ).toBeVisible()
+    const editor = await editorIn(canvasElement, 'Chapter')
+    await expect(canvas.queryByText('Uploading owl.png…')).toBeNull()
+    await expect(editor.querySelector('img, [role=img]')).toBeNull()
+  }
+}
+
+// ── Embed ─────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A provider on the allowlist is a sandboxed iframe; any other address is a link card. The frame
+ * plays once its block is selected, so a click on the block selects it instead of the provider's page.
+ */
+export const Embed: Story = {
+  globals: desktop,
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultValue={[
+        {
+          _type: 'embed',
+          _key: 'em0000000001',
+          url: 'https://vimeo.com/76979871',
+          provider: 'vimeo'
+        },
+        { _type: 'embed', _key: 'em0000000002', url: 'https://www.wizardingworld.com/news' },
+        block('The Daily Prophet reports.')
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const frame = await within(editor).findByTitle('Vimeo embed')
+    await expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups')
+    await expect(frame).toHaveAttribute('src', 'https://player.vimeo.com/video/76979871')
+    await expect(frame).toHaveAttribute('loading', 'lazy')
+    await expect(
+      within(editor).getByRole('link', { name: 'https://www.wizardingworld.com/news' })
+    ).toBeVisible()
+  }
+}
+
+// ── Callout ───────────────────────────────────────────────────────────────────────────────────
+
+/** A callout's tone is a select above its text; the text is edited in place. */
+export const Callout: Story = {
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultValue={[callout('note', 'Platform nine and three-quarters closes at eleven.')]}
+    />
+  ),
+  play: async ({ canvasElement, canvas }) => {
+    await editorIn(canvasElement, 'Chapter')
+    const tone = canvas.getByRole('combobox', { name: 'Callout type' })
+    await expect(tone).toHaveTextContent('Note')
+    await userEvent.click(tone)
+    await userEvent.click(await screen.findByRole('option', { name: 'Warning' }))
+    await untilGone(() => screen.queryByRole('listbox'))
+    await waitFor(() => expect(tone).toHaveTextContent('Warning'))
+  }
+}
+
+// ── Snippet ───────────────────────────────────────────────────────────────────────────────────
+
+const wizardingSnippet = snippet({
+  html: '<h3>Hogwarts crest</h3><p class="motto">Draco dormiens nunquam titillandus</p>',
+  css: '.motto { font-style: italic }',
+  js: "document.querySelector('.motto').title = 'Never tickle a sleeping dragon'"
+})
+
+/**
+ * A snippet is tabs of HTML, CSS, and JS with a preview. Isolated runs all three in a sandboxed
+ * frame (never `allow-same-origin`); inline keeps sanitized HTML only and hides the CSS and JS tabs.
+ */
+export const Snippet: Story = {
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      features={{ snippets: true }}
+      defaultValue={[wizardingSnippet, block('After the snippet.')]}
+    />
+  ),
+  play: async ({ canvasElement, canvas }) => {
+    await editorIn(canvasElement, 'Chapter')
+    const tabs = await canvas.findByRole('tablist', { name: 'Snippet' })
+    await expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent)
+    ).toEqual(['HTML', 'CSS', 'JS', 'Preview'])
+    await userEvent.click(within(tabs).getByRole('tab', { name: 'Preview' }))
+    const frame = await canvas.findByTitle('HTML preview')
+    await expect(frame).toHaveAttribute('sandbox', 'allow-scripts')
+
+    // Inline: only HTML and Preview, and the note says what is removed.
+    await userEvent.click(canvas.getByRole('button', { name: 'Snippet options' }))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Inline' }))
+    // A radio item keeps the menu open, so a second choice is one click away.
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('menu'))
+    await waitFor(() =>
+      expect(
+        within(tabs)
+          .getAllByRole('tab')
+          .map((tab) => tab.textContent)
+      ).toEqual(['HTML', 'Preview'])
+    )
+    await userEvent.click(within(tabs).getByRole('tab', { name: 'Preview' }))
+    await expect(await canvas.findByText(/Inline blocks use the page’s styles/)).toBeVisible()
+  }
+}
+
+/** The ⋮ menu: the two render modes, and a destructive Delete. */
+export const SnippetMenuOpen: Story = {
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      features={{ snippets: true }}
+      defaultValue={[snippet({ html: '<p>Hello</p>' }), block('After the snippet.')]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Snippet options' }))
+    const menu = await screen.findByRole('menu')
+    await waitFor(() => expect(menu).toBeVisible())
+    await expect(within(menu).getByRole('menuitemradio', { name: 'Isolated frame' })).toBeChecked()
+    await expect(within(menu).getByRole('menuitem', { name: 'Delete block' })).toBeVisible()
+  }
+}
+
+/** A snippet in a 390 px page: the tab list scrolls sideways, so no label is cut. */
+export const SnippetTabs: Story = {
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      features={{ snippets: true }}
+      defaultValue={[snippet({ html: '<p>Hello</p>' })]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    const tabs = await canvas.findByRole('tablist', { name: 'Snippet' })
+    for (const tab of within(tabs).getAllByRole('tab')) {
+      await expect(tab.scrollWidth).toBeLessThanOrEqual(tab.clientWidth + 1)
+    }
+  }
+}
+
+// ── Tables ────────────────────────────────────────────────────────────────────────────────────
+
+/** A table whose first two columns were resized: the widths are stored, and the third takes the rest. */
+export const Tables: Story = {
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultValue={[block('House points'), resizedTable, block('After the table.')]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const cols = [...editor.querySelectorAll<HTMLElement>('table colgroup col')]
+    await waitFor(() => expect(cols.map((col) => col.style.width)).toEqual(['160px', '140px', '']))
+    await expect(getComputedStyle(editor.querySelector('table')!).tableLayout).toBe('fixed')
+  }
+}
+
+/** While the cursor is in a cell the table has a floating menu: row, column, header, and the rest. */
+export const TableMenuOpen: Story = {
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultValue={[block('House points'), resizedTable, block('After the table.')]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    placeCursor(editor, editor.querySelector('td p')!, 1)
+    const bar = await screen.findByRole('dialog', { name: 'Table options' })
+    await waitFor(() => expect(bar).toBeVisible())
+    await expect(within(bar).getByRole('button', { name: 'Row' })).toBeVisible()
+    await expect(within(bar).getByRole('button', { name: 'Column' })).toBeVisible()
+    await expect(within(bar).getByRole('button', { name: 'Header row' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+  }
+}
+
+/**
+ * The toolbar's table button opens a 10 by 10 grid (6 by 6 on a phone). The arrow keys move one
+ * rectangle, the title reads its size, and Enter inserts it. The grid is left open here.
+ */
+export const TableInsert: Story = {
+  render: () => (
+    <PortextEditor aria-label='Chapter' preset='full' defaultValue={[block('House points')]} />
+  ),
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    // On a phone the toolbar scrolls sideways: the button is brought into view as a thumb would.
+    const insert = await canvas.findByRole('button', { name: 'Insert table' })
+    insert.scrollIntoView({ inline: 'center' })
+    await userEvent.click(insert)
+    const grid = await screen.findByRole('grid', { name: 'Table size' })
+    await waitFor(() => expect(grid).toBeVisible())
+    await expect(await screen.findByText('Table 3 × 3')).toBeVisible()
+    const first = within(grid).getByRole('gridcell', { name: '3 rows by 3 columns' })
+    first.focus()
+    await userEvent.keyboard('{ArrowRight}{ArrowDown}')
+    await expect(await screen.findByText('Table 4 × 4')).toBeVisible()
+    await expect(within(grid).getByRole('gridcell', { name: '4 rows by 4 columns' })).toHaveFocus()
+    // The grid shrinks to 6 by 6 at phone width and is 10 by 10 above it.
+    const columns = within(grid.querySelector<HTMLElement>('[role=row]')!).getAllByRole('gridcell')
+    await expect(columns.length).toBe(window.innerWidth >= 660 ? 10 : 6)
+    await expect(
+      within(screen.getByRole('dialog')).getByRole('switch', { name: 'Header row' })
+    ).toBeChecked()
+    await expect(editor.querySelector('table')).toBeNull()
+  }
+}

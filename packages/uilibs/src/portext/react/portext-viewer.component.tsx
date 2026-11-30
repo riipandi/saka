@@ -27,17 +27,18 @@ import { LIST_NEST_MODE_HTML, nestLists, uriLooksSafe } from '@portabletext/tool
 import type { PortableTextListItemBlock } from '@portabletext/types'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { Card, CardContent } from '../../extra/card'
-import { Link } from '../../extra/link'
-import { Text } from '../../extra/text'
+import { ButtonGroup, ButtonGroupText } from '../../extra/button-group'
 import type { StyleProp } from '../../styles/types'
 import { focusRing } from '../../styles/utils.stylex'
-import { matchEmbed } from '../core/embed'
 import { highlightCode } from '../core/highlight'
-import { isHttpUrl, isSafeImageSrc } from '../core/safe-url'
+import { findLanguage } from '../core/languages'
+import { isSafeImageSrc } from '../core/safe-url'
 import type { PortextValue } from '../core/types'
-import { codeParserFor } from './code-parsers'
+import { CopyStatus, PortextCopyButton, useCopy } from './copy-button'
+import { PortextEmbed } from './embed-frame'
+import { PortextInlineHtml } from './inline-html'
 import { defaultPortextViewerLabels, type PortextViewerLabels } from './labels'
+import { codeStyles, tableStyles } from './node-views/node-views.stylex'
 import {
   alignStyles,
   calloutToneStyles,
@@ -48,6 +49,8 @@ import {
   styleStyles
 } from './prose-maps'
 import { prose, proseSizes, proseTokens } from './prose.stylex'
+import { PortextSnippetFrame } from './snippet-frame'
+import { useLanguage } from './use-language'
 
 export type PortextViewerSize = 'small' | 'medium' | 'large'
 
@@ -58,6 +61,11 @@ export interface PortextViewerProps extends StyleProp {
   size?: PortextViewerSize
   /** Every string the viewer renders or names, in English by default. */
   labels?: Partial<PortextViewerLabels>
+  /**
+   * Draws a mention. The chip is the default, with no link, because `uilibs` knows no routes: pass
+   * this to link it to a profile. Receives the mention's `id`, `label`, and `kind`.
+   */
+  renderMention?: (mention: { id: string; label: string; kind?: string }) => React.ReactNode
 }
 
 // ── Where a block sits ───────────────────────────────────────────────────────────────────────
@@ -65,6 +73,9 @@ export interface PortextViewerProps extends StyleProp {
 // editor's decorations do. `@portabletext/react` hands a component its `index` but not the length,
 // so each container (the root, a callout, a table cell) tells its blocks how many there are, as
 // the library counts them: a list is one entry however many items it holds.
+
+/** The least a column with no stored width gets, in CSS pixels, before the table scrolls instead. */
+const unsizedColumnMinWidth = 96
 
 const BlockCount = React.createContext(0)
 /** The depth of the list a block is in: 0 outside any list. */
@@ -247,32 +258,59 @@ function ListItemView({
 
 function CodeBlockView({
   value,
-  index
-}: PortableTextTypeComponentProps<{ code?: unknown; language?: unknown }>) {
+  index,
+  labels
+}: PortableTextTypeComponentProps<{ code?: unknown; language?: unknown }> & {
+  labels: PortextViewerLabels
+}) {
   const { first, last } = useEdges(index)
   const code = typeof value.code === 'string' ? value.code : ''
-  const language = typeof value.language === 'string' ? value.language : undefined
-  const tokens = React.useMemo(() => highlightCode(code, codeParserFor(language)), [code, language])
+  const language =
+    typeof value.language === 'string' && value.language !== '' ? value.language : undefined
+  // The grammar loads on demand (`@codemirror/language-data`): the code is plain until it arrives.
+  const support = useLanguage(language)
+  const tokens = React.useMemo(() => highlightCode(code, support?.language.parser), [code, support])
+  const copy = useCopy({ copied: labels.copied, failed: labels.copyFailed })
+  const name = language ? (findLanguage(language)?.name ?? language) : labels.plainText
   return (
-    <pre
-      // A long line scrolls inside the block, so the block takes the keyboard to be read.
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      data-language={language}
-      {...stylex.props(focusRing.root, prose.codeBlock, first && prose.first, last && prose.last)}
+    <div
+      {...stylex.props(codeStyles.frame, prose.nodeBlock, first && prose.first, last && prose.last)}
     >
-      <code>
-        {tokens.map((token, position) =>
-          token.kinds.length === 0 ? (
-            token.text
-          ) : (
-            <span key={position} {...stylex.props(...token.kinds.map((kind) => proseTokens[kind]))}>
-              {token.text}
-            </span>
-          )
-        )}
-      </code>
-    </pre>
+      <div {...stylex.props(codeStyles.strip)}>
+        <ButtonGroup size='small'>
+          <ButtonGroupText style={codeStyles.label}>{name}</ButtonGroupText>
+          <PortextCopyButton
+            label={labels.copyCode}
+            variant='faded'
+            copied={copy.copied}
+            onCopy={() => void copy.copy(code)}
+          />
+        </ButtonGroup>
+        <CopyStatus status={copy.status} />
+      </div>
+      <pre
+        // A long line scrolls inside the block, so the block takes the keyboard to be read.
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        data-language={language}
+        {...stylex.props(focusRing.root, prose.codeBlock, codeStyles.viewerPre)}
+      >
+        <code>
+          {tokens.map((token, position) =>
+            token.kinds.length === 0 ? (
+              token.text
+            ) : (
+              <span
+                key={position}
+                {...stylex.props(...token.kinds.map((kind) => proseTokens[kind]))}
+              >
+                {token.text}
+              </span>
+            )
+          )}
+        </code>
+      </pre>
+    </div>
   )
 }
 
@@ -302,6 +340,26 @@ function ImageView({
   )
 }
 
+function MentionView({
+  value,
+  render
+}: PortableTextTypeComponentProps<{ id?: unknown; label?: unknown; kind?: unknown }> & {
+  render?: PortextViewerProps['renderMention']
+}) {
+  const id = typeof value.id === 'string' ? value.id : ''
+  const label = typeof value.label === 'string' ? value.label : ''
+  if (label === '') return null
+  if (render) {
+    const kind = typeof value.kind === 'string' ? value.kind : undefined
+    return <>{render({ id, label, ...(kind ? { kind } : null) })}</>
+  }
+  return (
+    <span data-mention-id={id} {...stylex.props(prose.mention)}>
+      @{label}
+    </span>
+  )
+}
+
 function DividerView({ index }: PortableTextTypeComponentProps<unknown>) {
   const { last } = useEdges(index)
   return <hr {...stylex.props(prose.divider, last && prose.last)} />
@@ -313,23 +371,44 @@ function EmbedView({
   labels
 }: PortableTextTypeComponentProps<{ url?: unknown }> & { labels: PortextViewerLabels }) {
   const { last } = useEdges(index)
-  const url = typeof value.url === 'string' ? value.url.trim() : ''
-  // Iframes come with phase 9; until then every embed is a link, and only an `http(s)` one.
-  if (!isHttpUrl(url)) return null
-  const provider = matchEmbed(url)?.provider
+  const url = typeof value.url === 'string' ? value.url : ''
   return (
-    <Card size='small' style={[prose.block, last && prose.last]}>
-      <CardContent>
-        {provider ? (
-          <Text variant='caption-1' color='neutral-faded'>
-            {labels.embedProvider(provider)}
-          </Text>
-        ) : null}
-        <Link href={url} target='_blank' rel='noopener noreferrer' style={prose.embedLink}>
-          {url}
-        </Link>
-      </CardContent>
-    </Card>
+    <div {...stylex.props(prose.nodeBlock, last && prose.last)}>
+      <PortextEmbed url={url} labels={labels} />
+    </div>
+  )
+}
+
+function SnippetView({
+  value,
+  index,
+  labels
+}: PortableTextTypeComponentProps<{
+  html?: unknown
+  css?: unknown
+  js?: unknown
+  mode?: unknown
+}> & {
+  labels: PortextViewerLabels
+}) {
+  const { last } = useEdges(index)
+  const html = typeof value.html === 'string' ? value.html : ''
+  const css = typeof value.css === 'string' ? value.css : ''
+  const js = typeof value.js === 'string' ? value.js : ''
+  return (
+    <div {...stylex.props(prose.nodeBlock, last && prose.last)}>
+      {value.mode === 'inline' ? (
+        <PortextInlineHtml html={html} labels={labels} />
+      ) : (
+        <PortextSnippetFrame
+          html={html}
+          css={css}
+          js={js}
+          title={labels.snippetFrame}
+          empty={labels.snippetEmpty}
+        />
+      )}
+    </div>
   )
 }
 
@@ -373,18 +452,32 @@ interface TableCellValue {
 interface TableValue {
   headerRows?: unknown
   alignment?: unknown
+  columnWidths?: unknown
   rows?: unknown
 }
 
 function TableView({
   value,
   index,
-  components
-}: PortableTextTypeComponentProps<TableValue> & { components: PortableTextComponents }) {
+  components,
+  labels
+}: PortableTextTypeComponentProps<TableValue> & {
+  components: PortableTextComponents
+  labels: PortextViewerLabels
+}) {
   const { last } = useEdges(index)
   const rows: TableRowValue[] = Array.isArray(value.rows) ? value.rows : []
   const headerRows = typeof value.headerRows === 'number' ? value.headerRows : 0
   const alignment = Array.isArray(value.alignment) ? (value.alignment as unknown[]) : []
+  const widths: unknown[] = Array.isArray(value.columnWidths) ? value.columnWidths : []
+  const numbers = widths.filter((width): width is number => typeof width === 'number')
+  // With every column's width stored the table is exactly that wide. A partial set leaves the
+  // table full width, the columns without a width share the rest (`table-layout: fixed`), and the
+  // table is never narrower than the stored widths plus `unsizedColumnMinWidth` for each of those:
+  // on a narrow page the box scrolls instead of squeezing a column to a word's half.
+  const sized = widths.length > 0 && numbers.length === widths.length
+  const total = numbers.reduce((sum, width) => sum + width, 0)
+  const floor = total + (widths.length - numbers.length) * unsizedColumnMinWidth
 
   const renderRow = (row: (typeof rows)[number], header: boolean) => (
     <tr key={row._key}>
@@ -405,12 +498,37 @@ function TableView({
   )
 
   return (
-    <table {...stylex.props(prose.table, last && prose.last)}>
-      {headerRows > 0 ? (
-        <thead>{rows.slice(0, headerRows).map((row) => renderRow(row, true))}</thead>
-      ) : null}
-      <tbody>{rows.slice(headerRows).map((row) => renderRow(row, false))}</tbody>
-    </table>
+    // The box scrolls when the table is wider than the page; the table never overflows the page.
+    <div
+      role='region'
+      aria-label={labels.tableRegion}
+      // A box that scrolls takes focus, or a keyboard cannot reach the part off screen.
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+      {...stylex.props(focusRing.root, prose.viewerTableBox, last && prose.last)}
+    >
+      <table
+        {...stylex.props(
+          prose.table,
+          sized ? tableStyles.fixed(total) : numbers.length > 0 && tableStyles.floor(floor)
+        )}
+      >
+        {widths.length > 0 ? (
+          <colgroup>
+            {widths.map((width, column) => (
+              <col
+                key={column}
+                {...stylex.props(typeof width === 'number' ? tableStyles.col(width) : null)}
+              />
+            ))}
+          </colgroup>
+        ) : null}
+        {headerRows > 0 ? (
+          <thead>{rows.slice(0, headerRows).map((row) => renderRow(row, true))}</thead>
+        ) : null}
+        <tbody>{rows.slice(headerRows).map((row) => renderRow(row, false))}</tbody>
+      </table>
+    </div>
   )
 }
 
@@ -432,7 +550,10 @@ function UnknownBlock({
 
 // ── The component map ────────────────────────────────────────────────────────────────────────
 
-function createComponents(labels: PortextViewerLabels): PortableTextComponents {
+function createComponents(
+  labels: PortextViewerLabels,
+  renderMention: PortextViewerProps['renderMention']
+): PortableTextComponents {
   // The objects that hold blocks (a callout, a table cell) draw them with this same map.
   const components: PortableTextComponents = {
     block: {
@@ -454,12 +575,14 @@ function createComponents(labels: PortextViewerLabels): PortableTextComponents {
     marks,
     unknownType: (props) => <UnknownBlock {...props} labels={labels} />,
     types: {
-      code: CodeBlockView,
+      code: (props) => <CodeBlockView {...props} labels={labels} />,
+      mention: (props) => <MentionView {...props} render={renderMention} />,
+      snippet: (props) => <SnippetView {...props} labels={labels} />,
       image: ImageView,
       'horizontal-rule': DividerView,
       embed: (props) => <EmbedView {...props} labels={labels} />,
       callout: (props) => <CalloutView {...props} labels={labels} components={components} />,
-      table: (props) => <TableView {...props} components={components} />
+      table: (props) => <TableView {...props} components={components} labels={labels} />
     }
   }
   return components
@@ -473,13 +596,17 @@ export function PortextViewer({
   value = [],
   size = 'medium',
   labels: labelOverrides,
+  renderMention,
   style
 }: PortextViewerProps) {
   const labels = React.useMemo(
     () => ({ ...defaultPortextViewerLabels, ...labelOverrides }),
     [labelOverrides]
   )
-  const components = React.useMemo(() => createComponents(labels), [labels])
+  const components = React.useMemo(
+    () => createComponents(labels, renderMention),
+    [labels, renderMention]
+  )
   return (
     <div {...stylex.props(prose.viewer, proseSizes[size], style)}>
       <Blocks value={value} components={components} />

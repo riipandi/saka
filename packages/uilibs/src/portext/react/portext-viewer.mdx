@@ -20,11 +20,13 @@ Built on [@portabletext/react](https://github.com/portabletext/react-portabletex
 - **PortextViewer:** a `div` that draws one element per block of the value.
 - **Text blocks:** `p`, `h1` to `h6`, and `blockquote`, with the decorators (`strong`, `em`, `u`, `del`, `code`, `sub`, `sup`) and links inside. A block with `textAlign` is aligned.
 - **Lists:** `ul` and `ol`, one list nested in the item of its parent, so a level is its nesting. A number list counts each level apart. A task is a list item with a read-only [checkbox](?path=/docs/base-components-checkbox--docs) named by `labels.taskDone` or `labels.taskTodo`.
-- **Code:** a `pre` that scrolls and takes the keyboard, with the tokens of the code as spans.
+- **Code:** a frame with the language name and a copy button above a `pre` that scrolls and takes the keyboard. The tokens of the code are spans, highlighted once the language's grammar has loaded.
 - **Image and divider:** an `img` and an `hr`.
 - **Callout:** a `note` with a title for its tone, and its own blocks inside.
-- **Table:** a `table` with `th` cells for the header rows (`scope='col'`), `td` for the rest, and the alignment of each column.
-- **Embed:** a [Card](?path=/docs/extra-components-card--docs) with the provider name and a [text link](?path=/docs/extra-components-link--docs) to the address, for now; iframes come in a later release.
+- **Table:** a box that scrolls inside itself, holding a `table` with `table-layout: fixed`, a `colgroup` for the column widths the editor stored, `th` cells for the header rows (`scope='col'`), `td` for the rest, and the alignment of each column.
+- **Embed:** a provider on the allowlist (YouTube, Vimeo, and the like) is a sandboxed, lazily loaded `iframe`; any other `http` or `https` address is a [Card](?path=/docs/extra-components-card--docs) with a [text link](?path=/docs/extra-components-link--docs).
+- **Snippet:** `isolated` is a sandboxed `iframe` (`sandbox='allow-scripts'`, never `allow-same-origin`) whose height follows the page inside it; `inline` is the HTML, sanitized, in the page's own styles, with no CSS or JavaScript.
+- **Mention:** an inline chip with the label and `data-mention-id`, or whatever `renderMention` returns.
 - **Unsupported block:** a box that names the type, for a block the viewer has no component for.
 
 ```jsx
@@ -45,6 +47,22 @@ One block of every type, with a mark of every kind.
 
 <Canvas of={Stories.EveryBlock} />
 
+### Manuscript
+
+What the full preset writes, read back: code with its language and a copy button, a link card, a table whose `colgroup` keeps the widths, both snippet modes, and mention chips.
+
+<Canvas of={Stories.Manuscript} />
+
+### Embeds
+
+A provider on the allowlist is a sandboxed frame; any other address is a link card. The story is not drawn on this page, because a docs page that loaded the provider's player would load it on every render: open it in Storybook.
+
+### Mentions
+
+A mention is a chip by default, because the library knows no routes. `renderMention` receives `id`, `label`, and `kind` and returns what to draw, such as a link to a profile.
+
+<Canvas of={Stories.Mentions} />
+
 ### Sizes
 
 `size` sets the type, the same scale the editor's writing area uses.
@@ -63,13 +81,19 @@ The viewer is plain markup, so a screen reader reads it as any page does: headin
 
 - A link is an `<a>` only when its address is `http`, `https`, `mailto`, `tel`, or relative; any other address (`javascript:`, `data:`) draws the text alone. A link with `blank` gets `target='_blank'` and `rel='noopener noreferrer'`.
 - An image is drawn only when its address is `http`, `https`, or relative. An image with no `alt` is drawn with an empty one, which a screen reader skips.
-- A long line of code scrolls inside its block, so the block takes a tab stop and shows the focus ring.
+- A long line of code scrolls inside its block, so the block takes a tab stop and shows the focus ring. The copy button is named by `labels.copyCode` and says `labels.copied` or `labels.copyFailed` in a polite live region.
+- An embed frame is titled by `labels.embedTitle`, and a snippet frame by `labels.snippetFrame`; both are sandboxed.
+- A wide table scrolls inside its own box, a `region` named by `labels.tableRegion` that is a tab stop. A column with no stored width is at least 96 px wide, so on a narrow page the box scrolls instead of squeezing a column.
 - A task checkbox is read-only and named; a press leaves it as it is.
 - A callout is a `note` and starts with its tone as a title.
 
 ## Code highlighting
 
-A code block is highlighted when its `language` has a grammar: `markdown` and `md` now. A block in any other language is drawn as plain text, still in the code box. The block and its tokens never run the code, and a text over 50,000 characters is not parsed.
+A code block is highlighted when its `language` is one of the identifiers the editor stores (the canonical id, a name, or an alias: `js`, `ts`, `py`, `sh`, and the rest of [language-data](https://github.com/codemirror/language-data)). The grammar is a chunk of its own, loaded on demand: the block is plain text until it arrives, and a page pays only for the languages it shows. A language with no grammar stays plain, in the same box. The block and its tokens never run the code, and a text over 50,000 characters is not parsed.
+
+## Snippets and security
+
+An `isolated` snippet runs the author's JavaScript, so it runs where it cannot reach the page: `<iframe sandbox='allow-scripts'>` with the document in `srcdoc` and no `allow-same-origin`, which gives it an opaque origin with no access to cookies, storage, or the parent. Its height comes from a message the page inside posts, and the viewer reads a message only when it comes from that frame's own `contentWindow` and carries a finite number. An `inline` snippet is never run: its HTML goes through the sanitizer (no `script`, no event handler, no `javascript:` address, no `style` or `iframe`) and is drawn as elements.
 
 ## API reference
 
@@ -77,19 +101,23 @@ A code block is highlighted when its `language` has a grammar: `markdown` and `m
 
 ### PortextViewer
 
-| Prop     | Description                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------------------ |
-| `value`  | `PortextValue`<br />The Portable Text to draw. A block of a type the viewer does not know is a labelled box. |
-| `size`   | `small`, `medium`, `large`<br />The type of the text, the same as the editor's. Default `medium`.            |
-| `labels` | `Partial<PortextViewerLabels>`<br />Every string the viewer renders or names, in English by default.         |
+| Prop            | Description                                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `value`         | `PortextValue`<br />The Portable Text to draw. A block of a type the viewer does not know is a labelled box.                               |
+| `size`          | `small`, `medium`, `large`<br />The type of the text, the same as the editor's. Default `medium`.                                          |
+| `labels`        | `Partial<PortextViewerLabels>`<br />Every string the viewer renders or names, in English by default.                                       |
+| `renderMention` | `(mention: { id: string; label: string; kind?: string }) => ReactNode`<br />Draws a mention in place of the chip, to link it to a profile. |
 
-| Data attribute  | Description                                       |
-| --------------- | ------------------------------------------------- |
-| `data-language` | On a code block: its `language`, when it has one. |
-| `data-number`   | On a number list item: its count within its list. |
+| Data attribute    | Description                                                         |
+| ----------------- | ------------------------------------------------------------------- |
+| `data-language`   | On a code block: its `language`, when it has one.                   |
+| `data-number`     | On a number list item: its count within its list.                   |
+| `data-mention-id` | On a mention chip: the mention's `id` (not set by `renderMention`). |
 
 ## Caveats
 
-- An embed is a link card for every provider until the iframe views land.
-- Only Markdown code blocks are highlighted until the language grammars land; the rest are plain.
+- A language with no grammar in language-data, and a text over 50,000 characters, are drawn as plain code.
+- The first paint of a code block is plain; the tokens appear once the grammar has loaded.
+- `renderMention` replaces the chip and its `data-mention-id`.
+- An embed provider must be on the editor's allowlist to be a frame; any other address is a link card, never a frame.
 - A callout, a table cell, and a list item draw the blocks inside them with the same components as the top level.

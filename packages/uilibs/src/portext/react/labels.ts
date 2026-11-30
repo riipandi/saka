@@ -18,6 +18,22 @@ export interface PortextViewerLabels {
   embedProvider: (provider: PortextEmbedProvider) => string
   /** The text of the box drawn for a block whose type the viewer does not know. */
   unsupportedBlock: (type: string) => string
+  /** The label of a code block that has no language, in the corner and in the language picker. */
+  plainText: string
+  /** The name of the button that copies a code block. */
+  copyCode: string
+  /** Said, politely, after a copy worked. */
+  copied: string
+  /** Said, politely, after a copy failed. */
+  copyFailed: string
+  /** The name of the frame of an embed, by its provider. */
+  embedTitle: (provider: PortextEmbedProvider) => string
+  /** The name of the frame that runs a snippet. */
+  snippetFrame: string
+  /** What a snippet shows when it has no code to run. */
+  snippetEmpty: string
+  /** The name of the box that scrolls a table wider than the page. */
+  tableRegion: string
 }
 
 const toneNames = {
@@ -41,7 +57,15 @@ export const defaultPortextViewerLabels: PortextViewerLabels = {
   taskTodo: 'Not done',
   calloutTone: (tone) => toneNames[tone],
   embedProvider: (provider) => providerNames[provider],
-  unsupportedBlock: (type) => `Unsupported block: ${type}`
+  unsupportedBlock: (type) => `Unsupported block: ${type}`,
+  plainText: 'Plain text',
+  copyCode: 'Copy code',
+  copied: 'Copied',
+  copyFailed: 'Could not copy',
+  embedTitle: (provider) => `${providerNames[provider]} embed`,
+  snippetFrame: 'HTML preview',
+  snippetEmpty: 'Nothing to preview yet.',
+  tableRegion: 'Table'
 }
 
 /** What markdown could not hold, by the `type` of a degradation, as a phrase for a sentence. */
@@ -77,8 +101,10 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   align: (align: PortextTextAlign) => string
   undo: string
   redo: string
-  /** The name of the menu that inserts a block (table, callout, code block, divider). */
+  /** The name of the menu that inserts a block (callout, code block, divider, image, embed). */
   insert: string
+  /** The tooltip and name of the toolbar button that inserts an HTML snippet. */
+  insertHtml: string
   /** The name of the link popover. */
   linkTitle: string
   /** The label of the address field of the link popover. */
@@ -144,6 +170,135 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   degradationName: (type: PortextDegradationType) => string
   /** The notice above the markdown text; `names` are the `degradationName` of what is left out. */
   degradationNotice: (names: string[]) => string
+
+  // ── Code blocks ──
+  /** The name of the language picker's popup. */
+  language: string
+  /** The name of the button that opens it, by the language shown on it. */
+  languageButton: (name: string) => string
+  /** The placeholder of the picker's search field. */
+  searchLanguage: string
+  /** What the picker says when the search matches no language. */
+  noLanguage: string
+  /** The name of the code editor inside a code block, by its language. */
+  codeEditor: (name: string) => string
+
+  // ── Dialogs ──
+  cancel: string
+  /** The name of the button that closes the notice above the writing area. */
+  dismiss: string
+
+  // ── Images ──
+  imageDialogTitle: string
+  imageDialogDescription: string
+  /** The field for the address of an image. */
+  imageUrl: string
+  /** The field for an image file, and the drop area. */
+  imageFile: string
+  /** The line in the drop area. */
+  imageDrop: string
+  /** The line that names the file chosen. */
+  imageChosen: (name: string) => string
+  /** The label of the alt text field. */
+  imageAlt: string
+  imageAltHelp: string
+  imageAltRequired: string
+  imageSourceRequired: string
+  imageUrlInvalid: string
+  imageNotAnImage: string
+  imageInsert: string
+  /** The name of the placeholder shown while a file uploads. */
+  imageUploading: (name: string) => string
+  /** The notice shown when `onUploadImage` rejected a file. */
+  imageUploadFailed: (name: string) => string
+
+  // ── Embeds ──
+  embedDialogTitle: string
+  embedDialogDescription: string
+  embedUrl: string
+  embedUrlInvalid: string
+  embedInsert: string
+
+  // ── Callouts ──
+  /** The name of the callout's tone picker. */
+  calloutToneSelect: string
+
+  // ── Snippets ──
+  /** The name of the snippet's tab list. */
+  snippetTabs: string
+  snippetHtml: string
+  snippetCss: string
+  snippetJs: string
+  snippetPreview: string
+  /** The name of the snippet's ⋮ menu. */
+  snippetMenu: string
+  snippetOnThisPage: string
+  snippetIsolated: string
+  snippetIsolatedHelp: string
+  snippetInline: string
+  snippetInlineHelp: string
+  snippetInlineNote: string
+  snippetDelete: string
+  /** The placeholder of the HTML, CSS, and JavaScript editors. */
+  snippetPlaceholder: (tab: 'html' | 'css' | 'js') => string
+  /** The name of the code editor of a snippet tab. */
+  snippetEditor: (tab: 'html' | 'css' | 'js') => string
+
+  // ── Tables ──
+  /** The name of the table's floating menu. */
+  tableMenu: string
+  tableRow: string
+  tableColumn: string
+  rowAbove: string
+  rowBelow: string
+  deleteRow: string
+  columnBefore: string
+  columnAfter: string
+  deleteColumn: string
+  headerRow: string
+  resetColumnWidths: string
+  deleteTable: string
+  /** The name of the toolbar button that opens the size grid. */
+  tableInsert: string
+  /** The title of the size grid: "Table 4 × 3". */
+  tableSize: (rows: number, columns: number) => string
+  /** The name of the size grid. */
+  tableGrid: string
+  /** The name of one cell of the size grid. */
+  tableGridCell: (rows: number, columns: number) => string
+  tableHeaderSwitch: string
+
+  // ── Mentions ──
+  mentionMenu: string
+  mentionList: string
+  mentionSearch: string
+  mentionLoading: string
+  mentionEmpty: string
+  mentionFailed: string
+
+  // ── The context menu ──
+  contextMenu: string
+  cut: string
+  copy: string
+  paste: string
+  format: string
+  clearFormatting: string
+  linkAdd: string
+  linkOpenItem: string
+  turnInto: string
+  duplicate: string
+  moveUp: string
+  moveDown: string
+  deleteBlock: string
+  /** The notice shown when the browser refuses to let a menu read the clipboard. */
+  pasteDenied: string
+
+  // ── The Output view ──
+  output: string
+  /** The name of the read-only JSON of the Output view. */
+  outputName: string
+  /** The name of the button that copies the JSON of the Output view. */
+  copyOutput: string
 }
 
 const styleNames = {
@@ -181,6 +336,8 @@ const slashTitles = {
   quote: 'Quote',
   code: 'Code block',
   divider: 'Divider',
+  image: 'Image',
+  embed: 'Embed',
   table: 'Table',
   callout: 'Callout',
   snippet: 'HTML'
@@ -197,6 +354,8 @@ const slashDescriptions = {
   quote: 'Set a passage apart',
   code: 'A block of code',
   divider: 'A line between sections',
+  image: 'Upload or link a picture',
+  embed: 'A video or a link card',
   table: 'Rows and columns',
   callout: 'Make a note stand out',
   snippet: 'HTML, CSS, and JavaScript'
@@ -216,6 +375,14 @@ const degradationNames: Record<PortextDegradationType, string> = {
   'style-fallback': 'some formatting',
   'list-item-fallback': 'some formatting'
 }
+
+const snippetNames = { html: 'HTML', css: 'CSS', js: 'JavaScript' } as const
+
+const snippetPlaceholders = {
+  html: '<p>Write HTML here…</p>',
+  css: '/* Write CSS here… */',
+  js: '// Write JavaScript here…'
+} as const
 
 const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
 
@@ -242,6 +409,7 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   undo: 'Undo',
   redo: 'Redo',
   insert: 'Insert',
+  insertHtml: 'Insert HTML',
   linkTitle: 'Edit link',
   linkAddress: 'Link address',
   linkApply: 'Apply',
@@ -276,5 +444,101 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   send: 'Send',
   degradationName: (type) => degradationNames[type],
   degradationNotice: (names) =>
-    `Markdown cannot hold ${list.format(names)}, so it is left out of this text.`
+    `Markdown cannot hold ${list.format(names)}, so it is left out of this text.`,
+
+  language: 'Language',
+  languageButton: (name) => `Language: ${name}`,
+  searchLanguage: 'Search languages…',
+  noLanguage: 'No language matches.',
+  codeEditor: (name) => `Code, ${name}`,
+
+  cancel: 'Cancel',
+  dismiss: 'Dismiss',
+
+  imageDialogTitle: 'Insert image',
+  imageDialogDescription:
+    'Link a picture or upload one, and describe it for people who cannot see it.',
+  imageUrl: 'Image address',
+  imageFile: 'Image file',
+  imageDrop: 'Choose a file or drop it here',
+  imageChosen: (name) => `Chosen: ${name}`,
+  imageAlt: 'Alt text',
+  imageAltHelp: 'Say what the picture shows, as you would to someone on the phone.',
+  imageAltRequired: 'Alt text is required.',
+  imageSourceRequired: 'Choose a file or give an address.',
+  imageUrlInvalid: 'Use an https or http address.',
+  imageNotAnImage: 'That file is not an image.',
+  imageInsert: 'Insert',
+  imageUploading: (name) => `Uploading ${name}…`,
+  imageUploadFailed: (name) => `Could not upload ${name}. No image was added.`,
+
+  embedDialogTitle: 'Embed',
+  embedDialogDescription:
+    'Paste the address of a video or a page. A video shows as a player; any other page as a link card.',
+  embedUrl: 'Address',
+  embedUrlInvalid: 'Use an https or http address.',
+  embedInsert: 'Embed',
+
+  calloutToneSelect: 'Callout type',
+
+  snippetTabs: 'Snippet',
+  snippetHtml: 'HTML',
+  snippetCss: 'CSS',
+  snippetJs: 'JS',
+  snippetPreview: 'Preview',
+  snippetMenu: 'Snippet options',
+  snippetOnThisPage: 'On this page',
+  snippetIsolated: 'Isolated frame',
+  snippetIsolatedHelp: 'Runs HTML, CSS, and JavaScript in a sandbox.',
+  snippetInline: 'Inline',
+  snippetInlineHelp: 'HTML only, sanitized, with the page’s styles.',
+  snippetInlineNote:
+    'Inline blocks use the page’s styles. Scripts, style tags, style attributes, and iframes other than YouTube and Vimeo are removed.',
+  snippetDelete: 'Delete block',
+  snippetPlaceholder: (tab) => snippetPlaceholders[tab],
+  snippetEditor: (tab) => `${snippetNames[tab]} code`,
+
+  tableMenu: 'Table options',
+  tableRow: 'Row',
+  tableColumn: 'Column',
+  rowAbove: 'Insert row above',
+  rowBelow: 'Insert row below',
+  deleteRow: 'Delete row',
+  columnBefore: 'Insert column before',
+  columnAfter: 'Insert column after',
+  deleteColumn: 'Delete column',
+  headerRow: 'Header row',
+  resetColumnWidths: 'Reset column widths',
+  deleteTable: 'Delete table',
+  tableInsert: 'Insert table',
+  tableSize: (rows, columns) => `Table ${rows} × ${columns}`,
+  tableGrid: 'Table size',
+  tableGridCell: (rows, columns) => `${rows} rows by ${columns} columns`,
+  tableHeaderSwitch: 'Header row',
+
+  mentionMenu: 'Mention someone',
+  mentionList: 'People',
+  mentionSearch: 'Type to search',
+  mentionLoading: 'Searching…',
+  mentionEmpty: 'No one matches.',
+  mentionFailed: 'Could not search.',
+
+  contextMenu: 'Editor actions',
+  cut: 'Cut',
+  copy: 'Copy',
+  paste: 'Paste',
+  format: 'Format',
+  clearFormatting: 'Clear formatting',
+  linkAdd: 'Add link…',
+  linkOpenItem: 'Open link',
+  turnInto: 'Turn into',
+  duplicate: 'Duplicate',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  deleteBlock: 'Delete',
+  pasteDenied: 'Your browser did not let the menu read the clipboard. Press Ctrl+V or ⌘V instead.',
+
+  output: 'Output',
+  outputName: 'Portable Text output',
+  copyOutput: 'Copy output'
 }

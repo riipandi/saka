@@ -2,6 +2,7 @@ import {
   Bold,
   ChevronDown,
   Code,
+  CodeXml,
   Italic,
   List,
   ListChecks,
@@ -39,6 +40,7 @@ import type { Glyph, StyleProp } from '../../../styles/types'
 import {
   insertCodeBlock,
   insertDivider,
+  insertSnippet,
   redo,
   setAlign,
   setStyle,
@@ -47,6 +49,7 @@ import {
   toggleStyle,
   undo
 } from '../../core/commands'
+import type { PortextKeyOptions } from '../../core/keys'
 import type { PortextFeatures, PortextPreset } from '../../core/presets'
 import {
   portextStyles,
@@ -65,7 +68,9 @@ import {
 import type { PortextEditorLabels } from '../labels'
 import { portextEditorStyles as s, stylePreviews } from '../portext-editor.stylex'
 import { SubscriptGlyph, SuperscriptGlyph, slashIcons } from './glyphs'
+import { keepEditorFocus } from './keep-focus'
 import { ariaKeyShortcuts, type Shortcut } from './shortcuts'
+import { PortextTableGrid } from './table-grid'
 import { Tip } from './tips'
 
 interface ToolbarItemProps {
@@ -77,8 +82,7 @@ interface ToolbarItemProps {
   onPress: () => void
 }
 
-/** What a pointer press on a toolbar control must not do: take the focus, and with it the selection, out of the editor. */
-export const keepEditorFocus = (event: React.MouseEvent) => event.preventDefault()
+export { keepEditorFocus }
 
 /** A toggle in the toolbar: named by `label`, with the tooltip and the shortcut it advertises. */
 export function PortextToolbarToggle({
@@ -198,6 +202,10 @@ export interface PortextToolbarProps extends StyleProp {
   disabled: boolean
   /** The link control: the popover that Mod-K also opens. */
   link: React.ReactNode
+  /** The key options every node the toolbar inserts is keyed with (D33). */
+  keys: PortextKeyOptions
+  /** An insert item that needs a dialog (an image, an embed) was chosen: the host opens it. */
+  onDialog: (dialog: 'image' | 'embed') => void
 }
 
 const styleItems = portextStyles.map((value) => ({ value }))
@@ -209,7 +217,8 @@ const aligns = [
   ['justify', TextAlignJustify]
 ] as const satisfies ReadonlyArray<readonly [PortextTextAlign, Glyph]>
 
-const insertIds: readonly PortextSlashItemId[] = ['table', 'callout', 'code', 'divider']
+// The table has its own size grid; the insert menu holds the rest.
+const insertIds: readonly PortextSlashItemId[] = ['callout', 'code', 'divider', 'image', 'embed']
 
 /**
  * The formatting toolbar. The `preset` draws it (plan-00016, "Three presets"):
@@ -217,7 +226,8 @@ const insertIds: readonly PortextSlashItemId[] = ['table', 'callout', 'code', 'd
  * - `compact`: style, bold, italic, underline, strike, code, link, bullets and numbers, quote,
  *   code block, divider;
  * - `full`: all of the above, subscript and superscript, alignment, tasks, the insert menu
- *   (table, callout, code block, divider), and undo and redo.
+ *   (callout, code block, divider, image, embed), the table size grid, the HTML snippet button,
+ *   and undo and redo.
  * The features of the editor switch single buttons off. Every button runs the same core command a
  * key does and reads its look from `toolbar-state.ts`: pressed from the selection, disabled from
  * a dry run (`canRun`).
@@ -230,6 +240,8 @@ export function PortextToolbar({
   labels,
   disabled,
   link,
+  keys,
+  onDialog,
   style
 }: PortextToolbarProps) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -282,7 +294,7 @@ export function PortextToolbar({
     />
   )
 
-  const insertItems = slashItemsFor(features).filter(({ id }) => insertIds.includes(id))
+  const insertItems = slashItemsFor(features, keys).filter(({ id }) => insertIds.includes(id))
 
   return (
     <Toolbar ref={ref} aria-label={labels.toolbar} disabled={disabled} style={[s.toolbar, style]}>
@@ -369,16 +381,16 @@ export function PortextToolbar({
           <PortextToolbarAction
             icon={Terminal}
             label={labels.codeBlock}
-            disabled={unavailable(insertCodeBlock())}
-            onPress={() => run(insertCodeBlock())}
+            disabled={unavailable(insertCodeBlock({}, keys))}
+            onPress={() => run(insertCodeBlock({}, keys))}
           />
         ) : null}
         {preset === 'compact' ? (
           <PortextToolbarAction
             icon={Minus}
             label={labels.divider}
-            disabled={unavailable(insertDivider())}
-            onPress={() => run(insertDivider())}
+            disabled={unavailable(insertDivider(keys))}
+            onPress={() => run(insertDivider(keys))}
           />
         ) : null}
         {full && insertItems.length > 0 ? (
@@ -411,18 +423,29 @@ export function PortextToolbar({
               collisionPadding={8}
               finalFocus={() => view?.dom ?? true}
             >
-              {insertItems.map(({ id, command }) => (
+              {insertItems.map(({ id, command, opens }) => (
                 <DropdownMenuItem
                   key={id}
                   icon={slashIcons[id]}
                   disabled={unavailable(command)}
-                  onClick={() => run(command)}
+                  onClick={() => (opens ? onDialog(opens) : run(command))}
                 >
                   {labels.slashTitle(id)}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+        ) : null}
+        {full && features.tables ? (
+          <PortextTableGrid view={view} labels={labels} keys={keys} disabled={disabled} />
+        ) : null}
+        {full && features.snippets ? (
+          <PortextToolbarAction
+            icon={CodeXml}
+            label={labels.insertHtml}
+            disabled={unavailable(insertSnippet({}, keys))}
+            onPress={() => run(insertSnippet({}, keys))}
+          />
         ) : null}
       </ToolbarGroup>
       {full ? (

@@ -1,13 +1,15 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
 import { EditorState } from 'prosemirror-state'
-import { EditorView } from 'prosemirror-view'
+import { EditorView, type NodeViewConstructor } from 'prosemirror-view'
 import * as React from 'react'
 import type { PortextSubmit } from '../core/commands'
 import { docToPt, ptToDoc } from '../core/convert'
+import type { PortextKeyOptions } from '../core/keys'
 import { portextPlugins } from '../core/plugins'
 import type { PortextFeatures, PortextPreset } from '../core/presets'
 import type { PortextValue } from '../core/types'
-import { proseDropCursorClass, proseMarkViews, prosePlugins } from './prose-dom'
+import { pasteProps, safeClipboardParser } from './paste-handler'
+import { ProseTableView, proseDropCursorClass, proseMarkViews, prosePlugins } from './prose-dom'
 
 export interface UsePortextViewOptions {
   /** The controlled value. A new value that is not the one the editor last emitted replaces the document. */
@@ -27,6 +29,8 @@ export interface UsePortextViewOptions {
   onLink: () => void
   /** The name of a task checkbox. */
   taskLabel: string
+  /** The text of the placeholder of an image that is uploading. */
+  uploadLabel: (name: string) => string
   /** True while another view (the markdown source) holds the content: the outside `value` waits. */
   paused?: boolean
   /** Compact: what Enter and Mod+Enter send. Without it Enter is the plain Enter. */
@@ -36,6 +40,12 @@ export interface UsePortextViewOptions {
    * Return true to handle the key.
    */
   onKeyDown?: (view: EditorView, event: KeyboardEvent) => boolean
+  /** The key generator every node the editor creates is keyed with (D33); read through a ref. */
+  keys: PortextKeyOptions
+  /** The node views the adapter built (`@prosemirror-adapter/react`), by node type name. */
+  nodeViews: Record<string, NodeViewConstructor>
+  /** Files of a paste or a drop: return true to take them. */
+  onFiles?: (files: File[]) => boolean
 }
 
 /** The text of a value without its keys: two values with this text and shape are the same content. */
@@ -43,8 +53,11 @@ const contentOf = (value: PortextValue) =>
   JSON.stringify(value, (key, field: unknown) => (key === '_key' ? undefined : field))
 
 /** Whether `incoming` is what `current` (the document's own value) already says, keys aside. */
-export const sameContent = (incoming: PortextValue, current: PortextValue) =>
-  contentOf(docToPt(ptToDoc(incoming))) === contentOf(current)
+export const sameContent = (
+  incoming: PortextValue,
+  current: PortextValue,
+  keys?: PortextKeyOptions
+) => contentOf(docToPt(ptToDoc(incoming, undefined, keys), keys)) === contentOf(current)
 
 /** Keeps the newest `value` in a ref, so a long-lived callback reads it without being recreated. */
 export function useLatest<T>(value: T) {
@@ -80,9 +93,13 @@ export function usePortextView({
   attributes,
   onLink,
   taskLabel,
+  uploadLabel,
   paused = false,
   onSubmit,
-  onKeyDown
+  onKeyDown,
+  keys,
+  nodeViews,
+  onFiles
 }: UsePortextViewOptions) {
   const hostRef = React.useRef<HTMLDivElement>(null)
   const [view, setView] = React.useState<EditorView | null>(null)
@@ -90,10 +107,20 @@ export function usePortextView({
   const onChangeRef = useLatest(onChange)
   const onLinkRef = useLatest(onLink)
   const taskLabelRef = useLatest(taskLabel)
+  const uploadLabelRef = useLatest(uploadLabel)
   const editableRef = useLatest(editable)
   const attributesRef = useLatest(attributes)
   const onSubmitRef = useLatest(onSubmit)
   const onKeyDownRef = useLatest(onKeyDown)
+  const keysRef = useLatest(keys)
+  const onFilesRef = useLatest(onFiles)
+  const nodeViewsRef = useLatest(nodeViews)
+  const generator = keys.keyGenerator !== undefined
+  // One stable wrapper: a new function each render does not rebuild the plugins (D33).
+  const stableKeys = React.useMemo<PortextKeyOptions>(
+    () => (generator ? { keyGenerator: () => keysRef.current.keyGenerator!() } : {}),
+    [generator, keysRef]
+  )
   const hasSubmit = onSubmit !== undefined
 
   const featuresKey = JSON.stringify(features)
@@ -104,24 +131,35 @@ export function usePortextView({
         features,
         placeholder,
         dropCursorClass: proseDropCursorClass(),
+        keyGenerator: stableKeys.keyGenerator,
+        tableView: ProseTableView,
         onLink: () => onLinkRef.current(),
         onSubmit: hasSubmit ? (submitted) => onSubmitRef.current?.(submitted) : undefined
       }),
-      ...prosePlugins({ taskLabel: () => taskLabelRef.current })
+      ...prosePlugins({
+        taskLabel: () => taskLabelRef.current,
+        uploadLabel: (name) => uploadLabelRef.current(name)
+      })
     ],
     // `features` is a new object every render; its content is the key.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [preset, featuresKey, placeholder, hasSubmit]
+    [preset, featuresKey, placeholder, hasSubmit, stableKeys]
   )
 
   const [state, setState] = React.useState(() =>
-    EditorState.create({ doc: ptToDoc(value ?? defaultValue ?? []), plugins })
+    EditorState.create({
+      doc: ptToDoc(value ?? defaultValue ?? [], undefined, stableKeys),
+      plugins
+    })
   )
   const stateRef = React.useRef(state)
   // What the document held when the editor last emitted it, or was last given it from outside.
   const lastValue = React.useRef<PortextValue | undefined>(value)
 
-  React.useEffect(() => {
+  // A layout effect, not an effect: the node views the first state makes are mounted by
+  // `@prosemirror-adapter/react` through `flushSync`, which it skips only until its own provider's
+  // layout effect has run, and React refuses it inside a passive effect.
+  React.useLayoutEffect(() => {
     const host = hostRef.current
     if (!host) return undefined
     const created: EditorView = new EditorView(host, {
@@ -130,13 +168,16 @@ export function usePortextView({
       attributes: attributesRef.current,
       handleKeyDown: (target, event) => onKeyDownRef.current?.(target, event) ?? false,
       markViews: proseMarkViews(),
+      nodeViews: nodeViewsRef.current,
+      clipboardParser: safeClipboardParser(stateRef.current.schema),
+      ...pasteProps({ keys: stableKeys, onFiles: (files) => onFilesRef.current?.(files) ?? false }),
       dispatchTransaction(transaction) {
         const next = created.state.apply(transaction)
         created.updateState(next)
         stateRef.current = next
         setState(next)
         if (transaction.docChanged) {
-          const emitted = docToPt(next.doc)
+          const emitted = docToPt(next.doc, stableKeys)
           lastValue.current = emitted
           onChangeRef.current?.(emitted)
         }
@@ -149,7 +190,7 @@ export function usePortextView({
       viewRef.current = null
       setView(null)
     }
-  }, [attributesRef, editableRef, onChangeRef, onKeyDownRef])
+  }, [attributesRef, editableRef, onChangeRef, onKeyDownRef, nodeViewsRef, onFilesRef, stableKeys])
 
   // A new preset, feature set, or placeholder rebuilds the plugins; the document stays.
   const appliedPlugins = React.useRef(plugins)
@@ -167,25 +208,33 @@ export function usePortextView({
   }, [editable, attributes])
 
   /** Replaces the document with `next`, which the editor does not report: the caller already did. */
-  const replace = React.useCallback((next: PortextValue) => {
-    const current = viewRef.current
-    if (!current) return
-    lastValue.current = next
-    const replaced = EditorState.create({ doc: ptToDoc(next), plugins: current.state.plugins })
-    stateRef.current = replaced
-    current.updateState(replaced)
-    setState(replaced)
-  }, [])
+  const replace = React.useCallback(
+    (next: PortextValue) => {
+      const current = viewRef.current
+      if (!current) return
+      lastValue.current = next
+      const replaced = EditorState.create({
+        doc: ptToDoc(next, undefined, stableKeys),
+        plugins: current.state.plugins
+      })
+      stateRef.current = replaced
+      current.updateState(replaced)
+      setState(replaced)
+    },
+    [stableKeys]
+  )
 
   React.useEffect(() => {
     const current = viewRef.current
     if (paused || value === undefined || !current || value === lastValue.current) return
-    if (sameContent(value, docToPt(current.state.doc))) {
+    if (sameContent(value, docToPt(current.state.doc, stableKeys), stableKeys)) {
       lastValue.current = value
       return
     }
-    replace(value)
-  }, [value, paused, replace])
+    // The new document can make node views, which the adapter mounts with `flushSync`: React
+    // refuses that inside an effect, so the replacement waits for the end of the commit.
+    queueMicrotask(() => replace(value))
+  }, [value, paused, replace, stableKeys])
 
-  return { hostRef, view, state, replace }
+  return { hostRef, view, state, replace, keys: stableKeys }
 }

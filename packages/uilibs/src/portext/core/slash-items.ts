@@ -1,7 +1,14 @@
 import { closeHistory } from 'prosemirror-history'
 import { Selection, type Command, type Transaction } from 'prosemirror-state'
 import { noListAttrs, setStyle, setTextblockAttrs } from './commands/blocks'
-import { insertCallout, insertCodeBlock, insertDivider, insertSnippet } from './commands/insert'
+import {
+  insertCallout,
+  insertCodeBlock,
+  insertDivider,
+  insertEmbed,
+  insertImage,
+  insertSnippet
+} from './commands/insert'
 import { toggleList } from './commands/lists'
 import { insertTable } from './commands/table'
 import type { PortextKeyOptions } from './keys'
@@ -27,6 +34,8 @@ export type PortextSlashItemId =
   | 'quote'
   | 'code'
   | 'divider'
+  | 'image'
+  | 'embed'
   | 'table'
   | 'callout'
   | 'snippet'
@@ -40,14 +49,24 @@ export interface PortextSlashItem {
   shortcut: string | null
   /** The feature that has to be on for the item to be offered, or null for always. */
   feature: keyof PortextFeatures | null
+  /**
+   * An item that needs more than a click (an image needs a source and its alt text, an embed a
+   * URL) names the dialog the host opens. Choosing it only clears the `/` and its query, and its
+   * `command` is a dry run that says whether the block fits at the cursor; the dialog inserts it.
+   */
+  opens?: 'image' | 'embed'
   command: Command
 }
 
 // `setStyle('normal')` would leave a list item a list item; the paragraph item clears it too.
 const makeParagraph = setTextblockAttrs(() => ({ style: 'normal', ...noListAttrs }))
 
-// The media items (image, embed) arrive with their dialogs in phase 9b.
-//
+/** `command` as a dry run: it says whether the block fits and never inserts it, even when dispatched. */
+const fits =
+  (command: Command): Command =>
+  (state) =>
+    command(state)
+
 // The commands that create nodes take the key options (D33), so the list is built per editor.
 const createSlashItems = (options: PortextKeyOptions): PortextSlashItem[] => [
   {
@@ -129,6 +148,25 @@ const createSlashItems = (options: PortextKeyOptions): PortextSlashItem[] => [
     shortcut: '---',
     feature: null,
     command: insertDivider(options)
+  },
+  {
+    id: 'image',
+    category: 'media',
+    aliases: ['image', 'picture', 'photo', 'img', 'upload'],
+    shortcut: null,
+    feature: 'images',
+    opens: 'image',
+    // Only asks whether an image fits here: the source is not known yet.
+    command: fits(insertImage({ src: '/' }, options))
+  },
+  {
+    id: 'embed',
+    category: 'media',
+    aliases: ['embed', 'video', 'youtube', 'vimeo', 'link', 'url'],
+    shortcut: null,
+    feature: 'embeds',
+    opens: 'embed',
+    command: fits(insertEmbed('https://example.com', options))
   },
   {
     id: 'table',

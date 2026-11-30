@@ -1,0 +1,88 @@
+import { Check, Copy } from '@keyline-icons/react'
+import * as stylex from '@stylexjs/stylex'
+import * as React from 'react'
+import { Button } from '../../base/button'
+import { visuallyHidden } from '../../styles/utils.stylex'
+import { Tip } from './toolbar/tips'
+
+/** How long the check stays in place of the copy glyph. */
+const copiedMillis = 2000
+
+/**
+ * Copying through the Clipboard API, and what the user is told about it. The glyph shows a check
+ * for a moment, and `status` holds the words for a polite live region (`CopyStatus`). A failure (no
+ * permission, an insecure page) is said the same way and changes nothing else.
+ */
+export function useCopy(words: { copied: string; failed: string }) {
+  const [result, setResult] = React.useState<'copied' | 'failed' | null>(null)
+  const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  React.useEffect(() => () => clearTimeout(timer.current), [])
+
+  const copy = async (text: string) => {
+    let next: 'copied' | 'failed' = 'copied'
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      next = 'failed'
+    }
+    clearTimeout(timer.current)
+    setResult(next)
+    timer.current = setTimeout(() => setResult(null), copiedMillis)
+  }
+
+  return {
+    copy,
+    copied: result === 'copied',
+    status: result === 'copied' ? words.copied : result === 'failed' ? words.failed : ''
+  }
+}
+
+/**
+ * The polite live region of a copy button. It is always in the page, so a screen reader that
+ * watches it hears the change. Keep it beside the button, not inside a `ButtonGroup`, which would
+ * count it as a member.
+ */
+export function CopyStatus({ status }: { status: string }) {
+  return (
+    <span role='status' aria-live='polite' {...stylex.props(visuallyHidden.root)}>
+      {status}
+    </span>
+  )
+}
+
+export interface PortextCopyButtonProps {
+  /** The name of the button. */
+  label: string
+  /** The button's fill; `ghost` by default. */
+  variant?: 'ghost' | 'faded'
+  /** True for a moment after a copy worked: the glyph is a check. */
+  copied: boolean
+  onCopy: () => void
+  /** A press that must not take the focus (the editor's own buttons keep it in the text). */
+  onMouseDown?: (event: React.MouseEvent) => void
+}
+
+/** A ghost icon button with a tooltip that copies; the state is `useCopy`'s. */
+export function PortextCopyButton({
+  label,
+  variant = 'ghost',
+  copied,
+  onCopy,
+  onMouseDown
+}: PortextCopyButtonProps) {
+  return (
+    <Tip
+      label={label}
+      render={
+        <Button
+          variant={variant}
+          size='xsmall'
+          icon={copied ? Check : Copy}
+          aria-label={label}
+          onMouseDown={onMouseDown}
+          onClick={onCopy}
+        />
+      }
+    />
+  )
+}

@@ -1,6 +1,7 @@
 import type { EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import * as React from 'react'
+import type { PortextKeyOptions } from '../../core/keys'
 import { slashKey } from '../../core/plugins/slash'
 import type { PortextFeatures } from '../../core/presets'
 import {
@@ -36,6 +37,10 @@ export interface UseSlashMenuOptions {
   editable: boolean
   /** Whether the editor holds the focus (`useEditorFocus`): the menu belongs to a focused editor. */
   focused: boolean
+  /** The key options the items that create nodes are keyed with (D33). */
+  keys?: PortextKeyOptions
+  /** Called after an item that needs a dialog (an image, an embed) has cleared the `/` and its query. */
+  onOpen?: (dialog: 'image' | 'embed') => void
 }
 
 export type PortextKeyHandler = (view: EditorView, event: KeyboardEvent) => boolean
@@ -54,20 +59,22 @@ export function useSlashMenu({
   features,
   labels,
   editable,
-  focused
+  focused,
+  keys,
+  onOpen
 }: UseSlashMenuOptions) {
   const listId = React.useId()
   const slash = features.slashMenu ? slashKey.getState(state) : undefined
   const query = slash?.query ?? ''
   const items = React.useMemo(
     () =>
-      filterSlashItems(slashItemsFor(features), query, ({ id }) => ({
+      filterSlashItems(slashItemsFor(features, keys), query, ({ id }) => ({
         title: labels.slashTitle(id),
         description: labels.slashDescription(id)
       })),
     // `features` is a new object every render; the names that decide the items are the key.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(features), query, labels.slashTitle, labels.slashDescription]
+    [JSON.stringify(features), query, labels.slashTitle, labels.slashDescription, keys]
   )
   const open = editable && focused && slash?.active === true
   const token = `${slash?.from}:${query}`
@@ -77,7 +84,10 @@ export function useSlashMenu({
 
   const optionId = (item: PortextSlashItem) => `${listId}-${item.id}`
   const choose = (item: PortextSlashItem) => {
-    if (view && runSlashItem(item)(view.state, view.dispatch, view)) view.focus()
+    if (!view || !runSlashItem(item)(view.state, view.dispatch, view)) return
+    // A dialog item only cleared the `/`: the dialog makes the block and takes the focus.
+    if (item.opens) onOpen?.(item.opens)
+    else view.focus()
   }
 
   const handleKeyDown: PortextKeyHandler = (_view, event) => {

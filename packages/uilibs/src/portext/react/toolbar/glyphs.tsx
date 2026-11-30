@@ -3,6 +3,7 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  Image,
   Info,
   List,
   ListChecks,
@@ -11,7 +12,8 @@ import {
   Quote,
   Table,
   Terminal,
-  Type
+  Type,
+  Video
 } from '@keyline-icons/react'
 import type { Glyph } from '../../../styles/types'
 import type { PortextSlashItemId } from '../../core/slash-items'
@@ -63,6 +65,8 @@ export const slashIcons = {
   quote: Quote,
   code: Terminal,
   divider: Minus,
+  image: Image,
+  embed: Video,
   table: Table,
   callout: Info,
   snippet: CodeXml

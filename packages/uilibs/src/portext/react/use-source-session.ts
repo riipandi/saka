@@ -1,4 +1,5 @@
 import * as React from 'react'
+import type { PortextKeyOptions } from '../core/keys'
 import { applyMarkdownEdit, toMarkdown, type PortextMarkdownDegradation } from '../core/markdown'
 import type { PortextValue } from '../core/types'
 import { sameContent, useLatest } from './use-portext-view'
@@ -37,6 +38,8 @@ export interface UseSourceSessionOptions {
   onDegradation?: (degradations: PortextMarkdownDegradation[]) => void
   /** Puts a Portable Text value into the rich document without reporting it. */
   replace: (value: PortextValue) => void
+  /** The key generator the edited markdown is keyed with (D33). */
+  keys?: PortextKeyOptions
 }
 
 /**
@@ -60,8 +63,10 @@ export function useSourceSession({
   value,
   onChange,
   onDegradation,
-  replace
+  replace,
+  keys
 }: UseSourceSessionOptions) {
+  const keysRef = useLatest(keys)
   const [session, setSession] = React.useState<SourceSession | null>(null)
   const sessionRef = React.useRef<SourceSession | null>(null)
   /** The Portable Text the source last reported, or the one it opened with. */
@@ -99,11 +104,12 @@ export function useSourceSession({
     (text: string) => {
       const open = sessionRef.current
       if (!open) return
-      const next = text === open.markdown ? open.base : applyMarkdownEdit(open.base, text)
+      const next =
+        text === open.markdown ? open.base : applyMarkdownEdit(open.base, text, keysRef.current)
       latest.current = next
       onChangeRef.current?.(next)
     },
-    [onChangeRef]
+    [onChangeRef, keysRef]
   )
 
   return { session, edit }

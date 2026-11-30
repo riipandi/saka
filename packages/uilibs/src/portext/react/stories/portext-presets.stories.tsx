@@ -14,10 +14,11 @@ import type { PortextValue } from '../../core/types'
 import { PortextEditor } from '../portext-editor.component'
 import { PortextViewer } from '../portext-viewer.component'
 import {
-  acceptanceLetter,
   camerlengoMessage,
   diagramNote,
   emptyValue,
+  findPeople,
+  manuscript,
   stonePage,
   vaticanBlocks
 } from './_fixtures'
@@ -276,9 +277,10 @@ export const CompactKeyboard: Story = {
 // ── Full: toolbar, footer, handle ─────────────────────────────────────────────────────────────
 
 /**
- * The full preset: the whole toolbar (alignment, subscript and superscript, tasks, an insert menu,
- * undo and redo), the Write, Preview, and Source tabs, the slash menu, the link bubble, the
- * footer, and the block drag handle.
+ * The full preset, with a chapter of *The Da Vinci Code* and Harry Potter in it: the whole toolbar
+ * (alignment, subscript and superscript, tasks, an insert menu, undo and redo), the Write,
+ * Preview, Source, and Output tabs, the slash menu, the link bubble, the footer, and the block
+ * drag handle; and every node view: code, callout, table, embeds, snippets, and mentions.
  */
 export const Full: Story = {
   parameters: {
@@ -287,17 +289,26 @@ export const Full: Story = {
         code: `<PortextEditor
   aria-label='Letter body'
   preset='full'
-  placeholder='Write to Hogwarts…'
-  defaultValue={letter}
+  features={{ mentions: true, snippets: true, outputView: true }}
+  onMentionSearch={findPeople}
+  defaultValue={manuscript}
 />`
       }
     }
   },
   render: () => (
-    <PortextEditor aria-label='Letter body' preset='full' defaultValue={acceptanceLetter} />
+    <PortextEditor
+      aria-label='Letter body'
+      preset='full'
+      features={{ mentions: true, snippets: true, outputView: true }}
+      onMentionSearch={findPeople}
+      defaultValue={manuscript}
+    />
   ),
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Letter body')
+    await expect(canvas.getByRole('tab', { name: 'Output' })).toBeVisible()
+    await expect(editor.querySelector('[data-mention-id="sn"]')).toHaveTextContent('Sophie Neveu')
     const toolbar = within(canvas.getByRole('toolbar', { name: 'Formatting' }))
     for (const name of ['Underline', 'Subscript', 'Superscript', 'Align left', 'Undo', 'Insert']) {
       await expect(toolbar.getByRole('button', { name })).toBeInTheDocument()
@@ -454,7 +465,7 @@ export const SlashOpen: Story = {
     const editor = await editorIn(canvasElement, 'Letter')
     typeText(editor, '/')
     const list = await slashList()
-    await expect(within(list).getAllByRole('option')).toHaveLength(12)
+    await expect(within(list).getAllByRole('option')).toHaveLength(14)
     // The popup fades in: it is read once it is opaque.
     await waitFor(() =>
       expect(screen.getByRole('dialog', { name: 'Insert a block' })).toBeVisible()
@@ -517,7 +528,7 @@ export const SlashKeyboard: Story = {
     typeText(editor, '/')
     await slashList()
     await expect(slashHeader()).toHaveTextContent('Type to search')
-    await expect(screen.getAllByRole('option')).toHaveLength(12)
+    await expect(screen.getAllByRole('option')).toHaveLength(14)
 
     // /h2, Enter.
     typeText(editor, 'h2')
@@ -570,15 +581,23 @@ export const SlashKeyboard: Story = {
     // /li: the arrows move the highlight and wrap, Tab chooses.
     typeText(editor, '/li')
     await slashList()
-    // `li` starts a word in four blocks: the two lists and the task list ("list"), the divider ("line").
+    // `li` starts a word in six blocks: the two lists and the task list ("list"), the divider
+    // ("line"), the image and the embed (both mention a link).
     await waitFor(() =>
-      expect(slashTitles()).toEqual(['Bulleted list', 'Numbered list', 'Task list', 'Divider'])
+      expect(slashTitles()).toEqual([
+        'Bulleted list',
+        'Numbered list',
+        'Task list',
+        'Divider',
+        'Image',
+        'Embed'
+      ])
     )
     await expectActiveOption(editor, /^Bulleted list/)
     await userEvent.keyboard('{ArrowDown}')
     await expectActiveOption(editor, /^Numbered list/)
     await userEvent.keyboard('{ArrowUp}{ArrowUp}')
-    await expectActiveOption(editor, /^Divider/)
+    await expectActiveOption(editor, /^Embed/)
     await userEvent.keyboard('{ArrowDown}{ArrowDown}')
     await expectActiveOption(editor, /^Numbered list/)
     await pressUntil(

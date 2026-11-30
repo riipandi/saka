@@ -15,6 +15,11 @@
  *     <ActionBar />            Aa, the `actions` slot, the slash button, Send (compact)
  *     <SlashMenu />            a `Command` list in a `Popover` on the `/` (compact, full)
  *     <LinkBubble />           a popover over the link under the cursor (compact, full)
+ *     <MentionMenu />          the `@` menu over `onMentionSearch` (`features.mentions`)
+ *     <TableMenu />            row, column, and header actions while the cursor is in a table (full)
+ *     <PortextContextMenu />   the right click and Shift+F10 menu of the writing area
+ *     <PortextImageDialog />   insert an image by address or upload (`features.images`)
+ *     <PortextOutputView />    the generated Portable Text as JSON (`features.outputView`)
  *     <PortextSourceView />    the markdown text, a CodeMirror editor
  *     <PortextViewer />        the Preview tab
  * </PortextEditor>
@@ -27,30 +32,42 @@ import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { Button } from '../../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../base/tabs'
-import { Alert, AlertDescription } from '../../extra/alert'
+import { Alert, AlertAction, AlertDescription } from '../../extra/alert'
 import { useMediaQuery } from '../../hooks/use-media-query'
 import { controlBase } from '../../styles/control.stylex'
 import type { StyleProp } from '../../styles/types'
-import { insertSlash } from '../core/commands'
+import { insertEmbed, insertSlash } from '../core/commands'
 import { docToPt } from '../core/convert'
+import type { PortextKeyOptions } from '../core/keys'
 import type { PortextMarkdownDegradation } from '../core/markdown'
 import { resolveFeatures, type PortextFeatures, type PortextPreset } from '../core/presets'
 import { isDocEmpty } from '../core/toolbar-state'
 import type { PortextValue } from '../core/types'
+import { PortextEmbedDialog } from './dialogs/embed-dialog'
+import { PortextImageDialog, type PortextImageChoice } from './dialogs/image-dialog'
+import { insertImageByUrl, uploadImage, type PortextUploadImage } from './dialogs/image-flow'
 import { defaultPortextEditorLabels, type PortextEditorLabels } from './labels'
 import { PortextActionBar } from './menus/action-bar'
+import { textAnchor } from './menus/caret-anchor'
+import { PortextContextMenu, type ContextAnchor } from './menus/context-menu'
 import { PortextDragHandle } from './menus/drag-handle'
 import { PortextLinkBubble } from './menus/link-bubble'
+import { PortextMentionMenu } from './menus/mention-menu'
 import { PortextSlashMenu } from './menus/slash-menu'
 import { PortextStatsFooter } from './menus/stats-footer'
+import { PortextTableMenu } from './menus/table-menu'
+import { useMentionMenu, type PortextMentionSearch } from './menus/use-mention-menu'
 import { useEditorFocus, useSlashMenu, type PortextKeyHandler } from './menus/use-slash-menu'
+import { EnvContext, createEnvStore, type PortextEnvStore } from './node-views/env'
+import { useNodeViews } from './node-views/use-node-views'
+import { PortextOutputView } from './output-view'
 import {
   portextEditorSizes,
   portextEditorStyles as s,
   portextSurfaceSizes
 } from './portext-editor.stylex'
 import { editableMarker } from './portext-marker.stylex'
-import { portextCompactSizes } from './portext-menus.stylex'
+import { portextCompactSizes, portextMenuStyles } from './portext-menus.stylex'
 import { PortextViewer } from './portext-viewer.component'
 import { prose, proseSizes } from './prose.stylex'
 import { PortextSourceView } from './source-view'
@@ -69,9 +86,9 @@ export type PortextEditorSize = 'small' | 'medium' | 'large'
 
 /**
  * What the editor shows: `rich` the formatted text, `source` its markdown, `preview` the content as
- * `PortextViewer` draws it.
+ * `PortextViewer` draws it, `output` the generated Portable Text as JSON (`features.outputView`).
  */
-export type PortextView = 'rich' | 'source' | 'preview'
+export type PortextView = 'rich' | 'source' | 'preview' | 'output'
 
 export type PortextEditorProps = PortextEditorName &
   StyleProp & {
@@ -100,6 +117,25 @@ export type PortextEditorProps = PortextEditorName &
     preset?: PortextPreset
     /** Overrides the preset one feature at a time. */
     features?: Partial<PortextFeatures>
+    /**
+     * Makes every `_key` the editor creates (a split, a paste, a block you insert, markdown you
+     * type in the source view). Must return a non-empty string that is not in use among siblings;
+     * a key that is already taken, or empty, is asked for again and after 100 tries the editor
+     * throws. Keys already in the value are never regenerated. Read through a ref, so a new
+     * function each render changes nothing. Default 12 random hex characters.
+     */
+    keyGenerator?: () => string
+    /**
+     * Stores an image file and says where it is: `{ url, alt?, width?, height? }`. Without it the
+     * image dialog takes an address only and a dropped or pasted file is ignored. A rejection
+     * shows a notice and inserts no image. The alt text the user wrote wins over `alt`.
+     */
+    onUploadImage?: PortextUploadImage
+    /**
+     * Answers an `@` search: the people (or anything else) to mention, by what was typed after the
+     * `@`. The latest request wins. Needed for `features.mentions`; without it that feature is off.
+     */
+    onMentionSearch?: PortextMentionSearch
     /**
      * Compact only: called with the Portable Text when the user sends, by Enter (in a list item or
      * a code block Enter is a new line), Mod+Enter, or the Send button. Nothing is sent while the
@@ -144,11 +180,17 @@ type FieldState = Parameters<FieldRender>[1]
 interface BodyProps extends Omit<PortextEditorProps, 'disabled' | 'tooltips' | 'tooltipDelay'> {
   fieldProps: FieldProps
   fieldState: FieldState
+  /** What the node views read: they render in a portal of the adapter, outside this component's tree. */
+  envStore: PortextEnvStore
 }
 
 function PortextEditorBody({
   fieldProps,
   fieldState,
+  envStore,
+  keyGenerator,
+  onUploadImage,
+  onMentionSearch,
   value,
   defaultValue,
   onChange,
@@ -172,7 +214,12 @@ function PortextEditorBody({
   'aria-labelledby': ariaLabelledby
 }: BodyProps) {
   const labels = { ...defaultPortextEditorLabels, ...labelOverrides }
-  const features = resolveFeatures(preset, featureOverrides)
+  const resolvedFeatures = resolveFeatures(preset, featureOverrides)
+  // Mentions need a source (D25): without `onMentionSearch` the feature is off.
+  const features = {
+    ...resolvedFeatures,
+    mentions: resolvedFeatures.mentions && onMentionSearch !== undefined
+  }
   const disabled = fieldState.disabled
   const editable = !readOnly && !disabled
   const [linkOpen, setLinkOpen] = React.useState(false)
@@ -219,8 +266,10 @@ function PortextEditorBody({
       ['aria-controls', slashAria.controls],
       ['aria-readonly', readOnly ? 'true' : undefined],
       ['aria-disabled', disabled ? 'true' : undefined],
-      // A read only editor is still a place to read and select, so it keeps its tab stop.
-      ['tabindex', readOnly && !disabled ? '0' : undefined],
+      // The tab stop is explicit: a read only editor is still a place to read and select, and a
+      // writing area that scrolls (a table wider than the column) must hold a tabbable element
+      // for axe's `scrollable-region-focusable`, which does not count `contenteditable`.
+      ['tabindex', disabled ? undefined : '0'],
       ['id', fieldProps.id],
       ['class', className]
     ]
@@ -247,19 +296,22 @@ function PortextEditorBody({
   const fullTabs = preset === 'full'
   const hasPreview = features.previewView
   const hasSource = features.sourceView
+  const hasOutput = features.outputView
   const sourceTab = fullTabs && hasSource
   const sourceButton = !fullTabs && hasSource
-  const tabbed = hasPreview || sourceTab
+  const tabbed = hasPreview || sourceTab || hasOutput
 
   const [ownView, setOwnView] = React.useState<PortextView>(defaultView)
   const requested = viewProp ?? ownView
   const current: PortextView =
-    (requested === 'source' && !hasSource) || (requested === 'preview' && !hasPreview)
+    (requested === 'source' && !hasSource) ||
+    (requested === 'preview' && !hasPreview) ||
+    (requested === 'output' && !hasOutput)
       ? 'rich'
       : requested
   // What the Write tab goes back to: the writing area the user was last in.
   const lastWrite = React.useRef<'rich' | 'source'>(current === 'source' ? 'source' : 'rich')
-  if (current !== 'preview') lastWrite.current = current
+  if (current === 'rich' || current === 'source') lastWrite.current = current
   // A switch made with the plain text button moves focus into the view it opens.
   const [handoff, setHandoff] = React.useState<PortextView | null>(null)
 
@@ -273,7 +325,29 @@ function PortextEditorBody({
   const menuKeys = React.useRef<PortextKeyHandler>(() => false)
   const writeArea = React.useRef<HTMLDivElement>(null)
 
-  const { hostRef, view, state, replace } = usePortextView({
+  const keyOptions: PortextKeyOptions = { keyGenerator }
+
+  // Images: a file that was dropped or pasted opens the dialog with it chosen (alt text is required).
+  const [imageDialog, setImageDialog] = React.useState<{ open: boolean; file: File | null }>({
+    open: false,
+    file: null
+  })
+  const [embedOpen, setEmbedOpen] = React.useState(false)
+  const [notice, setNotice] = React.useState<string | null>(null)
+  const openDialog = (dialog: 'image' | 'embed') => {
+    if (dialog === 'image') setImageDialog({ open: true, file: null })
+    else setEmbedOpen(true)
+  }
+  const onFiles = (files: File[]) => {
+    if (!editable || !features.images || !onUploadImage) return false
+    const image = files.find((file) => file.type.startsWith('image/'))
+    if (!image) return false
+    setImageDialog({ open: true, file: image })
+    return true
+  }
+  const nodeViews = useNodeViews()
+
+  const { hostRef, view, state, replace, keys } = usePortextView({
     value,
     defaultValue,
     onChange,
@@ -286,18 +360,61 @@ function PortextEditorBody({
       if (editable) setLinkOpen(true)
     },
     taskLabel: labels.taskCheckbox,
+    uploadLabel: labels.imageUploading,
     paused: current === 'source',
     onSubmit: compact && onSubmit ? (submitted) => onSubmit(docToPt(submitted.doc)) : undefined,
-    onKeyDown: (target, event) => menuKeys.current(target, event)
+    onKeyDown: (target, event) => menuKeys.current(target, event),
+    keys: keyOptions,
+    nodeViews,
+    onFiles
+  })
+
+  React.useLayoutEffect(() => {
+    envStore.set({ labels, size, editable, disabled, keys })
   })
 
   const focused = useEditorFocus(view)
-  const slash = useSlashMenu({ view, state, features, labels, editable, focused })
-  React.useLayoutEffect(() => {
-    menuKeys.current = slash.handleKeyDown
+  const slash = useSlashMenu({
+    view,
+    state,
+    features,
+    labels,
+    editable,
+    focused,
+    keys,
+    onOpen: openDialog
   })
-  const slashActive = slash.activeId
-  const slashControls = slash.open ? slash.listId : undefined
+  const mention = useMentionMenu({
+    view,
+    state,
+    search: features.mentions ? onMentionSearch : undefined,
+    editable,
+    focused,
+    keys
+  })
+
+  // Shift+F10 and the ContextMenu key open the context menu at the caret.
+  const [context, setContext] = React.useState<{ open: boolean; anchor?: ContextAnchor }>({
+    open: false
+  })
+  React.useLayoutEffect(() => {
+    menuKeys.current = (target, event) => {
+      if (slash.handleKeyDown(target, event) || mention.handleKeyDown(target, event)) return true
+      const key = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+      if (!key || !editable || event.isComposing) return false
+      event.preventDefault()
+      setContext({
+        open: true,
+        anchor: textAnchor(target, () => {
+          const { head } = target.state.selection
+          return { from: head, to: head }
+        })
+      })
+      return true
+    }
+  })
+  const slashActive = slash.activeId ?? mention.activeId
+  const slashControls = slash.open ? slash.listId : mention.activeId ? mention.listId : undefined
   React.useEffect(() => {
     setSlashAria((previous) =>
       previous.active === slashActive && previous.controls === slashControls
@@ -323,7 +440,8 @@ function PortextEditorBody({
     value,
     onChange,
     onDegradation,
-    replace
+    replace,
+    keys
   })
 
   React.useEffect(() => {
@@ -346,6 +464,28 @@ function PortextEditorBody({
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     [current, state]
   )
+
+  const output = React.useMemo(
+    () => (current === 'output' ? docToPt(state.doc, keys) : null),
+    // The document follows `state`; it cannot change while the Output view is in front.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [current, state]
+  )
+
+  const chooseImage = (choice: PortextImageChoice) => {
+    if (!view) return
+    if (choice.kind === 'url') insertImageByUrl(view, choice, keys)
+    else if (onUploadImage) {
+      void uploadImage({
+        view,
+        file: choice.file,
+        alt: choice.alt,
+        upload: onUploadImage,
+        keys,
+        onFail: (file) => setNotice(labels.imageUploadFailed(file.name))
+      })
+    }
+  }
 
   const dataAttributes = Object.fromEntries(
     Object.entries(fieldProps).filter(([name]) => name.startsWith('data-'))
@@ -399,27 +539,60 @@ function PortextEditorBody({
                 state={state}
                 labels={labels}
                 disabled={disabled}
+                keys={keys}
                 open={linkOpen}
                 onOpenChange={setLinkOpen}
               />
             }
+            keys={keys}
+            onDialog={openDialog}
           />
         ) : null}
-        <div
-          ref={hostRef}
-          // A click below the last line, or in the padding, still lands in the writing area.
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget && editable) {
-              event.preventDefault()
-              view?.focus()
-            }
+        {notice ? (
+          <div {...stylex.props(s.notice)}>
+            <Alert color='critical' icon={Info} announce inline>
+              <AlertDescription>{notice}</AlertDescription>
+              <AlertAction>
+                <Button variant='ghost' size='xsmall' onClick={() => setNotice(null)}>
+                  {labels.dismiss}
+                </Button>
+              </AlertAction>
+            </Alert>
+          </div>
+        ) : null}
+        <PortextContextMenu
+          view={view}
+          state={state}
+          preset={preset}
+          features={features}
+          labels={labels}
+          size={size}
+          keys={keys}
+          editable={editable}
+          open={context.open}
+          onOpenChange={(open) =>
+            setContext((previous) => (open ? { ...previous, open } : { open }))
+          }
+          anchor={context.anchor}
+          onLink={() => setLinkOpen(true)}
+          onPasteDenied={() => setNotice(labels.pasteDenied)}
+          trigger={{
+            ref: hostRef,
+            // A click below the last line, or in the padding, still lands in the writing area.
+            onMouseDown: (event) => {
+              if (event.target === event.currentTarget && editable) {
+                event.preventDefault()
+                view?.focus()
+              }
+            },
+            role: 'presentation',
+            style: [
+              s.surface,
+              surfaceProps.resizable ? s.resizable : null,
+              compact ? portextCompactSizes[size] : portextSurfaceSizes[size],
+              portextMenuStyles.contextTrigger
+            ]
           }}
-          role='presentation'
-          {...stylex.props(
-            s.surface,
-            surfaceProps.resizable && s.resizable,
-            compact ? portextCompactSizes[size] : portextSurfaceSizes[size]
-          )}
         />
         {features.dragHandle && editable ? (
           <PortextDragHandle view={view} state={state} labels={labels} area={writeArea} />
@@ -447,11 +620,40 @@ function PortextEditorBody({
       {features.slashMenu ? (
         <PortextSlashMenu view={view} menu={slash} labels={labels} size={size} />
       ) : null}
+      {features.mentions ? (
+        <PortextMentionMenu view={view} menu={mention} labels={labels} size={size} />
+      ) : null}
+      {features.tables && editable ? (
+        <PortextTableMenu view={view} state={state} labels={labels} keys={keys} focused={focused} />
+      ) : null}
+      {features.images && editable ? (
+        <PortextImageDialog
+          open={imageDialog.open}
+          onOpenChange={(open) => setImageDialog((previous) => ({ ...previous, open }))}
+          labels={labels}
+          canUpload={onUploadImage !== undefined}
+          file={imageDialog.file}
+          onChoose={chooseImage}
+          restoreFocus={() => view?.dom ?? null}
+        />
+      ) : null}
+      {features.embeds && editable ? (
+        <PortextEmbedDialog
+          open={embedOpen}
+          onOpenChange={setEmbedOpen}
+          labels={labels}
+          onChoose={(url) => {
+            if (view && insertEmbed(url, keys)(view.state, view.dispatch, view)) view.focus()
+          }}
+          restoreFocus={() => view?.dom ?? null}
+        />
+      ) : null}
       {features.bubbleMenu && editable ? (
         <PortextLinkBubble
           view={view}
           state={state}
           labels={labels}
+          keys={keys}
           focused={focused}
           toolbarOpen={linkOpen && toolbarShown}
           formOpen={linkOpen && !toolbarShown}
@@ -472,6 +674,13 @@ function PortextEditorBody({
       </div>
     )
 
+  const outputPanel =
+    output === null ? null : (
+      <div {...stylex.props(s.previewSurface, portextSurfaceSizes[size], portextEditorSizes[size])}>
+        <PortextOutputView value={output} labels={labels} />
+      </div>
+    )
+
   // Under the `medium` breakpoint the tabs and this button share one row, so the button shrinks to
   // its icon: it keeps its name as an `aria-label` and shows it in a tooltip.
   const narrow = useMediaQuery('max-medium')
@@ -485,7 +694,7 @@ function PortextEditorBody({
           size='xsmall'
           icon={FileText}
           aria-label={plainTextLabel}
-          disabled={disabled || current === 'preview'}
+          disabled={disabled || current === 'preview' || current === 'output'}
           style={s.headerAction}
           onClick={() => {
             const next = current === 'source' ? 'rich' : 'source'
@@ -523,13 +732,13 @@ function PortextEditorBody({
     ? current === 'rich'
       ? 'write'
       : current
-    : current === 'preview'
-      ? 'preview'
+    : current === 'preview' || current === 'output'
+      ? current
       : 'write'
   const onTab = (next: unknown) => {
     setHandoff(null)
     if (next === 'write') changeView(fullTabs ? 'rich' : lastWrite.current)
-    else if (next === 'preview' || next === 'source') changeView(next)
+    else if (next === 'preview' || next === 'source' || next === 'output') changeView(next)
   }
 
   return (
@@ -549,6 +758,11 @@ function PortextEditorBody({
               {labels.source}
             </TabsTrigger>
           ) : null}
+          {hasOutput ? (
+            <TabsTrigger value='output' disabled={disabled}>
+              {labels.output}
+            </TabsTrigger>
+          ) : null}
         </TabsList>
         {plainTextButton}
       </div>
@@ -566,6 +780,11 @@ function PortextEditorBody({
           {source}
         </TabsContent>
       ) : null}
+      {hasOutput ? (
+        <TabsContent value='output' tabIndex={-1} style={s.panel}>
+          {outputPanel}
+        </TabsContent>
+      ) : null}
     </Tabs>
   )
 }
@@ -580,16 +799,26 @@ export function PortextEditor({
   tooltipDelay = 700,
   ...props
 }: PortextEditorProps) {
+  // The node views render in a portal that the adapter's provider owns, so they read the editor's
+  // labels and access from this store, which sits above the provider.
+  const [envStore] = React.useState(createEnvStore)
   return (
-    <ProsemirrorAdapterProvider>
-      <PortextTips enabled={tooltips} delay={tooltipDelay}>
-        <BaseField.Control
-          disabled={disabled}
-          render={(fieldProps, fieldState) => (
-            <PortextEditorBody {...props} fieldProps={fieldProps} fieldState={fieldState} />
-          )}
-        />
-      </PortextTips>
-    </ProsemirrorAdapterProvider>
+    <EnvContext value={envStore}>
+      <ProsemirrorAdapterProvider>
+        <PortextTips enabled={tooltips} delay={tooltipDelay}>
+          <BaseField.Control
+            disabled={disabled}
+            render={(fieldProps, fieldState) => (
+              <PortextEditorBody
+                {...props}
+                fieldProps={fieldProps}
+                fieldState={fieldState}
+                envStore={envStore}
+              />
+            )}
+          />
+        </PortextTips>
+      </ProsemirrorAdapterProvider>
+    </EnvContext>
   )
 }

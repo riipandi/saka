@@ -11,6 +11,7 @@ import { Toggle } from '../../../base/toggle'
 import { ToolbarButton } from '../../../base/toolbar'
 import { glyphSize } from '../../../styles/glyph'
 import { setLink, unsetLink } from '../../core/commands'
+import type { PortextKeyOptions } from '../../core/keys'
 import { isSafeLinkHref } from '../../core/safe-url'
 import { activeLink, canRun } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
@@ -25,6 +26,7 @@ export interface LinkFormProps {
   view: EditorView
   initialHref: string
   labels: PortextEditorLabels
+  keys?: PortextKeyOptions
   onDone: () => void
 }
 
@@ -32,7 +34,7 @@ export interface LinkFormProps {
  * The body of a link popover: the toolbar's and the bubble's. It mounts on open, so `initialHref`
  * seeds the field once, and it takes the focus into the field when it mounts.
  */
-export function LinkForm({ view, initialHref, labels, onDone }: LinkFormProps) {
+export function LinkForm({ view, initialHref, labels, keys, onDone }: LinkFormProps) {
   const [href, setHref] = React.useState(initialHref)
   const [error, setError] = React.useState<string | null>(null)
   const linked = canRun(view.state, unsetLink, view)
@@ -43,7 +45,7 @@ export function LinkForm({ view, initialHref, labels, onDone }: LinkFormProps) {
     event.preventDefault()
     const target = href.trim()
     if (!isSafeLinkHref(target) || target === '') return setError(labels.linkInvalid)
-    if (!setLink({ href: target })(view.state, view.dispatch, view)) {
+    if (!setLink({ href: target }, keys)(view.state, view.dispatch, view)) {
       return setError(labels.linkNeedsText)
     }
     onDone()
@@ -91,6 +93,7 @@ export interface PortextLinkControlProps {
   state: EditorState
   labels: PortextEditorLabels
   disabled: boolean
+  keys?: PortextKeyOptions
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -105,6 +108,7 @@ export function PortextLinkControl({
   state,
   labels,
   disabled,
+  keys,
   open,
   onOpenChange
 }: PortextLinkControlProps) {
@@ -142,6 +146,7 @@ export function PortextLinkControl({
             view={view}
             initialHref={String(activeLink(view.state)?.mark.attrs.href ?? '')}
             labels={labels}
+            keys={keys}
             onDone={() => onOpenChange(false)}
           />
         ) : null}

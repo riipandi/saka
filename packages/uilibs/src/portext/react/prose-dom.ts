@@ -1,7 +1,7 @@
 import { GapCursor } from 'prosemirror-gapcursor'
 import { DOMSerializer, type Node } from 'prosemirror-model'
 import { NodeSelection, Plugin, PluginKey } from 'prosemirror-state'
-import { CellSelection } from 'prosemirror-tables'
+import { CellSelection, TableView, columnResizingPluginKey } from 'prosemirror-tables'
 import {
   Decoration,
   DecorationSet,
@@ -9,6 +9,7 @@ import {
   type MarkViewConstructor
 } from 'prosemirror-view'
 import { toggleTaskChecked } from '../core/commands'
+import { uploadPlugin } from './node-views/upload-placeholder'
 import {
   alignStyles,
   calloutToneStyles,
@@ -102,6 +103,8 @@ function taskCheckbox(
 interface ProseOptions {
   /** The name of a task checkbox, read when the box is drawn. */
   taskLabel: () => string
+  /** The text of the placeholder of an image that is uploading, read when it is drawn. */
+  uploadLabel: (name: string) => string
 }
 
 function decorateChildren(
@@ -128,6 +131,12 @@ function decorateChildren(
         const isItem = typeof child.attrs.listItem === 'string'
         position.endsList = isItem && !(next && typeof next.attrs.listItem === 'string')
         add(textblockClass(child, position))
+        child.forEach((inline, inlineOffset) => {
+          if (inline.type.name === 'mention') {
+            const from = pos + 1 + inlineOffset
+            add(classOf('mention', prose.mention), from, from + inline.nodeSize)
+          }
+        })
         if (child.attrs.listItem === 'task') {
           const checked = child.attrs.checked === true
           decorations.push(
@@ -154,21 +163,18 @@ function decorateChildren(
         decorateChildren(child, pos + 1, decorations, options)
         break
       }
+      // The blocks a node view draws: only their place in the flow is decorated.
       case 'code_block':
-        add(
-          classOf(
-            `code|${edges}`,
-            prose.codeBlock,
-            position.first && prose.first,
-            position.last && prose.last
-          )
-        )
+      case 'image':
+      case 'embed':
+      case 'snippet':
+        add(classOf(`node|${edges}`, prose.nodeBlock, position.last && prose.last))
         break
       case 'horizontal_rule':
         add(classOf('divider', prose.divider))
         break
       case 'table':
-        add(classOf(`table|${edges}`, prose.table, position.last && prose.last))
+        // The wrapper and the `<table>` are `ProseTableView`'s; the cells are decorated here.
         child.forEach((row, rowOffset) => {
           const rowPos = pos + 1 + rowOffset
           row.forEach((cell, cellOffset) => {
@@ -190,7 +196,7 @@ function decorateChildren(
         })
         break
       default:
-        // An image, an embed, or an unknown block: a labelled box until phase 9 draws them.
+        // A block the schema does not know: a labelled box.
         if (child.isAtom && child.isBlock) {
           add(classOf(`atom|${edges}`, prose.box, prose.atom, position.last && prose.last))
         }
@@ -235,11 +241,14 @@ const gapCursor = () => {
  * the gap cursor. The gap cursor plugin draws a `div` that nothing styles (it has no class option);
  * this draws the visible line beside it.
  */
+const focusingTypes = new Set(['code_block', 'snippet'])
+
 function selectionPlugin() {
   return new Plugin({
     props: {
       decorations({ doc, selection }) {
-        if (selection instanceof NodeSelection) {
+        // A code block or a snippet takes the focus when it is selected, and its frame draws the ring.
+        if (selection instanceof NodeSelection && !focusingTypes.has(selection.node.type.name)) {
           return DecorationSet.create(doc, [
             Decoration.node(selection.from, selection.to, {
               class: classOf('selected-node', prose.selectedNode)
@@ -271,7 +280,10 @@ function selectionPlugin() {
 /** The plugins that carry the prose classes to ProseMirror's DOM. Add them to the editor's plugins. */
 export const prosePlugins = (options: ProseOptions): Plugin[] => [
   blocksPlugin(options),
-  selectionPlugin()
+  selectionPlugin(),
+  uploadPlugin((name) => options.uploadLabel(name)),
+  resizeStylePlugin(),
+  arrowPlugin()
 ]
 
 function classedMarkView(className: string, onlyTag?: string): MarkViewConstructor {
@@ -293,3 +305,75 @@ export const proseMarkViews = () => ({
   code: classedMarkView(classOf('code-mark', prose.inlineCode)),
   link: classedMarkView(classOf('link-mark', prose.link), 'A')
 })
+
+// ── Tables ───────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The table of the editor: `prosemirror-tables`' own view (a wrapper that scrolls, a `<table>`, and
+ * the `<colgroup>` that holds the widths, D28), with the prose classes on the wrapper and the table.
+ * `portextPlugins` hands it to `columnResizing`.
+ */
+export class ProseTableView extends TableView {
+  constructor(node: Node, defaultCellMinWidth: number) {
+    super(node, defaultCellMinWidth)
+    this.dom.className = classOf('table-wrapper', prose.tableWrapper)
+    this.table.className = classOf('table', prose.table)
+  }
+}
+
+/**
+ * The two things `columnResizing` draws with a class of its own that a StyleX sheet cannot select:
+ * the grip on a column border (a widget the library creates, which this gives the grip's class
+ * after each update) and the `col-resize` cursor (`resize-cursor` on the editable, which this
+ * replaces with the cursor's class). A class patched onto a widget does not reach ProseMirror's
+ * observer: it ignores a widget's attribute changes.
+ */
+function resizeStylePlugin() {
+  const handleClass = classOf('resize-handle', prose.resizeHandle).split(' ')
+  const cursorClass = classOf('resize-cursor', prose.resizeCursor)
+  const patch = (view: EditorView) => {
+    for (const handle of view.dom.querySelectorAll<HTMLElement>(
+      '.column-resize-handle:not([data-resize-styled])'
+    )) {
+      handle.classList.add(...handleClass)
+      handle.dataset.resizeStyled = ''
+    }
+  }
+  return new Plugin({
+    props: {
+      attributes: (state): Record<string, string> =>
+        (columnResizingPluginKey.getState(state)?.activeHandle ?? -1) > -1
+          ? { class: cursorClass }
+          : {}
+    },
+    view(view) {
+      patch(view)
+      return { update: patch }
+    }
+  })
+}
+
+// ── Arrow keys ───────────────────────────────────────────────────────────────────────────────
+
+const arrows = new WeakMap<EditorView, 'up' | 'down'>()
+
+/**
+ * Which way the last arrow key moved, `'down'` for ArrowDown and ArrowRight. A code block or a
+ * snippet that the arrows select takes the focus (`node-views/`) and puts its cursor at the edge
+ * the user came in from: the start after a move down, the end after a move up.
+ */
+export const lastArrow = (view: EditorView) => arrows.get(view) ?? 'down'
+
+function arrowPlugin() {
+  return new Plugin({
+    props: {
+      handleDOMEvents: {
+        keydown(view, event) {
+          if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') arrows.set(view, 'up')
+          else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') arrows.set(view, 'down')
+          return false
+        }
+      }
+    }
+  })
+}

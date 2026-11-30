@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/tanstack-react'
-import { expect, within } from 'storybook/test'
+import { expect, waitFor, within } from 'storybook/test'
 import { cellOf, controlSizeNames } from '../../../contracts/control-sizes'
 import { Axis } from '../../../contracts/story-axes'
 import { PortextViewer, type PortextViewerProps } from '../portext-viewer.component'
-import { everyBlock, shortLetter, unknownValue, unsafeValue } from './_fixtures'
+import { embeds, everyBlock, manuscript, shortLetter, unknownValue, unsafeValue } from './_fixtures'
 
 const meta = {
   title: 'Rich Editor/Viewer',
@@ -86,12 +86,16 @@ export const EveryBlock: Story = {
     await expect(within(root).getByRole('checkbox', { name: 'Done' })).toBeChecked()
     await expect(within(root).getByRole('checkbox', { name: 'Not done' })).not.toBeChecked()
 
-    // Code: Markdown has a grammar, so its tokens are spans; JavaScript has none yet and stays text.
+    // Code: a language label and a copy button, and the Lezer tokens of a grammar once it is
+    // loaded, so the markdown block turns into spans after the first paint.
     const [highlighted, plain] = [...root.querySelectorAll('pre')]
     await expect(highlighted).toHaveAttribute('data-language', 'markdown')
-    await expect(highlighted!.querySelectorAll('code span').length).toBeGreaterThan(5)
-    await expect(plain!.querySelectorAll('code span')).toHaveLength(0)
+    await waitFor(() =>
+      expect(highlighted!.querySelectorAll('code span').length).toBeGreaterThan(5)
+    )
+    await waitFor(() => expect(plain!.querySelectorAll('code span').length).toBeGreaterThan(2))
     await expect(plain).toHaveTextContent("const wand = 'holly'")
+    await expect(within(root).getAllByRole('button', { name: 'Copy code' })).toHaveLength(2)
 
     // Image, divider, callouts, table, embeds, and a box for the type nobody knows.
     await expect(within(root).getByRole('img', { name: 'The Hogwarts crest' })).toHaveAttribute(
@@ -107,10 +111,106 @@ export const EveryBlock: Story = {
     await expect(getComputedStyle(within(table).getByRole('cell', { name: '482' })).textAlign).toBe(
       'end'
     )
+    // An address no provider owns is a link card (a provider's frame is in `Embeds`).
     await expect(
-      within(root).getByRole('link', { name: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' })
+      within(root).getByRole('link', { name: 'https://www.wizardingworld.com/news' })
     ).toHaveAttribute('rel', 'noopener noreferrer')
     await expect(within(root).getByText('Unsupported block: prophecy')).toBeVisible()
+  }
+}
+
+// ── Phase 9 content ───────────────────────────────────────────────────────────────────────────
+
+/**
+ * What the editor of the full preset writes, read back: code with its language label and copy
+ * button, a link card, a table whose colgroup keeps the widths, snippets in
+ * both render modes, and mention chips.
+ */
+export const Manuscript: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextViewer value={manuscript} />`
+      }
+    }
+  },
+  render: () => <PortextViewer value={manuscript} />,
+  play: async ({ canvasElement }) => {
+    const root = canvasElement
+    await expect(root.querySelector('[data-mention-id="ps"]')).toHaveTextContent('Jacques Saunière')
+    await expect(root.querySelector('[data-mention-id="sn"]')).toHaveTextContent('Sophie Neveu')
+
+    const pre = root.querySelector('pre')!
+    await expect(pre).toHaveAttribute('data-language', 'javascript')
+    await expect(within(root).getByText('JavaScript')).toBeVisible()
+    await waitFor(() => expect(pre.querySelectorAll('code span').length).toBeGreaterThan(5))
+
+    const table = root.querySelector('table')!
+    await expect(getComputedStyle(table).tableLayout).toBe('fixed')
+    // The widths that were set are kept; the column with none takes the rest.
+    await expect(
+      [...table.querySelectorAll('col')].slice(0, 2).map((col) => getComputedStyle(col).width)
+    ).toEqual(['160px', '140px'])
+
+    // The snippet frame runs the author's script, so it never shares the page's origin.
+    const snippets = root.querySelectorAll('iframe[srcdoc]')
+    await expect(snippets).toHaveLength(1)
+    await expect(snippets[0]).toHaveAttribute('sandbox', 'allow-scripts')
+    // The inline snippet is the page's own markup, sanitized.
+    await expect(within(root).getByText('umbrella')).toBeVisible()
+  }
+}
+
+/**
+ * An embed on the provider allowlist is a sandboxed, lazily loaded frame whose address is the
+ * provider's player, not the address that was pasted; any other `http(s)` address is a link card.
+ */
+export const Embeds: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextViewer value={[
+  { _type: 'embed', _key: 'a1', url: 'https://vimeo.com/76979871', provider: 'vimeo' },
+  { _type: 'embed', _key: 'a2', url: 'https://www.wizardingworld.com/news' }
+]} />`
+      }
+    }
+  },
+  render: () => <PortextViewer value={embeds} />,
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector('iframe')!
+    await expect(frame).toHaveAttribute('src', 'https://player.vimeo.com/video/76979871')
+    await expect(frame).toHaveAttribute('sandbox', expect.stringContaining('allow-scripts'))
+    await expect(frame).toHaveAttribute('loading', 'lazy')
+    await expect(frame).toHaveAccessibleName('Vimeo embed')
+    await expect(
+      within(canvasElement).getByRole('link', { name: 'https://www.wizardingworld.com/news' })
+    ).toHaveAttribute('rel', 'noopener noreferrer')
+  }
+}
+
+/** `renderMention` replaces the chip, to link a mention to a profile. */
+export const Mentions: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextViewer
+  value={value}
+  renderMention={({ id, label }) => <a href={\`/people/\${id}\`}>{label}</a>}
+/>`
+      }
+    }
+  },
+  render: () => (
+    <PortextViewer
+      value={manuscript.slice(0, 2)}
+      renderMention={({ id, label }) => <a href={`#/people/${id}`}>{label}</a>}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole('link', { name: 'Sophie Neveu' })
+    await expect(link).toHaveAttribute('href', '#/people/sn')
+    await expect(canvasElement.querySelector('[data-mention-id]')).toBeNull()
   }
 }
 

@@ -7,6 +7,7 @@ import { Button } from '../../../base/button'
 import { Popover, PopoverContent } from '../../../base/popover'
 import { Link } from '../../../extra/link'
 import { unsetLink } from '../../core/commands'
+import type { PortextKeyOptions } from '../../core/keys'
 import { isSafeLinkHref } from '../../core/safe-url'
 import { activeLink } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
@@ -20,6 +21,7 @@ export interface PortextLinkBubbleProps {
   view: EditorView | null
   state: EditorState
   labels: PortextEditorLabels
+  keys?: PortextKeyOptions
   /** Whether the editor holds the focus: the bubble is not shown for an editor the user left. */
   focused: boolean
   /** True while the toolbar's own link popover is open, so two popovers never show at once. */
@@ -40,6 +42,7 @@ export function PortextLinkBubble({
   view,
   state,
   labels,
+  keys,
   focused,
   toolbarOpen,
   formOpen,
@@ -91,7 +94,7 @@ export function PortextLinkBubble({
         style={showForm ? e.linkPopup : s.bubblePopup}
       >
         {view && showForm ? (
-          <LinkForm view={view} initialHref={href} labels={labels} onDone={close} />
+          <LinkForm view={view} initialHref={href} labels={labels} keys={keys} onDone={close} />
         ) : (
           <div {...stylex.props(s.bubble)}>
             {isSafeLinkHref(address) ? (

@@ -2,7 +2,7 @@ import { dropCursor } from 'prosemirror-dropcursor'
 import { gapCursor } from 'prosemirror-gapcursor'
 import { history } from 'prosemirror-history'
 import type { Plugin } from 'prosemirror-state'
-import { columnResizing, tableEditing } from 'prosemirror-tables'
+import { columnResizing, tableEditing, type ColumnResizingOptions } from 'prosemirror-tables'
 import { portextInputRules } from '../input-rules'
 import { portextKeymap, type PortextKeymapOptions } from '../keymap'
 import type { PortextKeyOptions } from '../keys'
@@ -27,6 +27,12 @@ export interface PortextPluginOptions extends PortextKeymapOptions, PortextKeyOp
    * is a plain hook name that nothing styles.
    */
   dropCursorClass?: string
+  /**
+   * The node view of a table (a subclass of `TableView` from `prosemirror-tables`): the host gives
+   * the wrapper, the `<table>`, and the column resize handle their styles. The library's own
+   * view, with no styles, is the default.
+   */
+  tableView?: ColumnResizingOptions['View']
 }
 
 /**
@@ -42,7 +48,13 @@ export interface PortextPluginOptions extends PortextKeymapOptions, PortextKeyOp
  * handles mouse and arrow events broadly.
  */
 export function portextPlugins(options: PortextPluginOptions): Plugin[] {
-  const { features, placeholder, dropCursorClass = 'portext-drop-cursor', keyGenerator } = options
+  const {
+    features,
+    placeholder,
+    dropCursorClass = 'portext-drop-cursor',
+    keyGenerator,
+    tableView
+  } = options
   const keys: PortextKeyOptions = { keyGenerator }
   const plugins: Plugin[] = [
     portextInputRules(features, keys),
@@ -63,7 +75,11 @@ export function portextPlugins(options: PortextPluginOptions): Plugin[] {
   if (triggers.length > 0) plugins.push(suggestPlugin(triggers))
   if (features.tables) {
     plugins.push(
-      columnResizing({ handleWidth: columnHandleWidth, cellMinWidth: columnMinWidth }),
+      columnResizing({
+        handleWidth: columnHandleWidth,
+        cellMinWidth: columnMinWidth,
+        View: tableView
+      }),
       tableEditing()
     )
   }

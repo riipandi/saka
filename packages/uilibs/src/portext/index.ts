@@ -99,3 +99,5 @@ export type {
 export { PortextViewer } from './react/portext-viewer.component'
 export type { PortextViewerProps, PortextViewerSize } from './react/portext-viewer.component'
 export type { PortextEditorLabels, PortextViewerLabels } from './react/labels'
+export type { PortextUploadedImage, PortextUploadImage } from './react/dialogs/image-flow'
+export type { PortextMentionSearch } from './react/menus/use-mention-menu'

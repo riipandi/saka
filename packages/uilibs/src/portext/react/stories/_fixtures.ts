@@ -3,6 +3,8 @@ import type {
   PortextBlock,
   PortextCallout,
   PortextLinkMarkDef,
+  PortextMention,
+  PortextSnippet,
   PortextSpan,
   PortextTable,
   PortextTextBlock,
@@ -27,7 +29,7 @@ type BlockFields = Partial<
 
 /** A text block of the given spans; a plain string is one span. */
 export function block(
-  children: string | PortextSpan[],
+  children: string | Array<PortextSpan | PortextMention>,
   fields: BlockFields = {},
   markDefs: PortextLinkMarkDef[] = []
 ): PortextTextBlock {
@@ -100,7 +102,7 @@ const link = (markKey: string, href: string, blank?: boolean): PortextLinkMarkDe
 })
 
 /** A callout of one paragraph. */
-const callout = (tone: PortextCallout['tone'], text: string): PortextCallout => ({
+export const callout = (tone: PortextCallout['tone'], text: string): PortextCallout => ({
   _type: 'callout',
   _key: key(),
   tone,
@@ -108,7 +110,7 @@ const callout = (tone: PortextCallout['tone'], text: string): PortextCallout => 
 })
 
 /** A table of plain text cells; the first `headerRows` rows are the header. */
-function table(
+export function table(
   headerRows: number,
   alignment: PortextTable['alignment'],
   rows: string[][]
@@ -219,12 +221,6 @@ export const everyBlock: PortextValue = [
       ['Slytherin', 'Salazar', '472']
     ]
   ),
-  {
-    _type: 'embed',
-    _key: key(),
-    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    provider: 'youtube'
-  },
   { _type: 'embed', _key: key(), url: 'https://www.wizardingworld.com/news' },
   unknownBlock('prophecy')
 ]
@@ -305,3 +301,105 @@ export const diagramNote: PortextValue = [
     [{ _type: 'link', _key: 'diagram', href: 'https://www.vatican.va' }]
   )
 ]
+
+// ── Phase 9: node views, mentions, snippets ───────────────────────────────────────────────────
+
+/** An inline mention, as `onMentionSearch` would have made it. */
+export const mention = (id: string, label: string, kind = 'person'): PortextMention => ({
+  _type: 'mention',
+  _key: key(),
+  id,
+  label,
+  kind
+})
+
+export const code = (language: string, text: string): PortextBlock => ({
+  _type: 'code',
+  _key: key(),
+  language,
+  code: text
+})
+
+export const snippet = (
+  fields: Partial<Pick<PortextSnippet, 'html' | 'css' | 'js' | 'mode'>>
+): PortextSnippet => ({
+  _type: 'snippet',
+  _key: key(),
+  html: '',
+  css: '',
+  js: '',
+  mode: 'isolated',
+  ...fields
+})
+
+/** A cryptex riddle in JavaScript, three lines, for the code block. */
+export const cryptex = code(
+  'javascript',
+  `const cryptex = ['V', 'I', 'T', 'R', 'U']\nconst word = cryptex.join('')\nconsole.log(word) // VITRU`
+)
+
+/** A table whose first two columns were resized and whose third takes the rest. */
+export const resizedTable: PortextBlock = {
+  ...table(
+    1,
+    ['left', 'center', 'right'],
+    [
+      ['House', 'Founder', 'Points'],
+      ['Gryffindor', 'Godric', '482'],
+      ['Ravenclaw', 'Rowena', '426']
+    ]
+  ),
+  columnWidths: [160, 140, null]
+}
+
+/** The first chapter of a manuscript: every block the full preset can make, mentions and snippets in. */
+export const manuscript: PortextValue = [
+  block('The Priory of Sion', { style: 'h2' }),
+  block([
+    span('Curator '),
+    mention('ps', 'Jacques Saunière'),
+    span(' left a message for '),
+    mention('sn', 'Sophie Neveu'),
+    span(' and '),
+    span('Robert Langdon', ['strong']),
+    span(' on the floor of the Grand Gallery.')
+  ]),
+  cryptex,
+  callout('warning', 'Do not trust the Teacher.'),
+  block('Gringotts', { style: 'h3' }),
+  block('Harry Potter and Hagrid went down to vault 713, where the Philosopher’s Stone lay.'),
+  resizedTable,
+  { _type: 'embed', _key: key(), url: 'https://www.wizardingworld.com/news' },
+  snippet({
+    html: '<h3>Hogwarts crest</h3><p class="motto">Draco dormiens nunquam titillandus</p>',
+    css: '.motto { color: #7f4d1f; font-style: italic }',
+    js: "document.querySelector('.motto').title = 'Never tickle a sleeping dragon'"
+  }),
+  snippet({ html: '<p>Hagrid’s <b>umbrella</b> is a wand.</p>', mode: 'inline' }),
+  block('It does not do to dwell on dreams and forget to live.', { style: 'blockquote' })
+]
+
+/**
+ * A frame from a provider on the allowlist and a link card. It is in a story of its own, not in
+ * `everyBlock` or `manuscript`, because a docs page that embedded the frame would load the
+ * provider's player (and its console messages) on every render of the page.
+ */
+export const embeds: PortextValue = [
+  { _type: 'embed', _key: key(), url: 'https://vimeo.com/76979871', provider: 'vimeo' },
+  { _type: 'embed', _key: key(), url: 'https://www.wizardingworld.com/news' }
+]
+
+/** The people the mention menu finds in the stories. */
+export const people = [
+  { id: 'hp', label: 'Harry Potter', description: 'Gryffindor' },
+  { id: 'hg', label: 'Hermione Granger', description: 'Gryffindor' },
+  { id: 'rw', label: 'Ron Weasley', description: 'Gryffindor' },
+  { id: 'rl', label: 'Robert Langdon', description: 'Harvard University' },
+  { id: 'sn', label: 'Sophie Neveu', description: 'Cryptology' }
+]
+
+/** `people` that contain `query`, as an async search would answer. */
+export const findPeople = (query: string) =>
+  Promise.resolve(
+    people.filter(({ label }) => label.toLowerCase().includes(query.trim().toLowerCase()))
+  )

@@ -24,7 +24,7 @@ export interface PortextFeatures {
   mentions: boolean
   /** An HTML, CSS, and JavaScript block (D31). Only the `full` preset offers it, and it starts off. */
   snippets: boolean
-  /** A tab that shows the generated Portable Text (D32); there is no UI for it yet. */
+  /** A tab that shows the generated Portable Text (D32), read only. */
   outputView: boolean
 }
 

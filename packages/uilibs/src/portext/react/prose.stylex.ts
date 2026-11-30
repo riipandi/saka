@@ -8,7 +8,8 @@ import {
   motionLoop,
   radius,
   stroke,
-  unit
+  unit,
+  zIndex
 } from '../../styles/tokens.stylex'
 import { editableMarker } from './portext-marker.stylex'
 
@@ -78,6 +79,8 @@ export const prose = stylex.create({
 
   // ── Text blocks ──────────────────────────────────────────────────────────────────────────
   block: { marginBlockEnd: unit.x3, position: 'relative' },
+  // The box of a block a node view draws (code, image, embed, snippet): only its place in the flow.
+  nodeBlock: { marginBlockEnd: unit.x3, position: 'relative' },
   normal: {},
   h1: {
     fontSize: fontSize.featured3,
@@ -261,19 +264,21 @@ export const prose = stylex.create({
   },
 
   // ── Table ────────────────────────────────────────────────────────────────────────────────
-  // Columns share the width equally (PT stores no widths).
-  table: {
-    borderCollapse: 'collapse',
-    marginBlockEnd: unit.x3,
-    tableLayout: 'fixed',
-    width: '100%'
-  },
+  // Columns share the width equally until one is dragged (D28). `prosemirror-tables` draws a wrapper
+  // (the box that scrolls) around the `<table>` (`ProseTableView` in `prose-dom.ts` hands each its
+  // class) and writes the widths into a `<colgroup>`.
+  // A wide table is scrolled by the writing area, which is a keyboard stop: a scroller of its own
+  // here would be a region with nothing focusable in it.
+  tableWrapper: { marginBlockEnd: unit.x3 },
+  table: { borderCollapse: 'collapse', tableLayout: 'fixed', width: '100%' },
   cell: {
     borderColor: colors.borderNeutral,
     borderStyle: 'solid',
     borderWidth: stroke.ring1,
+    boxSizing: 'border-box',
     paddingBlock: unit.x2,
     paddingInline: unit.x3,
+    position: 'relative',
     verticalAlign: 'top'
   },
   headerCell: {
@@ -285,6 +290,29 @@ export const prose = stylex.create({
   cellCenter: { textAlign: 'center' },
   cellEnd: { textAlign: 'end' },
   selectedCell: { backgroundColor: colors.backgroundPrimaryFaded },
+  // The grip `columnResizing` draws on the border of a column while the pointer is on it or drags
+  // it; the cell it sits in is `position: relative`.
+  resizeHandle: {
+    backgroundColor: colors.foregroundPrimary,
+    insetBlock: 0,
+    insetInlineEnd: `calc(-1 * ${unit.x0_5})`,
+    pointerEvents: 'none',
+    position: 'absolute',
+    width: unit.x1,
+    zIndex: zIndex.raised
+  },
+  resizeCursor: { cursor: 'col-resize' },
+
+  // ── Mentions ─────────────────────────────────────────────────────────────────────────────
+  // One atomic `@name` token (D25), in the editor and in the viewer.
+  mention: {
+    backgroundColor: colors.backgroundPrimaryFaded,
+    borderRadius: radius.small,
+    color: colors.foregroundNeutral,
+    fontWeight: fontWeight.medium,
+    paddingInline: unit.x1,
+    whiteSpace: 'nowrap'
+  },
 
   // ── Viewer only ──────────────────────────────────────────────────────────────────────────
   // The viewer draws real elements. Its root has no `white-space` rule of the editor's: markup,
@@ -310,6 +338,8 @@ export const prose = stylex.create({
   image: { borderRadius: radius.medium, display: 'block', height: 'auto', maxWidth: '100%' },
   calloutTitle: { fontWeight: fontWeight.semibold, marginBlockEnd: unit.x1 },
   embedLink: { overflowWrap: 'anywhere' },
+  // The viewer's table sits in its own scrolling box; its `<table>` is `prose.table`.
+  viewerTableBox: { marginBlockEnd: unit.x3, maxWidth: '100%', overflowX: 'auto' },
   // What an empty viewer holds in the Preview tab.
   empty: { color: colors.foregroundNeutralFaded },
 

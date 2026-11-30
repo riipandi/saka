@@ -1,19 +1,11 @@
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
-import { syntaxTree } from '@codemirror/language'
-import { Compartment, EditorState, RangeSetBuilder } from '@codemirror/state'
-import {
-  Decoration,
-  EditorView,
-  ViewPlugin,
-  keymap,
-  type DecorationSet,
-  type ViewUpdate
-} from '@codemirror/view'
+import { Compartment, EditorState } from '@codemirror/state'
+import { EditorView, keymap } from '@codemirror/view'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { colors } from '../../styles/colors.stylex'
-import { highlightRanges, type PortextTokenKind } from '../core/highlight'
+import { tokenHighlight } from './node-views/codemirror'
 import {
   portextEditorSizes,
   portextEditorStyles as s,
@@ -21,7 +13,7 @@ import {
 } from './portext-editor.stylex'
 import { editableMarker } from './portext-marker.stylex'
 import { classOf } from './prose-maps'
-import { proseSizes, proseTokens } from './prose.stylex'
+import { proseSizes } from './prose.stylex'
 import { useLatest } from './use-portext-view'
 
 // The markdown source view: CodeMirror 6 with `@codemirror/lang-markdown`.
@@ -31,7 +23,7 @@ import { useLatest } from './use-portext-view'
 // same property on the same element. Where CodeMirror does not set the property, the StyleX class
 // goes on through its attribute hooks, as the editor does for ProseMirror (`prose.stylex.ts`):
 // `editorAttributes` and `contentAttributes` carry the classes, and a `Decoration.mark` carries the
-// class of each token kind (`core/highlight.ts` says which ranges have which kinds). The few
+// class of each token kind (`tokenHighlight` in `node-views/codemirror.ts`). The few
 // properties CodeMirror does set (its focus outline, the padding of its lines, its caret color)
 // go through its `theme` extension, in token variables: the frame draws the focus ring, and the
 // padding is the writing area's own.
@@ -40,43 +32,6 @@ const sourceTheme = EditorView.theme({
   '.cm-content': { padding: 0, caretColor: colors.foregroundNeutral },
   '.cm-line': { padding: 0 }
 })
-
-const tokenClass = (kinds: PortextTokenKind[]) =>
-  classOf(`token|${kinds.join('|')}`, ...kinds.map((kind) => proseTokens[kind]))
-
-/** Marks every token of the markdown tree in view with the class of its kinds. */
-const sourceHighlight = ViewPlugin.fromClass(
-  class {
-    decorations: DecorationSet
-    constructor(view: EditorView) {
-      this.decorations = this.build(view)
-    }
-    update(update: ViewUpdate) {
-      if (
-        update.docChanged ||
-        update.viewportChanged ||
-        syntaxTree(update.startState) !== syntaxTree(update.state)
-      ) {
-        this.decorations = this.build(update.view)
-      }
-    }
-    build(view: EditorView) {
-      const builder = new RangeSetBuilder<Decoration>()
-      const tree = syntaxTree(view.state)
-      for (const { from, to } of view.visibleRanges) {
-        highlightRanges(
-          tree,
-          (start, end, kinds) =>
-            builder.add(start, end, Decoration.mark({ class: tokenClass(kinds) })),
-          from,
-          to
-        )
-      }
-      return builder.finish()
-    }
-  },
-  { decorations: (plugin) => plugin.decorations }
-)
 
 export interface PortextSourceViewProps {
   /** The markdown the view opens with. Later values are ignored: remount with a new `key` to reset. */
@@ -134,7 +89,7 @@ export function PortextSourceView({
           keymap.of([...defaultKeymap, ...historyKeymap]),
           markdown({ base: markdownLanguage }),
           EditorView.lineWrapping,
-          sourceHighlight,
+          tokenHighlight,
           sourceTheme,
           EditorView.editorAttributes.of({
             class: classOf('source-editor', s.sourceEditor)
