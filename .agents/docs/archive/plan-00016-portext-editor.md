@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-11-29T22:49:17+07:00
-updated: 2026-11-30T06:06:33+07:00
+updated: 2026-11-30T09:48:51+07:00
 branch: feat/portext-editor
 phases:
     - { id: 1, title: "Portable Text contract (schema, types, keys) and the core split", status: committed, note: "1ad73c8" }
@@ -12,9 +12,9 @@ phases:
     - { id: 6, title: "PortextEditor minimal preset (React + uilibs)", status: committed, note: "c47644c" }
     - { id: 7, title: "Source and preview views, PortextViewer", status: committed, note: "5d8e1bc" }
     - { id: 8, title: "Full preset part 1 (slash menu, link bubble menu, footer, drag handle) and the compact preset", status: committed, note: "89bd7cf" }
-    - { id: 9, title: "Full preset part 2 (node views, CodeMirror, images, embeds, callouts, table UI)", status: in_progress, note: "9a 3a934d0; 9b in progress" }
-    - { id: 10, title: "Docs sync, ledger, handover", status: pending, note: "—" }
-    - { id: 11, title: "Final validation", status: pending, note: "—" }
+    - { id: 9, title: "Full preset part 2 (node views, CodeMirror, images, embeds, callouts, table UI)", status: committed, note: "9a 3a934d0; 9b 3f580a1" }
+    - { id: 10, title: "Docs sync, ledger, handover", status: committed, note: "see the docs commit" }
+    - { id: 11, title: "Final validation", status: committed, note: "green in Chromium, Firefox, WebKit; engine fixes c798d31" }
 ---
 
 # Build PortextEditor and PortextViewer: a Portable Text editor on ProseMirror, assembled from uilibs

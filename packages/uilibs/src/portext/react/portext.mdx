@@ -247,6 +247,18 @@ Columns resize by dragging the border; the widths are stored as `columnWidths` a
 
 <Canvas of={Menus.Output} />
 
+### Keys
+
+Every block, span, row, cell, link, and mention the editor creates gets a Portable Text `_key` from `keyGenerator`, 12 random hex characters by default. Pass your own to match the keys your backend uses; keys already in the value are kept.
+
+```tsx
+<PortextEditor
+  aria-label='Chapter notes'
+  defaultValue={value}
+  keyGenerator={() => crypto.randomUUID()}
+/>
+```
+
 ## Accessibility
 
 The writing area is a `textbox` that is `aria-multiline`, named by the prop `aria-label` or `aria-labelledby` (one is required by type). Inside a `Field` it is named by the `FieldLabel` and described by the `FieldDescription` and `FieldError`, and `aria-invalid` follows the field. The toolbar is a named `toolbar`; every button is named and shows its shortcut in a tooltip and in `aria-keyshortcuts`. The `Keyboard` and `Open` stories walk the first rows of the table below; `SlashKeyboard`, `SlashSizes`, `CompactKeyboard`, and `BlockKeyboard` in the presets walk the rest.

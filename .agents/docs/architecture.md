@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-11-26T00:44:56+07:00
+updated: 2026-11-30T08:48:20+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -507,3 +507,145 @@ Consequences:
 
 - (positive) a rebuild cannot serve a stale index, a broken docs page fails CI, the docs theme follows the toolbar, and every defect the owner screenshotted has an assertion; the entry JS is unchanged (472.6 KB) and the entry CSS grew 0.6 KB (64.1 to 64.7 KB measured at the wave closes, within its 68.9 limit).
 - (negative) every revalidating request costs a 304 on a dev tool; three position stories no longer run the 390 px overflow gate; a standalone Toggle went from 10 to 8 px; the stylesheet walk behind the reduced-motion assertions is still copied in three older stories (`toast`, `theme-switcher`, `data-grid-rows`).
+
+### The Portext editor is ProseMirror over Portable Text, one node per block
+
+Context (2026-11-29): riipandi asked for a rich text editor that stores Portable Text, reaches EmDash's feature set, and runs minimal (GitHub, GitLab), compact (Slack), or full.
+
+Decision (plan-00016 D1, D5, D7, 2026-11-29):
+
+- ProseMirror directly, without Tiptap; the UI is `uilibs` components. The slash menu, bubble menu, drag handle, and table UI are written in-house.
+- One ProseMirror node per Portable Text block. Lists are flat: a list item is a `textblock` with `listItem` and `level`, and the list commands are in-house.
+- Markdown goes through `@portabletext/markdown`; the in-house converter maps Portable Text to ProseMirror. The source view, markdown paste, preview, and export share that one path.
+
+Consequences:
+
+- (positive) the stored value is the schema, and `docToPt(ptToDoc(x))` returns `x` for every fixture; there is one markdown path.
+- (negative) list, slash, bubble, drag, and table behavior is ours to test; markdown cannot hold `textAlign`, sub and superscript, or a mention id, so export reports the loss.
+
+Alternatives considered:
+
+- Tiptap — rejected: its schema is spread across extensions.
+- Portable Text Editor — rejected: its engine is a Slate fork we do not control.
+- Plate — rejected: its model is not Portable Text, its UI is Tailwind and Radix, and its engine is mid-migration.
+- Lexical — rejected: its non-React bindings lag.
+- `prosemirror-flat-list` as a dependency — rejected: its indentation is still a list inside a list.
+- Nested lists — rejected: conversion would group and ungroup items.
+- `prosemirror-markdown` — rejected: a second path to keep in sync. A hand-written parser — rejected.
+
+### Portext core is plain TypeScript; the React layer sits beside it
+
+Context (2026-11-29): a Solid app or the server may need the schema and converter without React.
+
+Decision (plan-00016 D2, D9, 2026-11-29):
+
+- `src/portext/core/` holds the schema, converter, markdown, paste, commands, and plugins with no `react`, `react-dom`, or StyleX import. `core/core-boundary.test.ts` fails on one.
+- Node views (code block, snippet, image, embed, callout, table) are React components rendered through `@prosemirror-adapter/react`, which renders through portals.
+
+Consequences:
+
+- (positive) core can serve a Solid app or the server later without a rewrite, and the boundary is a test, not a convention.
+- (negative) node views render outside the component's tree, so they read React state through an env store above the adapter (`react/node-views/env.tsx`).
+
+Alternatives considered:
+
+- A flat folder — rejected: core would be tied to React.
+- A hand-written portal renderer — rejected. Plain DOM node views — rejected.
+
+### Portext has three presets over one feature set
+
+Context (2026-11-29): GitHub's comment box, Slack's composer, and EmDash's editor need different chrome, and one component per use would duplicate the API.
+
+Decision (plan-00016 D18, D19, 2026-11-29):
+
+- `minimal` (GitHub, GitLab): a short toolbar, Write and Preview tabs, and a way to the markdown. `compact` (Slack): a toolbar the Aa button hides, the writing area, and an action bar with Send; Enter sends. `full` (EmDash): everything.
+- One `PortextEditor` takes `preset`, and `features` overrides one feature at a time (`core/presets.ts`).
+
+Consequences:
+
+- (positive) one component and one API; moving a feature between presets is one line.
+- (negative) Enter sends in `compact` only, so one key has two meanings across presets.
+
+Alternatives considered:
+
+- The action bar in `minimal` — rejected: two patterns in one preset.
+- A separate `PortextComposer` — rejected: it duplicates the API.
+- Mod+Enter only, or a `submitOn` prop — rejected (D19).
+
+### A mention is an inline object with an id, not an annotation
+
+Context (2026-11-30): @mentions are optional and must keep their identity when the label changes.
+
+Decision (plan-00016 D25, 2026-11-30):
+
+- Portable Text inline object `mention` with `id` (required), `label` (required), and `kind` (optional). In ProseMirror it is an atom node carrying the same fields.
+- `features.mentions` is off in every preset and needs `onMentionSearch`; the suggestion plugin serves `/` and `@` alike.
+
+Consequences:
+
+- (positive) a mention is one token, never half-edited or partly bold, and it keeps its `id` when its label is renamed.
+- (negative) markdown has no id: export writes `@label` and reports `mention-to-text`, and import never makes a mention.
+
+Alternatives considered:
+
+- A Portable Text annotation (a mark on text) — rejected: a mark can be split or partly bolded, and it has no identity of its own.
+
+### Table column widths are one stored number per column
+
+Context (2026-11-30): riipandi asked for resizable tables, which reverses phase 5's choice to leave `columnResizing` out.
+
+Decision (plan-00016 D28, 2026-11-30):
+
+- `table.columnWidths` is optional: one entry per column, a whole number of CSS pixels or `null`. The field is absent when no column has a width, so earlier tables keep equal columns.
+- A table whose `columnWidths` has the wrong length, or a value that is neither a positive integer nor `null`, is malformed and stays `unknown`. `columnResizing` runs only with `features.tables`.
+
+Consequences:
+
+- (positive) widths survive a round trip, and existing values are unchanged.
+- (negative) markdown drops the widths and reports `table-width-dropped`; dragging is pointer-only, and the keyboard path is "Reset column widths".
+
+Alternatives considered:
+
+- Leaving `columnResizing` out, the phase 5 choice — reversed by D28.
+
+### Snippets run in a sandboxed frame or as sanitized HTML
+
+Context (2026-11-30): EmDash's HTML block lets an author write HTML, CSS, and JavaScript inside a page.
+
+Decision (plan-00016 D31, 2026-11-30):
+
+- Portable Text block `snippet` with `html`, `css`, `js`, and `mode` (`isolated`, the default, or `inline`). Only the `full` preset offers it, and it starts off.
+- `isolated`: `<iframe sandbox='allow-scripts' srcdoc>`, never `allow-same-origin`, under `default-src 'none'`: no script fetch, with images and fonts allowed only over `https:` or `data:`. Its height comes from a message accepted only from its own `contentWindow`, clamped to 2000 px.
+- `inline`: HTML only, through an allowlist sanitizer (`core/sanitize.ts`) that keeps text and block tags, safe links and images, and an `iframe` only for a YouTube or Vimeo player.
+- Markdown carries the snippet in the `json:object` fence, which round-trips it, so no fallback is needed.
+
+Consequences:
+
+- (positive) an isolated snippet cannot reach the page's cookies or storage; an inline one takes the page's styles.
+- (negative) an isolated snippet runs its JavaScript for anyone who opens a page that shows it, so a consumer applies its own policy. Embeds are the exception: a provider's frame keeps `allow-same-origin`, because its player needs its own origin.
+
+Alternatives considered:
+
+- DOMPurify — rejected: a new dependency, and the allowlist is narrow on purpose.
+- `allow-same-origin` on the snippet frame — rejected: the code would reach the page's cookies and storage.
+- A markdown `html` fence as the fallback — not built: the carrier round-trips.
+
+### Keys come from an injectable generator, and stored keys are never rewritten
+
+Context (2026-11-30): a consumer's database assigns ids, which a fixed random key cannot match, and changing the generator must not rewrite a stored document.
+
+Decision (plan-00016 D33, amends D17, 2026-11-30):
+
+- `PortextEditor` takes `keyGenerator?: () => string`; core takes the same option as `PortextKeyOptions`, the name the `@portabletext` packages use.
+- `createKey` asks again for an empty, non-string, or taken answer, up to 100 tries, then throws. Keys already in a value are kept; only missing or duplicate keys are generated.
+- The default stays `randomKey(12)` (D17).
+
+Consequences:
+
+- (positive) a consumer can key blocks by a stable id, and a stored document keeps its keys.
+- (negative) a generator that repeats fails loudly after 100 tries instead of writing a duplicate.
+
+Alternatives considered:
+
+- Keeping D17's fixed generator alone — kept as the default; the prop is optional.
+- Rebuilding the plugins when the generator changes — avoided: the generator is read through a ref.
