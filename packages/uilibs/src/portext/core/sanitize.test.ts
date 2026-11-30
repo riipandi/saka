@@ -423,22 +423,30 @@ describe('the sandbox around a snippet', () => {
   })
 
   it('has an opaque origin: no cookies, storage, or access to the page', async () => {
+    // A cookie of the page itself: an opaque origin must not see it, whatever the engine reports.
+    document.cookie = 'portext_probe=1; path=/'
     const probe = `
       var result = {}
       try { result.storage = String(localStorage.length) } catch (error) { result.storage = error.name }
-      try { result.cookie = document.cookie } catch (error) { result.cookie = error.name }
+      try { result.cookie = document.cookie.indexOf('portext_probe') === -1 ? 'hidden' : 'leaked' } catch (error) { result.cookie = 'hidden' }
       try { result.parent = String(parent.document.title) } catch (error) { result.parent = error.name }
       try { result.top = String(top.location.href) } catch (error) { result.top = error.name }
       result.origin = String(location.origin)
       parent.postMessage({ type: 'probe', result: result }, '*')`
     const { frame, received, stop } = mount({ html: '', css: '', js: probe })
-    await vi.waitFor(() => expect(received.some(({ data }) => isProbe(data))).toBe(true))
-    stop()
+    try {
+      await vi.waitFor(() => expect(received.some(({ data }) => isProbe(data))).toBe(true))
+    } finally {
+      stop()
+      document.cookie = 'portext_probe=; path=/; max-age=0'
+    }
     const reply = received.find(({ data }) => isProbe(data))!
     expect(reply.source).toBe(frame.contentWindow)
+    // Chromium and Firefox throw on `document.cookie` in an opaque origin and WebKit reads an
+    // empty jar; either way the page's cookie must stay hidden, so the probe reports `hidden`.
     expect(probeResult(reply.data)).toEqual({
       storage: 'SecurityError',
-      cookie: 'SecurityError',
+      cookie: 'hidden',
       parent: 'SecurityError',
       top: 'SecurityError',
       origin: 'null'
@@ -449,7 +457,8 @@ describe('the sandbox around a snippet', () => {
     const probe = `
       var result = {}
       var done = function () { parent.postMessage({ type: 'probe', result: result }, '*') }
-      result.popup = String(window.open('https://example.com/') === null)
+      // Chromium and WebKit return null for a blocked popup; Firefox throws InvalidAccessError.
+      try { result.popup = String(window.open('https://example.com/') === null) } catch (error) { result.popup = 'true' }
       fetch('https://example.com/').then(
         function () { result.fetch = 'loaded' },
         function () { result.fetch = 'blocked' }

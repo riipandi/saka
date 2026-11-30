@@ -95,9 +95,11 @@ const inCodeEditor = () => document.activeElement?.classList.contains('cm-conten
 
 const paste = (target: HTMLElement, data: DataTransfer) =>
   React.act(() => {
-    target.dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
-    )
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+    // Firefox copies `clipboardData` from the init dictionary into an empty `DataTransfer`, so the
+    // data is set on the event itself, which every engine honors.
+    Object.defineProperty(event, 'clipboardData', { value: data })
+    target.dispatchEvent(event)
   })
 
 // ── The code block ───────────────────────────────────────────────────────────────────────────
@@ -342,12 +344,16 @@ describe('callouts', () => {
 
 // ── Snippets ─────────────────────────────────────────────────────────────────────────────────
 
-const snippet = (html: string, mode: 'isolated' | 'inline' = 'isolated'): PortextBlock => ({
+const snippet = (
+  html: string,
+  mode: 'isolated' | 'inline' = 'isolated',
+  js = ''
+): PortextBlock => ({
   _type: 'snippet',
   _key: 'snippet000001',
   html,
   css: '',
-  js: '',
+  js,
   mode
 })
 
@@ -364,7 +370,12 @@ const message = (source: MessageEventSource | null, value: number) =>
 
 describe('snippet', () => {
   it('the isolated frame is sandboxed without allow-same-origin and ignores a height from any other source', async () => {
-    const host = mount(<PortextViewer value={[snippet('<div style="height:300px"></div>')]} />)
+    // The author's script relays the height the host sends it, as the frame's own window.
+    const relay =
+      "addEventListener('message', function (e) { parent.postMessage({ type: 'portext-snippet-height', height: e.data }, '*') })"
+    const host = mount(
+      <PortextViewer value={[snippet('<div style="height:300px"></div>', 'isolated', relay)]} />
+    )
     const frame = host.querySelector('iframe')!
     expect(frame.getAttribute('sandbox')).toBe('allow-scripts')
     expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin')
@@ -379,10 +390,12 @@ describe('snippet', () => {
     await pause(50)
     expect(height()).toBe(settled)
 
-    // The frame's own window counts, and the number is clamped to 2000.
-    message(frame.contentWindow, 700)
+    // The frame's own window counts, and the number is clamped to 2000. The frame sends it itself
+    // (a `MessageEvent` cannot be built with a cross-origin window as `source` in Firefox).
+    const ask = (value: number) => frame.contentWindow!.postMessage(value, '*')
+    ask(700)
     await vi.waitFor(() => expect(height()).toBe(700))
-    message(frame.contentWindow, 99_999)
+    ask(99_999)
     await vi.waitFor(() => expect(height()).toBe(2000))
   })
 

@@ -94,6 +94,9 @@ export const ContextMenuTable: Story = {
     const editor = await editorIn(canvasElement, 'Chapter')
     const cellParagraph = editor.querySelector('td p')!
     placeCursor(editor, cellParagraph, 1)
+    // The menu is built from the editor's state, which follows the DOM selection a tick later in
+    // Firefox: the floating table menu shows once the caret is known to be in the table.
+    await screen.findByRole('dialog', { name: 'Table options' })
     await userEvent.pointer({ keys: '[MouseRight]', target: cellParagraph })
     const menu = await screen.findByRole('menu', { name: 'Editor actions' })
     await waitFor(() => expect(menu).toBeVisible())

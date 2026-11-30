@@ -13,6 +13,7 @@ export interface PortextStats {
 
 // Chinese, Japanese, and Korean text has no spaces to split on, so each character counts as a word.
 const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
+const cjkEach = new RegExp(cjk.source, 'gu')
 let wordSegmenter: Intl.Segmenter | undefined
 let graphemeSegmenter: Intl.Segmenter | undefined
 
@@ -21,6 +22,9 @@ function countWords(text: string) {
   let words = 0
   for (const { segment, isWordLike } of wordSegmenter.segment(text)) {
     if (isWordLike) words += cjk.test(segment) ? Array.from(segment).length : 1
+    // Firefox's segmenter reports a Han run set between spaces ("Harry 哈利 Potter") as not
+    // word-like, so a segment with CJK letters counts them whatever `isWordLike` says.
+    else words += segment.match(cjkEach)?.length ?? 0
   }
   return words
 }

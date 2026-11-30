@@ -440,11 +440,15 @@ describe('PortextViewer', () => {
       />
     )
     const [markdown, rust, unknown] = host.querySelectorAll('pre')
-    // The grammars are loaded on demand; until they arrive the code is plain.
-    await vi.waitFor(() => {
-      expect(markdown!.querySelectorAll('code span').length).toBeGreaterThan(3)
-      expect(rust!.querySelectorAll('code span').length).toBeGreaterThan(0)
-    })
+    // The grammars are loaded on demand; until they arrive the code is plain. A cold chunk can take
+    // longer than the default second when the whole suite runs in Firefox.
+    await vi.waitFor(
+      () => {
+        expect(markdown!.querySelectorAll('code span').length).toBeGreaterThan(3)
+        expect(rust!.querySelectorAll('code span').length).toBeGreaterThan(0)
+      },
+      { timeout: 10_000 }
+    )
     expect(markdown!.textContent).toBe('# Hi\n**b**')
     expect(rust!.textContent).toBe('let wand = 1;')
     expect(unknown!.querySelectorAll('code span')).toHaveLength(0)

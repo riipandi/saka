@@ -80,7 +80,10 @@ export const EveryBlock: Story = {
     const numbered = root.querySelector('ol')!.children
     await expect(numbered).toHaveLength(3)
     await expect(numbered[2]).toHaveAttribute('data-number', '3')
-    await expect(getComputedStyle(numbered[2]!, '::before').content).toBe('"3."')
+    // Firefox serializes the resolved `attr() "."` as two strings (`"3" "."`); the marker is the same.
+    await expect(getComputedStyle(numbered[2]!, '::before').content.replaceAll('" "', '')).toBe(
+      '"3."'
+    )
     // The nested list counts from one again.
     await expect(numbered[1]!.querySelector('ol > li')).toHaveAttribute('data-number', '1')
     await expect(within(root).getByRole('checkbox', { name: 'Done' })).toBeChecked()
@@ -148,9 +151,10 @@ export const Manuscript: Story = {
     const table = root.querySelector('table')!
     await expect(getComputedStyle(table).tableLayout).toBe('fixed')
     // The widths that were set are kept; the column with none takes the rest.
+    // Measured on the cells: WebKit reports `0px` for the computed width of a `<col>` itself.
     await expect(
-      [...table.querySelectorAll('col')].slice(0, 2).map((col) => getComputedStyle(col).width)
-    ).toEqual(['160px', '140px'])
+      [...table.rows[0]!.cells].slice(0, 2).map((cell) => cell.getBoundingClientRect().width)
+    ).toEqual([160, 140])
 
     // The snippet frame runs the author's script, so it never shares the page's origin.
     const snippets = root.querySelectorAll('iframe[srcdoc]')
