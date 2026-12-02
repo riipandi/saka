@@ -33,7 +33,7 @@ export function stylexPlugin(options: StylexPluginOptions): Plugin {
 /**
  * lightningcss `Features.DirSelector`. The unplugin lowers CSS for the default browserslist, which
  * still lists Chrome 109, and for that target rewrites `:dir(rtl)` into a `:lang(ar), :lang(he), …`
- * list: a rule that flips a transform then follows `lang` instead of `dir` (issue-00007). Every
+ * list: a rule that flips a transform then follows `lang` instead of `dir`. Every
  * engine the tests cover supports `:dir()`, so it stays. `lightningcss` is not a dependency of
  * this package, hence the literal; the RTL stories fail if the flag stops working.
  */

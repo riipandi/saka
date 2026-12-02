@@ -1134,7 +1134,7 @@ const turn = (el: Element) => new DOMMatrix(getComputedStyle(el).transform)
 /**
  * The tree grid under `dir='rtl'` with no `lang`: the collapsed chevron points to the start (left)
  * and the pager's arrows swap. Both flips are `:dir(rtl)` rules, which follow the `dir` attribute
- * only when the build keeps `:dir()` (issue-00007).
+ * only when the build keeps `:dir()`.
  */
 export const RightToLeft: Story = {
   render: () => (

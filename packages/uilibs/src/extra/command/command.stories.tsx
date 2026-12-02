@@ -454,7 +454,7 @@ export const Keyboard: Story = {
     // dispatched natively, not through `userEvent`: Storybook wraps `userEvent` in a React `act`
     // scope, and in WebKit Base UI blurs the focused input while the dialog closes (to stop Safari
     // scrolling), which updates the highlight inside that scope and logs `act` warnings the gate
-    // counts as failures. Without the wrapper the same close runs clean (issue-00008). It repeats
+    // counts as failures. Without the wrapper the same close runs clean. It repeats
     // until the dialog is gone, because WebKit can lose a key sent while the dialog settles.
     await expect(input).toHaveValue('potions')
     await waitFor(() => {

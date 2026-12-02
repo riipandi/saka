@@ -5,7 +5,7 @@ import type { EditorProps } from 'prosemirror-view'
 import type { PortextKeyOptions } from '../core/keys'
 import { pasteToSlice } from '../core/paste'
 
-// How the editor takes what the clipboard and a drop hand it (plan-00016, 9a decisions).
+// How the editor takes what the clipboard and a drop hand it.
 //
 // ProseMirror's own HTML paste would read the editor's `data-portext` markup (a snippet, an image,
 // an embed, an unknown block) from ANY page, because those are the schema's `parseDOM` rules. So:

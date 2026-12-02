@@ -333,7 +333,7 @@ export const InteractiveChart: Story = {
   }
 }
 
-// plan-00011 Q33: the board is a named region and not a Tab stop. Its stops are the column handles
+// The board is a named region and not a Tab stop. Its stops are the column handles
 // and the items, and each one draws the ring.
 export const KanbanBoardStops: Story = {
   name: 'Kanban board',

@@ -1,4 +1,4 @@
-// The features of each preset (plan-00016, "Three presets"). `features` on the editor overrides
+// The features of each preset. `features` on the editor overrides
 // the preset per feature; core reads the resolved object to decide which input rules, keys, and
 // plugins to build, and the React layer reads it to decide which controls to mount.
 

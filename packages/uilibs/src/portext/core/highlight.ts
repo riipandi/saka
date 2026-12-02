@@ -1,6 +1,6 @@
 import { highlightTree, tagHighlighter, tags as t, type Tag } from '@lezer/highlight'
 
-// Syntax highlighting as data (plan-00016, D13): a Lezer syntax tree in, a list of ranges with the
+// Syntax highlighting as data: a Lezer syntax tree in, a list of ranges with the
 // kinds of token they hold out. Nothing here knows a color or a class: the viewer draws the ranges
 // as spans (`react/portext-viewer.component.tsx`) and the source view as CodeMirror decorations
 // (`react/source-view.tsx`), both with the same StyleX styles for each kind (`prose.stylex.ts`).

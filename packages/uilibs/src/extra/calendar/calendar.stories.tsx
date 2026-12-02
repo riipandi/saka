@@ -792,7 +792,7 @@ const hugsContent = async (canvasElement: HTMLElement) => {
 
 /**
  * `dir='rtl'` on a wrapper, with no `lang` anywhere, mirrors the month arrows. The flip is a
- * `:dir(rtl)` rule, which the build must keep as `:dir()` (issue-00007): rewritten to a `:lang()`
+ * `:dir(rtl)` rule, which the build must keep as `:dir()`: rewritten to a `:lang()`
  * list it follows the language, and the picker's own `lang` (its locale) hides the wrapper's.
  */
 export const RightToLeft: Story = {

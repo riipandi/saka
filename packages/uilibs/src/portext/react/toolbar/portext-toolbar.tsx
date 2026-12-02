@@ -221,7 +221,7 @@ const aligns = [
 const insertIds: readonly PortextSlashItemId[] = ['callout', 'code', 'divider', 'image', 'embed']
 
 /**
- * The formatting toolbar. The `preset` draws it (plan-00016, "Three presets"):
+ * The formatting toolbar. The `preset` draws it:
  * - `minimal`: style, bold, italic, strike, code, link, lists, quote, code block;
  * - `compact`: style, bold, italic, underline, strike, code, link, bullets and numbers, quote,
  *   code block, divider;

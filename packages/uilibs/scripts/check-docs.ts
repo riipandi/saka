@@ -18,7 +18,7 @@
  *   - hidden control: an `argTypes` entry that `include` does not list;
  *   - gap: a part the Playground renders has a documented scalar prop (`boolean`, `number`,
  *     `string`, or a list of values) or a glyph prop that `include` does not offer. Callbacks,
- *     `labels`, `style`, `render`, and other slots are never controls (plan-00010 D3).
+ *     `labels`, `style`, `render`, and other slots are never controls.
  *
  * `known` holds the findings that stay open on purpose. An entry that no longer matches a finding
  * fails the run, so the list cannot rot.
@@ -445,7 +445,7 @@ for (const file of stories) {
       )
   }
 
-  // Chart Playgrounds control the chart's options, not component props (plan-00010 D7).
+  // Chart Playgrounds control the chart's options, not component props.
   if (playground.file.startsWith('charts/')) continue
   // A folder can hold several pages (Badge and BadgeAnchor); the data grid's stories sit one level down.
   const owners = pages.filter(

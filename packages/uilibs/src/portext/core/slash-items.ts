@@ -15,7 +15,7 @@ import type { PortextKeyOptions } from './keys'
 import { slashKey } from './plugins/slash'
 import type { PortextFeatures } from './presets'
 
-// The blocks the slash menu offers (plan-00016, D12). Core owns what a block is: its place in the
+// The blocks the slash menu offers. Core owns what a block is: its place in the
 // menu, the words that find it, the markdown that makes the same block, the feature that must be
 // on, and the command that makes it. The words people read (the title and description) and the
 // icon belong to the React layer and its `labels`, so a translation needs nothing from here.
