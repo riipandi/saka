@@ -63,7 +63,7 @@ Findings that outlive a turn. The directory lists only files with `open` or `con
 | File                               | Status                                  | Subject                                                                                                              |
 | ---------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `issue-00001-workspace-hygiene.md` | considering (6 resolved, 1 considering) | Workspace hygiene: everything resolved except the location of domain modules (`modules/` vs `apps/server/modules/`). |
-| `issue-00011-uilibs-storybook-polish-leftovers.md` | open (1 resolved, 1 open, 2 considering) | Plan 00015 leftovers: the SPA's unhashed public files cached a week (resolved), three copies of the reduced-motion stylesheet walk, the CI edits unproven on GitHub, three position stories outside the 390 px gate. |
+| `issue-00011-uilibs-storybook-polish-leftovers.md` | open (1 resolved, 1 open, 3 considering) | Plan 00015 leftovers: the SPA's unhashed public files cached a week (resolved), three copies of the reduced-motion stylesheet walk, the CI edits unproven on GitHub, three position stories outside the 390 px gate, and a one-time WebKit flake of the Kanban Keyboard story. |
 | `issue-00012-portext-editor-leftovers.md` | considering (2 considering) | Plan 00016 leftovers: a wrapped toolbar keeps an indent at a line break, and `portext-nodes.test.tsx` needs a 30 s test timeout. |
 
 ## Roadmap (`.agents/docs/roadmap/`)
