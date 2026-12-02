@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { ButtonGroup } from '../../extra/button-group'
 import type { PortextValue } from '../core/types'
-import { CopyStatus, PortextCopyButton, useCopy } from './copy-button'
+import { LiveStatus, PortextCopyButton, useCopy } from './copy-button'
 import type { PortextEditorLabels } from './labels'
 import { useCodeMirror } from './node-views/codemirror'
 import { codeStyles, outputStyles as s } from './node-views/node-views.stylex'
@@ -49,7 +49,7 @@ export function PortextOutputView({ value, labels }: PortextOutputViewProps) {
             onCopy={() => void copy.copy(text)}
           />
         </ButtonGroup>
-        <CopyStatus status={copy.status} />
+        <LiveStatus status={copy.status} />
       </div>
       <div ref={hostRef} {...stylex.props(codeStyles.host, codeStyles.outputEditor, s.surface)} />
     </div>

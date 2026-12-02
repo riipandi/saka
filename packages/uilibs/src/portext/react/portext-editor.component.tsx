@@ -36,17 +36,18 @@ import { Alert, AlertAction, AlertDescription } from '../../extra/alert'
 import { useMediaQuery } from '../../hooks/use-media-query'
 import { controlBase } from '../../styles/control.stylex'
 import type { StyleProp } from '../../styles/types'
-import { insertEmbed, insertSlash, submit } from '../core/commands'
+import { insertEmbed, insertSlash, moveBlockDown, moveBlockUp, submit } from '../core/commands'
 import { docToPt } from '../core/convert'
 import type { PortextKeyOptions } from '../core/keys'
 import type { PortextMarkdownDegradation } from '../core/markdown'
 import { resolveFeatures, type PortextFeatures, type PortextPreset } from '../core/presets'
 import { isDocEmpty } from '../core/toolbar-state'
 import type { PortextValue } from '../core/types'
+import { LiveStatus } from './copy-button'
 import { PortextEmbedDialog } from './dialogs/embed-dialog'
 import { PortextImageDialog, type PortextImageChoice } from './dialogs/image-dialog'
 import { insertImageByUrl, uploadImage, type PortextUploadImage } from './dialogs/image-flow'
-import { defaultPortextEditorLabels, type PortextEditorLabels } from './labels'
+import { defaultPortextEditorLabels, mergeLabels, type PortextEditorLabels } from './labels'
 import { PortextActionBar } from './menus/action-bar'
 import { textAnchor } from './menus/caret-anchor'
 import { PortextContextMenu, type ContextAnchor } from './menus/context-menu'
@@ -57,6 +58,7 @@ import { PortextSlashMenu } from './menus/slash-menu'
 import { PortextStatsFooter } from './menus/stats-footer'
 import { PortextTableMenu } from './menus/table-menu'
 import { useMentionMenu, type PortextMentionSearch } from './menus/use-mention-menu'
+import { useMenuAnnouncement } from './menus/use-menu-announcement'
 import { useEditorFocus, useSlashMenu, type PortextKeyHandler } from './menus/use-slash-menu'
 import { EnvContext, createEnvStore, type PortextEnvStore } from './node-views/env'
 import { useNodeViews } from './node-views/use-node-views'
@@ -90,8 +92,19 @@ export type PortextEditorSize = 'small' | 'medium' | 'large'
  */
 export type PortextView = 'rich' | 'source' | 'preview' | 'output'
 
+/**
+ * What `ref` gives a host: `focus()` puts the cursor in the writing area that is in front (the
+ * rich text, or the markdown in the source view). It does nothing in the Preview and Output views,
+ * which have no text to type in, or while the editor is disabled. Since v0.6.0.
+ */
+export interface PortextEditorHandle {
+  focus: () => void
+}
+
 export type PortextEditorProps = PortextEditorName &
   StyleProp & {
+    /** A handle for the host: `focus()` returns the cursor to the writing area. Since v0.6.0. */
+    ref?: React.Ref<PortextEditorHandle>
     /** The Portable Text, when the parent owns it. Pair it with `onChange`. */
     value?: PortextValue
     /** The Portable Text the editor starts from, when it owns it. */
@@ -188,6 +201,7 @@ function PortextEditorBody({
   fieldProps,
   fieldState,
   envStore,
+  ref,
   keyGenerator,
   onUploadImage,
   onMentionSearch,
@@ -213,7 +227,7 @@ function PortextEditorBody({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby
 }: BodyProps) {
-  const labels = { ...defaultPortextEditorLabels, ...labelOverrides }
+  const labels = mergeLabels(defaultPortextEditorLabels, labelOverrides)
   const resolvedFeatures = resolveFeatures(preset, featureOverrides)
   // Mentions need a source (D25): without `onMentionSearch` the feature is off.
   const features = {
@@ -414,6 +428,34 @@ function PortextEditorBody({
     keys
   })
 
+  // What a keyboard move of a block said last, for the polite live region.
+  const [moved, setMoved] = React.useState('')
+  const menuAnnouncement = useMenuAnnouncement(
+    slash.open || mention.open,
+    slash.open
+      ? labels.slashResults(slash.items.length)
+      : mention.status === 'loading'
+        ? ''
+        : mention.status === 'failed'
+          ? labels.mentionFailed
+          : labels.mentionResults(mention.items.length),
+    slash.open
+      ? slash.items.length > 0
+        ? labels.menuOption(
+            labels.slashTitle(slash.items[slash.index]!.id),
+            slash.index + 1,
+            slash.items.length
+          )
+        : ''
+      : mention.items.length > 0
+        ? labels.menuOption(
+            mention.items[mention.index]!.label,
+            mention.index + 1,
+            mention.items.length
+          )
+        : ''
+  )
+
   // Shift+F10 and the ContextMenu key open the context menu at the caret.
   const [context, setContext] = React.useState<{ open: boolean; anchor?: ContextAnchor }>({
     open: false
@@ -421,6 +463,26 @@ function PortextEditorBody({
   React.useLayoutEffect(() => {
     menuKeys.current = (target, event) => {
       if (slash.handleKeyDown(target, event) || mention.handleKeyDown(target, event)) return true
+      const up = event.key === 'ArrowUp'
+      if (
+        features.dragHandle &&
+        editable &&
+        !event.isComposing &&
+        event.altKey &&
+        event.shiftKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        (up || event.key === 'ArrowDown')
+      ) {
+        // The keymap binds the same keys; running the move here is what lets the move be said.
+        if (!(up ? moveBlockUp : moveBlockDown)(target.state, target.dispatch, target)) return false
+        event.preventDefault()
+        const { doc, selection } = target.state
+        setMoved(
+          labels.blockMoved(up ? 'up' : 'down', selection.$from.index(0) + 1, doc.childCount)
+        )
+        return true
+      }
       const key = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
       if (!key || !editable || event.isComposing) return false
       event.preventDefault()
@@ -509,6 +571,23 @@ function PortextEditorBody({
       })
     }
   }
+
+  const frameRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => {
+        if (disabled) return
+        if (current === 'rich') view?.focus()
+        else if (current === 'source') {
+          frameRef.current
+            ?.querySelector<HTMLElement>('[data-portext="source"] .cm-content')
+            ?.focus()
+        }
+      }
+    }),
+    [disabled, current, view]
+  )
 
   const dataAttributes = Object.fromEntries(
     Object.entries(fieldProps).filter(([name]) => name.startsWith('data-'))
@@ -618,7 +697,7 @@ function PortextEditorBody({
           }}
         />
         {features.dragHandle && editable ? (
-          <PortextDragHandle view={view} state={state} labels={labels} area={writeArea} />
+          <PortextDragHandle view={view} state={state} area={writeArea} />
         ) : null}
         {features.stats ? <PortextStatsFooter state={state} labels={labels} /> : null}
         {compact && !readOnly ? (
@@ -640,6 +719,8 @@ function PortextEditorBody({
 
   const menus = (
     <>
+      <LiveStatus status={menuAnnouncement} announce='menu' />
+      <LiveStatus status={moved} announce='move' />
       {features.slashMenu ? (
         <PortextSlashMenu view={view} menu={slash} labels={labels} size={size} />
       ) : null}
@@ -734,6 +815,7 @@ function PortextEditorBody({
   const frameProps = {
     ...dataAttributes,
     'data-portext': 'editor',
+    ref: frameRef,
     onFocus: fieldProps.onFocus as React.FocusEventHandler<HTMLDivElement> | undefined,
     onBlur: fieldProps.onBlur as React.FocusEventHandler<HTMLDivElement> | undefined,
     ...stylex.props(controlBase.root, s.frame, style)

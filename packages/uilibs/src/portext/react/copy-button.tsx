@@ -10,7 +10,7 @@ const copiedMillis = 2000
 
 /**
  * Copying through the Clipboard API, and what the user is told about it. The glyph shows a check
- * for a moment, and `status` holds the words for a polite live region (`CopyStatus`). A failure (no
+ * for a moment, and `status` holds the words for a polite live region (`LiveStatus`). A failure (no
  * permission, an insecure page) is said the same way and changes nothing else.
  */
 export function useCopy(words: { copied: string; failed: string }) {
@@ -38,13 +38,18 @@ export function useCopy(words: { copied: string; failed: string }) {
 }
 
 /**
- * The polite live region of a copy button. It is always in the page, so a screen reader that
- * watches it hears the change. Keep it beside the button, not inside a `ButtonGroup`, which would
- * count it as a member.
+ * A polite live region. It is always in the page, so a screen reader that watches it hears the
+ * change. Beside a copy button keep it outside the `ButtonGroup`, which would count it as a
+ * member. `announce` names the region in the DOM (`data-portext="announce-<name>"`).
  */
-export function CopyStatus({ status }: { status: string }) {
+export function LiveStatus({ status, announce }: { status: string; announce?: string }) {
   return (
-    <span role='status' aria-live='polite' {...stylex.props(visuallyHidden.root)}>
+    <span
+      role='status'
+      aria-live='polite'
+      data-portext={announce ? `announce-${announce}` : undefined}
+      {...stylex.props(visuallyHidden.root)}
+    >
       {status}
     </span>
   )

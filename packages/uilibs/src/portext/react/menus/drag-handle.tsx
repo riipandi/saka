@@ -4,13 +4,11 @@ import { NodeSelection, type EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import * as React from 'react'
 import { glyphSize } from '../../../styles/glyph'
-import type { PortextEditorLabels } from '../labels'
 import { portextMenuStyles as s } from '../portext-menus.stylex'
 
 export interface PortextDragHandleProps {
   view: EditorView | null
   state: EditorState
-  labels: PortextEditorLabels
   /** The positioned box the handle is drawn in: it holds the writing area. */
   area: React.RefObject<HTMLElement | null>
 }
@@ -56,7 +54,7 @@ const handleSize = 24
  * cursor shows where it lands. A click selects the block. It is for the pointer and is hidden
  * from assistive technology; the keyboard path is Alt+Shift+ArrowUp and ArrowDown (`core`).
  */
-export function PortextDragHandle({ view, state, labels, area }: PortextDragHandleProps) {
+export function PortextDragHandle({ view, state, area }: PortextDragHandleProps) {
   const [stored, setAt] = React.useState<HandleAt | null>(null)
   const at = stored?.doc === state.doc ? stored : null
   const draggingRef = React.useRef(false)
@@ -129,7 +127,6 @@ export function PortextDragHandle({ view, state, labels, area }: PortextDragHand
       draggable
       aria-hidden
       data-portext-handle=''
-      title={labels.dragHandle}
       onDragStart={dragStart}
       onDragEnd={dragEnd}
       onClick={() => {

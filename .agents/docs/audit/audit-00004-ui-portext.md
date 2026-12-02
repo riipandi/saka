@@ -31,7 +31,7 @@ findings:
     total: 32
     by_severity: { critical: 0, high: 0, medium: 13, low: 16, info: 3 }
     by_status:
-        { open: 19, fixed: 13, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 14, fixed: 18, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 27
     unverified: 5
 cleanup_candidates: 6
@@ -82,12 +82,12 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-05 | medium | defect | `react/node-views/code-keys.ts:27-35` | One ArrowUp/Down escapes a wrapped line | verified | fixed |
 | F-06 | medium | defect | `react/node-views/use-node-views.ts:25` | Focusing a code block leaves the PM selection stale | verified | fixed |
 | F-07 | medium | build | `react/portext-viewer.component.tsx:181-189,573-585` | 14 implicit-any errors break `just typecheck` | verified | fixed |
-| F-08 | medium | a11y | `react/portext-editor.component.tsx:265-266` | Slash and mention menus announce nothing | unverified | open |
-| F-09 | medium | performance | `react/portext-viewer.component.tsx:602-609` | Viewer remounts every block when `labels` changes identity | verified | open |
+| F-08 | medium | a11y | `react/portext-editor.component.tsx:265-266` | Slash and mention menus announce nothing | unverified | fixed |
+| F-09 | medium | performance | `react/portext-viewer.component.tsx:602-609` | Viewer remounts every block when `labels` changes identity | verified | fixed |
 | F-10 | medium | performance | `core/convert.ts:147-158` | `ptToDoc` is quadratic in block count | verified | open |
 | F-11 | medium | performance | `core/plugins/stats.ts:74` | Stats recount the whole document on every change | verified | open |
 | F-12 | medium | styling | `react/inline-html.tsx:90` | `code` inside `pre` gets the inline-code style | verified | open |
-| F-13 | medium | api | `react/portext-editor.component.tsx:93-170` | No `ref` or focus handle; viewer takes no `aria-*`/`id` | verified | open |
+| F-13 | medium | api | `react/portext-editor.component.tsx:93-170` | No `ref` or focus handle; viewer takes no `aria-*`/`id` | verified | fixed |
 | F-14 | low | defect | `react/node-views/code-keys.ts:102` | Compact Mod+Enter in a code block exits instead of sending | verified | fixed |
 | F-15 | low | a11y | `core/commands/lists.ts:44-50` | Tab is trapped in a list item at the deepest level | verified | fixed |
 | F-16 | low | defect | `core/toolbar-state.ts:105-113` | A mention-only message counts as empty | verified | fixed |
@@ -98,8 +98,8 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-21 | low | motion | `react/portext-menus.stylex.ts:126` | Drag handle transition has no reduced-motion branch | verified | open |
 | F-22 | low | docs | `react/portext.mdx:277` | Keyboard table misses and misstates keys | verified | open |
 | F-23 | low | rules | 67 comments under `src/portext` | Comments cite decision IDs and plan phases; no `Since v` | verified | open |
-| F-24 | low | i18n | `react/dialogs/image-dialog.tsx`, `react/labels.ts:539` | Literal placeholder, hardcoded keys, `undefined` erases a default | verified | open |
-| F-25 | low | a11y | `react/menus/drag-handle.tsx`, `core/commands/move-block.ts:44-58` | Keyboard block moves are not announced | verified | open |
+| F-24 | low | i18n | `react/dialogs/image-dialog.tsx`, `react/labels.ts:539` | Literal placeholder, hardcoded keys, `undefined` erases a default | verified | fixed |
+| F-25 | low | a11y | `react/menus/drag-handle.tsx`, `core/commands/move-block.ts:44-58` | Keyboard block moves are not announced | verified | fixed |
 | F-26 | low | defect | `react/node-views/codemirror.ts:129-131,180-181` | `placeholder` and `editorClass` fixed despite the doc comment | verified | fixed |
 | F-27 | low | defect | `core/convert.ts:763` | A cleared document emits one empty keyed block, not `[]` | verified | fixed |
 | F-28 | info | product | `react/node-views/node-views.stylex.ts` (`snippetStyles.iframe`) | Snippet text is black on a dark viewer | unverified | open |
@@ -185,6 +185,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-08 Slash and mention menus announce nothing
 
+- **Status**: fixed. Evidence: story `SlashAnnounced` (`react/stories/portext-presets.stories.tsx`) reads the polite region `data-portext="announce-menu"`: the count on open and on filter, the active option with its place after an arrow, empty after Escape. The mention menu uses the same hook (`react/menus/use-menu-announcement.ts`); no screen reader pass yet (`roadmap-00001`).
 - **Location**: `react/portext-editor.component.tsx:265-266`
 - **Problem**: the textbox gets `aria-activedescendant` and `aria-controls` only; the popup is a Popover (`role=dialog`). Screen readers do not reliably announce the list opening, the result count, or the active option on a multiline `contenteditable`.
 - **Evidence**: unverified (code read; a real screen reader pass is roadmap-00001).
@@ -193,6 +194,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-09 Viewer remounts every block when `labels` changes identity
 
+- **Status**: fixed. Evidence: story `Rerender` (`react/stories/portext-viewer.stories.tsx`): inline `labels` and `renderMention` re-rendered with an embed keep the same `iframe` element; the component map is module-level and reads a context.
 - **Location**: `react/portext-viewer.component.tsx:602-609`; caller `react/portext-editor.component.tsx:216`, `:674`
 - **Problem**: the component map holds inline components created from `labels` and `renderMention`; a new identity makes new component types and React remounts the tree, iframes included. The editor builds `labels` with a fresh spread on every render and passes it to its Preview.
 - **Scenario**: editor in Preview with an embed; any editor re-render reloads the embed iframe. A host writing `labels={{…}}` or `renderMention={(m) => …}` inline hits the same.
@@ -225,6 +227,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-13 No `ref` or focus handle; viewer takes no `aria-*`/`id`
 
+- **Status**: fixed. Evidence: stories `FocusHandle` (editor `ref.focus()` focuses the textbox) and `Named` (viewer root carries `role`, `aria-label`, `id`).
 - **Location**: `react/portext-editor.component.tsx:93-170`; `react/portext-viewer.component.tsx:57-69,611`
 - **Problem**: a host cannot focus the editor (compact chat clears and refocuses after send) and cannot name, anchor, or measure the viewer.
 - **Evidence**: verified by read.
@@ -300,11 +303,13 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-24 Literal placeholder, hardcoded keys, `undefined` erases a default
 
+- **Status**: fixed. Evidence: `react/portext-api.test.tsx` (label merge skips `undefined`; `pasteDenied` names the platform's key; the alt placeholder comes from `labels.imageAltPlaceholder`).
 - **Location**: `react/dialogs/image-dialog.tsx` (alt placeholder `'Robert Langdon in the Louvre'`), `react/labels.ts:539` (`pasteDenied` says "Ctrl+V or ⌘V"), `react/portext-editor.component.tsx:216` and `react/portext-viewer.component.tsx:603` (`{ ...defaults, ...overrides }`)
 - **Fix**: route the alt placeholder through `labels`; build `pasteDenied` from the platform's key name; skip `undefined` values when merging labels. URL placeholders stay (URLs, not words).
 
 ### F-25 Keyboard block moves are not announced
 
+- **Status**: fixed. Evidence: story `BlockKeyboard` asserts the polite region `data-portext="announce-move"` says `Moved down, 3 of 3` and `Moved up, 1 of 3`; story `Handle` asserts the grip has no `title`.
 - **Location**: `core/commands/move-block.ts:44-58` (dispatch only); `react/menus/drag-handle.tsx` (`title` on an `aria-hidden` element)
 - **Fix**: a polite status ("Moved up", "Moved down") after `Alt+Shift+Arrow`; drop the dead `title`.
 

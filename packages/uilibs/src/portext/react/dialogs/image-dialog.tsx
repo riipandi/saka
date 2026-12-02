@@ -115,7 +115,7 @@ function ImageForm({ labels, canUpload, file: initial, onChoose, onClose }: Form
         <FieldLabel>{labels.imageAlt}</FieldLabel>
         <Input
           autoComplete='off'
-          placeholder='Robert Langdon in the Louvre'
+          placeholder={labels.imageAltPlaceholder}
           value={alt}
           onChange={(event) => {
             setAlt(event.target.value)

@@ -1,5 +1,7 @@
-import { expect, waitFor, within } from 'storybook/test'
+import * as React from 'react'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../../.storybook/preview'
+import { Button } from '../../../base/button'
 import { cellOf, controlSizeNames } from '../../../contracts/control-sizes'
 import { Axis } from '../../../contracts/story-axes'
 import { PortextViewer, type PortextViewerProps } from '../portext-viewer.component'
@@ -211,6 +213,56 @@ export const Mentions = meta.story({
     const link = within(canvasElement).getByRole('link', { name: 'Sophie Neveu' })
     await expect(link).toHaveAttribute('href', '#/people/sn')
     await expect(canvasElement.querySelector('[data-mention-id]')).toBeNull()
+  }
+})
+
+/** The root takes the attributes of a `div` (`id`, `role`, `aria-*`, `data-*`, `ref`), so a host can name and anchor it. */
+export const Named = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextViewer role='group' aria-label='Acceptance letter' id='letter' value={value} />`
+      }
+    }
+  },
+  render: () => (
+    <PortextViewer role='group' aria-label='Acceptance letter' id='letter' value={shortLetter} />
+  ),
+  play: async ({ canvas }) => {
+    const region = canvas.getByRole('group', { name: 'Acceptance letter' })
+    await expect(region).toHaveAttribute('id', 'letter')
+    await expect(within(region).getByText(/Louvre/)).toBeVisible()
+  }
+})
+
+function InlineProps() {
+  const [renders, setRenders] = React.useState(0)
+  return (
+    <>
+      <Button variant='outline' size='small' onClick={() => setRenders((count) => count + 1)}>
+        Render again
+      </Button>
+      <output>{renders} renders</output>
+      <PortextViewer
+        value={embeds}
+        labels={{ snippetFrame: `Preview ${renders}` }}
+        renderMention={({ label }) => <b>{label}</b>}
+      />
+    </>
+  )
+}
+
+/**
+ * `labels` and `renderMention` written inline are new objects on every render of the host. The
+ * blocks keep their elements, so an embed does not reload its frame.
+ */
+export const Rerender = meta.story({
+  render: () => <InlineProps />,
+  play: async ({ canvasElement, canvas }) => {
+    const frame = canvasElement.querySelector('iframe')!
+    await userEvent.click(canvas.getByRole('button', { name: 'Render again' }))
+    await expect(await canvas.findByText('1 renders')).toBeVisible()
+    await expect(canvasElement.querySelector('iframe')).toBe(frame)
   }
 })
 

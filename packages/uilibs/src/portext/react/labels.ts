@@ -68,6 +68,18 @@ export const defaultPortextViewerLabels: PortextViewerLabels = {
   tableRegion: 'Table'
 }
 
+/**
+ * The defaults with the labels the host passed laid over them. A label the host set to
+ * `undefined` keeps its default, so `labels={{ bold: maybeUndefined }}` never erases a name.
+ */
+export function mergeLabels<T extends object>(defaults: T, overrides: Partial<T> | undefined): T {
+  const merged: T = { ...defaults }
+  for (const [name, value] of Object.entries(overrides ?? {})) {
+    if (value !== undefined) Object.assign(merged, { [name]: value })
+  }
+  return merged
+}
+
 /** What markdown could not hold, by the `type` of a degradation, as a phrase for a sentence. */
 export type PortextDegradationType = PortextMarkdownDegradation['type']
 
@@ -152,6 +164,17 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   linkEdit: string
   /** The name of the grip that drags a block. */
   dragHandle: string
+  /**
+   * Said, politely, after a keyboard move of a block: the direction and the place the block
+   * now holds, `position` of `total`. Since v0.6.0.
+   */
+  blockMoved: (direction: 'up' | 'down', position: number, total: number) => string
+  /** Said, politely, when the slash menu opens or its query narrows it: how many blocks it offers. Since v0.6.0. */
+  slashResults: (count: number) => string
+  /** Said, politely, when the mention menu has an answer for what was typed after the `@`. Since v0.6.0. */
+  mentionResults: (count: number) => string
+  /** Said, politely, when an arrow moves the highlight in the slash or mention menu. Since v0.6.0. */
+  menuOption: (name: string, position: number, total: number) => string
   /** The footer: the characters of the text, spaces included. */
   statsCharacters: (count: number) => string
   /** The footer: the words of the text. */
@@ -201,6 +224,8 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   imageChosen: (name: string) => string
   /** The label of the alt text field. */
   imageAlt: string
+  /** The example in the empty alt text field. Since v0.6.0. */
+  imageAltPlaceholder: string
   imageAltHelp: string
   imageAltRequired: string
   imageSourceRequired: string
@@ -384,6 +409,12 @@ const snippetPlaceholders = {
   js: '// Write JavaScript here…'
 } as const
 
+/** The paste chord of this platform, for the notice that says the menu could not read the clipboard. */
+const pasteKeys =
+  typeof navigator !== 'undefined' && /Mac|iP(hone|[oa]d)/.test(navigator.platform)
+    ? '⌘V'
+    : 'Ctrl+V'
+
 const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
 
 export const defaultPortextEditorLabels: PortextEditorLabels = {
@@ -435,6 +466,12 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   linkOpen: (href) => href,
   linkEdit: 'Edit link',
   dragHandle: 'Drag to move the block',
+  blockMoved: (direction, position, total) => `Moved ${direction}, ${position} of ${total}`,
+  slashResults: (count) =>
+    count === 0 ? 'No block matches.' : `${count} ${count === 1 ? 'block' : 'blocks'} available`,
+  mentionResults: (count) =>
+    count === 0 ? 'No one matches.' : `${count} ${count === 1 ? 'person' : 'people'} available`,
+  menuOption: (name, position, total) => `${name}, ${position} of ${total}`,
   statsCharacters: (count) => plural(count, 'character', 'characters'),
   statsWords: (count) => plural(count, 'word', 'words'),
   statsReadingTime: (minutes) => (minutes === 0 ? '0 min read' : `${minutes} min read`),
@@ -463,6 +500,7 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   imageDrop: 'Choose a file or drop it here',
   imageChosen: (name) => `Chosen: ${name}`,
   imageAlt: 'Alt text',
+  imageAltPlaceholder: 'Robert Langdon in the Louvre',
   imageAltHelp: 'Say what the picture shows, as you would to someone on the phone.',
   imageAltRequired: 'Alt text is required.',
   imageSourceRequired: 'Choose a file or give an address.',
@@ -536,7 +574,7 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   moveUp: 'Move up',
   moveDown: 'Move down',
   deleteBlock: 'Delete',
-  pasteDenied: 'Your browser did not let the menu read the clipboard. Press Ctrl+V or ⌘V instead.',
+  pasteDenied: `Your browser did not let the menu read the clipboard. Press ${pasteKeys} instead.`,
 
   output: 'Output',
   outputName: 'Portable Text output',

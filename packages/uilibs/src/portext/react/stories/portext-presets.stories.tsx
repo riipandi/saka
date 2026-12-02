@@ -31,6 +31,7 @@ import {
   moveKey,
   placeCursor,
   slashList,
+  slashOptions,
   typeText
 } from './_helpers'
 
@@ -377,6 +378,8 @@ export const Handle = meta.story({
     const handle = canvasElement.querySelector<HTMLElement>('[data-portext-handle]')!
     await expect(getComputedStyle(handle).visibility).toBe('hidden')
     await expect(handle).toHaveAttribute('aria-hidden', 'true')
+    // A tooltip on a hidden element names nothing to anyone: the grip carries no title.
+    await expect(handle).not.toHaveAttribute('title')
 
     // It follows the pointer to the block under it.
     const block = editor.children[1]!
@@ -424,6 +427,10 @@ export const BlockKeyboard = meta.story({
     )
     await expect(editor).toHaveFocus()
     await expect(editor.children[2]!.contains(window.getSelection()?.anchorNode ?? null)).toBe(true)
+    // A screen reader hears where the block went.
+    const status = canvasElement.querySelector('[data-portext="announce-move"]')!
+    await expect(status).toHaveAttribute('aria-live', 'polite')
+    await waitFor(() => expect(status).toHaveTextContent('Moved down, 3 of 3'))
 
     // Down at the end of the document does nothing.
     await userEvent.keyboard(moveKey('ArrowDown'))
@@ -440,6 +447,7 @@ export const BlockKeyboard = meta.story({
       () => expect(blockTexts(editor)).toEqual([original[1], original[0], original[2]]),
       { when: () => blockTexts(editor)[0] === original[0] }
     )
+    await waitFor(() => expect(status).toHaveTextContent('Moved up, 1 of 3'))
   }
 })
 
@@ -474,6 +482,43 @@ export const SlashOpen = meta.story({
     await expectActiveOption(editor, /^Text/)
     await expect(editor).toHaveFocus()
     await expect(editor).toHaveAttribute('aria-controls', list.id)
+  }
+})
+
+/**
+ * The textbox keeps the focus, so the menu is announced through a polite live region: how many
+ * blocks the menu offers when it opens and when the query narrows it, then the highlighted option
+ * with its place in the list when an arrow moves it.
+ */
+export const SlashAnnounced = meta.story({
+  render: () => slash('full'),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Letter')
+    const status = canvasElement.querySelector('[data-portext="announce-menu"]')!
+    await expect(status).toHaveAttribute('aria-live', 'polite')
+    await expect(status).toBeEmptyDOMElement()
+
+    typeText(editor, '/')
+    await slashList()
+    await waitFor(() =>
+      expect(status).toHaveTextContent(`${slashOptions().length} blocks available`)
+    )
+    await expect(slashOptions()).toHaveLength(14)
+
+    // Narrowing the query says the new count.
+    typeText(editor, 'head')
+    await waitFor(() => expect(slashOptions()).toHaveLength(3))
+    await waitFor(() => expect(status).toHaveTextContent('3 blocks available'))
+
+    // An arrow says the option it lands on and where it stands.
+    await pressUntil('{ArrowDown}', () => expect(status).toHaveTextContent(/^Heading 2, 2 of 3$/), {
+      when: () => !/Heading 2/.test(status.textContent ?? '')
+    })
+    await expectActiveOption(editor, /^Heading 2/)
+
+    // Closing the menu empties the region, so the next opening is announced again.
+    await pressUntil('{Escape}', () => expect(screen.queryByRole('listbox')).toBeNull())
+    await waitFor(() => expect(status).toBeEmptyDOMElement())
   }
 })
 

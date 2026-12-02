@@ -18,7 +18,11 @@ import {
   unit
 } from '../../../styles/tokens.stylex'
 import type { PortextValue } from '../../core/types'
-import { PortextEditor, type PortextEditorProps } from '../portext-editor.component'
+import {
+  PortextEditor,
+  type PortextEditorHandle,
+  type PortextEditorProps
+} from '../portext-editor.component'
 import {
   acceptanceLetter,
   alignedValue,
@@ -564,6 +568,46 @@ export const Open = meta.story({
   }
 })
 
+// ── Focus handle ──────────────────────────────────────────────────────────────────────────────
+
+function FocusFromOutside() {
+  const editor = React.useRef<PortextEditorHandle>(null)
+  return (
+    <div {...stylex.props(styles.column)}>
+      <PortextEditor ref={editor} aria-label='Letter reply' defaultValue={shortLetter} />
+      <div {...stylex.props(styles.row)}>
+        <Button variant='outline' size='small' onClick={() => editor.current?.focus()}>
+          Focus the editor
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * `ref` gives a handle with `focus()`: a host that clears the editor after a send puts the cursor
+ * back in it without reaching for the DOM.
+ */
+export const FocusHandle = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `const editor = React.useRef<PortextEditorHandle>(null)
+
+<PortextEditor ref={editor} aria-label='Letter reply' />
+<Button onClick={() => editor.current?.focus()}>Focus the editor</Button>`
+      }
+    }
+  },
+  render: () => <FocusFromOutside />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Letter reply')
+    await expect(editor).not.toHaveFocus()
+    await userEvent.click(canvas.getByRole('button', { name: 'Focus the editor' }))
+    await waitFor(() => expect(editor).toHaveFocus())
+  }
+})
+
 // ── Controlled ────────────────────────────────────────────────────────────────────────────────
 
 function ControlledLetter() {
@@ -614,9 +658,13 @@ export const Controlled = meta.story({
     // out in the wrong order.
     window.getSelection()?.collapse(firstTextNode(editor.querySelector('p')!), 3)
     document.execCommand('insertText', false, 'X')
-    await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('1 change(s)'))
+    await waitFor(() =>
+      expect(canvasElement.querySelector('output')!).toHaveTextContent('1 change(s)')
+    )
     document.execCommand('insertText', false, 'Y')
-    await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('2 change(s)'))
+    await waitFor(() =>
+      expect(canvasElement.querySelector('output')!).toHaveTextContent('2 change(s)')
+    )
     await expect(editor.querySelector('p')).toHaveTextContent(/^TheXY Louvre, midnight\./)
 
     // A value the parent sets replaces the document.
@@ -624,7 +672,7 @@ export const Controlled = meta.story({
     await waitFor(() =>
       expect(editor.querySelector('h2')).toHaveTextContent('Message from the Priory')
     )
-    await expect(canvas.getByRole('status')).toHaveTextContent('2 block(s)')
+    await expect(canvasElement.querySelector('output')!).toHaveTextContent('2 block(s)')
   }
 })
 
@@ -741,9 +789,11 @@ export const Source = meta.story({
   ),
   play: async ({ canvasElement, canvas }) => {
     await canvas.findByRole('textbox', { name: 'Chapter source' })
-    await expect(await canvas.findByRole('status')).toHaveTextContent(
+    // The notice is a live region; the editor's own announcements are empty ones.
+    const notice = await canvas.findByText(
       'Markdown cannot hold text alignment, so it is left out of this text.'
     )
+    await expect(notice.closest('[role="status"]')).not.toBeNull()
     const { view } = sourceOf(canvasElement, 'Chapter source')
     await expect(view.state.doc.toString()).toBe(
       'The Louvre, midnight.\n\nRobert Langdon found the curator on the floor of the Grand Gallery.'

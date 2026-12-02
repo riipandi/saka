@@ -80,6 +80,12 @@ A placeholder shows in the empty first paragraph. `readOnly` hides the toolbar; 
 
 <Canvas of={Stories.Controlled} />
 
+### Focus handle
+
+`ref` gives a handle with `focus()`: it puts the cursor in the writing area that is in front, the rich text or the markdown of the source view. A host that clears the editor after a send uses it to put the cursor back. It does nothing in the Preview and Output views, or while the editor is disabled.
+
+<Canvas of={Stories.FocusHandle} />
+
 ### Views
 
 The minimal preset has Write and Preview tabs and a button to edit the markdown; the full preset has a Write, Preview, and Source tab. The `view` prop picks the one in front, `defaultView` the one it starts in.
@@ -298,6 +304,8 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - A tab list of a snippet is named by `labels.snippetTabs`; its ⋮ menu by `labels.snippetMenu`. An embed frame is titled by `labels.embedTitle`.
 - The image dialog names each field and its error; a rejected upload and a clipboard refusal are announced in a polite notice above the writing area.
 - The mention menu is a `dialog` named by `labels.mentionMenu` whose list is a `listbox`; its status (searching, nobody, failed) is a polite `status`.
+- The slash and mention menus keep the focus in the text, so a polite live region says how many options the menu offers when it opens and when the query changes, then the highlighted option and its place (`Heading 2, 2 of 3`) when an arrow moves it (`labels.slashResults`, `labels.mentionResults`, `labels.menuOption`).
+- A keyboard move of a block (`Alt + Shift + ArrowUp` or `ArrowDown`) says where the block went in a polite live region (`labels.blockMoved`). The drag handle is for the pointer and has no name.
 - The context menu is a `menu` named by `labels.contextMenu`. In a read only or disabled editor, in the source view, and inside a code editor the browser's own menu stays.
 - The size grid is a `grid` named by `labels.tableGrid`; its cells are named by `labels.tableGridCell` (`N rows by M columns`), and the title (`labels.tableSize`) says the size.
 
@@ -332,7 +340,8 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | `size`                      | `small`, `medium`, `large`<br />The type and padding of the writing area. Default `medium`.                                                                                                                                                                                                                                                                                                                                   |
 | `tooltips`                  | `boolean`<br />Whether the buttons show a tooltip with their name and shortcut. `false` draws none and every button keeps its `aria-label`. There are never tooltips on touch input (no hover, or a coarse pointer). Default `true`.                                                                                                                                                                                          |
 | `tooltipDelay`              | `number`<br />Milliseconds before the first tooltip opens, so a pointer crossing the toolbar opens none. A tooltip closes at once, and while one is open or has just closed its neighbors open without the delay. Default `700`.                                                                                                                                                                                              |
-| `labels`                    | `Partial<PortextEditorLabels>`<br />Every string the editor renders or names, in English by default.                                                                                                                                                                                                                                                                                                                          |
+| `ref`                       | `Ref<PortextEditorHandle>`<br />A handle with `focus()`, which puts the cursor in the writing area in front. It does nothing in the Preview and Output views, or while disabled.                                                                                                                                                                                                                                              |
+| `labels`                    | `Partial<PortextEditorLabels>`<br />Every string the editor renders or names, in English by default. A label set to `undefined` keeps its default.                                                                                                                                                                                                                                                                            |
 
 | Data attribute                 | Description                                                               |
 | ------------------------------ | ------------------------------------------------------------------------- |
@@ -343,7 +352,8 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | `data-list-item`, `data-level` | On a list block: its kind (`bullet`, `number`, `task`) and its level.     |
 | `data-portext`                 | `stats` on the footer of the `full` preset.                               |
 | `data-portext-handle`          | On the drag handle of the `full` preset.                                  |
-| `data-portext`                 | `output` on the frame of the Output view.                                 |
+| `data-portext`                 | `output` on the frame of the Output view; `source` on the source view.    |
+| `data-portext`                 | `announce-menu` and `announce-move` on the editor's live regions.         |
 | `data-portext-chrome`          | On the controls strip of a node view, which the editor's own events skip. |
 | `data-mention-id`              | On a mention chip: the mention's `id`.                                    |
 | `data-language`                | On the content of a code editor: its stored `language`.                   |

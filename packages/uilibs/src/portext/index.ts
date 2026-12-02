@@ -91,6 +91,7 @@ export { highlightCode, portextTokenKinds } from './core/highlight'
 export type { PortextCodeParser, PortextCodeToken, PortextTokenKind } from './core/highlight'
 export { PortextEditor } from './react/portext-editor.component'
 export type {
+  PortextEditorHandle,
   PortextEditorName,
   PortextEditorProps,
   PortextEditorSize,

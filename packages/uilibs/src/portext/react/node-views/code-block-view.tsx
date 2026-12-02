@@ -2,7 +2,7 @@ import { useNodeViewContext } from '@prosemirror-adapter/react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { ButtonGroup, ButtonGroupText } from '../../../extra/button-group'
-import { CopyStatus, PortextCopyButton, useCopy } from '../copy-button'
+import { LiveStatus, PortextCopyButton, useCopy } from '../copy-button'
 import { lastArrow } from '../prose-dom'
 import { useLanguage } from '../use-language'
 import { useLatest } from '../use-portext-view'
@@ -84,7 +84,7 @@ export function CodeBlockView() {
               onCopy={() => void copy.copy(code)}
             />
           </ButtonGroup>
-          <CopyStatus status={copy.status} />
+          <LiveStatus status={copy.status} />
         </div>
         <div ref={hostRef} {...stylex.props(s.host)} />
       </div>

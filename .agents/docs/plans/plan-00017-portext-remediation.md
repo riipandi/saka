@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T06:11:42+07:00
-updated: 2026-12-03T06:27:04+07:00
+updated: 2026-12-03T06:51:00+07:00
 phases:
     - id: 1
       title: Restore the portext gates (viewer types, Storybook CLI)
@@ -14,11 +14,11 @@ phases:
     - id: 3
       title: Code block keyboard and focus
       status: committed
-      note: the commit titled "fix(uilibs): fix portext code block keys and focus" (hash in git log)
+      note: e7bb33a9
     - id: 4
       title: Editor and viewer API, announcements, labels
-      status: pending
-      note: —
+      status: committed
+      note: the commit titled "feat(uilibs): add portext focus handle, viewer props, and menu announcements" (hash in git log)
     - id: 5
       title: Styling consistency, system modes, seamless code frames
       status: pending
