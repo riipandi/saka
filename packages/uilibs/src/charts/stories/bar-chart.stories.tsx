@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { barY, defineChart, fold, group, ruleX, ruleY } from '@tanstack/charts'
 import { barX } from '@tanstack/charts/bar'
 import { scaleBand } from '@tanstack/charts/scales/band'
@@ -6,6 +5,7 @@ import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
@@ -25,15 +25,11 @@ import {
   seriesNames
 } from './chart.samples'
 
-const meta = {
+const meta = preview.meta({
   title: 'Visualizations/BarChart',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 // Tooltip labels for the internal channels; the portal keeps the surface
 // visible inside clipped containers.
@@ -84,7 +80,7 @@ type PlaygroundArgs = Required<BarOptions> & {
   bars: 'vertical' | 'horizontal' | 'stacked' | 'grouped'
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['bars', 'legend'] } },
   argTypes: {
     bars: { control: 'radio', options: ['vertical', 'horizontal', 'stacked', 'grouped'] },
@@ -106,7 +102,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(chart.querySelectorAll('rect').length).toBeGreaterThanOrEqual(langdonNovels.length)
     await expect(canvas.queryByText('Harry Potter')).toBeNull()
   }
-}
+})
 
 function HorizontalBars({ legend = false }: BarOptions) {
   const definition = defineChart({
@@ -229,7 +225,7 @@ function GroupedBars({ legend = true }: BarOptions) {
 const rectCount = (cell: HTMLElement) => cell.querySelectorAll('rect').length
 
 /** The same bars drawn up from the baseline or across from it. */
-export const Orientations: Story = {
+export const Orientations = meta.story({
   render: () => (
     <Axis axis='orientation' rows={['vertical', 'horizontal'] as const} wide>
       {(orientation) => (orientation === 'vertical' ? <VerticalBars /> : <HorizontalBars />)}
@@ -243,10 +239,10 @@ export const Orientations: Story = {
     await expect(rectCount(vertical)).toBeGreaterThanOrEqual(langdonNovels.length)
     await expect(rectCount(horizontal)).toBeGreaterThanOrEqual(hpBooks.length)
   }
-}
+})
 
 /** Two series piled into one bar per month, or set side by side. */
-export const Layouts: Story = {
+export const Layouts = meta.story({
   render: () => (
     <Axis axis='layout' rows={['stacked', 'grouped'] as const} wide>
       {(layout) => (layout === 'stacked' ? <StackedBars /> : <GroupedBars />)}
@@ -269,4 +265,4 @@ export const Layouts: Story = {
     })
     await expect(barWidth('grouped')).toBeLessThan(barWidth('stacked'))
   }
-}
+})

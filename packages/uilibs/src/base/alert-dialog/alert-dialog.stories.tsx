@@ -1,7 +1,7 @@
 import { Bin } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as React from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { backdropOf, cellOf, expectTypeRole } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { expectScrollsIntoView, untilGone } from '../../contracts/overlay'
@@ -23,12 +23,10 @@ import {
 } from './alert-dialog.component'
 import { alertDialogSizes } from './alert-dialog.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/AlertDialog',
   component: AlertDialog
-} satisfies Meta<typeof AlertDialog>
-
-type Story = StoryObj<typeof meta>
+})
 
 const colorNames = ['primary', 'neutral', 'critical', 'positive', 'warning'] as const
 const variantNames = ['solid', 'faded', 'outline', 'ghost'] as const
@@ -82,14 +80,12 @@ function deleteAccount(latency: number) {
   return new Promise<void>((resolve) => setTimeout(resolve, latency))
 }
 
-export default meta
-
 // The size lives on `AlertDialogContent` and the color on the confirming `AlertDialogAction`.
 type PlaygroundArgs = React.ComponentProps<typeof AlertDialog> &
   Pick<React.ComponentProps<typeof AlertDialogContent>, 'size' | 'blurredOverlay'> &
   Pick<React.ComponentProps<typeof AlertDialogAction>, 'color' | 'variant' | 'loading'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -149,9 +145,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.click(within(reopened).getByRole('button', { name: 'Seal' }))
     await untilClosed()
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -209,10 +205,10 @@ export const Sizes: Story = {
     await expect(small).toBeLessThanOrEqual(320)
     await expect(await width('medium')).toBeGreaterThanOrEqual(small)
   }
-}
+})
 
 /** The action takes the Button `variant`; each look differs from the others. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -244,10 +240,10 @@ export const Variants: Story = {
     }
     await expect(looks.size).toBe(variantNames.length)
   }
-}
+})
 
 /** The action takes the Button `color`; each color differs from the others. */
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -279,9 +275,9 @@ export const Colors: Story = {
     }
     await expect(looks.size).toBe(colorNames.length)
   }
-}
+})
 
-export const Media: Story = {
+export const Media = meta.story({
   render: () => (
     <AlertDialog>
       <AlertDialogTrigger render={<Button variant='outline' />}>
@@ -304,9 +300,9 @@ export const Media: Story = {
       </AlertDialogContent>
     </AlertDialog>
   )
-}
+})
 
-export const Destructive: StoryObj<{ latency: number }> = {
+export const Destructive = meta.type<{ args: { latency: number } }>().story({
   args: { latency: 1500 },
   parameters: {
     docs: {
@@ -398,12 +394,12 @@ const [deleting, setDeleting] = useState(false)
     // Resolving the action closes the dialog.
     await untilClosed()
   }
-}
+})
 
 const overlays = ['plain', 'blurred'] as const
 
 /** `blurredOverlay` blurs the page behind the backdrop by one unit step. */
-export const Overlays: Story = {
+export const Overlays = meta.story({
   parameters: {
     docs: {
       source: {
@@ -457,7 +453,7 @@ export const Overlays: Story = {
     }
     await expect(filters).toEqual(['none', 'blur(4px)'])
   }
-}
+})
 
 function Seal({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -496,7 +492,7 @@ const warnings = [
 ]
 
 /** In a window shorter than the alert dialog, it scrolls as a whole: its title and its actions can both be reached. */
-export const ShortWindow: Story = {
+export const ShortWindow = meta.story({
   parameters: {
     docs: {
       source: {
@@ -543,9 +539,9 @@ export const ShortWindow: Story = {
     await userEvent.keyboard('{Escape}')
     await untilGone(() => screen.queryByRole('alertdialog'))
   }
-}
+})
 
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Seal defaultOpen />,
   play: async () => {
     const dialog = await screen.findByRole('alertdialog', {
@@ -554,12 +550,12 @@ export const Open: Story = {
     await waitFor(() => expect(dialog).toBeVisible())
     await expect(dialog).toHaveAccessibleDescription("The Priory's secret will be lost forever.")
   }
-}
+})
 
 const openedInKeyboard = () => screen.getByRole('alertdialog', { name: 'Seal the cryptex?' })
 
 /** Enter or Space opens the dialog, Tab stays inside it, Escape closes it, and Enter on a button answers it. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Seal />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Seal the cryptex' })
@@ -592,4 +588,4 @@ export const Keyboard: Story = {
     await untilClosed()
     await waitFor(() => expect(trigger).toHaveFocus())
   }
-}
+})

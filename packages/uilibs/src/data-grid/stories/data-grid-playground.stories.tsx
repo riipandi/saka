@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
@@ -27,11 +26,12 @@ import {
   type DataGridFeatures,
   type DataGridTableInstance
 } from '../'
+import preview from '../../../.storybook/preview'
 import { Skeleton } from '../../extra/skeleton'
 import { demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Data Grid/Playground',
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -41,9 +41,7 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta
-
-export default meta
+})
 
 // The grid takes one `tableLayout` object; the Playground flattens it into one control per flag.
 interface PlaygroundArgs {
@@ -272,7 +270,7 @@ function PlaygroundGrid({
 
 const boolean = (category: string) => ({ control: 'boolean', table: { category } }) as const
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -396,4 +394,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     // The default args page five books: the header row and five rows.
     await expect(within(canvas.getByRole('table')).getAllByRole('row')).toHaveLength(6)
   }
-}
+})

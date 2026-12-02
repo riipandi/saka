@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { barY, crosshair, defineChart, lineY, ruleY } from '@tanstack/charts'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { colors } from '../../styles/colors.stylex'
 import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import {
@@ -17,13 +17,11 @@ import {
   seriesColors
 } from './chart.samples'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Visualizations/ComboChart',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 interface PlaygroundArgs {
   legend: boolean
@@ -31,7 +29,7 @@ interface PlaygroundArgs {
   potter: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -118,4 +116,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(canvas.getByText('Robert Langdon')).toBeVisible()
     await expect(canvas.getByText('Harry Potter')).toBeVisible()
   }
-}
+})

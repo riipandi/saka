@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { container } from '../../styles/tokens.stylex'
@@ -10,12 +10,10 @@ import {
 } from '../progress/progress.stylex'
 import { Meter, MeterLabel, MeterValue } from './meter.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Meter',
   component: Meter
-} satisfies Meta<typeof Meter>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   root: {
@@ -23,9 +21,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['value', 'min', 'max', 'color', 'size'] } },
   argTypes: {
     value: { control: 'number' },
@@ -58,9 +54,9 @@ export const Playground: Story = {
       )
     ).toBe(true)
   }
-}
+})
 
-export const CustomRange: Story = {
+export const CustomRange = meta.story({
   parameters: {
     docs: {
       source: {
@@ -86,7 +82,7 @@ export const CustomRange: Story = {
     await expect(el).toHaveAttribute('aria-valuenow', '72')
     await expect(canvas.getByText('72 psi')).toBeInTheDocument()
   }
-}
+})
 
 const colorNames = ['neutral', 'primary', 'positive', 'warning', 'critical'] as const
 
@@ -98,7 +94,7 @@ const barParts = (canvasElement: HTMLElement, selector: string) => {
   return { track: getComputedStyle(track), indicator: getComputedStyle(indicator) }
 }
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -121,9 +117,9 @@ export const Colors: Story = {
     )
     await expect(new Set(fills).size).toBe(5)
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -144,4 +140,4 @@ export const Sizes: Story = {
     await expect(height('small')).toBe('2px')
     await expect(height('medium')).toBe('4px')
   }
-}
+})

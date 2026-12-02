@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { areaY, defineChart, lineY } from '@tanstack/charts'
 import { focusGroupX } from '@tanstack/charts/focus'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import {
   Table,
@@ -26,15 +26,11 @@ import {
   seriesColors
 } from './chart.samples'
 
-const meta = {
+const meta = preview.meta({
   title: 'Visualizations/Accessibility',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   stack: { display: 'flex', flexDirection: 'column', gap: unit.x4, width: '100%' },
@@ -83,7 +79,7 @@ function SparkChart({ label }: { label: string }) {
 }
 
 /** `description` on the container becomes the accessible description of every chart inside it. */
-export const Description: Story = {
+export const Description = meta.story({
   render: () => (
     <ChartContainer config={checkoutConfig} description={description}>
       <CheckoutsChart label='Monthly checkouts' />
@@ -95,10 +91,10 @@ export const Description: Story = {
     // The svg `<desc>` is the chart image's accessible description.
     await expect(chart.querySelector(':scope > desc')).toHaveTextContent(description)
   }
-}
+})
 
 /** Only a chart with a tooltip is a Tab stop, and it draws the library focus ring. */
-export const TabOrder: Story = {
+export const TabOrder = meta.story({
   name: 'Tab order',
   render: () => (
     <div {...stylex.props(styles.stack)}>
@@ -138,10 +134,10 @@ export const TabOrder: Story = {
       expect(document.querySelector('.ts-chart-tooltip')).toHaveAttribute('hidden')
     )
   }
-}
+})
 
 /** The values for a screen reader: the same rows as the chart, in a `Table` captioned after it. */
-export const AsTable: Story = {
+export const AsTable = meta.story({
   name: 'As a table',
   render: () => (
     <div {...stylex.props(styles.stack)}>
@@ -176,4 +172,4 @@ export const AsTable: Story = {
     await expect(rows).toHaveLength(checkouts.length + 1)
     await expect(canvas.getByRole('cell', { name: '305' })).toBeVisible()
   }
-}
+})

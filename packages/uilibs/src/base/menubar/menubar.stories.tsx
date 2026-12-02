@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   controlSizeNames,
   expectControlHeights,
@@ -26,21 +26,17 @@ import {
   MenubarTrigger
 } from './menubar.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Menubar',
   component: Menubar
-} satisfies Meta<typeof Menubar>
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 // F-12: axe fails the menubar in WebKit only (Base UI's focus guards), so the nightly WebKit run skips it.
 // The popup placement lives on `MenubarContent`, so its props reach the story as args beside the bar's.
 type PlaygroundArgs = ComponentProps<typeof Menubar> &
   Pick<ComponentProps<typeof MenubarContent>, 'side' | 'sideOffset' | 'align' | 'alignOffset'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   tags: ['skip-webkit'],
   parameters: {
     controls: {
@@ -213,9 +209,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       'false'
     )
   }
-}
+})
 
-export const Checkbox: Story = {
+export const Checkbox = meta.story({
   parameters: {
     docs: {
       source: {
@@ -249,9 +245,9 @@ export const Checkbox: Story = {
       </MenubarMenu>
     </Menubar>
   )
-}
+})
 
-export const Radio: Story = {
+export const Radio = meta.story({
   name: 'Radio group',
   render: () => (
     <Menubar>
@@ -267,9 +263,9 @@ export const Radio: Story = {
       </MenubarMenu>
     </Menubar>
   )
-}
+})
 
-export const Submenu: Story = {
+export const Submenu = meta.story({
   render: () => (
     <Menubar>
       <MenubarMenu>
@@ -289,9 +285,9 @@ export const Submenu: Story = {
       </MenubarMenu>
     </Menubar>
   )
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -333,7 +329,7 @@ export const Sizes: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => await expectControlHeights(canvasElement)
-}
+})
 
 function Bar({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -365,7 +361,7 @@ function Bar({ defaultOpen }: { defaultOpen?: boolean }) {
 // F-12: the open popup brings Base UI's focus guards, which axe fails in WebKit only.
 // The a11y gate runs after `play`, when a menu a play opened has closed again: this story keeps
 // the first menu open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   tags: ['skip-webkit'],
   render: () => <Bar defaultOpen />,
   play: async () => {
@@ -373,7 +369,7 @@ export const Open: Story = {
     await waitFor(() => expect(menu).toBeVisible())
     await expect(within(menu).getByRole('menuitem', { name: 'New scroll' })).toBeVisible()
   }
-}
+})
 
 const popupInKeyboard = () => screen.queryByRole('menu')
 const highlightedName = () =>
@@ -381,7 +377,7 @@ const highlightedName = () =>
     ?.textContent ?? null
 
 /** Tab enters the bar once, the arrows move between the triggers, and Enter, Space, or ArrowDown opens a menu. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Bar />,
   play: async ({ canvas }) => {
     const grimoire = canvas.getByRole('menuitem', { name: 'Grimoire' })
@@ -426,4 +422,4 @@ export const Keyboard: Story = {
     await pressUntil('{Escape}', gone(popupInKeyboard))
     await waitFor(() => expect(grimoire).toHaveFocus())
   }
-}
+})

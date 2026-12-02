@@ -1,5 +1,4 @@
 import { GripVertical } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { areaY, defineChart, lineY } from '@tanstack/charts'
 import { focusGroupX } from '@tanstack/charts/focus'
@@ -7,6 +6,7 @@ import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { useState } from 'react'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../.storybook/preview'
 import { Button } from '../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../base/tabs'
 import { Chart, ChartContainer } from '../charts/chart.component'
@@ -32,7 +32,7 @@ import { colors } from '../styles/colors.stylex'
 import { container, radius, stroke, unit } from '../styles/tokens.stylex'
 import { fontFamily, fontLineHeight, fontSize, fontWeight } from '../styles/tokens.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Foundations/Focus is visible',
   parameters: {
     docs: {
@@ -42,11 +42,7 @@ const meta = {
       }
     }
   }
-} satisfies Meta
-
-export default meta
-
-type Story = StoryObj<typeof meta>
+})
 
 // The rows and the column header mirror the Sortable and Kanban stories, so the ring is judged on a
 // real-looking surface: a handle and its label on one line, inside a framed row.
@@ -124,17 +120,17 @@ async function expectLibraryRing(element: HTMLElement, ringOn: HTMLElement = ele
 }
 
 /** The control: a Button composes `focusRing.root`, so this must pass. It proves the helper can tell. */
-export const ButtonRing: Story = {
+export const ButtonRing = meta.story({
   name: 'Button (control)',
   render: () => <Button>Alohomora</Button>,
   play: async ({ canvas }) => {
     await userEvent.tab()
     await expectFocusIndicator(canvas.getByRole('button', { name: 'Alohomora' }))
   }
-}
+})
 
 // audit-00002 F-02: the panel is a tab stop, so it draws the ring too.
-export const TabsPanel: Story = {
+export const TabsPanel = meta.story({
   name: 'Tabs panel',
   render: () => (
     <Tabs defaultValue='account' style={styles.tabsFrame}>
@@ -152,10 +148,10 @@ export const TabsPanel: Story = {
     await userEvent.tab()
     await expectFocusIndicator(canvas.getByRole('tabpanel'))
   }
-}
+})
 
 // audit-00002 F-03: the handle is the keyboard drag control, so it draws the ring.
-export const SortableHandle: Story = {
+export const SortableHandle = meta.story({
   name: 'Sortable handle',
   render: () => {
     const [items, setItems] = useState(['Hedwig', 'Crookshanks', 'Scabbers'])
@@ -183,10 +179,10 @@ export const SortableHandle: Story = {
     await userEvent.tab()
     await expectFocusIndicator(canvas.getByRole('button', { name: 'Move Hedwig' }))
   }
-}
+})
 
 // audit-00002 F-03: the handle is the keyboard drag control, so it draws the ring.
-export const KanbanColumnHandleRing: Story = {
+export const KanbanColumnHandleRing = meta.story({
   name: 'Kanban column handle',
   render: () => {
     const [value, setValue] = useState<Record<string, string[]>>({
@@ -221,12 +217,12 @@ export const KanbanColumnHandleRing: Story = {
     await userEvent.tab()
     await expectFocusIndicator(canvas.getByRole('button', { name: 'Reorder Todo' }))
   }
-}
+})
 
 // Link and a Button rendered as a link are the two ways to draw an anchor, and each composes the
 // ring by itself: a Link's `focusRing.root` sits beside its color and underline rules, and a
 // Button that renders an `a` keeps the Button's ring.
-export const TextLinks: Story = {
+export const TextLinks = meta.story({
   name: 'Link',
   render: () => (
     <p {...stylex.props(styles.paragraph)}>
@@ -246,9 +242,9 @@ export const TextLinks: Story = {
       await expectLibraryRing(canvas.getByRole('link', { name }))
     }
   }
-}
+})
 
-export const ButtonAsLink: Story = {
+export const ButtonAsLink = meta.story({
   name: 'Button as a link',
   render: () => (
     <div {...stylex.props(styles.buttons)}>
@@ -269,7 +265,7 @@ export const ButtonAsLink: Story = {
       await expectLibraryRing(canvas.getByRole('link', { name }))
     }
   }
-}
+})
 
 // A chart is a Tab stop only when a tooltip makes it interactive.
 // The focused element is the svg; the library ring is drawn on the chart host around it.
@@ -301,7 +297,7 @@ function QuietChart({ label }: { label: string }) {
   return <Chart definition={definition} ariaLabel={label} height={60} idPrefix={label} />
 }
 
-export const InteractiveChart: Story = {
+export const InteractiveChart = meta.story({
   name: 'Interactive chart',
   decorators: [canvasDecorator],
   render: () => (
@@ -331,11 +327,11 @@ export const InteractiveChart: Story = {
       expect(document.querySelector('.ts-chart-tooltip')).toHaveAttribute('hidden')
     )
   }
-}
+})
 
 // The board is a named region and not a Tab stop. Its stops are the column handles
 // and the items, and each one draws the ring.
-export const KanbanBoardStops: Story = {
+export const KanbanBoardStops = meta.story({
   name: 'Kanban board',
   render: () => {
     const [value, setValue] = useState<Record<string, string[]>>({
@@ -380,4 +376,4 @@ export const KanbanBoardStops: Story = {
       await expectLibraryRing(stop)
     }
   }
-}
+})

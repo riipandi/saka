@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { crosshair, defineChart, lineY } from '@tanstack/charts'
 import { focusGroupX } from '@tanstack/charts/focus'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { UIProvider } from '../../base/provider'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
@@ -18,15 +18,11 @@ import {
   seriesColors
 } from './chart.samples'
 
-const meta = {
+const meta = preview.meta({
   title: 'Visualizations/LineChart',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 // Grouped x-focus: hovering shows every series at the nearest band plus a
 // labeled vertical crosshair guide, so the tooltip rows compare series
@@ -106,7 +102,7 @@ function MultipleLines({
 
 type PlaygroundArgs = Required<LineOptions>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['points', 'legend', 'langdon', 'potter'] } },
   argTypes: {
     points: { control: 'boolean' },
@@ -121,7 +117,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(canvas.getByText('Robert Langdon')).toBeVisible()
     await expect(canvas.getByText('Harry Potter')).toBeVisible()
   }
-}
+})
 
 function DotLines() {
   const definition = defineChart({
@@ -164,7 +160,7 @@ function DotLines() {
 }
 
 /** The line alone, or with a marker on every datum (`points`). */
-export const Variants: Story = {
+export const Variants = meta.story({
   render: () => (
     <Axis axis='variant' rows={['line', 'dots'] as const} wide>
       {(variant) => (variant === 'line' ? <MultipleLines /> : <DotLines />)}
@@ -177,11 +173,11 @@ export const Variants: Story = {
     await expect(dots('dots')).toBeGreaterThanOrEqual(checkouts.length * 2)
     await expect(dots('line')).toBeLessThan(dots('dots'))
   }
-}
+})
 
 // RTL smoke check: the chart renders inside Base UI's DirectionProvider with
 // the right-to-left direction, and pointer inspection keeps working.
-export const Rtl: Story = {
+export const Rtl = meta.story({
   name: 'RTL smoke',
   render: () => {
     const definition = defineChart({
@@ -210,4 +206,4 @@ export const Rtl: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: 'Monthly checkouts trend (RTL)' })).toBeVisible()
   }
-}
+})

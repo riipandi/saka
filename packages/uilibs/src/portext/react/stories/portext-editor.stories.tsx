@@ -1,8 +1,8 @@
 import { EditorView } from '@codemirror/view'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '../../../base/field'
 import { cellOf, controlSizeNames, expectDisabledLook } from '../../../contracts/control-sizes'
@@ -30,11 +30,7 @@ import {
 } from './_fixtures'
 
 // No `component`: the editor needs a name by type, so a story has no default args to infer from.
-const meta = { title: 'Rich Editor/Editor' } satisfies Meta
-
-type Story = StoryObj
-
-export default meta
+const meta = preview.meta({ title: 'Rich Editor/Editor' })
 
 const styles = stylex.create({
   column: { display: 'flex', flexDirection: 'column', gap: unit.x3, width: '100%' },
@@ -90,7 +86,7 @@ type PlaygroundArgs = Pick<
   | 'tooltipDelay'
 > & { 'aria-label': string }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -164,7 +160,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     )
     await expect(editor.querySelector('strong')).toHaveTextContent('Hogwarts School')
   }
-}
+})
 
 // ── Variants ──────────────────────────────────────────────────────────────────────────────────
 
@@ -176,7 +172,7 @@ const variants = ['minimal', 'compact', 'full', 'trimmed'] as const
  * composer, with an action bar under the writing area; `full` has the whole toolbar, the three
  * views, and a footer.
  */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -253,7 +249,7 @@ export const Variants: Story = {
     await expect(has(trimmed, 'Code block')).toBeNull()
     await expect(has(trimmed, 'Bold')).toBeInTheDocument()
   }
-}
+})
 
 // ── Wrapping ──────────────────────────────────────────────────────────────────────────────────
 
@@ -300,7 +296,7 @@ const groupIsWhole = (group: Element) => {
  * the start of the next) is not drawn, so a line never ends with a stray rule; the separators
  * inside a line are drawn.
  */
-export const Wrapping: Story = {
+export const Wrapping = meta.story({
   globals: tablet,
   render: () => (
     <Axis axis='width' rows={widths.map(([name]) => name)} wide>
@@ -341,13 +337,13 @@ export const Wrapping: Story = {
     await expect(broken).toBeGreaterThan(0)
     await expect(drawn).toBeGreaterThan(0)
   }
-}
+})
 
 /**
  * Under the `medium` breakpoint (a phone) the full toolbar is one row that scrolls sideways: it
  * never wraps, so no separator is ever at the end of a row, and the page does not grow wider.
  */
-export const Scrolling: Story = {
+export const Scrolling = meta.story({
   render: () => (
     <PortextEditor aria-label='Letter phone' preset='full' defaultValue={shortLetter} />
   ),
@@ -372,14 +368,14 @@ export const Scrolling: Story = {
     await expect(toolbar.lastElementChild?.getAttribute('role')).not.toBe('separator')
     // The tabs and the plain text button of a non-full preset share one row; see `Views`.
   }
-}
+})
 
 // ── Sizes ─────────────────────────────────────────────────────────────────────────────────────
 
 const writing = { small: [14, 8], medium: [14, 12], large: [16, 12] } as const
 
 /** The type and padding of the writing area; the toolbar is the same dense row at every size. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -410,14 +406,14 @@ export const Sizes: Story = {
       await expect(bold.getBoundingClientRect().height).toBe(28)
     }
   }
-}
+})
 
 // ── States ────────────────────────────────────────────────────────────────────────────────────
 
 const states = ['placeholder', 'readOnly', 'disabled', 'invalid'] as const
 
 /** Empty with a placeholder, read only (no toolbar), disabled, and invalid through a `Field`. */
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -502,12 +498,12 @@ export const States: Story = {
       getComputedStyle(frameOf(placeholder)).borderTopColor
     )
   }
-}
+})
 
 // ── Keyboard ──────────────────────────────────────────────────────────────────────────────────
 
 /** Mod-B bolds the selection, Tab indents a list item, Mod-K opens the link popover, Escape closes it. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <PortextEditor aria-label='Letter keyboard' defaultValue={keyboardLetter} />,
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Letter keyboard')
@@ -548,12 +544,12 @@ export const Keyboard: Story = {
     await untilGone(() => screen.queryByRole('dialog'))
     await waitFor(() => expect(editor).toHaveFocus())
   }
-}
+})
 
 // ── Open ──────────────────────────────────────────────────────────────────────────────────────
 
 /** The link popover, open on a selection: the story the a11y gate reads the popup through. */
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <PortextEditor aria-label='Letter link' defaultValue={shortLetter} />,
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Letter link')
@@ -566,7 +562,7 @@ export const Open: Story = {
     await expect(within(dialog).getByRole('textbox', { name: 'Link address' })).toBeVisible()
     await expect(within(dialog).getByRole('button', { name: 'Apply' })).toBeVisible()
   }
-}
+})
 
 // ── Controlled ────────────────────────────────────────────────────────────────────────────────
 
@@ -599,7 +595,7 @@ function ControlledLetter() {
  * The parent owns the value. What the editor emits comes straight back as `value` and is ignored,
  * so typing never moves the cursor; a value the editor did not emit replaces the document.
  */
-export const Controlled: Story = {
+export const Controlled = meta.story({
   parameters: {
     docs: {
       source: {
@@ -630,7 +626,7 @@ export const Controlled: Story = {
     )
     await expect(canvas.getByRole('status')).toHaveTextContent('2 block(s)')
   }
-}
+})
 
 // ── Views ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -655,7 +651,7 @@ function typeAtEnd(view: EditorView, text: string) {
  * the source reaches the rich text when you come back, and the paragraphs it left alone are the
  * same blocks as before.
  */
-export const Views: Story = {
+export const Views = meta.story({
   parameters: {
     docs: {
       source: {
@@ -686,11 +682,11 @@ export const Views: Story = {
     await minimal.findByRole('textbox', { name: 'Chapter minimal' })
     await expect(minimal.queryByRole('tab', { name: 'Source' })).toBeNull()
     await userEvent.click(minimal.getByRole('tab', { name: 'Preview' }))
-    const preview = await minimal.findByRole('tabpanel', { name: 'Preview' })
-    await expect(within(preview).getByRole('heading', { level: 2 })).toHaveTextContent(
+    const panel = await minimal.findByRole('tabpanel', { name: 'Preview' })
+    await expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent(
       'The Priory of Sion'
     )
-    await expect(within(preview).getAllByRole('listitem')).toHaveLength(2)
+    await expect(within(panel).getAllByRole('listitem')).toHaveLength(2)
     await userEvent.click(minimal.getByRole('tab', { name: 'Write' }))
 
     await userEvent.click(minimal.getByRole('button', { name: 'Switch to plain text editing' }))
@@ -724,10 +720,10 @@ export const Views: Story = {
       'The Priory of Sion'
     )
   }
-}
+})
 
 /** The source view on content markdown cannot hold in full: a notice says what is left out. */
-export const Source: Story = {
+export const Source = meta.story({
   parameters: {
     docs: {
       source: {
@@ -758,4 +754,4 @@ export const Source: Story = {
       'true'
     )
   }
-}
+})

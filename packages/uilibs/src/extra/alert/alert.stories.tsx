@@ -1,8 +1,8 @@
 import { Info } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
@@ -11,12 +11,10 @@ import { container, radius, unit } from '../../styles/tokens.stylex'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from './alert.component'
 import { alertColors } from './alert.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Alert',
   component: Alert
-} satisfies Meta<typeof Alert>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   alert: {
@@ -40,15 +38,13 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // `title` is the text of `AlertTitle`; the root's own `title` attribute is not used.
 const glyphs = { none: undefined, info: Info }
 
 type PlaygroundArgs = ComponentProps<typeof Alert> &
   Pick<ComponentProps<typeof AlertTitle>, 'level'> & { title: string }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: { disable: false, include: ['title', 'level', 'color', 'icon', 'announce', 'inline'] }
   },
@@ -82,9 +78,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       </AlertAction>
     </Alert>
   )
-}
+})
 
-export const Action: Story = {
+export const Action = meta.story({
   parameters: {
     docs: {
       source: {
@@ -120,11 +116,11 @@ export const Action: Story = {
     await expect(canvas.getByText(/patronus is on file/i)).toBeInTheDocument()
     await expect(canvas.getByRole('button', { name: 'Reversal' })).toBeEnabled()
   }
-}
+})
 
 const colorNames = ['neutral', 'primary', 'positive', 'warning', 'critical'] as const
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -157,9 +153,9 @@ export const Colors: Story = {
     }
     await expect(looks.size).toBe(colorNames.length)
   }
-}
+})
 
-export const Roles: Story = {
+export const Roles = meta.story({
   parameters: {
     docs: {
       source: {
@@ -201,10 +197,10 @@ export const Roles: Story = {
       canvas.getByRole('heading', { name: 'Not announced', level: 2 })
     ).toBeInTheDocument()
   }
-}
+})
 
 /** A glyph before the text, the action beside it, and the notice running out of its parent. */
-export const Layouts: Story = {
+export const Layouts = meta.story({
   parameters: {
     docs: {
       source: {
@@ -298,10 +294,10 @@ export const Layouts: Story = {
     await expect(getComputedStyle(bleed).borderInlineStartWidth).toBe('0px')
     await expect(getComputedStyle(bleed).borderTopLeftRadius).toBe('0px')
   }
-}
+})
 
 /** `render` swaps the `div`; the icon, the text, and `announce` still apply. */
-export const AsElement: Story = {
+export const AsElement = meta.story({
   parameters: {
     docs: {
       source: {
@@ -325,4 +321,4 @@ export const AsElement: Story = {
     await expect(notice.tagName).toBe('SECTION')
     await expect(canvas.getByRole('heading', { name: 'Owl post' })).toBeInTheDocument()
   }
-}
+})

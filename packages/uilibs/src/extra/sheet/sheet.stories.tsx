@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import {
   Dialog,
@@ -30,12 +30,10 @@ import {
   type SheetSide
 } from './sheet.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Sheet',
   component: Sheet
-} satisfies Meta<typeof Sheet>
-
-type Story = StoryObj<typeof meta>
+})
 
 const sides: SheetSide[] = ['top', 'right', 'bottom', 'left']
 
@@ -48,13 +46,11 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // The look lives on `SheetContent`, so its props reach the story as args beside the root's.
 type PlaygroundArgs = ComponentProps<typeof Sheet> &
   Pick<ComponentProps<typeof SheetContent>, 'side' | 'blurredOverlay' | 'showCloseButton'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -125,9 +121,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.click(within(sheet).getByRole('button', { name: 'Save vault record' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }
-}
+})
 
-export const CloseButton: Story = {
+export const CloseButton = meta.story({
   parameters: {
     docs: {
       source: {
@@ -160,9 +156,9 @@ export const CloseButton: Story = {
     await userEvent.click(await screen.findByRole('button', { name: 'Shut the ledger' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }
-}
+})
 
-export const Sides: Story = {
+export const Sides = meta.story({
   parameters: {
     docs: {
       source: {
@@ -207,7 +203,7 @@ export const Sides: Story = {
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     }
   }
-}
+})
 
 const passages = [
   'The passage behind the tapestry on the fourth floor leads to Honeydukes.',
@@ -219,7 +215,7 @@ const passages = [
 ]
 
 /** In a window shorter than the sheet, the sheet scrolls as a whole on every side: its title and its footer can both be reached. */
-export const ShortWindow: Story = {
+export const ShortWindow = meta.story({
   parameters: {
     docs: {
       source: {
@@ -283,9 +279,9 @@ export const ShortWindow: Story = {
       await untilGone(() => screen.queryByRole('dialog'))
     }
   }
-}
+})
 
-export const NoCloseButton: Story = {
+export const NoCloseButton = meta.story({
   parameters: {
     docs: {
       source: {
@@ -321,12 +317,12 @@ export const NoCloseButton: Story = {
       </SheetContent>
     </Sheet>
   )
-}
+})
 
 const overlays = ['plain', 'blurred'] as const
 
 /** `blurredOverlay` blurs the page behind the backdrop by one unit step. */
-export const Overlays: Story = {
+export const Overlays = meta.story({
   parameters: {
     docs: {
       source: {
@@ -372,7 +368,7 @@ export const Overlays: Story = {
     }
     await expect(filters).toEqual(['none', 'blur(4px)'])
   }
-}
+})
 
 /** One modal for both screens: a Sheet from the bottom edge on a phone, a centered Dialog on a desktop. */
 function ResponsiveModal() {
@@ -406,7 +402,7 @@ function ResponsiveModal() {
  * `useIsMobile()` picks the modal, so the page ships one trigger. The test browser is a phone-sized
  * window, so this play asserts the Sheet there; the Dialog branch is the same code on a wider window.
  */
-export const ResponsiveModalRecipe: Story = {
+export const ResponsiveModalRecipe = meta.story({
   parameters: {
     docs: {
       source: {
@@ -455,7 +451,7 @@ export const ResponsiveModalRecipe: Story = {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }
-}
+})
 
 function Ledger({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -477,19 +473,19 @@ function Ledger({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a sheet a play opened has closed again: this story keeps
 // the popup, its backdrop, and its close button open so the gate checks them.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Ledger defaultOpen />,
   play: async () => {
     const sheet = await screen.findByRole('dialog', { name: 'Vault ledger' })
     await waitFor(() => expect(sheet).toBeVisible())
     await expect(sheet).toHaveAccessibleDescription('Every withdrawal since 1991.')
   }
-}
+})
 
 const openedInKeyboard = () => screen.getByRole('dialog', { name: 'Vault ledger' })
 
 /** Enter or Space opens the sheet, Tab stays inside it, and Escape closes it and returns focus. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Ledger />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Open the ledger' })
@@ -522,4 +518,4 @@ export const Keyboard: Story = {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await waitFor(() => expect(trigger).toHaveFocus())
   }
-}
+})

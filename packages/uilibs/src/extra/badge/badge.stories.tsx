@@ -1,19 +1,17 @@
 import { Check, ChevronRight } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { expectHitArea } from '../../contracts/hit-area'
 import { Axis } from '../../contracts/story-axes'
 import { Spinner } from '../spinner'
 import { Badge } from './badge.component'
 import { badgeSizes, badgeSolidColors, badgeVariants } from './badge.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Badge',
   component: Badge
-} satisfies Meta<typeof Badge>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   icon: { height: 14, width: 14 },
@@ -26,11 +24,9 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 const glyphs = { none: undefined, check: Check, chevron: ChevronRight }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -57,13 +53,13 @@ export const Playground: Story = {
     endIcon: undefined
   },
   render: (args) => <Badge {...args} />
-}
+})
 
 const variantNames = ['solid', 'faded', 'outline', 'ghost'] as const
 const colorNames = ['neutral', 'primary', 'positive', 'warning', 'critical'] as const
 
 /** The four fills at the default color. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: { docs: { source: { code: `<Badge variant='faded'>Hufflepuff</Badge>` } } },
   render: () => (
     <Axis axis='variant' rows={variantNames}>
@@ -79,10 +75,10 @@ export const Variants: Story = {
     }
     await expect(new Set(variantNames.map(look)).size).toBe(variantNames.length)
   }
-}
+})
 
 /** Every fill in every color; the a11y gate checks the contrast of each pair. */
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: { source: { code: `<Badge variant='outline' color='critical'>outline critical</Badge>` } }
   },
@@ -111,9 +107,9 @@ export const Colors: Story = {
       )
     }
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: { docs: { source: { code: `<Badge size='large'>large</Badge>` } } },
   render: () => (
     <Axis axis='size' rows={['small', 'medium', 'large'] as const}>
@@ -128,10 +124,10 @@ export const Sizes: Story = {
     await expect(height('small')).toBeLessThan(height('medium'))
     await expect(height('medium')).toBeLessThan(height('large'))
   }
-}
+})
 
 /** A badge that can be dismissed carries a named button; a highlighted one fades. */
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -167,9 +163,9 @@ export const States: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Dismiss' }))
     await expect(args.onDismiss).toHaveBeenCalledOnce()
   }
-}
+})
 
-export const WithSpinner: Story = {
+export const WithSpinner = meta.story({
   name: 'With spinner',
   render: () => (
     <Badge variant='faded'>
@@ -177,9 +173,9 @@ export const WithSpinner: Story = {
       Apparating
     </Badge>
   )
-}
+})
 
-export const Link: Story = {
+export const Link = meta.story({
   render: () => (
     <Badge variant='faded' render={<a href='#new-release' />}>
       New at Weasleys'
@@ -189,10 +185,10 @@ export const Link: Story = {
     const link = canvas.getByRole('link', { name: "New at Weasleys'" })
     await expect(link).toHaveAttribute('href', '#new-release')
   }
-}
+})
 
 /** The dismiss button is a 24px target at every badge size, though its glyph is 10 to 14px. */
-export const DismissTarget: Story = {
+export const DismissTarget = meta.story({
   args: { onDismiss: fn() },
   render: (args) => (
     <Axis axis='size' rows={['small', 'medium', 'large'] as const}>
@@ -210,17 +206,17 @@ export const DismissTarget: Story = {
       await expectHitArea(button)
     }
   }
-}
+})
 
-export const Squared: Story = {
+export const Squared = meta.story({
   render: () => <Badge rounded={false}>Owl Post</Badge>,
   play: async ({ canvas }) => {
     await expect(getComputedStyle(canvas.getByText('Owl Post')).borderTopLeftRadius).toBe('6px')
   }
-}
+})
 
 /** A glyph before the label, after it, or both; the dismiss button stays last. */
-export const Icons: Story = {
+export const Icons = meta.story({
   render: () => (
     <div {...stylex.props(styles.row)}>
       <Badge icon={Check} color='positive'>
@@ -248,12 +244,12 @@ export const Icons: Story = {
     const children = Array.from(tournament.children).map((child) => child.tagName.toLowerCase())
     await expect(children).toEqual(['svg', 'button'])
   }
-}
+})
 
 const onDismissKey = fn()
 
 /** The dismiss button is the only Tab stop of a badge; Enter and Space both dismiss. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <Badge variant='faded' onDismiss={onDismissKey}>
       Detention
@@ -269,4 +265,4 @@ export const Keyboard: Story = {
     await userEvent.keyboard(' ')
     await expect(onDismissKey).toHaveBeenCalledTimes(2)
   }
-}
+})

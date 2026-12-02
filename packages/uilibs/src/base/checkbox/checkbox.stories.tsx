@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, mocked } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf, expectBoxSizes, expectDisabledLook } from '../../contracts/control-sizes'
 import { mediaRules, pose } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
@@ -10,12 +10,10 @@ import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from '.
 import { Checkbox, CheckboxGroup } from './checkbox.component'
 import { checkboxSizes } from './checkbox.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Checkbox',
   component: Checkbox
-} satisfies Meta<typeof Checkbox>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   child: { marginLeft: 24 }
@@ -23,9 +21,7 @@ const styles = stylex.create({
 
 const notifications = ['comments', 'mentions', 'follows']
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   // `defaultChecked` only seeds the state, so the render remounts the box when it changes.
   parameters: {
     controls: {
@@ -68,9 +64,9 @@ export const Playground: Story = {
     await userEvent.click(el)
     await expect(el).toHaveAttribute('aria-checked', 'true')
   }
-}
+})
 
-export const Description: Story = {
+export const Description = meta.story({
   render: () => (
     <Field orientation='horizontal'>
       <Checkbox id='checkbox-description-newsletter' defaultChecked />
@@ -82,9 +78,9 @@ export const Description: Story = {
       </FieldContent>
     </Field>
   )
-}
+})
 
-export const Group: Story = {
+export const Group = meta.story({
   parameters: {
     docs: {
       source: {
@@ -115,9 +111,9 @@ export const Group: Story = {
       </Label>
     </CheckboxGroup>
   )
-}
+})
 
-export const GroupWithParent: Story = {
+export const GroupWithParent = meta.story({
   parameters: {
     docs: {
       source: {
@@ -167,9 +163,9 @@ export const GroupWithParent: Story = {
       </CheckboxGroup>
     )
   }
-}
+})
 
-export const GroupPlay: StoryObj<{ handleValueChange: ReturnType<typeof fn> }> = {
+export const GroupPlay = meta.type<{ args: { handleValueChange: ReturnType<typeof fn> } }>().story({
   name: 'group (interaction)',
   args: { handleValueChange: fn() },
   render: (args) => (
@@ -194,17 +190,17 @@ export const GroupPlay: StoryObj<{ handleValueChange: ReturnType<typeof fn> }> =
     await userEvent.click(memos)
     await expect(memos).toHaveAttribute('aria-checked', 'true')
     // onValueChange carries (value, eventDetails) — check the value arg.
-    await expect(args.handleValueChange.mock.calls[0]?.[0]).toEqual([
+    await expect(mocked(args.handleValueChange).mock.calls[0]?.[0]).toEqual([
       'newsletter',
       'product-updates'
     ])
 
     await userEvent.click(canvas.getByRole('checkbox', { name: 'Daily Prophet' }))
-    await expect(args.handleValueChange.mock.calls[1]?.[0]).toEqual(['product-updates'])
+    await expect(mocked(args.handleValueChange).mock.calls[1]?.[0]).toEqual(['product-updates'])
   }
-}
+})
 
-export const GroupParentPlay: Story = {
+export const GroupParentPlay = meta.story({
   name: 'group with parent (interaction)',
   render: () => {
     const [value, setValue] = React.useState<string[]>(['comments'])
@@ -251,9 +247,9 @@ export const GroupParentPlay: Story = {
       await expect(canvas.getByRole('checkbox', { name })).toHaveAttribute('aria-checked', 'false')
     }
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -284,11 +280,11 @@ export const Sizes: Story = {
       medium: [16, 16],
       large: [20, 20]
     })
-}
+})
 
 const states = ['unchecked', 'checked', 'indeterminate', 'disabled', 'invalid'] as const
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -355,10 +351,10 @@ export const States: Story = {
 
     await expect(box('invalid')).toHaveAttribute('data-invalid')
   }
-}
+})
 
 /** The check scales and fades in and out, and reduced motion keeps the fade and drops the scale. */
-export const Motion: Story = {
+export const Motion = meta.story({
   render: () => <Checkbox defaultChecked aria-label='Accept the Hogwarts letter' />,
   play: async ({ canvas }) => {
     const box = canvas.getByRole('checkbox', { name: 'Accept the Hogwarts letter' })
@@ -388,10 +384,10 @@ export const Motion: Story = {
     await userEvent.click(box)
     await waitFor(() => expect(mark()).not.toBeNull())
   }
-}
+})
 
 /** Tab reaches a checkbox, Space toggles it, Enter does not, and Tab skips a disabled one. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <>
       <Label>
@@ -427,4 +423,4 @@ export const Keyboard: Story = {
     await userEvent.keyboard(' ')
     await expect(quibbler).toHaveAttribute('aria-checked', 'true')
   }
-}
+})

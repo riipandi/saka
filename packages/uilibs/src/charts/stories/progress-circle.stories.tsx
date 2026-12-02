@@ -1,21 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { defineChart } from '@tanstack/charts'
 import { polar, radialArc } from '@tanstack/charts/polar'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { fontSize, fontWeight, unit } from '../../styles/tokens.stylex'
 import { Chart, ChartContainer } from '../chart.component'
 import { canvasDecorator, seriesColors, seriesNames } from './chart.samples'
 
-const meta = {
+const meta = preview.meta({
   title: 'Visualizations/ProgressCircle',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 const RING_INNER = 44
 const RING_OUTER = 56
@@ -98,7 +94,7 @@ interface PlaygroundArgs {
   fraction: number
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['fraction'] } },
   argTypes: {
     fraction: { control: { type: 'range', min: 0, max: 1, step: 0.01 } }
@@ -112,9 +108,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(chart.querySelectorAll('path').length).toBeGreaterThanOrEqual(2)
     await expect(canvas.getByText('68%')).toBeVisible()
   }
-}
+})
 
-export const Gallery: Story = {
+export const Gallery = meta.story({
   name: 'Gallery',
   render: () => (
     <div {...stylex.props(styles.galleryRow)}>
@@ -134,4 +130,4 @@ export const Gallery: Story = {
       await expect(canvas.getByRole('img', { name: label })).toBeVisible()
     }
   }
-}
+})

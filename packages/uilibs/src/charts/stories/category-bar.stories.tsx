@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../base/tooltip'
 import { colors } from '../../styles/colors.stylex'
 import { fontSize, fontWeight, radius, unit } from '../../styles/tokens.stylex'
 import { chartColors } from '../chart-colors'
 import { canvasDecorator, houses, houseConfig } from './chart.samples'
 
-const meta = {
+const meta = preview.meta({
   title: 'Visualizations/CategoryBar',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 // Tremor-style category bar: a single pill-shaped strip showing a
 // distribution, with cumulative boundary labels above and a marker that
@@ -135,7 +133,7 @@ const styles = stylex.create({
   })
 })
 
-export function CategoryBar({ boundaryLabels = true }: { boundaryLabels?: boolean }) {
+function CategoryBarChart({ boundaryLabels = true }: { boundaryLabels?: boolean }) {
   return (
     <div
       role='img'
@@ -194,17 +192,19 @@ export function CategoryBar({ boundaryLabels = true }: { boundaryLabels?: boolea
   )
 }
 
+export const CategoryBar = meta.story({ render: () => <CategoryBarChart /> })
+
 interface PlaygroundArgs {
   boundaryLabels: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['boundaryLabels'] } },
   argTypes: {
     boundaryLabels: { control: 'boolean' }
   },
   args: { boundaryLabels: true },
-  render: ({ boundaryLabels }) => <CategoryBar boundaryLabels={boundaryLabels} />,
+  render: ({ boundaryLabels }) => <CategoryBarChart boundaryLabels={boundaryLabels} />,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: /House points distribution/ })).toBeVisible()
 
@@ -226,4 +226,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       await waitFor(() => expect(screen.getByText('664 points')).toBeVisible())
     }
   }
-}
+})

@@ -1,19 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { colors } from '../../styles/colors.stylex'
 import { container, fontLineHeight, radius, unit } from '../../styles/tokens.stylex'
 import { canvasDecorator, hpBooks } from './chart.samples'
 
-const meta = {
+const meta = preview.meta({
   title: 'Visualizations/BarList',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 // A BarList is a ranked row list, not an axis chart — pure markup keeps the
 // rows accessible (list semantics) and the bars trivially themeable.
@@ -99,7 +95,7 @@ interface PlaygroundArgs {
   highlightFirst: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['highlightFirst'] } },
   argTypes: {
     highlightFirst: { control: 'boolean' }
@@ -115,9 +111,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(canvas.getByText('Order of the Phoenix')).toBeVisible()
     await expect(canvas.getByText('766')).toBeVisible()
   }
-}
+})
 
-export const MutedBars: Story = {
+export const MutedBars = meta.story({
   name: 'Without highlight',
   render: () => (
     <BarList rows={hpBooks.toSorted((a, b) => b.pages - a.pages)} highlightFirst={false} />
@@ -125,4 +121,4 @@ export const MutedBars: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole('listitem').length).toBe(hpBooks.length)
   }
-}
+})

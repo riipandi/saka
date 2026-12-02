@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { PlacementStage, expectPlacedOn } from '../../contracts/story-axes'
@@ -11,12 +11,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '../avatar'
 import { Button } from '../button'
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './preview-card.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/PreviewCard',
   component: PreviewCard
-} satisfies Meta<typeof PreviewCard>
-
-type Story = StoryObj<typeof meta>
+})
 
 const sides = ['top', 'right', 'bottom', 'left'] as const
 
@@ -43,8 +41,6 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 /** The horizontal middle of an element. */
 function middle(element: HTMLElement) {
   const { left, width } = element.getBoundingClientRect()
@@ -54,7 +50,7 @@ function middle(element: HTMLElement) {
 type PlaygroundArgs = ComponentProps<typeof PreviewCard> &
   Pick<ComponentProps<typeof PreviewCardContent>, 'side' | 'sideOffset' | 'align' | 'alignOffset'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: { disable: false, include: ['side', 'sideOffset', 'align', 'alignOffset'] },
     docs: {
@@ -114,10 +110,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.unhover(canvas.getByRole('button', { name: '@dumbledore' }))
     await waitFor(() => expect(screen.queryByText('Joined September 1892')).toBeNull())
   }
-}
+})
 
 /** With no offset given, the card is centered on its trigger: nothing shifts it along the edge. */
-export const Centered: Story = {
+export const Centered = meta.story({
   parameters: {
     docs: {
       source: {
@@ -149,10 +145,10 @@ export const Centered: Story = {
     await userEvent.unhover(trigger)
     await waitFor(() => expect(screen.queryByTestId('card')).toBeNull())
   }
-}
+})
 
 /** Each trigger sits in the middle of a stage, so every card opens on the side it names. */
-export const Sides: Story = {
+export const Sides = meta.story({
   globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
     docs: {
@@ -186,7 +182,7 @@ export const Sides: Story = {
       await waitFor(() => expect(screen.queryByText(`Preview floats to the ${side}`)).toBeNull())
     }
   }
-}
+})
 
 function Profile({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -204,18 +200,18 @@ function Profile({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a card a play opened has closed again: this story keeps the
 // card open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Profile defaultOpen />,
   play: async () => {
     const card = await screen.findByText('Transfiguration professor at Hogwarts.')
     await waitFor(() => expect(card).toBeVisible())
   }
-}
+})
 
 const cardInKeyboard = () => screen.queryByText('Transfiguration professor at Hogwarts.')
 
 /** Focusing the trigger opens the card, and Escape closes it. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Profile />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: '@dumbledore' })
@@ -227,4 +223,4 @@ export const Keyboard: Story = {
     await pressUntil('{Escape}', () => expect(cardInKeyboard()).toBeNull())
     await expect(trigger).toHaveFocus()
   }
-}
+})

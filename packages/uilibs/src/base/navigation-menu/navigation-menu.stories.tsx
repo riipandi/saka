@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { pressUntil } from '../../contracts/keyboard'
 import { colors } from '../../styles/colors.stylex'
 import { container, fontSize, fontWeight, unit } from '../../styles/tokens.stylex'
@@ -13,12 +13,10 @@ import {
   NavigationMenuTrigger
 } from './navigation-menu.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/NavigationMenu',
   component: NavigationMenu
-} satisfies Meta<typeof NavigationMenu>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   panel: {
@@ -42,9 +40,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: { disable: false, include: ['align', 'delay', 'closeDelay'] },
     docs: {
@@ -156,9 +152,9 @@ export const Playground: Story = {
     await waitFor(() => expect(screen.getByRole('link', { name: /cryptex/i })).toBeInTheDocument())
     await expect(screen.queryByRole('link', { name: /platform nine/i })).toBeNull()
   }
-}
+})
 
-export const Link: Story = {
+export const Link = meta.story({
   parameters: {
     docs: {
       source: {
@@ -192,7 +188,7 @@ export const Link: Story = {
       </NavigationMenuList>
     </NavigationMenu>
   )
-}
+})
 
 function Gates({ defaultValue }: { defaultValue?: string }) {
   return (
@@ -223,7 +219,7 @@ function Gates({ defaultValue }: { defaultValue?: string }) {
 
 // The a11y gate runs after `play`, when a panel a play opened has closed again: this story keeps
 // the first panel open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Gates defaultValue='school' />,
   play: async () => {
     const link = await screen.findByRole('link', {
@@ -231,13 +227,13 @@ export const Open: Story = {
     })
     await waitFor(() => expect(link).toBeVisible())
   }
-}
+})
 
 const platformInKeyboard = () =>
   screen.queryByRole('link', { name: 'Platform Nine and Three-Quarters' })
 
 /** Enter or Space opens a panel from its trigger, Tab moves into its links, and Escape closes it and returns focus. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Gates />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'First year at Hogwarts' })
@@ -263,4 +259,4 @@ export const Keyboard: Story = {
     await pressUntil('{Escape}', () => expect(platformInKeyboard()).toBeNull())
     await waitFor(() => expect(trigger).toHaveFocus())
   }
-}
+})

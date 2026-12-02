@@ -1,11 +1,13 @@
-import type { Preview } from '@storybook/tanstack-react'
+import addonA11y from '@storybook/addon-a11y'
+import addonDocs from '@storybook/addon-docs'
+import { definePreview } from '@storybook/tanstack-react'
 import { FORCE_REMOUNT } from 'storybook/internal/core-events'
 import { addons } from 'storybook/preview-api'
 import { configure } from 'storybook/test'
 import { GlobalDecorator } from './decorator'
+import '../src/assets/globals.css'
 import { ThemedDocsContainer } from './docs-container'
 import { STORYBOOK_THEME_GLOBAL } from './theme-global'
-import '../src/assets/globals.css'
 
 // `console.error` is where React reports a duplicate key, an invalid style property, or a DOM
 // nesting error: a story that logs one fails, so these never reach a consumer unseen. A story with
@@ -153,7 +155,7 @@ function assertNoHorizontalOverflow(
   )
 }
 
-const preview: Preview = {
+export default definePreview({
   parameters: {
     // The fluid canvas: a story's content is padded and never given a minimum width, so a 390 px
     // viewport shows the layout a phone gets. A file opts out only for `fullscreen`.
@@ -250,7 +252,6 @@ const preview: Preview = {
         <Story />
       </GlobalDecorator>
     )
-  ]
-}
-
-export default preview
+  ],
+  addons: [addonA11y(), addonDocs()]
+})

@@ -11,7 +11,8 @@
  *     row says it comes from Base UI (a pass-through the library never reads);
  *   - unnamed part: an exported component the page never mentions.
  *
- * Playgrounds (`export const Playground`, its `controls.include`):
+ * Playgrounds (`export const Playground = meta.story({…})`, its `controls.include`; the CSF 4 factory
+ * call, with `meta.type<…>()` before `.story` when the story adds args the component lacks):
  *   - dead control: an `include` name that `render` never reads (neither named, nor forwarded
  *     through `...args` or a `...rest` it passes on);
  *   - no control: an `include` name without an `argTypes` or `args` entry;
@@ -284,10 +285,18 @@ interface Playground {
   render: string
 }
 
+/**
+ * The object literal a story passes to `meta.story(`, or to `.story(` after `meta.type<…>()`. The
+ * `.story(` call must come before the next `export`, so a story with no literal is not read as its
+ * neighbor.
+ */
 function storyBody(source: string, name: string): string | undefined {
-  const declaration = new RegExp(`export const ${name}\\b[^=]*=\\s*\\{`).exec(source)
+  const declaration = new RegExp(`export const ${name}\\b`).exec(source)
   if (!declaration) return undefined
-  const open = declaration.index + declaration[0].length - 1
+  const rest = source.slice(declaration.index + declaration[0].length)
+  const call = /\.story\(\s*\{/.exec(rest)
+  if (!call || /\nexport /.test(rest.slice(0, call.index))) return undefined
+  const open = declaration.index + declaration[0].length + call.index + call[0].length - 1
   return source.slice(open, closing(source, open) + 1)
 }
 

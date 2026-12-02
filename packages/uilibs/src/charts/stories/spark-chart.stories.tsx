@@ -1,23 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { areaY, defineChart, lineY } from '@tanstack/charts'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { useIsMobile } from '../../hooks/use-media-query'
 import { colors } from '../../styles/colors.stylex'
 import { breakpoints, fontSize, fontWeight, radius, unit } from '../../styles/tokens.stylex'
 import { Chart } from '../chart.component'
 import { canvasDecorator, checkouts, seriesColors } from './chart.samples'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Visualizations/SparkChart',
   component: undefined,
   parameters: { layout: 'fullscreen' },
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 // Sparklines drop every guide: no grid, no axis, no tooltip — the number in
 // the card carries the value, the spark carries the shape.
@@ -81,7 +79,7 @@ interface PlaygroundArgs {
   shown: string[]
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['shown'] } },
   argTypes: {
     shown: { control: 'check', options: cards.map((card) => card.label) }
@@ -140,4 +138,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     }
     await expect(canvas.getByText('1,364')).toBeVisible()
   }
-}
+})

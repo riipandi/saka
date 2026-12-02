@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
@@ -21,12 +20,13 @@ import {
   dataGridFeatures,
   type DataGridFeatures
 } from '../'
+import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { Card, CardContent } from '../../extra/card'
 import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Data Grid/Basics',
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -36,10 +36,7 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-export default meta
+})
 
 function useDemoTable(
   columns: ColumnDef<DataGridFeatures, IBook>[],
@@ -99,7 +96,7 @@ const balanceCell = (info: { getValue: () => unknown }) => (
 )
 
 /** Pagination. */
-export const Pagination: Story = {
+export const Pagination = meta.story({
   parameters: {
     docs: {
       source: {
@@ -195,10 +192,10 @@ export const Pagination: Story = {
     await expect(pages.queryByRole('combobox')).toBeNull()
     await expect(pages.queryByText(/of 10/)).toBeNull()
   }
-}
+})
 
 /** Cell border. */
-export const CellBorder: Story = {
+export const CellBorder = meta.story({
   name: 'Cell border',
   render: () => {
     const columns = useMemo<ColumnDef<DataGridFeatures, IBook>[]>(
@@ -261,10 +258,10 @@ export const CellBorder: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Dense layout. */
-export const DenseLayout: Story = {
+export const DenseLayout = meta.story({
   parameters: {
     docs: {
       source: {
@@ -331,10 +328,10 @@ export const DenseLayout: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Without table borders. */
-export const WithoutTableBorders: Story = {
+export const WithoutTableBorders = meta.story({
   name: 'Without table borders',
   render: () => {
     const columns = useMemo<ColumnDef<DataGridFeatures, IBook>[]>(
@@ -394,10 +391,10 @@ export const WithoutTableBorders: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Striped rows. */
-export const StripedRows: Story = {
+export const StripedRows = meta.story({
   name: 'Striped rows',
   render: () => {
     const columns = useMemo<ColumnDef<DataGridFeatures, IBook>[]>(
@@ -450,10 +447,10 @@ export const StripedRows: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Auto width table layout. */
-export const AutoWidthTableLayout: Story = {
+export const AutoWidthTableLayout = meta.story({
   name: 'Auto width table layout',
   render: () => {
     const columns = useMemo<ColumnDef<DataGridFeatures, IBook>[]>(
@@ -506,7 +503,7 @@ export const AutoWidthTableLayout: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 const plainColumns: ColumnDef<DataGridFeatures, IBook>[] = [
   { accessorKey: 'title', header: 'Title', size: 220 },
@@ -514,7 +511,7 @@ const plainColumns: ColumnDef<DataGridFeatures, IBook>[] = [
 ]
 
 /** `border` on the container draws an edge around the grid; the default has none. */
-export const ContainerBorder: Story = {
+export const ContainerBorder = meta.story({
   name: 'Container border',
   render: () => {
     const table = useDemoTable(plainColumns)
@@ -544,10 +541,10 @@ export const ContainerBorder: Story = {
     await expect(container('true').borderTopWidth).toBe('1px')
     await expect(container('true').borderTopLeftRadius).toBe('10px')
   }
-}
+})
 
 /** Each header row carries the id of its header group as `data-header-row-id`, so a test or a script can find it. */
-export const HeaderRowId: Story = {
+export const HeaderRowId = meta.story({
   name: 'Header row id',
   render: () => {
     const table = useDemoTable(plainColumns)
@@ -569,4 +566,4 @@ export const HeaderRowId: Story = {
     await expect(canvasElement.querySelector('thead tr[data-row-id]')).toBeNull()
     await expect(canvasElement.querySelector('tbody tr[data-row-id]')).not.toBeNull()
   }
-}
+})

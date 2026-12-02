@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
@@ -10,12 +10,10 @@ import { radius, unit } from '../../styles/tokens.stylex'
 import { Carousel } from '../carousel'
 import { StepDots } from './step-dots.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/StepDots',
   component: StepDots
-} satisfies Meta<typeof StepDots>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   stack: { alignItems: 'flex-start', display: 'flex', flexDirection: 'column', gap: unit.x4 },
@@ -34,8 +32,6 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 /** The dots of the bar, in order. */
 // The engine spells a translucent color `rgba(…, 0.5)` or `color(srgb … / 0.5)`: read the alpha.
 const alphaOf = (color: string) => Number(/[,/]\s*([\d.]+)\)$/.exec(color)?.[1] ?? 1)
@@ -44,7 +40,7 @@ const dotsOf = (bar: Element) => Array.from(bar.firstElementChild?.children ?? [
 
 const widthOf = (dot: Element) => dot.getBoundingClientRect().width
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['total', 'activeIndex', 'size', 'color'] } },
   argTypes: {
     total: { control: { type: 'number', min: 1, max: 30 } },
@@ -63,9 +59,9 @@ export const Playground: Story = {
     await expect(bar).toHaveAttribute('aria-valuetext', '3 of 5')
     await expect(dotsOf(bar)).toHaveLength(5)
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -91,9 +87,9 @@ export const Sizes: Story = {
       await expect(widthOf(dots[1]!)).toBe(pill)
     }
   }
-}
+})
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -119,9 +115,9 @@ export const Colors: Story = {
     await expect(fills.size).toBe(5)
     await expect(idle.size).toBe(1)
   }
-}
+})
 
-export const Media: Story = {
+export const Media = meta.story({
   parameters: {
     docs: {
       source: {
@@ -141,9 +137,9 @@ export const Media: Story = {
     await expect(alphaOf(getComputedStyle(dots[1]!).backgroundColor)).toBe(1)
     await expect(alphaOf(getComputedStyle(dots[0]!).backgroundColor)).toBe(0.5)
   }
-}
+})
 
-export const Windowed: Story = {
+export const Windowed = meta.story({
   parameters: {
     docs: {
       source: {
@@ -200,9 +196,9 @@ export const Windowed: Story = {
       ])
     })
   }
-}
+})
 
-export const WithCarousel: Story = {
+export const WithCarousel = meta.story({
   parameters: {
     docs: {
       source: {
@@ -244,9 +240,9 @@ export const WithCarousel: Story = {
     await waitFor(() => expect(bar).toHaveAttribute('aria-valuenow', '3'))
     await expect(within(bar).queryAllByRole('button')).toHaveLength(0)
   }
-}
+})
 
-export const Labels: Story = {
+export const Labels = meta.story({
   args: { total: 5 },
   render: () => (
     <StepDots
@@ -261,13 +257,13 @@ export const Labels: Story = {
       'Étape 1 sur 3'
     )
   }
-}
+})
 
-export const AsElement: Story = {
+export const AsElement = meta.story({
   args: { total: 5 },
   render: () => <StepDots total={3} activeIndex={2} render={<span />} aria-label='Steps' />,
   // `render` swaps the `div` for a `span`, for a bar inside running text.
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('progressbar', { name: 'Steps' }).tagName).toBe('SPAN')
   }
-}
+})

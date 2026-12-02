@@ -1,5 +1,4 @@
 import { RefreshCw } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
@@ -15,6 +14,7 @@ import {
 } from '../'
 import { dataGridFeatures } from '../'
 import type { DataGridFeatures, DataGridTableInstance } from '../'
+import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { Button } from '../../base/button'
 import { pressUntil } from '../../contracts/keyboard'
@@ -23,7 +23,7 @@ import { colors } from '../../styles/colors.stylex'
 import { unit } from '../../styles/tokens.stylex'
 import { stackStyles as s } from './_mocks.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Data Grid/Infinite',
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -33,15 +33,12 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta
+})
 
 /** The args of a story that simulates a backend: how long a page takes to arrive, in ms. */
 interface LatencyArgs {
   latency: number
 }
-
-type Story = StoryObj<typeof meta>
-export default meta
 
 interface IRow {
   id: string
@@ -194,7 +191,7 @@ function useColumns(getReactTable: () => DataGridTableInstance<IRow>) {
 const LOCAL_TOTAL = 200
 const localAllData = generateData(LOCAL_TOTAL)
 
-export const LocalInfiniteScroll: StoryObj<LatencyArgs> = {
+export const LocalInfiniteScroll = meta.type<{ args: LatencyArgs }>().story({
   args: { latency: 600 },
   name: 'Local infinite scroll',
   render: ({ latency }) => {
@@ -248,13 +245,13 @@ export const LocalInfiniteScroll: StoryObj<LatencyArgs> = {
       </DataGrid>
     )
   }
-}
+})
 
 /**
  * Rows that scroll out of a virtualized grid leave the DOM, and the one Tab stop of clickable rows
  * moves to a rendered row instead of vanishing: Tab always has a row to land on.
  */
-export const RowClickVirtualized: Story = {
+export const RowClickVirtualized = meta.story({
   name: 'Row click, virtualized',
   render: () => {
     const [opened, setOpened] = useState('nothing')
@@ -347,7 +344,7 @@ export const RowClickVirtualized: Story = {
     await userEvent.keyboard('{Enter}')
     await expect(canvas.getByText(/^Opened: /)).toHaveTextContent(`Opened: ${stop.dataset.rowId} `)
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Remote infinite scroll */
@@ -356,7 +353,7 @@ export const RowClickVirtualized: Story = {
 const REMOTE_TOTAL = 200
 const REMOTE_PAGE = 20
 
-export const RemoteInfiniteScroll: StoryObj<LatencyArgs> = {
+export const RemoteInfiniteScroll = meta.type<{ args: LatencyArgs }>().story({
   args: { latency: 700 },
   name: 'Remote infinite scroll',
   render: ({ latency }) => {
@@ -442,7 +439,7 @@ export const RemoteInfiniteScroll: StoryObj<LatencyArgs> = {
       </DataGrid>
     )
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Column virtualization */
@@ -493,7 +490,7 @@ function matrixColumns(
   ]
 }
 
-export const ColumnVirtualization: Story = {
+export const ColumnVirtualization = meta.story({
   name: 'Column virtualization',
   render: () => {
     const [targetColumnIndex, setTargetColumnIndex] = useState(0)
@@ -581,4 +578,4 @@ export const ColumnVirtualization: Story = {
       </DataGrid>
     )
   }
-}
+})

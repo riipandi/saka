@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
@@ -16,12 +16,10 @@ import {
 import { Separator } from '../separator'
 import { ScrollArea } from './scroll-area.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/ScrollArea',
   component: ScrollArea
-} satisfies Meta<typeof ScrollArea>
-
-type Story = StoryObj<typeof meta>
+})
 
 const tags = Array.from({ length: 50 }, (_, i) => `Daily Prophet edition ${50 - i}`)
 
@@ -69,9 +67,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: { disable: false, include: ['fade', 'orientation', 'scrollbarDisplay'] }
   },
@@ -98,12 +94,12 @@ export const Playground: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByText(/^Daily Prophet edition \d+$/).length).toBe(50)
   }
-}
+})
 
 const orientations = ['vertical', 'horizontal', 'both'] as const
 
 /** One scrollbar per axis, and a corner where two meet; `both` scrolls on both axes. */
-export const Orientations: Story = {
+export const Orientations = meta.story({
   parameters: {
     docs: {
       source: {
@@ -156,12 +152,12 @@ export const Orientations: Story = {
     await expect(target.scrollLeft).toBeGreaterThan(0)
     await expect(target.scrollTop).toBeGreaterThan(0)
   }
-}
+})
 
 const displays = ['hover', 'scroll', 'visible', 'hidden'] as const
 
 /** When the bar shows: while hovering or scrolling (default), only while scrolling, always, or never. */
-export const Displays: Story = {
+export const Displays = meta.story({
   parameters: {
     docs: {
       source: {
@@ -201,10 +197,10 @@ export const Displays: Story = {
     await expect(opacity('hover')).toBe('0')
     await expect(opacity('scroll')).toBe('0')
   }
-}
+})
 
 /** The viewport is a tab stop only while its content overflows, so a keyboard user can reach it to scroll. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <>
       <ScrollArea style={styles.box} data-testid='long'>
@@ -243,4 +239,4 @@ export const Keyboard: Story = {
     await userEvent.tab()
     await expect(short).not.toHaveFocus()
   }
-}
+})

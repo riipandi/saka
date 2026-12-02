@@ -1,9 +1,9 @@
 import { Image, MusicNote, Film } from '@keyline-icons/react'
 import { ChevronRight, FileText, GripVertical } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { useRef, useState } from 'react'
 import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../base/collapsible'
 import { Switch } from '../../base/switch'
 import { toast } from '../../base/toast'
@@ -28,13 +28,9 @@ import { Card, CardDescription, CardHeader, CardTitle } from '../card'
 import { Sortable, SortableItem, SortableItemHandle, SortableOverlay } from './'
 import type { SortableCommitMeta, SortableRootProps } from './'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Sortable'
-} satisfies Meta
-
-export default meta
-
-type Story = StoryObj<typeof meta>
+})
 
 // Shared layout helpers for the stories.
 const styles = stylex.create({
@@ -492,7 +488,7 @@ function SortablePlayground({ strategy, onValueCommit, layout, handle, overlay }
   )
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: { disable: false, include: ['strategy', 'layout', 'handle', 'overlay'] }
   },
@@ -510,7 +506,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     onValueCommit: fn()
   },
   render: (args) => <SortablePlayground {...args} />
-}
+})
 
 // -- c-sortable-2: grid layout ----------------------------------------------
 
@@ -624,7 +620,7 @@ function GridOfItems() {
 }
 
 /** The `strategy` of the list: items stacked in a column, or laid out on a grid. */
-export const Layouts: Story = {
+export const Layouts = meta.story({
   parameters: {
     docs: {
       source: {
@@ -661,7 +657,7 @@ export const Layouts: Story = {
     await expect(g2.top).toBe(g1.top)
     await expect(g2.left).toBeGreaterThan(g1.left)
   }
-}
+})
 
 // -- c-sortable-3: nested (groups + child lists) ----------------------------
 
@@ -707,7 +703,7 @@ const defaultOptionGroups: OptionGroup[] = [
   }
 ]
 
-export const NestedGroups: Story = {
+export const NestedGroups = meta.story({
   name: 'Nested groups',
   render: () => {
     const [optionGroups, setOptionGroups] = useState(defaultOptionGroups)
@@ -791,7 +787,7 @@ export const NestedGroups: Story = {
       </div>
     )
   }
-}
+})
 
 // -- c-sortable-4: playlist with frame --------------------------------------
 
@@ -849,7 +845,7 @@ const defaultTracks: Track[] = [
   }
 ]
 
-export const Playlist: Story = {
+export const Playlist = meta.story({
   name: 'Playlist',
   render: () => {
     const [tracks, setTracks] = useState(defaultTracks)
@@ -896,7 +892,7 @@ export const Playlist: Story = {
       </div>
     )
   }
-}
+})
 
 // -- c-sortable-5: settings priority with switches --------------------------
 
@@ -915,7 +911,7 @@ const defaultChannels: NotificationChannel[] = [
   { id: '5', name: 'Webhook', description: 'Send to custom endpoint', enabled: false }
 ]
 
-export const SettingsPriority: Story = {
+export const SettingsPriority = meta.story({
   name: 'Settings priority',
   render: () => {
     const [channels, setChannels] = useState(defaultChannels)
@@ -965,7 +961,7 @@ export const SettingsPriority: Story = {
       </div>
     )
   }
-}
+})
 
 // -- c-sortable-7: image gallery grid ---------------------------------------
 
@@ -1114,7 +1110,7 @@ function MediaHandle() {
   )
 }
 
-export const MediaLibrary: Story = {
+export const MediaLibrary = meta.story({
   name: 'Media library',
   render: () => {
     const [images, setImages] = useState(defaultImages)
@@ -1161,7 +1157,7 @@ export const MediaLibrary: Story = {
       </div>
     )
   }
-}
+})
 
 // -- c-sortable-8: persisted order with rollback ----------------------------
 
@@ -1200,7 +1196,7 @@ function persistOrder({ latency, failRate }: PersistArgs, attempt: number): Prom
   })
 }
 
-export const PersistedOrder: StoryObj<PersistArgs> = {
+export const PersistedOrder = meta.type<{ args: PersistArgs }>().story({
   args: { latency: 700, failRate: 0 },
   parameters: {
     docs: {
@@ -1268,10 +1264,10 @@ export const PersistedOrder: StoryObj<PersistArgs> = {
       </div>
     )
   }
-}
+})
 
 /** A keyboard drag is announced by the item's name, in the language `labels` give. */
-export const KeyboardAnnouncements: Story = {
+export const KeyboardAnnouncements = meta.story({
   render: () => {
     const [items, setItems] = useState(defaultFiles.slice(0, 3))
 
@@ -1316,10 +1312,10 @@ export const KeyboardAnnouncements: Story = {
     await untilOpaque('[data-slot="sortable-item"]')
     await expect(live()).not.toMatch(/\b[0-9]+\b/)
   }
-}
+})
 
 /** Each handle is named after its item, so a list of controls tells the rows apart. */
-export const HandleNames: Story = {
+export const HandleNames = meta.story({
   parameters: {
     docs: {
       source: {
@@ -1370,10 +1366,10 @@ export const HandleNames: Story = {
     ])
     await expect(new Set(names).size).toBe(names.length)
   }
-}
+})
 
 /** An item is one Tab stop: Space lifts it, the arrows move it, Space drops it and Escape puts it back. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => {
     const [items, setItems] = useState(defaultFiles.slice(0, 3))
     return (
@@ -1438,4 +1434,4 @@ export const Keyboard: Story = {
     )
     await untilOpaque('[data-slot="sortable-item"]')
   }
-}
+})

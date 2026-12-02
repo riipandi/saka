@@ -1,25 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { defineChart } from '@tanstack/charts'
 import { pie, polar, radialArc } from '@tanstack/charts/polar'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { colors } from '../../styles/colors.stylex'
 import { fontSize, fontWeight, unit } from '../../styles/tokens.stylex'
 import { chartColors } from '../chart-colors'
 import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartMotion, chartTheme, houses, houseConfig } from './chart.samples'
 
-const meta = {
+const meta = preview.meta({
   title: 'Visualizations/DonutChart',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 const donutDefinition = defineChart({
   marks: [
@@ -84,7 +80,7 @@ interface PlaygroundArgs {
   centerTotal: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['legend', 'centerTotal'] } },
   argTypes: {
     legend: { control: 'boolean' },
@@ -114,9 +110,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(chart).toBeVisible()
     await expect(chart.querySelectorAll('path').length).toBeGreaterThanOrEqual(houses.length)
   }
-}
+})
 
-export const WithCenterTotal: Story = {
+export const WithCenterTotal = meta.story({
   name: 'With center total',
   parameters: {
     docs: {
@@ -152,4 +148,4 @@ export const WithCenterTotal: Story = {
     ).toBeVisible()
     await expect(canvas.getByText('1721')).toBeVisible()
   }
-}
+})

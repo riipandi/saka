@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { expectDisabledLook, expectTypeRole } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { container } from '../../styles/tokens.stylex'
@@ -17,12 +17,10 @@ import {
   FieldSet
 } from './field.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Field',
   component: Field
-} satisfies Meta<typeof Field>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   root: {
@@ -30,13 +28,11 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // The legend's `kind` is a `FieldLegend` prop; the rest reach both Fields.
 type PlaygroundArgs = Pick<ComponentProps<typeof Field>, 'orientation' | 'invalid' | 'disabled'> &
   Pick<ComponentProps<typeof FieldLegend>, 'kind'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: { disable: false, include: ['orientation', 'invalid', 'disabled', 'kind'] },
     docs: {
@@ -83,10 +79,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       </FieldGroup>
     </FieldSet>
   )
-}
+})
 
 /** The legend of a fieldset in its two looks: a heading (`legend`) or the size of a label. */
-export const Kinds: Story = {
+export const Kinds = meta.story({
   parameters: {
     docs: {
       source: {
@@ -125,9 +121,9 @@ export const Kinds: Story = {
     await expect(canvas.getByRole('group', { name: 'Owl post legend' })).toBeInTheDocument()
     await expect(canvas.getByRole('group', { name: 'Owl post label' })).toBeInTheDocument()
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -159,10 +155,10 @@ export const States: Story = {
       canvas.getByRole('textbox', { name: 'Owl post address default' })
     ).not.toHaveAttribute('aria-invalid', 'true')
   }
-}
+})
 
 /** External errors (from a form library) render through the Field, so the input describes itself with them. */
-export const ExternalErrors: Story = {
+export const ExternalErrors = meta.story({
   render: () => (
     <Field invalid>
       <FieldLabel>Owl post address</FieldLabel>
@@ -179,9 +175,9 @@ export const ExternalErrors: Story = {
     await expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(error.id)
     await expect(input).toHaveAccessibleDescription(/The owl cannot find that address\./)
   }
-}
+})
 
-export const AutoWiring: Story = {
+export const AutoWiring = meta.story({
   name: 'auto wiring',
   render: () => (
     <Field>
@@ -201,7 +197,7 @@ export const AutoWiring: Story = {
       'Owls reply within two days.'
     )
   }
-}
+})
 
 const looks = (el: HTMLElement) => {
   const style = getComputedStyle(el)
@@ -212,7 +208,7 @@ const looks = (el: HTMLElement) => {
  * A disabled control is drawn with the disabled tokens, not with opacity, so a disabled input inside
  * a disabled Field looks the same as a disabled input alone: opacity stacks, a color does not.
  */
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () => (
     <div {...stylex.props(styles.root)}>
       <Input aria-label='Alone' disabled placeholder='Alone' />
@@ -229,4 +225,4 @@ export const Disabled: Story = {
     await expectDisabledLook(within, { text: true, edge: true })
     await expect(looks(within)).toEqual(looks(alone))
   }
-}
+})

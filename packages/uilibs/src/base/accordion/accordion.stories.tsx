@@ -1,26 +1,22 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import type { ComponentProps } from 'react'
-import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, mocked } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Accordion',
   component: Accordion
-} satisfies Meta<typeof Accordion>
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 const isOpen = (trigger: HTMLElement) => trigger.getAttribute('aria-expanded') === 'true'
 
 type PlaygroundArgs = ComponentProps<typeof Accordion> &
   Pick<ComponentProps<typeof AccordionTrigger>, 'iconPosition'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: { disable: false, include: ['multiple', 'disabled', 'iconPosition'] }
   },
@@ -57,9 +53,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       </AccordionItem>
     </Accordion>
   )
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -117,10 +113,10 @@ export const States: Story = {
     await userEvent.click(enabled.restricted)
     await expect(enabled.restricted).toHaveAttribute('aria-expanded', 'true')
   }
-}
+})
 
 /** The chevron before or after the label; only the look moves, so the keyboard works the same. */
-export const IconPositions: Story = {
+export const IconPositions = meta.story({
   parameters: {
     docs: {
       source: {
@@ -178,9 +174,9 @@ export const IconPositions: Story = {
     await userEvent.keyboard('{Enter}')
     await expect(start.trigger).toHaveAttribute('aria-expanded', 'true')
   }
-}
+})
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   parameters: {
     docs: {
       source: {
@@ -221,9 +217,9 @@ export const Multiple: Story = {
       </AccordionItem>
     </Accordion>
   )
-}
+})
 
-export const OpenClose: Story = {
+export const OpenClose = meta.story({
   name: 'open/close',
   args: { multiple: false },
   render: (args) => (
@@ -248,33 +244,35 @@ export const OpenClose: Story = {
     await waitFor(() => expect(canvas.queryByText('Unlocked.')).toBeNull())
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   }
-}
+})
 
-export const OnValueChange: StoryObj<{ handleValueChange: ReturnType<typeof fn> }> = {
-  name: 'onValueChange',
-  args: { handleValueChange: fn() },
-  render: (args) => (
-    <Accordion onValueChange={args.handleValueChange}>
-      <AccordionItem value='item-1'>
-        <AccordionTrigger>Sonorus</AccordionTrigger>
-        <AccordionContent>Louder.</AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  ),
-  play: async ({ canvas, args }) => {
-    const trigger = canvas.getByRole('button', { name: 'Sonorus' })
-    await userEvent.click(trigger)
-    await expect(args.handleValueChange).toHaveBeenCalledTimes(1)
-    // The value is the (array of) open item values.
-    const value = args.handleValueChange.mock.calls[0]?.[0]
-    await expect(Array.isArray(value) ? value : [value]).toContain('item-1')
+export const OnValueChange = meta
+  .type<{ args: { handleValueChange: ReturnType<typeof fn> } }>()
+  .story({
+    name: 'onValueChange',
+    args: { handleValueChange: fn() },
+    render: (args) => (
+      <Accordion onValueChange={args.handleValueChange}>
+        <AccordionItem value='item-1'>
+          <AccordionTrigger>Sonorus</AccordionTrigger>
+          <AccordionContent>Louder.</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ),
+    play: async ({ canvas, args }) => {
+      const trigger = canvas.getByRole('button', { name: 'Sonorus' })
+      await userEvent.click(trigger)
+      await expect(args.handleValueChange).toHaveBeenCalledTimes(1)
+      // The value is the (array of) open item values.
+      const value = mocked(args.handleValueChange).mock.calls[0]?.[0]
+      await expect(Array.isArray(value) ? value : [value]).toContain('item-1')
 
-    await userEvent.click(trigger)
-    await expect(args.handleValueChange).toHaveBeenCalledTimes(2)
-  }
-}
+      await userEvent.click(trigger)
+      await expect(args.handleValueChange).toHaveBeenCalledTimes(2)
+    }
+  })
 
-export const MultiplePlay: Story = {
+export const MultiplePlay = meta.story({
   name: 'multiple (interaction)',
   args: { multiple: true },
   render: (args) => (
@@ -302,10 +300,10 @@ export const MultiplePlay: Story = {
     await expect(first).toHaveAttribute('aria-expanded', 'true')
     await expect(second).toHaveAttribute('aria-expanded', 'true')
   }
-}
+})
 
 /** Tab walks the triggers, Enter and Space open and close a panel, and the arrow keys leave focus where it is. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   args: { multiple: false },
   render: (args) => (
     <Accordion {...args}>
@@ -357,4 +355,4 @@ export const Keyboard: Story = {
     })
     await waitFor(() => expect(third).toHaveAttribute('aria-expanded', 'false'))
   }
-}
+})

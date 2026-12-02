@@ -1,17 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { frameOf, ViewportFrame } from '../../contracts/viewport-frame'
 import { colors } from '../../styles/colors.stylex'
 import { fontFamily, fontSize, radius, unit } from '../../styles/tokens.stylex'
 import { Stack } from './stack.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Stack',
   component: Stack
-} satisfies Meta<typeof Stack>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   tile: {
@@ -39,8 +37,6 @@ const Tiles = ({ tall = false, count = houses.length }: { tall?: boolean; count?
     </div>
   ))
 
-export default meta
-
 // What the engine reports for a CSS value, read from a probe: Chromium spells `flex-start` as
 // `flow-start` in a computed style, so a play compares with the engine's own spelling.
 function reported(
@@ -56,7 +52,7 @@ function reported(
   return computed
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: { disable: false, include: ['direction', 'gap', 'align', 'justify', 'wrap'] }
   },
@@ -84,10 +80,10 @@ export const Playground: Story = {
     await expect(stack.alignItems).toBe(reported('alignItems', flex(args.align ?? '')))
     await expect(stack.justifyContent).toBe(reported('justifyContent', flex(args.justify ?? '')))
   }
-}
+})
 
 /** A column by default; `direction` sets the main axis. */
-export const Direction: Story = {
+export const Direction = meta.story({
   parameters: {
     docs: {
       source: {
@@ -119,10 +115,10 @@ export const Direction: Story = {
     await expect(getComputedStyle(row).flexDirection).toBe('row')
     await expect(getComputedStyle(row).flexWrap).toBe('wrap')
   }
-}
+})
 
 /** The gap counts `unit` steps: `3` is 12px, as in Reshaped. */
-export const Gap: Story = {
+export const Gap = meta.story({
   parameters: {
     docs: {
       source: {
@@ -154,10 +150,10 @@ export const Gap: Story = {
       await expect(getComputedStyle(canvas.getByTestId(`gap-${step}`)).gap).toBe(px)
     }
   }
-}
+})
 
 /** `align` is the cross axis and `justify` the main axis. */
-export const Alignment: Story = {
+export const Alignment = meta.story({
   parameters: {
     docs: {
       source: {
@@ -192,14 +188,14 @@ export const Alignment: Story = {
     await expect(ended.alignItems).toBe(reported('alignItems', 'flex-end'))
     await expect(ended.justifyContent).toBe(reported('justifyContent', 'space-between'))
   }
-}
+})
 
 /**
  * Direction and gap take a value per breakpoint. Each frame is a
  * viewport of its own width, so its media queries see that width: 390 px is a phone, 700 px has
  * reached `medium`, 1000 px `large`, and 1300 px `xlarge`.
  */
-export const Responsive: Story = {
+export const Responsive = meta.story({
   parameters: {
     docs: {
       source: {
@@ -249,10 +245,10 @@ export const Responsive: Story = {
       await expect(stack.gap).toBe(gap)
     }
   }
-}
+})
 
 /** `render` swaps the element, such as a list that lays out like any other Stack. */
-export const Render: Story = {
+export const Render = meta.story({
   parameters: {
     docs: {
       source: {
@@ -278,4 +274,4 @@ export const Render: Story = {
     await expect(getComputedStyle(list).display).toBe('flex')
     await expect(getComputedStyle(list).flexDirection).toBe('row')
   }
-}
+})

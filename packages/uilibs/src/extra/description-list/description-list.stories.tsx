@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { Fragment } from 'react'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { colors } from '../../styles/colors.stylex'
 import { container, duration, stroke } from '../../styles/tokens.stylex'
 import { Badge } from '../badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../card'
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from './description-list.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/DescriptionList',
   component: DescriptionList
-} satisfies Meta<typeof DescriptionList>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   frame: {
@@ -67,7 +65,7 @@ interface PlaygroundArgs {
   details: string
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     docs: {
       source: {
@@ -104,9 +102,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(canvas.getAllByRole('definition')).toHaveLength(5)
     await expect(canvas.getByText('ORD-0071')).toBeInTheDocument()
   }
-}
+})
 
-export const LongValues: Story = {
+export const LongValues = meta.story({
   name: 'Long values',
   render: (args) => (
     <DescriptionList {...args} style={styles.frame}>
@@ -124,9 +122,9 @@ export const LongValues: Story = {
       </DescriptionDetails>
     </DescriptionList>
   )
-}
+})
 
-export const WithBadges: Story = {
+export const WithBadges = meta.story({
   parameters: {
     docs: {
       source: {
@@ -162,9 +160,9 @@ export const WithBadges: Story = {
       <DescriptionDetails>HL-7734-GRG</DescriptionDetails>
     </DescriptionList>
   )
-}
+})
 
-export const WithLinks: Story = {
+export const WithLinks = meta.story({
   name: 'With links',
   render: (args) => (
     <DescriptionList {...args} style={styles.frame}>
@@ -191,9 +189,9 @@ export const WithLinks: Story = {
       </DescriptionDetails>
     </DescriptionList>
   )
-}
+})
 
-export const InACard: Story = {
+export const InACard = meta.story({
   parameters: {
     docs: {
       source: {
@@ -235,6 +233,4 @@ export const InACard: Story = {
       </CardContent>
     </Card>
   )
-}
-
-export default meta
+})

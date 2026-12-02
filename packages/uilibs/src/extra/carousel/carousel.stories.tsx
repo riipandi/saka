@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { cellOf } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
@@ -11,12 +11,10 @@ import { fontFamily, radius, unit } from '../../styles/tokens.stylex'
 import { type } from '../../styles/type.stylex'
 import { Carousel } from './carousel.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Carousel',
   component: Carousel
-} satisfies Meta<typeof Carousel>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   slide: {
@@ -38,8 +36,6 @@ const styles = stylex.create({
   stack: { display: 'flex', flexDirection: 'column', gap: unit.x4 },
   readout: { color: colors.foregroundNeutralFaded, margin: 0 }
 })
-
-export default meta
 
 const spells = [
   ['Expelliarmus', 'Disarms an opponent.'],
@@ -64,7 +60,7 @@ const slides = spells.map(([name, effect]) => <Slide key={name} name={name} effe
 /** The index of the first visible slide, read from the polite status text ("Slide 2 of 6"). */
 const statusOf = (canvas: ReturnType<typeof within>) => canvas.getByRole('status').textContent
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['visibleItems', 'gap', 'showControls'] } },
   argTypes: {
     visibleItems: { control: { type: 'number', min: 1, max: 4 } },
@@ -91,9 +87,9 @@ export const Playground: Story = {
     )
     await expect(statusOf(canvas)).toBe('Slide 1 of 6')
   }
-}
+})
 
-export const Visible: Story = {
+export const Visible = meta.story({
   parameters: {
     docs: {
       source: {
@@ -127,9 +123,9 @@ export const Visible: Story = {
       await expect(first.getBoundingClientRect().width).toBeCloseTo(expected, 0)
     }
   }
-}
+})
 
-export const Buttons: Story = {
+export const Buttons = meta.story({
   parameters: {
     docs: {
       source: {
@@ -153,9 +149,9 @@ export const Buttons: Story = {
     await waitFor(() => expect(previous).toHaveAttribute('aria-disabled', 'true'))
     await expect(statusOf(canvas)).toBe('Slide 1 of 6')
   }
-}
+})
 
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   parameters: {
     docs: {
       source: {
@@ -210,9 +206,9 @@ export const Keyboard: Story = {
     })
     await expect(next).toHaveFocus()
   }
-}
+})
 
-export const EndOfStrip: Story = {
+export const EndOfStrip = meta.story({
   render: () => <Carousel aria-label='Spells to the end'>{slides.slice(0, 2)}</Carousel>,
   // A disabled-at-the-end button stays in the tab order, so pressing Next on the last slide never
   // drops focus to the page.
@@ -225,9 +221,9 @@ export const EndOfStrip: Story = {
     await expect(next).toHaveFocus()
     await expect(statusOf(canvas)).toBe('Slide 2 of 2')
   }
-}
+})
 
-export const InteractiveSlides: Story = {
+export const InteractiveSlides = meta.story({
   parameters: {
     docs: {
       source: {
@@ -268,9 +264,9 @@ export const InteractiveSlides: Story = {
     last.focus()
     await waitFor(() => expect(statusOf(canvas)).toBe('Slide 6 of 6'))
   }
-}
+})
 
-export const OnChange: Story = {
+export const OnChange = meta.story({
   parameters: {
     docs: {
       source: {
@@ -300,9 +296,9 @@ export const OnChange: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Next slide' }))
     await waitFor(() => expect(canvas.getByText('Accio')).toBeInTheDocument())
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -329,9 +325,9 @@ export const States: Story = {
     await expect(buttons('controls')).toHaveLength(2)
     await expect(buttons('no-controls')).toHaveLength(0)
   }
-}
+})
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   parameters: {
     docs: {
       source: {
@@ -365,9 +361,9 @@ export const RightToLeft: Story = {
       next.getBoundingClientRect().left
     )
   }
-}
+})
 
-export const ReducedMotion: Story = {
+export const ReducedMotion = meta.story({
   render: () => <Carousel aria-label='Spells without motion'>{slides}</Carousel>,
   // Programmatic scrolling is smooth unless the user asks for reduced motion. The query is read at
   // press time, so the play answers it both ways and records what the strip is asked to do.
@@ -399,9 +395,9 @@ export const ReducedMotion: Story = {
       scrollTo.mockRestore()
     }
   }
-}
+})
 
-export const Labels: Story = {
+export const Labels = meta.story({
   render: () => (
     <Carousel
       aria-label='Sorts'
@@ -426,4 +422,4 @@ export const Labels: Story = {
     await expect(canvas.getByRole('button', { name: 'Diapositive suivante' })).toBeInTheDocument()
     await expect(statusOf(canvas)).toBe('Diapositive 1 sur 6')
   }
-}
+})

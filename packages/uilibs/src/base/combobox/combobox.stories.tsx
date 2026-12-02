@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   controlHeights,
   controlSizeNames,
@@ -35,12 +35,10 @@ import {
   ComboboxValue
 } from './combobox.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Combobox',
   component: Combobox
-} satisfies Meta<typeof Combobox>
-
-type Story = StoryObj<typeof meta>
+})
 
 const comboboxParts = ['input', 'trigger', 'chips'] as const
 
@@ -84,8 +82,6 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // The look lives on `ComboboxInput` and the placement on `ComboboxContent`.
 type PlaygroundArgs = React.ComponentProps<typeof Combobox> &
   Pick<
@@ -97,7 +93,7 @@ type PlaygroundArgs = React.ComponentProps<typeof Combobox> &
     'side' | 'sideOffset' | 'align' | 'alignOffset'
   >
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -188,10 +184,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await waitFor(() => expect(input).toHaveValue('Hogwarts'))
     await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
   }
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   render: () => (
     <Axis axis='variant' rows={controlVariantNames}>
       {(variant) => (
@@ -203,10 +199,10 @@ export const Variants: Story = {
   ),
   play: async ({ canvasElement }) =>
     expectControlVariants(canvasElement, (cell) => cell.querySelector('input'))
-}
+})
 
 /** The three boxes of a combobox, in every size: the input, the trigger, and the chips. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -250,9 +246,9 @@ export const Sizes: Story = {
       await expectControlHeights(canvasElement, controlHeights, `[data-part="${part}"]`)
     }
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   render: () => (
     <Axis axis='state' rows={['default', 'disabled', 'invalid'] as const}>
       {(state) =>
@@ -304,9 +300,9 @@ export const States: Story = {
     await expect(invalid).toHaveAttribute('data-invalid')
     await expect(invalid).toHaveAccessibleDescription('Pick the school that sent your letter.')
   }
-}
+})
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   parameters: {
     docs: {
       source: {
@@ -375,9 +371,9 @@ export const Multiple: Story = {
       )
     })
   }
-}
+})
 
-export const Popup: Story = {
+export const Popup = meta.story({
   parameters: {
     docs: {
       source: {
@@ -414,9 +410,9 @@ export const Popup: Story = {
       </ComboboxContent>
     </Combobox>
   )
-}
+})
 
-export const Clear: Story = {
+export const Clear = meta.story({
   parameters: {
     docs: {
       source: {
@@ -454,9 +450,9 @@ export const Clear: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Clear value' }))
     await waitFor(() => expect(input).toHaveValue(''))
   }
-}
+})
 
-export const Groups: Story = {
+export const Groups = meta.story({
   render: () => (
     <Combobox items={produce}>
       <ComboboxInput placeholder='Search landmark…' />
@@ -482,9 +478,9 @@ export const Groups: Story = {
       </ComboboxContent>
     </Combobox>
   )
-}
+})
 
-export const CustomItems: Story = {
+export const CustomItems = meta.story({
   name: 'Custom items',
   render: () => (
     <Combobox items={typedFrameworks} itemToStringValue={(framework: Framework) => framework.label}>
@@ -504,9 +500,9 @@ export const CustomItems: Story = {
       </ComboboxContent>
     </Combobox>
   )
-}
+})
 
-export const AutoHighlight: Story = {
+export const AutoHighlight = meta.story({
   name: 'Auto highlight',
   render: () => (
     <Combobox items={frameworks} autoHighlight>
@@ -523,7 +519,7 @@ export const AutoHighlight: Story = {
       </ComboboxContent>
     </Combobox>
   )
-}
+})
 
 function Schools({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -545,21 +541,21 @@ function Schools({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a list a play opened has closed again: this story keeps
 // the list open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Schools defaultOpen />,
   play: async () => {
     const list = await screen.findByRole('listbox')
     await waitFor(() => expect(list).toBeVisible())
     await expect(within(list).getAllByRole('option')).toHaveLength(frameworks.length)
   }
-}
+})
 
 const optionsInKeyboard = () => screen.queryAllByRole('option')
 const visibleInKeyboard = () => expect(screen.getByRole('listbox')).toBeVisible()
 const popupInKeyboard = () => screen.queryByRole('listbox')
 
 /** ArrowDown opens the list and the arrows move a visible highlight through it, Enter picks, and Escape closes it. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Schools />,
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'School' })
@@ -606,9 +602,9 @@ export const Keyboard: Story = {
     await expect(input).toHaveValue(label)
     await expect(input).toHaveFocus()
   }
-}
+})
 
-export const TranslatedChip: Story = {
+export const TranslatedChip = meta.story({
   render: () => (
     <Combobox items={frameworks} multiple defaultValue={['Hogwarts']}>
       <ComboboxChips>
@@ -628,4 +624,4 @@ export const TranslatedChip: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Hapus Hogwarts' })).toBeInTheDocument()
   }
-}
+})

@@ -1,7 +1,7 @@
 import { Bold, Italic } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   cellOf,
   denseControlHeights,
@@ -14,20 +14,16 @@ import { Axis } from '../../contracts/story-axes'
 import { Toggle } from './toggle.component'
 import { toggleSizes, toggleVariants } from './toggle.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Toggle',
   component: Toggle
-} satisfies Meta<typeof Toggle>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   icon: { width: 16, height: 16 }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -60,7 +56,7 @@ export const Playground: Story = {
     await userEvent.click(el)
     await expect(el).toHaveAttribute('aria-pressed', 'false')
   }
-}
+})
 
 const variantNames = ['ghost', 'outline', 'solid'] as const
 const selectedNames = ['rest', 'ghost', 'outline', 'solid'] as const
@@ -70,7 +66,7 @@ const colorNames = ['neutral', 'primary', 'critical', 'positive', 'warning'] as 
  * The three fills at rest (the `rest` column), and each fill of the pressed state: `selectedVariant`
  * decides how a toggle looks once pressed, whatever it looks like at rest.
  */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -123,10 +119,10 @@ export const Variants: Story = {
     // Unset, `selectedVariant` follows `variant`: a solid toggle presses to a solid fill.
     await expect(style('solid', 'solid').backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
   }
-}
+})
 
 /** The pressed state in every color of every fill; the a11y gate checks the contrast of each. */
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -164,9 +160,9 @@ export const Colors: Story = {
       )
     }
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -204,9 +200,9 @@ export const States: Story = {
     await userEvent.click(disabled)
     await expect(disabled).toHaveAttribute('aria-pressed', 'false')
   }
-}
+})
 
-export const WithText: Story = {
+export const WithText = meta.story({
   name: 'With text',
   render: () => (
     <Toggle aria-label='Toggle hex'>
@@ -214,9 +210,9 @@ export const WithText: Story = {
       Hex
     </Toggle>
   )
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -235,10 +231,10 @@ export const Sizes: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => await expectControlHeights(canvasElement, denseControlHeights)
-}
+})
 
 /** A press sinks the toggle by 2%; reduced motion keeps the colors and drops the sink. */
-export const Press: Story = {
+export const Press = meta.story({
   render: () => <Toggle aria-label='Toggle charm'>Charm</Toggle>,
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Toggle charm' })
@@ -252,10 +248,10 @@ export const Press: Story = {
       )
     ).toBe(true)
   }
-}
+})
 
 /** Tab reaches a toggle, Space and Enter press it, and Tab skips a disabled one. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <>
       <Toggle aria-label='Toggle hex'>
@@ -288,4 +284,4 @@ export const Keyboard: Story = {
     await userEvent.keyboard(' ')
     await expect(charm).toHaveAttribute('aria-pressed', 'true')
   }
-}
+})

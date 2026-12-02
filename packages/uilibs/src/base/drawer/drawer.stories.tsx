@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { backdropOf, cellOf, expectDockedTo, expectTypeRole } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
@@ -18,12 +18,10 @@ import {
 } from './drawer.component'
 import { drawerDirections } from './drawer.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Drawer',
   component: Drawer
-} satisfies Meta<typeof Drawer>
-
-type Story = StoryObj<typeof meta>
+})
 
 const directions: DrawerSwipeDirection[] = ['up', 'right', 'down', 'left']
 
@@ -37,13 +35,11 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // The overlay lives on `DrawerContent`, so its prop reaches the story as an arg beside the root's.
 type PlaygroundArgs = ComponentProps<typeof Drawer> &
   Pick<ComponentProps<typeof DrawerContent>, 'blurredOverlay'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -117,10 +113,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.click(screen.getByRole('button', { name: 'Begin brewing' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }
-}
+})
 
 /** The drawer docks to the edge it is swiped toward. */
-export const Directions: Story = {
+export const Directions = meta.story({
   parameters: {
     docs: {
       source: {
@@ -169,12 +165,12 @@ export const Directions: Story = {
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     }
   }
-}
+})
 
 const overlays = ['plain', 'blurred'] as const
 
 /** `blurredOverlay` blurs the page behind the backdrop by one unit step. */
-export const Overlays: Story = {
+export const Overlays = meta.story({
   parameters: {
     docs: {
       source: {
@@ -221,7 +217,7 @@ export const Overlays: Story = {
     }
     await expect(filters).toEqual(['none', 'blur(4px)'])
   }
-}
+})
 
 function Owlery({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -243,20 +239,20 @@ function Owlery({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a drawer a play opened has closed again: this story keeps
 // the popup and its backdrop open so the gate checks them.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Owlery defaultOpen />,
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Send an owl' })
     await waitFor(() => expect(dialog).toBeVisible())
     await expect(dialog).toHaveAccessibleDescription('The owl leaves at dawn.')
   }
-}
+})
 
 const openedInKeyboard = () => screen.getByRole('dialog', { name: 'Send an owl' })
 const send = () => screen.getByRole('button', { name: 'Send it' })
 
 /** Enter or Space opens the drawer, Tab stays inside it, and Escape closes it and returns focus. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Owlery />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Open the owlery' })
@@ -293,4 +289,4 @@ export const Keyboard: Story = {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await waitFor(() => expect(trigger).toHaveFocus())
   }
-}
+})

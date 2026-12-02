@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Every story is written in CSF 4 (`preview.meta()` and `meta.story()`), with type-checked addon parameters.
 - Storybook 11 (was 10), with the story order in `main.ts`; `@storybook/addon-mcp` is removed in favor of the headless CLI.
 - Every frontend dependency is at its latest release, including `@keyline-icons/react` 3, `@tanstack/react-hotkeys` 0.29, and pnpm 12.25.1.
 - The Storybook sidebar starts with every group collapsed, in the order Base Components, Extra Components, Data Grid, Visualizations, Rich Editor, Foundations; the cross-component checks moved from Contracts to Foundations.

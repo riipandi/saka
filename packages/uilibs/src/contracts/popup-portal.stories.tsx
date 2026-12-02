@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
+import preview from '../../.storybook/preview'
 import {
   Autocomplete,
   AutocompleteContent,
@@ -34,17 +34,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../base/tooltip'
 import { ThemeScope } from '../theme/theme-scope'
 
-const meta = {
+const meta = preview.meta({
   title: 'Foundations/Popup portal',
   parameters: {
     // Eight popups open at once on purpose: they do not fit a phone's width side by side.
     overflow: 'allowed'
   }
-} satisfies Meta
-
-export default meta
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   scope: { display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16 }
@@ -56,7 +52,7 @@ const spells = ['Lumos', 'Nox']
  * Every anchored popup opens into the nearest `ThemeScope`'s portal element, so a popup keeps the
  * scope's color mode. `PopupShell` owns that, and this story fails when one wrapper stops using it.
  */
-export const PortalsIntoTheScope: Story = {
+export const PortalsIntoTheScope = meta.story({
   name: 'Portals into the scope',
   render: () => (
     <ThemeScope colorMode='inverted' style={styles.scope} data-testid='scope'>
@@ -156,4 +152,4 @@ export const PortalsIntoTheScope: Story = {
     })
     await inScope('context-menu')
   }
-}
+})

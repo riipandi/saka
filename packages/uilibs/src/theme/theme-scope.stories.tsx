@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../.storybook/preview'
 import { Button } from '../base/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../base/popover'
 import { cellOf } from '../contracts/control-sizes'
@@ -9,20 +9,16 @@ import { radius, unit } from '../styles/tokens.stylex'
 import { type } from '../styles/type.stylex'
 import { ThemeScope, type ThemeScopeColorMode } from './theme-scope'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/ThemeScope',
   component: ThemeScope
-} satisfies Meta<typeof ThemeScope>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   panel: { borderRadius: radius.large, padding: unit.x4 },
   title: { margin: 0, marginBottom: unit.x3 },
   row: { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: unit.x2 }
 })
-
-export default meta
 
 const modes = ['dark', 'light', 'inverted'] as const
 
@@ -60,7 +56,7 @@ function scopeOf(root: HTMLElement) {
   return scope
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['colorMode'] } },
   argTypes: { colorMode: { control: 'radio', options: modes } },
   args: { colorMode: 'dark' },
@@ -74,10 +70,10 @@ export const Playground: Story = {
     await expect(scope).toHaveAttribute('data-color-mode', 'dark')
     await expect(getComputedStyle(scope).colorScheme).toBe('dark')
   }
-}
+})
 
 /** A scope draws its own mode whatever the page is; `inverted` is the opposite of the page. */
-export const Modes: Story = {
+export const Modes = meta.story({
   args: { colorMode: 'dark' },
   render: () => (
     <Axis axis='mode' rows={modes}>
@@ -113,10 +109,10 @@ export const Modes: Story = {
     const opposite = expectedMode('inverted') === 'dark' ? dark : light
     await expect(inverted).toEqual(opposite)
   }
-}
+})
 
 /** `inverted` flips the enclosing scope, not the page. */
-export const Nested: Story = {
+export const Nested = meta.story({
   args: { colorMode: 'dark' },
   render: () => (
     <ThemeScope colorMode='dark' style={styles.panel}>
@@ -129,13 +125,13 @@ export const Nested: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByTestId('inner')).toHaveAttribute('data-color-mode', 'light')
   }
-}
+})
 
 /**
  * A popup portals out of its scope. It opens into the scope's own themed element at the end of
  * the body, so a dark scope opens dark popovers on a light page and the reverse.
  */
-export const Popups: Story = {
+export const Popups = meta.story({
   args: { colorMode: 'dark' },
   render: () => (
     <Axis axis='mode' rows={['dark', 'light'] as const}>
@@ -172,11 +168,11 @@ export const Popups: Story = {
     await expect(surfaces.dark).toBeLessThan(80)
     await expect(surfaces.light).toBeGreaterThan(180)
   }
-}
+})
 
 // The a11y gate runs after `play`, when Popups' popovers are closed again: this story keeps one
 // open in each mode so the gate checks the contrast of both.
-export const Open: Story = {
+export const Open = meta.story({
   args: { colorMode: 'dark' },
   render: () => (
     <Axis axis='mode' rows={['dark', 'light'] as const}>
@@ -197,4 +193,4 @@ export const Open: Story = {
   play: async () => {
     await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(2))
   }
-}
+})

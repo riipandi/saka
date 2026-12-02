@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { buttonSizes } from '../../base/button/button.stylex'
 import { denseControlSizeNames, expectBoxSizes } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
@@ -15,12 +15,10 @@ import {
   PaginationPrevious
 } from './pagination.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Pagination',
   component: Pagination
-} satisfies Meta<typeof Pagination>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   iconOnly: {
@@ -29,12 +27,10 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // The page buttons take `size`; `page` is the story's current page, set as `current`.
 type PlaygroundArgs = Pick<ComponentProps<typeof PaginationLink>, 'size'> & { page: number }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     docs: {
       source: {
@@ -93,9 +89,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(canvas.getByRole('link', { name: 'Go to next page' })).toBeInTheDocument()
     await expect(within(canvas.getByRole('navigation')).queryAllByRole('button')).toHaveLength(0)
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -145,9 +141,9 @@ export const Sizes: Story = {
       medium: [36, 36],
       large: [40, 40]
     })
-}
+})
 
-export const Simple: Story = {
+export const Simple = meta.story({
   render: () => (
     <Pagination>
       <PaginationContent>
@@ -165,9 +161,9 @@ export const Simple: Story = {
       </PaginationContent>
     </Pagination>
   )
-}
+})
 
-export const IconsOnly: Story = {
+export const IconsOnly = meta.story({
   parameters: {
     docs: {
       source: {
@@ -197,10 +193,10 @@ export const IconsOnly: Story = {
       </PaginationContent>
     </Pagination>
   )
-}
+})
 
 /** Every built-in word comes from `labels`, so an app translates them in one place. */
-export const Translated: Story = {
+export const Translated = meta.story({
   parameters: {
     docs: {
       source: {
@@ -257,12 +253,12 @@ export const Translated: Story = {
     await expect(canvas.getByRole('link', { name: 'Ke halaman berikutnya' })).toBeInTheDocument()
     await expect(canvas.getByText('Halaman lainnya')).toBeInTheDocument()
   }
-}
+})
 
 const onPage = fn()
 
 /** Tab visits every page control in order; Enter follows the focused one; the current page is marked. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <Pagination>
       <PaginationContent>
@@ -324,4 +320,4 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{Enter}')
     await expect(onPage).toHaveBeenLastCalledWith('next')
   }
-}
+})

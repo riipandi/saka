@@ -1,29 +1,25 @@
 import { AlignCenter, AlignLeft, AlignRight } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { pressUntil } from '../../contracts/keyboard'
 import { Button } from '../button'
 import { Toggle } from '../toggle'
 import { ToggleGroup, ToggleGroupItem } from '../toggle-group'
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from './toolbar.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Toolbar',
   component: Toolbar
-} satisfies Meta<typeof Toolbar>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   icon: { width: 16, height: 16 }
 })
 
-export default meta
-
 const px = (value: string) => Number.parseFloat(value)
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: { disable: false, include: ['disabled', 'loopFocus'] },
     docs: {
@@ -64,9 +60,9 @@ export const Playground: Story = {
 
     await expect(canvas.getByRole('separator')).toBeInTheDocument()
   }
-}
+})
 
-export const WithToggleGroup: Story = {
+export const WithToggleGroup = meta.story({
   parameters: {
     docs: {
       source: {
@@ -120,10 +116,10 @@ export const WithToggleGroup: Story = {
     // The group's items and the button beside it are one control height.
     await expect(first.getBoundingClientRect().height).toBe(accio.getBoundingClientRect().height)
   }
-}
+})
 
 /** Tab enters the toolbar in one stop, the arrows move focus along its items and loop, Home and End do nothing, and Space presses the focused toggle. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <>
       <Toolbar aria-label='Spell formatting'>
@@ -171,4 +167,4 @@ export const Keyboard: Story = {
     await userEvent.tab()
     await expect(outside).toHaveFocus()
   }
-}
+})

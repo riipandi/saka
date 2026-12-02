@@ -1,8 +1,8 @@
 import { ArrowRight, Plus } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, fn, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   cellOf,
   denseControlHeights,
@@ -19,13 +19,11 @@ import { radius, unit } from '../../styles/tokens.stylex'
 import { Button } from './button.component'
 import { buttonFills, buttonSizes, buttonSquare } from './button.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Button',
   component: Button,
   args: { onClick: fn() }
-} satisfies Meta<typeof Button>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   icon: { width: 16, height: 16 },
@@ -48,11 +46,9 @@ const styles = stylex.create({
   wideBox: { width: 320 }
 })
 
-export default meta
-
 const glyphs = { none: undefined, plus: Plus, arrow: ArrowRight }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -104,14 +100,14 @@ export const Playground: Story = {
     endIcon: undefined
   },
   render: ({ children, ...args }) => <Button {...args}>{children}</Button>
-}
+})
 
 const fillNames = ['solid', 'faded', 'outline', 'ghost'] as const
 const roleNames = ['primary', 'neutral', 'critical', 'positive', 'warning'] as const
 const colorNames = [...roleNames, 'media', 'inherit'] as const
 
 /** The four fills at the default color. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -137,13 +133,13 @@ export const Variants: Story = {
     // Every fill renders and none looks like another.
     await expect(new Set(fillNames.map(look)).size).toBe(fillNames.length)
   }
-}
+})
 
 /**
  * Every fill in every color; the a11y gate checks the contrast of each pair. `media` sits on a
  * black backdrop and `inherit` in a parent with its own text color.
  */
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -194,7 +190,7 @@ export const Colors: Story = {
       )
     }
   }
-}
+})
 
 const sizeLabels = {
   xsmall: 'Fairy',
@@ -203,7 +199,7 @@ const sizeLabels = {
   large: 'Giant'
 } as const
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -227,13 +223,13 @@ export const Sizes: Story = {
     await expectControlHeights(canvasElement, denseControlHeights)
     await expectGlyphSizes(canvasElement, denseControlSizeNames)
   }
-}
+})
 
 /**
  * A button with no children is a square as wide as it is tall, at every size; each needs an
  * `aria-label`. A button that holds a custom node, such as a page number, takes `buttonSquare`.
  */
-export const IconSizes: Story = {
+export const IconSizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -272,10 +268,10 @@ export const IconSizes: Story = {
     }
     await expectGlyphSizes(canvasElement, denseControlSizeNames)
   }
-}
+})
 
 /** Press states that are visible without interaction. */
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -334,10 +330,10 @@ export const States: Story = {
     // The spinner is hidden from assistive technology: one name, no second live region.
     await expect(canvas.queryByRole('status')).toBeNull()
   }
-}
+})
 
 /** A press sinks the button by 2%; reduced motion keeps the colors and drops the sink. */
-export const Press: Story = {
+export const Press = meta.story({
   render: (args) => <Button onClick={args.onClick}>Open the cryptex</Button>,
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Open the cryptex' })
@@ -352,10 +348,10 @@ export const Press: Story = {
       )
     ).toBe(true)
   }
-}
+})
 
 /** The label holds the width, so a button does not change size when it starts loading. */
-export const LoadingKeepsWidth: Story = {
+export const LoadingKeepsWidth = meta.story({
   name: 'Loading keeps its width',
   render: () => {
     const [loading, setLoading] = React.useState(false)
@@ -372,18 +368,18 @@ export const LoadingKeepsWidth: Story = {
     await expect(button).toHaveAttribute('aria-busy', 'true')
     await expect(button.getBoundingClientRect().width).toBe(width)
   }
-}
+})
 
-export const Rounded: Story = {
+export const Rounded = meta.story({
   render: () => <Button rounded>Golden Snitch</Button>,
   play: async ({ canvas }) => {
     await expect(
       getComputedStyle(canvas.getByRole('button', { name: 'Golden Snitch' })).borderTopLeftRadius
     ).toBe('999px')
   }
-}
+})
 
-export const Icons: Story = {
+export const Icons = meta.story({
   render: () => (
     <div {...stylex.props(styles.row)}>
       <Button icon={Plus}>Add a spell</Button>
@@ -399,9 +395,9 @@ export const Icons: Story = {
     await expect(canvas.getByRole('button', { name: 'Next chapter' })).toBeInTheDocument()
     await expect(canvas.getByRole('button', { name: 'Accio' })).toBeInTheDocument()
   }
-}
+})
 
-export const FullWidth: Story = {
+export const FullWidth = meta.story({
   name: 'Full width',
   render: () => (
     <div {...stylex.props(styles.wideBox)}>
@@ -414,21 +410,21 @@ export const FullWidth: Story = {
       button.parentElement?.getBoundingClientRect().width
     )
   }
-}
+})
 
-export const Raised: Story = {
+export const Raised = meta.story({
   render: () => <Button raised>Quidditch Cup</Button>,
   play: async ({ canvas }) => {
     await expect(
       getComputedStyle(canvas.getByRole('button', { name: 'Quidditch Cup' })).boxShadow
     ).not.toBe('none')
   }
-}
+})
 
 const onLinkClick = fn()
 const onLinkRef = fn()
 
-export const AsLink: Story = {
+export const AsLink = meta.story({
   parameters: {
     docs: {
       source: {
@@ -482,7 +478,7 @@ export const AsLink: Story = {
     const square = canvas.getByRole('link', { name: 'Next page' }).getBoundingClientRect()
     await expect(square.width).toBe(square.height)
   }
-}
+})
 
 const textLeft = (element: Element) => {
   const range = document.createRange()
@@ -492,7 +488,7 @@ const textLeft = (element: Element) => {
 
 // A ghost button's padding indents its label from the content edge; a negative margin of the same
 // size lines the label up with the text above it (the recipe `button.mdx` documents).
-export const Aligned: Story = {
+export const Aligned = meta.story({
   parameters: {
     docs: {
       source: {
@@ -514,9 +510,9 @@ export const Aligned: Story = {
     const button = canvas.getByRole('button', { name: 'Cancel' })
     await expect(Math.round(textLeft(button))).toBe(Math.round(textLeft(paragraph)))
   }
-}
+})
 
-export const StyleOverride: Story = {
+export const StyleOverride = meta.story({
   name: 'style override',
   render: () => (
     <div {...stylex.props(styles.row)}>
@@ -526,10 +522,10 @@ export const StyleOverride: Story = {
       </Button>
     </div>
   )
-}
+})
 
 /** Tab reaches a button, Enter and Space press it, Tab skips a disabled one, and a loading one stays focusable but ignores both keys. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: (args) => (
     <div {...stylex.props(styles.row)}>
       <Button onClick={args.onClick}>Open the cryptex</Button>
@@ -561,9 +557,9 @@ export const Keyboard: Story = {
     await userEvent.keyboard(' ')
     await expect(args.onClick).toHaveBeenCalledTimes(2)
   }
-}
+})
 
-export const OnClick: StoryObj<{ handleClick: ReturnType<typeof fn> }> = {
+export const OnClick = meta.type<{ args: { handleClick: ReturnType<typeof fn> } }>().story({
   name: 'onClick',
   args: { handleClick: fn() },
   render: (args) => <Button onClick={args.handleClick}>Open the cryptex</Button>,
@@ -577,4 +573,4 @@ export const OnClick: StoryObj<{ handleClick: ReturnType<typeof fn> }> = {
       await expect(handleClick).toHaveBeenCalledTimes(1)
     }
   }
-}
+})

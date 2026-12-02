@@ -1,8 +1,8 @@
 import { Home, Info } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback, AvatarImage } from '../../base/avatar'
 import { Button } from '../../base/button'
 import { Switch } from '../../base/switch'
@@ -22,12 +22,10 @@ import {
 } from './item.component'
 import { itemMediaKinds, itemSizes, itemVariants } from './item.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Item',
   component: Item
-} satisfies Meta<typeof Item>
-
-type Story = StoryObj<typeof meta>
+})
 
 const activity = [
   { title: 'Patronus received', description: "Headmaster's office · 2 minutes ago" },
@@ -42,12 +40,10 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // `kind` is set on the second item's media.
 type PlaygroundArgs = React.ComponentProps<typeof Item> & { kind: ItemMediaKind }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['variant', 'size', 'kind'] } },
   argTypes: {
     variant: { control: 'radio', options: Object.keys(itemVariants) },
@@ -90,9 +86,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
 
     await userEvent.click(canvas.getByRole('button', { name: 'Order' }))
   }
-}
+})
 
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -129,9 +125,9 @@ export const Variants: Story = {
     )
     await expect(looks.size).toBe(3)
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -164,9 +160,9 @@ export const Sizes: Story = {
     await expect(height('xsmall')).toBeLessThan(height('small'))
     await expect(height('small')).toBeLessThan(height('medium'))
   }
-}
+})
 
-export const WithAvatar: Story = {
+export const WithAvatar = meta.story({
   name: 'Avatar',
   render: () => (
     <ItemGroup style={styles.group}>
@@ -184,9 +180,9 @@ export const WithAvatar: Story = {
       </Item>
     </ItemGroup>
   )
-}
+})
 
-export const Group: Story = {
+export const Group = meta.story({
   parameters: {
     docs: {
       source: {
@@ -223,9 +219,9 @@ export const Group: Story = {
       ))}
     </ItemGroup>
   )
-}
+})
 
-export const Link: Story = {
+export const Link = meta.story({
   parameters: {
     docs: {
       source: {
@@ -258,7 +254,7 @@ export const Link: Story = {
     const link = canvas.getByRole('link', { name: /marauder's map/i })
     await expect(link).toHaveAttribute('href', '#dashboard')
   }
-}
+})
 
 const destinations = [
   { name: "Marauder's Map", href: '#map' },
@@ -267,7 +263,7 @@ const destinations = [
 ]
 
 /** In a group, `listitem` sits on a wrapper, so each rendered link keeps its `link` role. */
-export const LinkGroup: Story = {
+export const LinkGroup = meta.story({
   parameters: {
     docs: {
       source: {
@@ -307,12 +303,12 @@ export const LinkGroup: Story = {
       await expect(link).not.toHaveAttribute('role')
     }
   }
-}
+})
 
 const onOpen = fn()
 
 /** An item rendered as a link is one Tab stop; Enter follows it. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <ItemGroup style={styles.group}>
       {destinations.map((destination) => (
@@ -350,4 +346,4 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{Enter}')
     await expect(onOpen).toHaveBeenLastCalledWith('Room of Requirement')
   }
-}
+})

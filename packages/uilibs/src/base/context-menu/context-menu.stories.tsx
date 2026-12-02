@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf, expectDisabledLook, expectHighlightedItem } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
@@ -24,12 +24,10 @@ import {
   ContextMenuTrigger
 } from './context-menu.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/ContextMenu',
   component: ContextMenu
-} satisfies Meta<typeof ContextMenu>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   trigger: {
@@ -50,12 +48,10 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 type PlaygroundArgs = ComponentProps<typeof ContextMenu> &
   Pick<ComponentProps<typeof ContextMenuContent>, 'side' | 'sideOffset' | 'align' | 'alignOffset'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -143,10 +139,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.click(screen.getByRole('menuitem', { name: /retrace steps/i }))
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   }
-}
+})
 
 /** A disabled item takes no action; a disabled menu never opens. */
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -192,13 +188,13 @@ export const States: Story = {
     await userEvent.pointer({ keys: '[MouseRight]', target: menu })
     await expect(screen.queryByRole('menu')).toBeNull()
   }
-}
+})
 
 const colorInColors = (name: string) =>
   getComputedStyle(screen.getByRole('menuitem', { name })).color
 
 /** The item `color`: `primary` marks the recommended item, `critical` the one that destroys something. */
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -239,9 +235,9 @@ export const Colors: Story = {
       ]).size
     ).toBe(3)
   }
-}
+})
 
-export const Submenu: Story = {
+export const Submenu = meta.story({
   parameters: {
     docs: {
       source: {
@@ -280,9 +276,9 @@ export const Submenu: Story = {
       </ContextMenuContent>
     </ContextMenu>
   )
-}
+})
 
-export const Checkboxes: Story = {
+export const Checkboxes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -313,9 +309,9 @@ export const Checkboxes: Story = {
       </ContextMenuContent>
     </ContextMenu>
   )
-}
+})
 
-export const Radio: Story = {
+export const Radio = meta.story({
   render: () => (
     <ContextMenu>
       <ContextMenuTrigger style={styles.trigger}>Right-click the map</ContextMenuTrigger>
@@ -330,7 +326,7 @@ export const Radio: Story = {
       </ContextMenuContent>
     </ContextMenu>
   )
-}
+})
 
 function Parchment({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -356,14 +352,14 @@ function Parchment({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a menu a play opened has closed again: this story keeps
 // the menu open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Parchment defaultOpen />,
   play: async () => {
     const menu = await screen.findByRole('menu')
     await waitFor(() => expect(menu).toBeVisible())
     await expect(within(menu).getByRole('menuitem', { name: 'Re-ink the map' })).toBeVisible()
   }
-}
+})
 
 // The text of the focused element: focus moves at once, while the menu count lags a submenu's
 // animation, so the submenu keys are guarded on it.
@@ -375,7 +371,7 @@ const highlightedInKeyboard = () =>
 const highlightedName = () => highlightedInKeyboard()?.textContent ?? null
 
 /** Arrows, Home, and End move the highlight; Enter picks an item; ArrowRight opens a submenu; Escape closes. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Parchment />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByText('Right-click the parchment')
@@ -434,4 +430,4 @@ export const Keyboard: Story = {
     await screen.findByRole('menu')
     await pressUntil('{Escape}', () => expect(screen.queryByRole('menu')).toBeNull())
   }
-}
+})

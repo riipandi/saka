@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf, expectBoxSizes, expectDisabledLook } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { Label } from '../../extra/label'
@@ -8,12 +8,10 @@ import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from '.
 import { Switch } from './switch.component'
 import { switchRootSizes } from './switch.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Switch',
   component: Switch
-} satisfies Meta<typeof Switch>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   label: {
@@ -28,9 +26,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   // `defaultChecked` only seeds the state, so the render remounts the switch when it changes.
   parameters: {
     controls: { disable: false, include: ['size', 'defaultChecked', 'disabled', 'readOnly'] }
@@ -60,9 +56,9 @@ export const Playground: Story = {
     await userEvent.keyboard(' ')
     await expect(el).toHaveAttribute('aria-checked', 'true')
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -93,9 +89,9 @@ export const Sizes: Story = {
       medium: [36, 20],
       large: [48, 24]
     })
-}
+})
 
-export const Description: Story = {
+export const Description = meta.story({
   parameters: {
     docs: {
       source: {
@@ -118,11 +114,11 @@ export const Description: Story = {
       <Switch id='switch-description-marketing' />
     </Field>
   )
-}
+})
 
 const states = ['off', 'on', 'disabled', 'invalid', 'disabled invalid'] as const
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -191,10 +187,10 @@ export const States: Story = {
     await expect(both).toHaveAttribute('data-invalid')
     await expectDisabledLook(both, { fill: true })
   }
-}
+})
 
 /** Tab reaches a switch, Space and Enter flip it, and Tab skips a disabled switch. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <>
       <Label>
@@ -226,4 +222,4 @@ export const Keyboard: Story = {
     await userEvent.keyboard(' ')
     await expect(stone).toHaveAttribute('aria-checked', 'true')
   }
-}
+})

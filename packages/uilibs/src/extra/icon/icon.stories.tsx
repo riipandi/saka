@@ -1,20 +1,18 @@
 import { Activity, Zap } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { Icon } from './icon.component'
 import { iconColors } from './icon.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Icon',
   component: Icon
-} satisfies Meta<typeof Icon>
-
-type Story = StoryObj<typeof meta>
+})
 
 // Feather-style raw svg (from the Reshaped docs) — fill/stroke via currentColor.
 function MicSvg() {
@@ -63,9 +61,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['size', 'color', 'autoWidth'] } },
   argTypes: {
     size: { control: { type: 'range', min: 12, max: 64, step: 4 } },
@@ -80,11 +76,11 @@ export const Playground: Story = {
       <Icon {...args} svg={MicSvg} />
     </div>
   )
-}
+})
 
 const sizeNames = ['12', '16', '20', '24', '32'] as const
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: { docs: { source: { code: `<Icon svg={Activity} size={32} />` } } },
   args: { svg: Activity },
   render: () => (
@@ -105,10 +101,10 @@ export const Sizes: Story = {
       await expect([box.width, box.height]).toEqual([Number(size), Number(size)])
     }
   }
-}
+})
 
 /** Without a number, the icon follows the font size; a literal value fills the parent box. */
-export const FluidSize: Story = {
+export const FluidSize = meta.story({
   parameters: {
     docs: {
       source: {
@@ -140,7 +136,7 @@ export const FluidSize: Story = {
       </div>
     </div>
   )
-}
+})
 
 const colorNames = [
   'neutral',
@@ -152,7 +148,7 @@ const colorNames = [
   'disabled'
 ] as const
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: { docs: { source: { code: `<Icon svg={Zap} color='critical' size={20} />` } } },
   args: { svg: Zap },
   render: () => (
@@ -168,10 +164,10 @@ export const Colors: Story = {
     )
     await expect(new Set(tints).size).toBe(colorNames.length)
   }
-}
+})
 
 /** Without a color, the icon inherits the text color around it. */
-export const InheritsColor: Story = {
+export const InheritsColor = meta.story({
   name: 'Inherits color',
   args: { svg: Zap },
   render: () => (
@@ -184,9 +180,9 @@ export const InheritsColor: Story = {
       getComputedStyle(canvas.getByTestId('inherit')).color
     )
   }
-}
+})
 
-export const AutoWidth: Story = {
+export const AutoWidth = meta.story({
   name: 'autoWidth',
   args: { svg: MicSvg },
   render: () => (
@@ -204,9 +200,9 @@ export const AutoWidth: Story = {
       </div>
     </div>
   )
-}
+})
 
-export const Attributes: Story = {
+export const Attributes = meta.story({
   name: 'attributes, test: forwarded props',
   args: { svg: Zap },
   render: () => (
@@ -218,9 +214,9 @@ export const Attributes: Story = {
     const root = canvas.getByTestId('icon')
     await expect(root).toHaveAttribute('id', 'test-id')
   }
-}
+})
 
-export const Render: Story = {
+export const Render = meta.story({
   parameters: {
     docs: {
       source: {
@@ -247,9 +243,9 @@ export const Render: Story = {
     const link = canvas.getByRole('link', { name: 'Reshaped' })
     await expect(link.querySelector('svg')).toBeInTheDocument()
   }
-}
+})
 
-export const ScreenReader: Story = {
+export const ScreenReader = meta.story({
   name: 'test: hidden from screen readers',
   args: { svg: Zap },
   render: () => (
@@ -262,4 +258,4 @@ export const ScreenReader: Story = {
     await expect(root).toBeInTheDocument()
     await expect(root).toHaveAttribute('aria-hidden', 'true')
   }
-}
+})

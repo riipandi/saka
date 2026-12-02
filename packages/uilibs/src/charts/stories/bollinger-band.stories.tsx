@@ -1,20 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { areaY, crosshair, defineChart, lineY } from '@tanstack/charts'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scalePoint } from '@tanstack/charts/scales/point'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, mulberry32, seriesColors, seriesNames } from './chart.samples'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Visualizations/BollingerBand',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 // Bollinger band over 45 sessions of moonstone powder prices in Galleons.
 // Deterministic seeded noise on a slow seasonal drift. A SMA-10 ± 2σ window
@@ -67,7 +65,7 @@ interface PlaygroundArgs {
   legend: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['band', 'sma', 'price', 'legend'] } },
   argTypes: {
     band: { control: 'boolean' },
@@ -151,4 +149,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(canvas.getByText('SMA-10')).toBeVisible()
     await expect(canvas.getByText('±2σ band')).toBeVisible()
   }
-}
+})

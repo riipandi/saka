@@ -1,9 +1,9 @@
 import { Check } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { mediaRules, watchTransitions } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
@@ -18,20 +18,16 @@ import {
 } from './avatar.component'
 import { avatarFills, avatarSizes } from './avatar.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Avatar',
   component: Avatar
-} satisfies Meta<typeof Avatar>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   badgeIcon: { height: 12, width: 12 }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['size', 'variant', 'color', 'squared'] } },
   argTypes: {
     size: { control: 'radio', options: Object.keys(avatarSizes) },
@@ -46,9 +42,9 @@ export const Playground: Story = {
       <AvatarFallback>HP</AvatarFallback>
     </Avatar>
   )
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -80,9 +76,9 @@ export const Sizes: Story = {
     // Square, and 32, 40, and 48 px.
     await expect(['small', 'medium', 'large'].map(side)).toEqual([32, 40, 48])
   }
-}
+})
 
-export const Fallback: Story = {
+export const Fallback = meta.story({
   render: () => (
     <Avatar>
       <AvatarImage src='https://example.com/broken.png' alt='Vanished portrait' />
@@ -94,7 +90,7 @@ export const Fallback: Story = {
     await waitFor(() => expect(canvas.getByText('GH')).toBeInTheDocument())
     await expect(canvas.queryByText('HP')).toBeNull()
   }
-}
+})
 
 /** A portrait drawn inline, so the story waits on no network: 80 by 80, a gold seeker on crimson. */
 const portrait =
@@ -105,7 +101,7 @@ const portrait =
   )
 
 /** The picture fades in over the fallback once it has loaded, and not at all under reduced motion. */
-export const FadeIn: Story = {
+export const FadeIn = meta.story({
   parameters: {
     docs: {
       source: {
@@ -152,9 +148,9 @@ export const FadeIn: Story = {
     const rules = mediaRules(image, 'prefers-reduced-motion')
     await expect(rules.some((rule) => rule.style.transitionProperty === 'none')).toBe(true)
   }
-}
+})
 
-export const Badge: Story = {
+export const Badge = meta.story({
   parameters: {
     docs: {
       source: {
@@ -182,9 +178,9 @@ export const Badge: Story = {
       </Avatar>
     </div>
   )
-}
+})
 
-export const Group: Story = {
+export const Group = meta.story({
   render: () => (
     <AvatarGroup>
       <Avatar>
@@ -201,9 +197,9 @@ export const Group: Story = {
       </Avatar>
     </AvatarGroup>
   )
-}
+})
 
-export const GroupCount: Story = {
+export const GroupCount = meta.story({
   parameters: {
     docs: {
       source: {
@@ -238,13 +234,13 @@ export const GroupCount: Story = {
     // The trailing count and each avatar render in the stack.
     await expect(canvas.getByText('+3')).toBeInTheDocument()
   }
-}
+})
 
 const variantNames = ['faded', 'solid'] as const
 const colorNames = ['neutral', 'primary', 'positive', 'warning', 'critical'] as const
 
 /** The fallback in every fill and role; the a11y gate checks the contrast of each pair. */
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -278,9 +274,9 @@ export const Colors: Story = {
       await expect(new Set(colorNames.map((color) => fill(variant, color))).size).toBe(5)
     }
   }
-}
+})
 
-export const Squared: Story = {
+export const Squared = meta.story({
   render: () => (
     <Avatar squared data-testid='squared'>
       <AvatarFallback>HG</AvatarFallback>
@@ -292,13 +288,13 @@ export const Squared: Story = {
     // The fallback follows the root's corners.
     await expect(getComputedStyle(canvas.getByText('HG')).borderTopLeftRadius).toBe('8px')
   }
-}
+})
 
 // A 1 x 1 GIF: it decodes at once, so the image loads on every engine without the network.
 const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
 /** `alt` names the picture, and once it loads the fallback text steps aside. */
-export const Named: Story = {
+export const Named = meta.story({
   render: () => (
     <Avatar>
       <AvatarImage src={pixel} alt='Hermione Granger' />
@@ -311,4 +307,4 @@ export const Named: Story = {
     )
     await expect(canvas.queryByText('HG')).toBeNull()
   }
-}
+})

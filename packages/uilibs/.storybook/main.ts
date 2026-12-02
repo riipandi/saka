@@ -1,4 +1,4 @@
-import type { StorybookConfig } from '@storybook/tanstack-react'
+import { defineMain } from '@storybook/tanstack-react/node'
 import react from '@vitejs/plugin-react'
 import { stylexPlugin } from 'plugins/stylex'
 import remarkGfm from 'remark-gfm'
@@ -10,7 +10,7 @@ import { mergeConfig } from 'vite'
 // component the compiler bails out of (`reportDiagnostics`), which the webapp build prints nowhere.
 const compiler = process.env.STORYBOOK_COMPILER === '1'
 
-export default {
+export default defineMain({
   stories: ['./stories/**/*.mdx', '../src/**/*.mdx', '../src/**/*.stories.@(jsx|tsx)'],
   addons: [
     '@storybook/addon-a11y',
@@ -74,4 +74,4 @@ export default {
       ]
     }
   ]
-} satisfies StorybookConfig
+})

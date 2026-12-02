@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   controlSizeNames,
   controlVariantNames,
@@ -22,12 +22,10 @@ import {
   AutocompleteList
 } from './autocomplete.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Autocomplete',
   component: Autocomplete
-} satisfies Meta<typeof Autocomplete>
-
-type Story = StoryObj<typeof meta>
+})
 
 const tags = [
   'Expelliarmus',
@@ -51,14 +49,12 @@ const countries = [
   'Seville'
 ]
 
-export default meta
-
 // The look lives on `AutocompleteInput` and the placement on `AutocompleteContent`.
 type PlaygroundArgs = ComponentProps<typeof Autocomplete> &
   Pick<ComponentProps<typeof AutocompleteInput>, 'size' | 'variant'> &
   Pick<ComponentProps<typeof AutocompleteContent>, 'side' | 'sideOffset' | 'align' | 'alignOffset'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -131,10 +127,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.type(input, 'hocuspocus')
     await waitFor(() => expect(screen.getByText('No spells found.')).toBeInTheDocument())
   }
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -163,9 +159,9 @@ export const Variants: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlVariants(canvasElement)
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -190,9 +186,9 @@ export const Sizes: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlHeights(canvasElement)
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -253,9 +249,9 @@ export const States: Story = {
     await expect(invalid).toHaveAttribute('data-invalid')
     await expect(invalid).toHaveAccessibleDescription('Name a spell from the Restricted Section.')
   }
-}
+})
 
-export const AutoHighlight: Story = {
+export const AutoHighlight = meta.story({
   parameters: {
     docs: {
       source: {
@@ -287,7 +283,7 @@ export const AutoHighlight: Story = {
       </AutocompleteContent>
     </Autocomplete>
   )
-}
+})
 
 function Spells({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -308,19 +304,19 @@ function Spells({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a popup a play opened has closed again: this story keeps
 // the list open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Spells defaultOpen />,
   play: async () => {
     const list = await screen.findByRole('listbox')
     await waitFor(() => expect(list).toBeVisible())
     await expect(within(list).getAllByRole('option')).toHaveLength(tags.length)
   }
-}
+})
 
 const optionsInKeyboard = () => screen.queryAllByRole('option')
 
 /** The arrows open the list and move a visible highlight through it, Enter picks, and Escape closes it. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Spells />,
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'Spell' })
@@ -370,4 +366,4 @@ export const Keyboard: Story = {
     })
     await expect(input).toHaveFocus()
   }
-}
+})

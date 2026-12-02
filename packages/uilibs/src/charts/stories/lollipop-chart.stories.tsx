@@ -1,20 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { defineChart, dot, link } from '@tanstack/charts'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, seriesColors, seriesNames } from './chart.samples'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Visualizations/LollipopChart',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 // Ranked lollipop: one stem per spell from zero to its mastery score, with a
 // dot at the tip. Ranked descending so the strongest charm reads first.
@@ -45,7 +43,7 @@ interface PlaygroundArgs {
   legend: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['legend'] } },
   argTypes: {
     legend: { control: 'boolean' }
@@ -108,4 +106,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(chart.querySelectorAll('circle').length).toBeGreaterThanOrEqual(spells.length)
     await expect(canvas.getByText('Expelliarmus')).toBeVisible()
   }
-}
+})

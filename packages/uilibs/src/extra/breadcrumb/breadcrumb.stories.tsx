@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,12 +19,10 @@ import {
   BreadcrumbSeparator
 } from './breadcrumb.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Breadcrumb',
   component: Breadcrumb
-} satisfies Meta<typeof Breadcrumb>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   trigger: {
@@ -38,9 +36,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['color'] } },
   argTypes: {
     color: { control: 'radio', options: ['neutral', 'primary'] }
@@ -76,9 +72,9 @@ export const Playground: Story = {
     await expect(current).not.toHaveAttribute('role')
     await expect(current).not.toHaveAttribute('aria-disabled')
   }
-}
+})
 
-export const Ellipsis: Story = {
+export const Ellipsis = meta.story({
   parameters: {
     docs: {
       source: {
@@ -117,9 +113,9 @@ export const Ellipsis: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   )
-}
+})
 
-export const Dropdown: Story = {
+export const Dropdown = meta.story({
   parameters: {
     docs: {
       source: {
@@ -179,9 +175,9 @@ export const Dropdown: Story = {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Gringotts' }))
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   }
-}
+})
 
-export const CustomSeparator: Story = {
+export const CustomSeparator = meta.story({
   parameters: {
     docs: {
       source: {
@@ -217,9 +213,9 @@ export const CustomSeparator: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   )
-}
+})
 
-export const Translated: Story = {
+export const Translated = meta.story({
   render: () => {
     const labels = { breadcrumb: 'Jejak halaman', more: 'Lainnya' }
     return (
@@ -240,9 +236,9 @@ export const Translated: Story = {
     await expect(canvas.getByRole('navigation', { name: 'Jejak halaman' })).toBeInTheDocument()
     await expect(canvas.getByText('Lainnya')).toBeInTheDocument()
   }
-}
+})
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -287,13 +283,13 @@ export const Colors: Story = {
       )
     }
   }
-}
+})
 
 const menu = () => screen.queryByRole('menu')
 const item = (name: string) => screen.getByRole('menuitem', { name })
 
 /** Tab visits the links and the collapsed-levels button in order; the current page is not a stop. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <Breadcrumb>
       <BreadcrumbList>
@@ -357,4 +353,4 @@ export const Keyboard: Story = {
     await pressUntil('{Enter}', () => expect(menu()).toBeNull(), { when: () => !!menu() })
     await waitFor(() => expect(trigger).toHaveFocus())
   }
-}
+})

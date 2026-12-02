@@ -1,7 +1,7 @@
 import { Bin, Copy, Mail } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf, expectDisabledLook, expectHighlightedItem } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { gone, untilGone } from '../../contracts/overlay'
@@ -24,14 +24,10 @@ import {
   DropdownMenuTrigger
 } from './dropdown-menu.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/DropdownMenu',
   component: DropdownMenu
-} satisfies Meta<typeof DropdownMenu>
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 type PlaygroundArgs = ComponentProps<typeof DropdownMenu> &
   Pick<
@@ -40,7 +36,7 @@ type PlaygroundArgs = ComponentProps<typeof DropdownMenu> &
   > &
   Pick<ComponentProps<typeof DropdownMenuItem>, 'color' | 'inset'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -101,10 +97,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   }
-}
+})
 
 /** The disabled item stays in the list but takes no action; a disabled trigger never opens the menu. */
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -165,13 +161,13 @@ export const States: Story = {
     await expect(trigger).toBeDisabled()
     await expectDisabledLook(trigger, { text: true })
   }
-}
+})
 
 const colorInColors = (name: string) =>
   getComputedStyle(screen.getByRole('menuitem', { name })).color
 
 /** The item `color`: `primary` marks the recommended item, `critical` the one that destroys something. */
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -208,10 +204,10 @@ export const Colors: Story = {
       new Set([colorInColors('Revise'), colorInColors('Gemino'), colorInColors('Evanesco')]).size
     ).toBe(3)
   }
-}
+})
 
 /** A glyph before the label; it is decoration, so each item is still named by its label. */
-export const Icons: Story = {
+export const Icons = meta.story({
   render: () => (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant='outline' />}>Owl post</DropdownMenuTrigger>
@@ -241,9 +237,9 @@ export const Icons: Story = {
       getComputedStyle(evanesco).color
     )
   }
-}
+})
 
-export const Checkboxes: Story = {
+export const Checkboxes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -308,9 +304,9 @@ export const Checkboxes: Story = {
       'false'
     )
   }
-}
+})
 
-export const RadioGroup: Story = {
+export const RadioGroup = meta.story({
   name: 'Radio group',
   render: () => (
     <DropdownMenu>
@@ -330,9 +326,9 @@ export const RadioGroup: Story = {
       </DropdownMenuContent>
     </DropdownMenu>
   )
-}
+})
 
-export const Shortcuts: Story = {
+export const Shortcuts = meta.story({
   render: () => (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant='outline' />}>
@@ -359,9 +355,9 @@ export const Shortcuts: Story = {
       </DropdownMenuContent>
     </DropdownMenu>
   )
-}
+})
 
-export const Submenu: Story = {
+export const Submenu = meta.story({
   parameters: {
     docs: {
       source: {
@@ -413,7 +409,7 @@ export const Submenu: Story = {
       </DropdownMenuContent>
     </DropdownMenu>
   )
-}
+})
 
 function Vault({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -437,14 +433,14 @@ function Vault({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a menu a play opened has closed again: this story keeps
 // the menu open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Vault defaultOpen />,
   play: async () => {
     const menu = await screen.findByRole('menu')
     await waitFor(() => expect(menu).toBeVisible())
     await expect(within(menu).getByRole('menuitem', { name: 'Vault holder' })).toBeVisible()
   }
-}
+})
 
 const highlighted = () =>
   screen.queryAllByRole('menuitem').find((item) => item.hasAttribute('data-highlighted'))
@@ -453,7 +449,7 @@ const popup = () => screen.queryByRole('menu')
 const highlightedName = () => highlighted()?.textContent ?? null
 
 /** Enter, Space, or ArrowDown opens the menu; the arrows, Home, End, and typeahead move a visible highlight; Escape closes it and returns focus. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Vault />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Open the menu' })
@@ -519,4 +515,4 @@ export const Keyboard: Story = {
     await untilGone(popup)
     await waitFor(() => expect(trigger).toHaveFocus())
   }
-}
+})
