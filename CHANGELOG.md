@@ -9,14 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A Design System page in Storybook: every token (color, spacing, radius, type, shadow, motion) with its light and dark value, read from the token source, plus the shared recipes and the rules for using them.
+- Portext, a rich text editor and viewer that stores Portable Text, with markdown conversion and paste, three presets (minimal, compact, full), source and preview views, tables, code blocks, images, embeds, callouts, snippets, and mentions.
+- New components: Carousel, Stack, Container, Hidden, Image, Link, StepDots, BadgeAnchor, and ThemeScope (a dark, light, or inverted part of the page), plus the `useResponsiveValue` hook.
+- Many Reshaped-style props: Button colors, `rounded`, `fullWidth`, icons, `raised`, `media`, and `inherit`; Badge sizes, icons, and dismiss; a `variant` on every text-entry control; sizes on Checkbox, Radio, and Switch; Alert `icon`, `inline`, and `bleed`; Tabs pills and `itemWidth`; Dialog sizes and a blurred overlay; Toaster positions, status tints, and a loading spinner.
+- Data grid: keyboard column resizing, keyboard activation of clickable rows with Page Up and Page Down, and spoken drag and loading announcements.
+- A categorical chart palette (`chart1` to `chart8`), chart descriptions for assistive technology, and a Charts docs page.
+- A light theme for subtrees, `scrim` and `track` tokens, `radius.xxlarge`, and a `rebrand` script that moves the primary palette to a new hue.
+- Motion: an animated theme switcher icon, a sliding tab indicator, animated checkbox, radio, and press feedback, and fades for avatars, images, and the command bar, all with reduced-motion branches.
+- Storybook: controls on every component's Playground, a Design System page whose token tables are read from the token source, and Storybook served by the server on `/storybook` outside production.
 - `DESIGN.md`, a summary of the look for designers and design tools.
 
 ### Changed
 
-- The sans font is Allo (`allo-font`), self-hosted, instead of Mona Sans from a CDN. Headline tracking is relaxed to suit Allo's optical size, and the Storybook manager and docs use the same fonts as the components.
-- Storybook docs prose is 15px with a looser leading, and the Introduction, Components, Styling, and Theming pages were checked against the code and corrected.
+- **Breaking (`uilibs`)**: `tone` is now `color`; Button and Badge variants are `solid`, `faded`, `outline`, and `ghost`; Tabs and Toggle variants take the Reshaped names; size names are spelled out (`xsmall` to `xlarge`); `ProgressIndicator` is `StepDots`; the data grid moved to `uilibs/data-grid`.
+- The sans font is Allo (`allo-font`), self-hosted, instead of Mona Sans from a CDN, and the Storybook manager and docs use the same fonts as the components.
+- Breakpoints are mobile-first `min-width` tokens, layouts use logical properties so right-to-left text mirrors them, and stacking layers and loop durations are named tokens.
+- Disabled controls use the disabled color tokens instead of opacity, and disabled wins over invalid.
+- The admin sidebar toggles with Mod+/ instead of Mod+B, and the admin announcement bar stays pinned while the page scrolls.
+- The production StyleX stylesheet is minified.
 - The workspace license is `MIT OR Apache-2.0`, matching the license files.
+
+### Fixed
+
+- Chart series and control borders reach 3:1 on neutral surfaces, and the keyboard-highlighted option or menu item is visible.
+- Focus rings on tabs, drag handles, file upload, calendar days, and a focused data grid; 24px targets for steppers, small tabs, and badge dismiss.
+- Accessible names and announcements: field errors linked to their input, data grid tables, rows, columns, and page buttons named, loader text announced, and alerts announced on opt-in.
+- Tall dialogs, alert dialogs, and sheets scroll in short windows; the Calendar sizes to its content; a controlled or auto-resizing Textarea keeps its size.
+- Right-to-left: `:dir()` survives the CSS build, so the calendar, data grid dividers, resize handles, and chevrons mirror with `dir`.
+- Data grid fixes for pinned columns, draggable rows and columns, resizing, ids, and focus while loading; Combobox anchoring and tab stops; range sliders render on the server; FileUpload runs drop handlers once.
+- Arabic text uses an Arabic face; Storybook and the SPA's unhashed public files are served with `no-cache`.
+- Portext passes in Firefox and WebKit.
 
 ## [0.2.0] - 2026-11-22
 
