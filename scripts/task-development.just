@@ -71,6 +71,12 @@ storybook:
 storybook-build:
     @pnpm --silent --filter uilibs storybook:build
 
+[doc('Serve the built Storybook (run storybook-build first) on :6006')]
+[group('storybook')]
+[no-exit-message]
+storybook-start:
+    @pnpm --silent --filter uilibs storybook:start
+
 [doc('Storybook headless CLI, e.g. `just storybook-tools test run --changed`, `docs list`, `docs show --id <id>`')]
 [group('storybook')]
 [no-exit-message]
