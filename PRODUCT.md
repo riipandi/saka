@@ -6,6 +6,10 @@
 
 web
 
+## Stack
+
+Rust (axum, clap) for the server and its CLI; React with Vite and TanStack Router for the single-page app; StyleX and Base UI for the component library, documented in Storybook; Paraglide for translations; jsx-email for email templates; Vitest and Playwright for tests; `just` for every task.
+
 ## Users
 
 Developers starting a new application from the template with `cargo generate riipandi/rusttp`. They work in a terminal and an editor, know Rust and TypeScript, run `just dev`, and replace the sample pages with their own product. The README calls it a personal-use template, so the first user is its author.
@@ -47,3 +51,7 @@ No customers, testimonials, benchmarks, or pricing exist, and none should be inv
 ## Accessibility & Inclusion
 
 WCAG 2.2 AA: text contrast of at least 4.5:1 (3:1 for large text), visible keyboard focus, labelled controls, and screen-reader support, in both light and dark themes.
+
+## Roadmap
+
+Next: a real screen-reader pass and the other checks a browser cannot automate, before the first release candidate.

@@ -8,25 +8,29 @@ Always-on rules. Detail lives in `.agents/docs/` (map: `index.md`); a scoped `AG
 - Early-stage project: no backward compatibility, no legacy shims; a replaced name or shape is removed.
 - Do not add, remove, or rename a top-level directory unless asked; extend an existing crate, module, or package.
 - No new dependency without the owner's approval (`rules.md`, "Dependencies").
-- A comment carries what the code cannot (a why, a contract, a trap); never restate the next line.
+- Comments (`rules.md`, "Comments and names"):
+  - A comment carries what the code cannot (a why, a contract, a trap); never restate the next line.
+  - It never cites a plan, a roadmap entry, a decision ID, or a doc file; it states the reason itself.
+  - Names (branches, tests, functions, files, scripts, CI jobs, PR titles) say what a thing does, never which plan made it.
+  - The doc comment of an item a feature adds ends with `Since v<x.y.z>.`, the release that first ships it.
 - Chat follows the user's language. Files, code, identifiers, and commit messages are English.
 - Sample data comes from Dan Brown's novels and Harry Potter, never `John Doe`, `foo`, or lorem ipsum (`rules.md`, "Sample data").
 - Never print a secret or rewrite a `.env` without consent. The default credentials in `container/` and `.env.example` are development-only by the owner's choice: not findings, never reused outside local dev.
-- **UI work starts at the component catalog.** Before building, changing, or reviewing any UI (a page, a form, a component, a story), read `packages/uilibs/.storybook/stories/components.mdx` and the `<name>.mdx` page of each component you use. Reuse a `uilibs` component before writing one; style through `style` with tokens (`.storybook/stories/styling.mdx`), never a literal value or `className`.
+- **UI work starts at the component catalog.** Before building, changing, or reviewing any UI (a page, a form, a component, a story), read `packages/uilibs/.storybook/stories/components.mdx` and the `<name>.mdx` page of each component you use. Reuse a `uilibs` component before writing one; style through `style` with tokens (`.storybook/stories/design-system.mdx` lists them, `styling.mdx` shows how), never a literal value or `className`.
 - Never run a migration rollback, database reset, or drop without explicit consent in the same turn.
 
 ## Ambiguous decisions
 
-Stop and ask before writing code, migrations, protos, public APIs, or config when the request fits more than one crate, module, schema, or transport; implies an unnamed module, endpoint, job, migration set, config key, or flag; is hard to undo (schema, set name, a module's `api`, wire contract, secret); or needs an invented product rule. A rule the docs already settle is not a question.
+Stop and ask before writing code, migrations, protos, public APIs, or config when the request fits more than one crate, module, schema, or transport; implies an unnamed module, endpoint, job, migration set, config key, or flag; is hard to undo (schema, set name, a module's `api`, wire contract, secret, a token name); or needs an invented product rule. A rule the docs already settle is not a question.
 
 Ask in this shape, then wait; if the owner already chose in the thread, do not re-ask (confirm only a delta that new facts cause):
 
 ```text
-Unclear: <decision> — wrong pick means <cost>.
+Unclear: <decision>. A wrong pick means <cost>.
 
-1. <option> — <consequence>
-2. <option> — <consequence>  [recommended: <one reason>]
-3. Other — reply with the design you want
+1. <option>: <consequence>
+2. <option>: <consequence>  [recommended: <one reason>]
+3. Other: reply with the design you want
 ```
 
 ## Workflow
@@ -34,23 +38,43 @@ Unclear: <decision> — wrong pick means <cost>.
 - **Docs sync.** A change lands its documentation in the same commit; `rules.md` ("Where a fact lives") says which file. Outdated prose is a defect of the change. The `agent-docs` skill carries the closing sweep.
 - **Findings.** A finding that outlives the turn goes to `.agents/docs/issues/` when found (`agent-docs`).
 - **Plans.** A plan in `.agents/docs/plans/` is a contract; it runs only on the owner's explicit go-ahead, phase by phase.
-- **Validation.** Run the gates in `shape.md` ("Commands") before claiming a change works. A server change also needs a probe against a running binary; webapp logic (stores, libraries, schemas) also runs `just test-web`.
+- **Validation.** Run the gates in `shape.md` ("Commands") before claiming a change works. A server change also needs a probe against a running binary; webapp logic (stores, libraries, schemas) also runs `just test-web`. A change to what renders also needs a live check in light and dark: a component in Storybook (`just storybook`), a page in `just dev`.
+- **Owner check.** When finished work leaves something for the owner, end the reply with an `Owner check` section: a numbered list, each item saying what to do and why. It covers a check only the owner can do, a decision the agent needs, a command the agent was denied (as `! <command>`), and a push or cleanup waiting for approval. Leave it out when nothing waits. A subagent's report carries the same section, and the coordinator relays it.
 - **Library docs.** Check crates and packages against the docs of the locked version (docs.rs, changelogs, Context7, DeepWiki); the locked source wins.
-- **Audience.** `.agents/docs/` is for agents (English, `file:line` evidence); `docs/` is for humans (no paths or internals).
+- **Audience.** `.agents/docs/` is for agents (English, `file:line` evidence). Human docs are `README.md`, `PRODUCT.md` (purpose, users, principles), `DESIGN.md` (the look), `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/`, and the Storybook pages in `packages/uilibs/.storybook/stories/`: no internals beyond what a contributor needs.
+
+## Subagents
+
+Match the model to the work. Project agents live in `.claude/agents/`, each with its model in the frontmatter; use them instead of a fork (a fork runs on the main model). A commit's attribution trailer names the model that made it.
+
+- **Haiku 5.5** for light work: `committer` (stage, commit, push, PR and release chores, small doc or config edits), `scout` (narrow read-only lookups), `tester` (gates, reproductions, live checks).
+- **Sonnet 5.5** for medium work: `executor` (approved plan phases and other implementation), `researcher` (comparing crates, packages, or approaches; reading upstream source; scratch experiments), `painter` (UI design: components, tokens, pages, icons), each escalating to the main thread when the work gets harder.
+- **Opus 5.5** in the main thread: thinking, system or visual design, research that needs deep reasoning, and heavy tasks.
+
+Delegate by default. The main thread reads, decides, designs, and coordinates; each piece of execution goes to its agent, and independent pieces run in parallel. The main thread does a piece itself only when it is a handful of tool calls or no agent fits. Where two agents fit:
+
+- A plan phase goes to `executor`, even when it is UI work; `painter` may design before the phase and review after it.
+- `painter` takes design work outside a plan: a look to settle, token changes, quick visual fixes from a screenshot.
+- `researcher` never edits the repo; `tester` never fixes product code; `committer` changes nothing beyond the brief and stops on a failing check.
+
+Agents that run at the same time on overlapping files each get their own worktree (`isolation: "worktree"`). Every brief names the branch, what to stop for, and the report's `Owner check`.
 
 ## Skills
 
-A skill advises; this file and `.agents/docs/` win. Project skills live in `.agents/skills/` (`.claude/skills` links there).
+A skill advises; this file and `.agents/docs/` win. Project skills live in `.agents/skills/` (`.claude/skills` links there); the TanStack skills there are linked from `node_modules` by pnpm.
 
 - `agent-docs`: any ledger or docs work (plan, issue, roadmap, handover, audit, index, `docs/`); `handoff` writes a handover on request.
 - `rust-verify-harden`: before a Rust change claims done.
-- `deep-audit`: evidence-based audit of a feature or the system; reports go to `.agents/docs/audit/`.
+- `deep-audit`: evidence-based audit of a feature or the system; `ui-audit` for the frontend; reports go to `.agents/docs/audit/`.
+- `rebase`: sync the current branch onto the default branch, keeping uncommitted work without a stash.
+- `ship`: commit, push, PR, merge, and, when the merged work warrants it, the release.
 - `security-review`: before an auth, session, crypto, or storage change claims done.
-- UI: `emil-design-eng` and `apple-design` when composing; `impeccable` for a polish pass; `clarity` for human prose.
+- UI: `emil-design-eng` and `apple-design` when composing; `impeccable` for a polish pass (it reads `PRODUCT.md` and `DESIGN.md`); `clarity` for human prose.
 
 ## Git
 
+- New work never starts on `main`. Before the first edit run `git branch --show-current`; on `main`, create a branch for the work (`feat/…`, `fix/…`, `docs/…`, `chore/…`, `refactor/…`, `ci/…`, `release/vX.Y.Z`). Subagents stay on the branch the brief names. Work reaches `main` through a pull request.
 - Stage explicit paths and check `git status`; never `git add -A` or `git add .`.
-- Message: `{feat,fix,docs,refactor,test,chore}[(scope)]: <concise message>`. Never push unasked.
-- Commit only when asked; a plan go-ahead covers its phases' commits. Otherwise recommend the message and paths.
+- Message: `{feat,fix,docs,refactor,test,chore,ci}[(scope)]: <concise message>`. Never push unasked.
+- Commit only when asked; a plan go-ahead covers its phases' commits, and invoking `ship` covers its commits, push, PR, and merge. Otherwise recommend the message and paths.
 - Never `git reset --hard`, `git checkout .`, `git clean -fd`, `git stash`, `git commit --no-verify`, or `git push --force`.

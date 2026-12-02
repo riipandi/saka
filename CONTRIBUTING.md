@@ -9,7 +9,7 @@ you through the process and give feedback.
 You can contribute changes to this repo by opening a pull request:
 
 1. After forking this repository to your Git account, make the proposed changes on your forked branch.
-2. Run tests and linting locally.
+2. Run the checks locally (see [Quick Start](#quick-start)).
 3. Commit your changes and push them to your forked repository.
 4. Navigate to the main project repository and select the _Pull Requests_ tab.
 5. Click the _New pull request_ button, then select the option "Compare across forks"
@@ -18,11 +18,30 @@ You can contribute changes to this repo by opening a pull request:
 8. Similarly, respond to any reviewer comments or requests for changes by making edits to your local repository and pushing them to Git.
 9. Once the pull request has been reviewed, those with write access to the branch will be able to merge your changes into the project repository.
 
-If you need more information on the steps to create a pull request, you can find a detailed walkthrough in the [Github documentation][pull-requests-docs].
+If you need more information on the steps to create a pull request, you can find a detailed walkthrough in the [GitHub documentation][pull-requests-docs].
 
 ## Quick Start
 
-**TODO** Put the guidelines here.
+You need Rust 1.100, Node.js with pnpm 12, Docker, and [just](https://just.systems). Type `just` to list every task.
+
+```sh
+pnpm install
+pnpm --filter e2e install-browsers   # Chromium for the browser tests, once per machine
+just compose-up                      # Postgres, Redis, S3, Mailpit, and ClickStack
+just dev                             # the server on http://127.0.0.1:3000 with Vite behind it
+just storybook                       # the component library on http://localhost:6006
+```
+
+Before you open a pull request:
+
+- Work on a branch, never on `main`.
+- Run `just verify` (format, check, lint, Rust tests). For changes under `packages/`, also run `just typecheck`, and `just test-ui` and `just check-ui-docs` for the component library or `just test-web` for the app.
+- Add or update tests for the behavior you change.
+- Build UI from the components in Storybook, and style it with the design tokens, never a literal value. The Design System page in Storybook lists them; look at a change in light and dark mode.
+- Update the docs the change touches (`DESIGN.md` and the Storybook pages for a token or a component's look), and add an entry under `[Unreleased]` in `CHANGELOG.md`.
+- Write commit messages as `type(scope): what changed`, for example `fix(uilibs): keep the focus ring inside a clipped popup`.
+
+AI agents follow `AGENTS.md` and the documents in `.agents/docs/`.
 
 <!-- References -->
 

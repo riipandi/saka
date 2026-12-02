@@ -1,6 +1,6 @@
 # Shape
 
-updated: 2026-11-30T08:48:20+07:00
+updated: 2026-12-02T21:00:00+07:00
 
 The repository's shape: the layout, the toolchain, and the commands. Read once; return when a path or a command is needed.
 
@@ -17,8 +17,10 @@ The repository's shape: the layout, the toolchain, and the commands. Read once; 
 | `scripts/*.just` | Recipes imported by `justfile` (`task-development`, `task-quality`, `task-e2e`, `task-container`, `task-utilities`). |
 | `container/` | Compose stacks (below). |
 | `deploy/` | `Dockerfile` and deployment templates (`rules.md`, "Build and dev loop"). |
-| `.agents/docs/`, `.agents/skills/` | Agent docs and project skills (`.claude/skills` links here). |
-| `docs/` | Human docs. |
+| `.agents/docs/`, `.agents/skills/` | Agent docs and project skills (`.claude/skills` is a link to `.agents/skills`). |
+| `.claude/` | Claude Code: `settings.json` (the format hook and the allow, ask, and deny lists), `hooks/format.sh`, `agents/` (the six subagents). |
+| `.vscode/`, `.zed/`, `.editorconfig` | Editor settings: oxfmt and oxlint for `packages/`, rust-analyzer with clippy for Rust; Markdown is left to `rumdl` (`just format`). |
+| `docs/` | Human docs (command line, deployment). `README.md`, `PRODUCT.md`, `DESIGN.md`, `CONTRIBUTING.md`, and `CHANGELOG.md` sit at the root. |
 
 `container/compose.yaml` defines `nginx` (`nginx-proxy.conf`, the only published route: Silo S3 API :9100, console :9101, CDN :9180/:9143, TLS fronts for the host app :3443, the mock OAuth2 :3220, and the OpenID conformance suite :8443 through a variable upstream so nginx starts without it) and includes:
 

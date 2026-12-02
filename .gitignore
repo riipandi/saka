@@ -39,6 +39,11 @@ coverage.*
 *.pid
 *~
 
+# Claude Code: personal settings, the scheduler lock, and the worktrees agents create
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+/.claude/worktrees/
+
 # SQLite
 *.sqlite*
 *.sqlite3*

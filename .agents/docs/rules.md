@@ -1,6 +1,6 @@
 # Rules
 
-updated: 2026-11-22T15:16:00+07:00
+updated: 2026-12-02T21:00:00+07:00
 
 The cross-area rules behind `AGENTS.md`. Area rules: `backend.md` (Rust: `apps/`, `crates/`, `modules/`, `api/`) and `frontend.md` (`packages/`). Reasoning: `architecture.md`. Read the section a change touches before touching it.
 
@@ -16,11 +16,28 @@ The cross-area rules behind `AGENTS.md`. Area rules: `backend.md` (Rust: `apps/`
 | A shipped endpoint | `api/specs/<area>/*.hurl` (and `api/connect/*.proto` for RPC) and `docs/` |
 | A user-visible behavior | `docs/` |
 | A new or moved agent document | `index.md` |
+| A token value, a recipe, or a design rule | `packages/uilibs/.storybook/stories/design-system.mdx` and `DESIGN.md` |
+| A component's look | `DESIGN.md` ("Components") and the component's `<name>.mdx` |
+| A user-visible change | the `[Unreleased]` section of `CHANGELOG.md` (Keep a Changelog), and `README.md` when the front page changes |
+| Product purpose, users, principles | `PRODUCT.md` |
+| Setup or contribution steps | `CONTRIBUTING.md` |
 
 ## Dependencies
 
 - A new dependency needs the owner's approval. Rust: declared once in `[workspace.dependencies]` (`backend.md`, "Rust code"). JavaScript: a version used by more than one package is a `catalog:` entry in `pnpm-workspace.yaml`.
 - No backward compatibility (early-stage project): a replaced name, shape, or stored value is removed, not aliased or migrated.
+
+## Comments and names
+
+- A comment carries what the code cannot: a why, a contract, a trap. It never restates the next line.
+- A comment in code or config (Rust, TypeScript, `Cargo.toml`, workflows, `justfile`, scripts) never cites a plan, a roadmap entry, a decision ID, or a doc file (`plan-00016 D2`, `architecture.md`); it states the reason itself. The trail lives in the ledger and the commit message. Only files under `.agents/docs/` carry plan numbers.
+- Names say what a thing does, never which plan made it: branches, tests, functions, files, scripts, CI workflows, jobs, and steps, release and PR titles. `ci (uilibs light)`, never `plan-00015 build`.
+- The doc comment (`///` in Rust, `/** */` in TypeScript) of each item a feature adds (a module, a public type or function, a component, a hook, a config key, a CLI command, an endpoint handler) ends with `Since v<x.y.z>.`: the release that will first ship it, the next version after the last `CHANGELOG.md` release by the `ship` skill's bump rule. A change to an existing item and a fix add none.
+
+## Licenses
+
+- rusttp is `MIT OR Apache-2.0` (`LICENSE-MIT`, `LICENSE-APACHE`, `Cargo.toml` `license`).
+- Allo (`allo-font`) and JetBrains Mono are SIL Open Font License 1.1; Keyline Icons are MIT. They and Reshaped (the token structure) are credited in `design-system.mdx` ("Attribution") and `DESIGN.md`.
 
 ## Sample data
 
