@@ -1,9 +1,9 @@
 ---
 status: open
 created: 2026-11-28T22:33:15+07:00
-updated: 2026-11-29T14:55:00+07:00
-summary: "Four leftovers of plan 00015: the SPA's unhashed public files were cached a week (resolved 2026-11-29), the reduced-motion stylesheet walk is still copied in three stories, the CI edits are unproven on GitHub, and three position stories skip the 390 px overflow gate. 4 items: 1 resolved, 1 open, 2 considering."
-count: 4
+updated: 2026-12-02T21:30:00+07:00
+summary: "Four leftovers of plan 00015: the SPA's unhashed public files were cached a week (resolved 2026-11-29), the reduced-motion stylesheet walk is still copied in three stories, the CI edits are unproven on GitHub, three position stories skip the 390 px overflow gate, and the Kanban Keyboard story flaked once in WebKit. 5 items: 1 resolved, 1 open, 3 considering."
+count: 5
 ---
 
 # uilibs Storybook polish leftovers
@@ -37,3 +37,11 @@ count: 4
   area: frontend/uilibs
   summary: Tooltip `Sides`, Popover `Placement`, and PreviewCard `Sides` set the `desktop` viewport global, because a 288 px popup flips at 390 px (Base UI measures collision against the viewport, not the stage). The phone-width overflow gate does not cover them; Sheet `Sides` still runs at 390 px.
   trigger: Base UI or the stories can bound collision to the stage, or a phone-width story of the same popups is added beside them.
+
+## The Kanban Keyboard story flaked once in WebKit
+
+- status: considering (trigger: a second WebKit failure of the same step)
+  area: frontend/uilibs
+  summary: In the `uilibs-webkit` run of PR #15 (run 46890605052, `storybook-dark` project), `Extra Components/Kanban › Keyboard` failed at the column step (`packages/uilibs/src/extra/kanban/kanban.stories.tsx:1503`): after `ArrowRight` on the lifted To Do handle, the live region still read `Picked up To Do.` instead of a `moved` announcement. The PR changed no Kanban code; the failed job passed on rerun, and the same job passed on PR #12.
+  plan: none yet
+  trigger: the same step fails again in WebKit; then reproduce it locally under WebKit and check whether `pressUntil` sends `ArrowRight` before the column drag is ready.
