@@ -1,0 +1,50 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta
+  title='Browser Support'
+  parameters={{ viewMode: 'docs', previewTabs: { canvas: { hidden: true } } }}
+/>
+
+# Browser Support
+
+The library targets the current stable versions of the major browsers, on desktop and mobile. It needs no polyfills. Internet Explorer is not supported.
+
+## Minimum versions
+
+These are the oldest versions that have every CSS feature the components rely on. They are derived from the features below, not tested one by one; the browsers that are tested are listed under [What is tested](#what-is-tested).
+
+| Browser                | Version |
+| ---------------------- | ------- |
+| Chrome and Edge        | 120     |
+| Safari (macOS and iOS) | 16.4    |
+| Firefox                | 121     |
+
+## Features the minimum comes from
+
+| Feature                     | Used for                                                                                        | Chrome and Edge | Safari | Firefox |
+| --------------------------- | ----------------------------------------------------------------------------------------------- | --------------- | ------ | ------- |
+| `:has()`                    | The focus and invalid states of a field that wraps its input (Input Group, Number Field, chips) | 105             | 15.4   | 121     |
+| `:dir()`                    | Chevrons and arrows that mirror in right-to-left text                                           | 120             | 16.4   | 49      |
+| `oklch()` and `color-mix()` | The color tokens, and tints such as the focus halo of Slider and Resizable                      | 111             | 16.2   | 113     |
+
+## Progressive enhancements
+
+These improve the experience where they exist and are skipped elsewhere, with nothing broken:
+
+- The fade at the edge of a Scroll Area uses scroll-driven animations and `@property`; without them the content scrolls with no fade.
+- The Data Grid's cell editor grows with its text through `field-sizing`; without it the editor keeps its height and scrolls.
+- The title of Empty, and Text with balanced wrapping, use `text-wrap: balance`; without it they wrap as usual.
+
+## What is tested
+
+- **A pull request that touches the library** runs every story, in light and dark mode, in Chromium, plus the unit tests. One that touches stories also runs them in WebKit (the Safari engine).
+- **Every night** the stories run in Firefox and WebKit too.
+- **The app's end-to-end tests** run in Chromium, Firefox, desktop Safari, and Safari on an iPhone. The accessibility and overflow sweep over every route runs in Chromium, at phone and desktop widths, because its rules do not depend on the engine.
+
+Each run uses the browser version that ships with the project's Playwright release, so the tested versions are the current ones.
+
+Screen readers have not had a full manual pass yet. The automated checks cover names, roles, and contrast; reading order and live announcements wait for a pass with VoiceOver and NVDA.
+
+## Changes
+
+A change to the minimum versions is listed in the [changelog](https://github.com/riipandi/rusttp/blob/main/CHANGELOG.md).

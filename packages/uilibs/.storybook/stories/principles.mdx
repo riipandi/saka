@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta
+  title='Principles'
+  parameters={{ viewMode: 'docs', previewTabs: { canvas: { hidden: true } } }}
+/>
+
+# Principles
+
+The ideas behind the library, and the choices that follow from them. When a new component or prop is proposed, it is weighed against these.
+
+## Behavior from Base UI, looks from the library
+
+Every interactive part (a menu, a dialog, a select, a slider) is a [Base UI](https://base-ui.com) part underneath, so keyboard support, focus management, and ARIA roles come from a library that specializes in them. This library adds the look, the shared prop vocabulary, and the compositions Base UI does not ship, such as Card, Kanban, the Data Grid, and Portext. A Base UI prop that a page does not list passes through untouched.
+
+## A small, consistent vocabulary
+
+Components share their props instead of inventing their own. `color` is always one of the five roles (`neutral`, `primary`, `positive`, `warning`, `critical`), `variant` is always the fill, and `size` is always `small`, `medium`, or `large`, with `xsmall` on dense press targets. A Button and a text field of the same size are the same height, so a row of mixed controls lines up without help. Built-in strings come through one `labels` prop, so translation is one object per component. The names follow [Reshaped](https://www.reshaped.so), so a design file and the code use the same words.
+
+## Tokens, not values
+
+Every color, size, radius, shadow, and duration is a token. A component reads a token and never a literal, so a theme or a rebrand reaches every screen at once, and dark mode needs no per-component work. The [Design System](?path=/docs/design-system--docs) page lists every token.
+
+## Compose, don't configure
+
+A component does one job, and bigger pieces are built by putting small ones together: a Field around an Input, a Card around an Item list, a Popover around a Command. Styles follow the same rule. Every part takes a StyleX `style` prop that merges after its own styles, so an adjustment never needs a fork, a `className`, or an escape hatch.
+
+## Shipped as source
+
+The library is TypeScript and StyleX source that your app compiles with the rest of its code, not a prebuilt bundle. There is no runtime stylesheet to load and no unused CSS: StyleX emits only the styles your app uses, as atomic classes.
+
+## Accessible by default, and checked
+
+Accessibility is a gate, not a guideline. Every story runs in a real browser, in light and dark mode, and fails on an axe violation, a console error, or a page wider than a 390px phone. A test checks that every text color holds 4.5:1 and every control edge 3:1 against what it sits on. Components with keys have a keyboard story that proves the table on their page. Motion has a branch for reduced motion, and layouts use logical properties so right-to-left text mirrors them.
+
+## Few dependencies, honest changes
+
+Each dependency is a deliberate choice, and a component that needs a heavy one (the Data Grid, Charts, Portext) keeps it to itself, so an app pays only for what it imports. The project is early: a better name replaces the old one instead of living beside it, and every such change is marked **Breaking** in the changelog.
