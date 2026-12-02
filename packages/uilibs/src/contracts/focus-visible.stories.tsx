@@ -33,7 +33,7 @@ import { container, radius, stroke, unit } from '../styles/tokens.stylex'
 import { fontFamily, fontLineHeight, fontSize, fontWeight } from '../styles/tokens.stylex'
 
 const meta = {
-  title: 'Contracts/Focus is visible',
+  title: 'Foundations/Focus is visible',
   parameters: {
     docs: {
       description: {

@@ -18,7 +18,7 @@ import { InputPhone } from '../extra/input-phone'
 import { HiddenLabel, controlSizeNames } from './control-sizes'
 
 const meta = {
-  title: 'Contracts/Control heights per size',
+  title: 'Foundations/Control heights per size',
   parameters: {
     layout: 'centered',
     // A row of every control on purpose: it is wider than a phone.

@@ -32,7 +32,7 @@ await it(
     const index = JSON.parse(readFileSync(file, 'utf8'))
     const stale = 'base-components-uiprovider--right-to-left'
     index.entries[stale] = {
-      ...index.entries['contracts-right-to-left--provider-direction'],
+      ...index.entries['foundations-right-to-left--provider-direction'],
       id: stale,
       title: 'Base Components/UIProvider',
       importPath: './src/base/provider/provider.stories.tsx'

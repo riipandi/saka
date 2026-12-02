@@ -70,7 +70,7 @@ import { container, unit } from '../styles/tokens.stylex'
 import { pressUntil } from './keyboard'
 
 const meta = {
-  title: 'Contracts/Right to left',
+  title: 'Foundations/Right to left',
   parameters: {
     docs: {
       description: {

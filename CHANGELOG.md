@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Principles and Browser Support pages in Storybook.
+
+### Changed
+
+- The Storybook sidebar starts with every group collapsed, in the order Base Components, Extra Components, Data Grid, Visualizations, Rich Editor, Foundations; the cross-component checks moved from Contracts to Foundations.
+
 ## [0.3.0] - 2026-12-02
 
 Adds Portext, a Portable Text editor and viewer, a round of new components and Reshaped-style props, keyboard and screen reader support across the data grid, and the Allo font with a Design System page in Storybook. Several `uilibs` props are renamed.

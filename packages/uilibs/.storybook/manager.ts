@@ -19,12 +19,19 @@ const syncManagerTheme = (mode: unknown) => {
   })
 }
 
-// The addon panel starts hidden (toggle it with `A`); only Base Components starts open; the other groups open on demand (a selected story still
+// The addon panel starts hidden (toggle it with `A`), and every group starts collapsed; a group opens on demand (a selected story still
 // expands its own group). These are the slugged ids of the top-level titles in `preview.tsx`.
 addons.setConfig({
   layout: { showPanel: false, panelPosition: 'right' },
   sidebar: {
-    collapsedRoots: ['extra-components', 'data-grid', 'rich-editor', 'visualizations', 'contracts']
+    collapsedRoots: [
+      'base-components',
+      'extra-components',
+      'data-grid',
+      'visualizations',
+      'rich-editor',
+      'foundations'
+    ]
   }
 })
 

@@ -35,7 +35,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../bas
 import { ThemeScope } from '../theme/theme-scope'
 
 const meta = {
-  title: 'Contracts/Popup portal',
+  title: 'Foundations/Popup portal',
   parameters: {
     // Eight popups open at once on purpose: they do not fit a phone's width side by side.
     overflow: 'allowed'
