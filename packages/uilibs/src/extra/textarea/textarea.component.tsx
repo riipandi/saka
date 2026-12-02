@@ -47,6 +47,7 @@ export function Textarea({
       textareaRef.current = textarea
       if (typeof ref === 'function') return ref(textarea)
       if (ref) ref.current = textarea
+      return undefined
     },
     [ref]
   )

@@ -73,20 +73,34 @@ export function PortextTableGrid({ view, labels, keys, disabled }: PortextTableG
     const { rows, columns } = shown
     switch (event.key) {
       case 'ArrowRight':
-        return (event.preventDefault(), move(rows, columns + 1, true))
+        event.preventDefault()
+        move(rows, columns + 1, true)
+        break
       case 'ArrowLeft':
-        return (event.preventDefault(), move(rows, columns - 1, true))
+        event.preventDefault()
+        move(rows, columns - 1, true)
+        break
       case 'ArrowDown':
-        return (event.preventDefault(), move(rows + 1, columns, true))
+        event.preventDefault()
+        move(rows + 1, columns, true)
+        break
       case 'ArrowUp':
-        return (event.preventDefault(), move(rows - 1, columns, true))
+        event.preventDefault()
+        move(rows - 1, columns, true)
+        break
       case 'Home':
-        return (event.preventDefault(), move(rows, 1, true))
+        event.preventDefault()
+        move(rows, 1, true)
+        break
       case 'End':
-        return (event.preventDefault(), move(rows, max, true))
+        event.preventDefault()
+        move(rows, max, true)
+        break
       case 'Enter':
       case ' ':
-        return (event.preventDefault(), insert(shown))
+        event.preventDefault()
+        insert(shown)
+        break
       default:
     }
   }

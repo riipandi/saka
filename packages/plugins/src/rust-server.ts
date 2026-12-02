@@ -31,7 +31,10 @@ const isWithin = (file: string, dir: string) => file === dir || file.startsWith(
 /** Ctrl-C semantics, so in-flight requests finish; forced after 5 s. Resolves once it exits. */
 const retire = (proc: ChildProcess | null) =>
   new Promise<void>((resolve) => {
-    if (!proc || proc.exitCode !== null) return resolve()
+    if (!proc || proc.exitCode !== null) {
+      resolve()
+      return
+    }
     proc.once('exit', () => resolve())
     proc.kill('SIGINT')
     setTimeout(() => proc.exitCode === null && proc.kill('SIGKILL'), 5000).unref()

@@ -91,7 +91,10 @@ export function vixum(opts: VixumOptions): Plugin {
     },
     configureServer(server) {
       server.middlewares.use('/__vixum/transform', (req, res, next) => {
-        if (req.method !== 'POST') return next()
+        if (req.method !== 'POST') {
+          next()
+          return
+        }
         const url = new URL(req.url ?? '/', 'http://vixum').searchParams.get('url') ?? '/'
         readBody(req)
           .then((html) => server.transformIndexHtml(url, html))
