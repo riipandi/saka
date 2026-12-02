@@ -8,7 +8,8 @@ import { chartColors } from '../chart-colors'
 import { canvasDecorator, houses, houseConfig } from './chart.samples'
 
 const meta = preview.meta({
-  title: 'Visualizations/CategoryBar',
+  id: 'visualizations-categorybar',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -192,13 +193,17 @@ function CategoryBarChart({ boundaryLabels = true }: { boundaryLabels?: boolean 
   )
 }
 
-export const CategoryBar = meta.story({ render: () => <CategoryBarChart /> })
+export const CategoryBar = meta.story({
+  name: 'CategoryBar Default',
+  render: () => <CategoryBarChart />
+})
 
 interface PlaygroundArgs {
   boundaryLabels: boolean
 }
 
 export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  name: 'CategoryBar Playground',
   parameters: { controls: { disable: false, include: ['boundaryLabels'] } },
   argTypes: {
     boundaryLabels: { control: 'boolean' }

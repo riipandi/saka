@@ -17,6 +17,7 @@
     "scripts": {
         "storybook": "NODE_OPTIONS=--disable-warning=DEP0205 storybook dev -p 6006",
         "storybook:build": "STORYBOOK_BUILD=1 NODE_OPTIONS=--disable-warning=DEP0205 storybook build -o ../../apps/server/storybook",
+        "storybook:start": "pnpm dlx node-http-server --root ../../apps/server/storybook --host 0.0.0.0 --port 6006 --no-cache",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
         "check:docs": "node scripts/check-docs.ts",

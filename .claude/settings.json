@@ -28,6 +28,8 @@
             "Bash(pnpm exec *)",
             "Bash(pnpm --filter *)",
             "Bash(pnpm -s *)",
+            "Bash(pnpm dlx *)",
+            "Bash(npx *)",
             "Bash(git *)",
             "Bash(gh *)",
             "Bash(rm * /tmp/saka*)",

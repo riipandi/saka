@@ -12,7 +12,8 @@ import { LoaderText } from './loader-text.component'
 
 const meta = preview.meta({
   title: 'Extra Components/LoaderText',
-  component: LoaderText
+  component: LoaderText,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

@@ -32,7 +32,8 @@ import {
 
 const meta = preview.meta({
   title: 'Extra Components/Sheet',
-  component: Sheet
+  component: Sheet,
+  parameters: { layout: 'centered' }
 })
 
 const sides: SheetSide[] = ['top', 'right', 'bottom', 'left']

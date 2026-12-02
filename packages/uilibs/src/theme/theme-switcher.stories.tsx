@@ -5,7 +5,8 @@ import { ThemeSwitcher } from './theme-switcher'
 
 const meta = preview.meta({
   title: 'Extra Components/ThemeSwitcher',
-  component: ThemeSwitcher
+  component: ThemeSwitcher,
+  parameters: { layout: 'centered' }
 })
 
 const icons = ['light', 'dark', 'system'] as const

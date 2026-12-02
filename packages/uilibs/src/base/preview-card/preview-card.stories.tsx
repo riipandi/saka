@@ -13,7 +13,8 @@ import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './preview-c
 
 const meta = preview.meta({
   title: 'Base Components/PreviewCard',
-  component: PreviewCard
+  component: PreviewCard,
+  parameters: { layout: 'centered' }
 })
 
 const sides = ['top', 'right', 'bottom', 'left'] as const

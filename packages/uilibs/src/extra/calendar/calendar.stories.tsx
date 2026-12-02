@@ -90,13 +90,81 @@ type DayButtonProps = Omit<React.ComponentProps<typeof DayButton>, 'style'>
 
 const meta = preview.meta({
   title: 'Extra Components/Calendar',
-  component: Calendar
+  component: Calendar,
+  parameters: { layout: 'centered' }
 })
 
 const jan = new Date(2026, 0, 12)
 
 // Several calendars on one canvas: each navigation landmark needs its own name.
 const nav = (name: string) => ({ labelNav: () => `Navigation bar ${name}` })
+
+type PlaygroundArgs = Pick<
+  React.ComponentProps<typeof Calendar>,
+  | 'captionLayout'
+  | 'showOutsideDays'
+  | 'numberOfMonths'
+  | 'showWeekNumber'
+  | 'weekStartsOn'
+  | 'buttonVariant'
+  | 'startMonth'
+  | 'endMonth'
+>
+
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  parameters: {
+    controls: {
+      disable: false,
+      include: [
+        'captionLayout',
+        'showOutsideDays',
+        'numberOfMonths',
+        'showWeekNumber',
+        'weekStartsOn',
+        'buttonVariant',
+        'startMonth',
+        'endMonth'
+      ]
+    }
+  },
+  argTypes: {
+    captionLayout: {
+      control: 'radio',
+      options: ['label', 'dropdown', 'dropdown-months', 'dropdown-years']
+    },
+    showOutsideDays: { control: 'boolean' },
+    numberOfMonths: { control: 'radio', options: [1, 2] },
+    showWeekNumber: { control: 'boolean' },
+    weekStartsOn: { control: 'radio', options: [0, 1, 6] },
+    buttonVariant: { control: 'radio', options: Object.keys(buttonFills) },
+    startMonth: { control: 'date' },
+    endMonth: { control: 'date' }
+  },
+  args: {
+    captionLayout: 'label',
+    showOutsideDays: true,
+    numberOfMonths: 1,
+    showWeekNumber: false,
+    weekStartsOn: 0,
+    buttonVariant: 'ghost',
+    startMonth: new Date(1900, 0, 1),
+    endMonth: new Date(2100, 11, 31)
+  },
+  render: ({ startMonth, endMonth, ...args }) => {
+    const [date, setDate] = React.useState<Date | undefined>(new Date())
+    // The date control hands back a timestamp once it is edited.
+    return (
+      <Calendar
+        {...args}
+        startMonth={startMonth && new Date(startMonth)}
+        endMonth={endMonth && new Date(endMonth)}
+        mode='single'
+        selected={date}
+        onSelect={setDate}
+      />
+    )
+  }
+})
 
 /** Single picks one day, multiple any number, range a start and an end with the days between. */
 export const Modes = meta.story({
@@ -184,73 +252,6 @@ export const Layouts = meta.story({
         )
       }
     }
-  }
-})
-
-type PlaygroundArgs = Pick<
-  React.ComponentProps<typeof Calendar>,
-  | 'captionLayout'
-  | 'showOutsideDays'
-  | 'numberOfMonths'
-  | 'showWeekNumber'
-  | 'weekStartsOn'
-  | 'buttonVariant'
-  | 'startMonth'
-  | 'endMonth'
->
-
-export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
-  parameters: {
-    controls: {
-      disable: false,
-      include: [
-        'captionLayout',
-        'showOutsideDays',
-        'numberOfMonths',
-        'showWeekNumber',
-        'weekStartsOn',
-        'buttonVariant',
-        'startMonth',
-        'endMonth'
-      ]
-    }
-  },
-  argTypes: {
-    captionLayout: {
-      control: 'radio',
-      options: ['label', 'dropdown', 'dropdown-months', 'dropdown-years']
-    },
-    showOutsideDays: { control: 'boolean' },
-    numberOfMonths: { control: 'radio', options: [1, 2] },
-    showWeekNumber: { control: 'boolean' },
-    weekStartsOn: { control: 'radio', options: [0, 1, 6] },
-    buttonVariant: { control: 'radio', options: Object.keys(buttonFills) },
-    startMonth: { control: 'date' },
-    endMonth: { control: 'date' }
-  },
-  args: {
-    captionLayout: 'label',
-    showOutsideDays: true,
-    numberOfMonths: 1,
-    showWeekNumber: false,
-    weekStartsOn: 0,
-    buttonVariant: 'ghost',
-    startMonth: new Date(1900, 0, 1),
-    endMonth: new Date(2100, 11, 31)
-  },
-  render: ({ startMonth, endMonth, ...args }) => {
-    const [date, setDate] = React.useState<Date | undefined>(new Date())
-    // The date control hands back a timestamp once it is edited.
-    return (
-      <Calendar
-        {...args}
-        startMonth={startMonth && new Date(startMonth)}
-        endMonth={endMonth && new Date(endMonth)}
-        mode='single'
-        selected={date}
-        onSelect={setDate}
-      />
-    )
   }
 })
 

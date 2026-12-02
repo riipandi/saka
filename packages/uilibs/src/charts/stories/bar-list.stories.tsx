@@ -6,7 +6,8 @@ import { container, fontLineHeight, radius, unit } from '../../styles/tokens.sty
 import { canvasDecorator, hpBooks } from './chart.samples'
 
 const meta = preview.meta({
-  title: 'Visualizations/BarList',
+  id: 'visualizations-barlist',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -96,6 +97,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  name: 'BarList Playground',
   parameters: { controls: { disable: false, include: ['highlightFirst'] } },
   argTypes: {
     highlightFirst: { control: 'boolean' }
@@ -114,7 +116,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
 })
 
 export const MutedBars = meta.story({
-  name: 'Without highlight',
+  name: 'BarList Without highlight',
   render: () => (
     <BarList rows={hpBooks.toSorted((a, b) => b.pages - a.pages)} highlightFirst={false} />
   ),

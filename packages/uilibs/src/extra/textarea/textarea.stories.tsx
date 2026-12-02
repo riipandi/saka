@@ -20,7 +20,8 @@ import { Textarea } from './textarea.component'
 
 const meta = preview.meta({
   title: 'Extra Components/Textarea',
-  component: Textarea
+  component: Textarea,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

@@ -26,7 +26,8 @@ import {
 
 const meta = preview.meta({
   title: 'Base Components/ContextMenu',
-  component: ContextMenu
+  component: ContextMenu,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

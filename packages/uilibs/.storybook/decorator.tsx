@@ -34,6 +34,20 @@ html[data-theme='dark'] #storybook-root,
 html[data-theme='dark'] #storybook-docs { background-color: ${pageBackgroundColor.dark}; }
 `
 
+/**
+ * The `centered` layout makes `#storybook-root` shrink to its content, so a control with no intrinsic
+ * width (a slider, a progress bar, a `width: 100%` wrapper) would collapse and a wide story would
+ * stretch edge to edge. The floor and the cap keep every centered story a readable column; both
+ * give way to the viewport, so a phone still shows the layout a phone gets.
+ */
+const centeredCanvasCss = `.sb-main-centered #storybook-root {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  max-width: min(48rem, 100%);
+  min-width: min(20rem, 100%);
+}`
+
 /** Breakpoint names mirror the design tokens (660 / 900 / 1280). */
 const breakpoints = [
   { label: 'S', max: 660 },
@@ -174,7 +188,7 @@ export function GlobalDecorator({ context, children }: GlobalDecoratorProps) {
         forcedTheme={forcedTheme}
         storage={ephemeralStorage}
       >
-        <style dangerouslySetInnerHTML={{ __html: canvasBackgroundCss }} />
+        <style dangerouslySetInnerHTML={{ __html: canvasBackgroundCss + centeredCanvasCss }} />
         {children}
         {/* A docs page renders many stories inline: the fixed overlay would float over the page. */}
         {context.viewMode === 'docs' ? null : (

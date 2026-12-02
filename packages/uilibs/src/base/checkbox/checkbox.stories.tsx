@@ -12,7 +12,8 @@ import { checkboxSizes } from './checkbox.stylex'
 
 const meta = preview.meta({
   title: 'Base Components/Checkbox',
-  component: Checkbox
+  component: Checkbox,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

@@ -26,7 +26,8 @@ import {
 
 const meta = preview.meta({
   title: 'Base Components/DropdownMenu',
-  component: DropdownMenu
+  component: DropdownMenu,
+  parameters: { layout: 'centered' }
 })
 
 type PlaygroundArgs = ComponentProps<typeof DropdownMenu> &

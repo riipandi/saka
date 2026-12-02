@@ -19,7 +19,8 @@ import { NumberField, NumberFieldGroup } from './number-field.component'
 
 const meta = preview.meta({
   title: 'Base Components/NumberField',
-  component: NumberField
+  component: NumberField,
+  parameters: { layout: 'centered' }
 })
 
 type PlaygroundArgs = ComponentProps<typeof NumberField> &

@@ -7,7 +7,8 @@ import { canvasDecorator, shelfStatuses, statusColors, statusLabels } from './ch
 import type { AvailabilityStatus } from './chart.samples'
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
-  title: 'Visualizations/Tracker',
+  id: 'visualizations-tracker',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -114,6 +115,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.story({
+  name: 'Tracker',
   parameters: { controls: { disable: false, include: ['weekLabels'] } },
   argTypes: {
     weekLabels: { control: 'boolean' }

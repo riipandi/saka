@@ -9,7 +9,8 @@ import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, mulberry32, seriesColors, seriesNames } from './chart.samples'
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
-  title: 'Visualizations/BollingerBand',
+  id: 'visualizations-bollingerband',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -66,6 +67,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.story({
+  name: 'BollingerBand',
   parameters: { controls: { disable: false, include: ['band', 'sma', 'price', 'legend'] } },
   argTypes: {
     band: { control: 'boolean' },

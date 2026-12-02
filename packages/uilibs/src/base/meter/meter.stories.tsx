@@ -12,7 +12,8 @@ import { Meter, MeterLabel, MeterValue } from './meter.component'
 
 const meta = preview.meta({
   title: 'Base Components/Meter',
-  component: Meter
+  component: Meter,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

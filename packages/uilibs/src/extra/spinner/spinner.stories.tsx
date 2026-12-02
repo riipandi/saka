@@ -10,7 +10,8 @@ import { spinnerColors } from './spinner.stylex'
 
 const meta = preview.meta({
   title: 'Extra Components/Spinner',
-  component: Spinner
+  component: Spinner,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

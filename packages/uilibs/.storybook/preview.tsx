@@ -165,7 +165,8 @@ function assertNoHorizontalOverflow(
 export default definePreview({
   parameters: {
     // The fluid canvas: a story's content is padded and never given a minimum width, so a 390 px
-    // viewport shows the layout a phone gets. A file opts out only for `fullscreen`.
+    // viewport shows the layout a phone gets. A file opts out with `fullscreen`, or with `centered`
+    // when its stories are a lone trigger or control (an overlay) that reads best mid-canvas.
     layout: 'padded',
     // The viewport sizes: the toolbar lists them and the test run resolves the `viewport` global
     // against them (`initialGlobals` below). A story that needs room sets

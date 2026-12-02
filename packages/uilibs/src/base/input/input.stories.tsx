@@ -18,7 +18,8 @@ import { Input } from './input.component'
 
 const meta = preview.meta({
   title: 'Base Components/Input',
-  component: Input
+  component: Input,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

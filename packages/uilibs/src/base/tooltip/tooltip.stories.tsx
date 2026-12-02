@@ -11,7 +11,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tool
 
 const meta = preview.meta({
   title: 'Base Components/Tooltip',
-  component: TooltipProvider
+  component: TooltipProvider,
+  parameters: { layout: 'centered' }
 })
 
 const sides = ['top', 'right', 'bottom', 'left'] as const

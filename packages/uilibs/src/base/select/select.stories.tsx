@@ -29,7 +29,8 @@ import {
 
 const meta = preview.meta({
   title: 'Base Components/Select',
-  component: Select
+  component: Select,
+  parameters: { layout: 'centered' }
 })
 
 const fruits = [

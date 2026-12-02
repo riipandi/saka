@@ -24,7 +24,8 @@ import {
 
 const meta = preview.meta({
   title: 'Base Components/Autocomplete',
-  component: Autocomplete
+  component: Autocomplete,
+  parameters: { layout: 'centered' }
 })
 
 const tags = [

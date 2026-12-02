@@ -19,7 +19,8 @@ import { linkColors, linkVariants } from './link.stylex'
 
 const meta = preview.meta({
   title: 'Extra Components/Link',
-  component: Link
+  component: Link,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

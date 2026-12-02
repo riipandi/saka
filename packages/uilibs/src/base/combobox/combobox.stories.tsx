@@ -37,7 +37,8 @@ import {
 
 const meta = preview.meta({
   title: 'Base Components/Combobox',
-  component: Combobox
+  component: Combobox,
+  parameters: { layout: 'centered' }
 })
 
 const comboboxParts = ['input', 'trigger', 'chips'] as const

@@ -7,7 +7,8 @@ import { Kbd, KbdGroup } from './kbd.component'
 
 const meta = preview.meta({
   title: 'Extra Components/Kbd',
-  component: Kbd
+  component: Kbd,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

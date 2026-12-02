@@ -27,7 +27,8 @@ import {
 
 const meta = preview.meta({
   title: 'Extra Components/InputGroup',
-  component: InputGroup
+  component: InputGroup,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

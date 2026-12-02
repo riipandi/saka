@@ -15,7 +15,8 @@ import {
 
 const meta = preview.meta({
   title: 'Base Components/Toast',
-  component: ToastProvider
+  component: ToastProvider,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

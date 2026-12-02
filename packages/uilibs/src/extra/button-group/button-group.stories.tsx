@@ -18,7 +18,8 @@ import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-gro
 
 const meta = preview.meta({
   title: 'Extra Components/ButtonGroup',
-  component: ButtonGroup
+  component: ButtonGroup,
+  parameters: { layout: 'centered' }
 })
 
 export const Playground = meta.story({

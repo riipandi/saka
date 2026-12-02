@@ -22,7 +22,8 @@ import { buttonFills, buttonSizes, buttonSquare } from './button.stylex'
 const meta = preview.meta({
   title: 'Base Components/Button',
   component: Button,
-  args: { onClick: fn() }
+  args: { onClick: fn() },
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({
@@ -141,6 +142,8 @@ export const Variants = meta.story({
  */
 export const Colors = meta.story({
   parameters: {
+    // Seven color columns need more than the 48rem centered cap: `inherit` would wrap to its own line.
+    layout: 'padded',
     docs: {
       source: {
         code: `<Button variant='solid' color='primary'>Obliviate</Button>

@@ -18,7 +18,8 @@ import {
 
 const meta = preview.meta({
   title: 'Extra Components/Empty',
-  component: Empty
+  component: Empty,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

@@ -27,7 +27,7 @@ addons.setConfig({
     collapsedRoots: [
       'base-components',
       'extra-components',
-      'data-grid',
+      'table-data-grid',
       'visualizations',
       'rich-editor',
       'foundations'

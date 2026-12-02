@@ -26,7 +26,8 @@ import {
 } from './chart.samples'
 
 const meta = preview.meta({
-  title: 'Visualizations/BarChart',
+  id: 'visualizations-barchart',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -81,6 +82,7 @@ type PlaygroundArgs = Required<BarOptions> & {
 }
 
 export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  name: 'BarChart Playground',
   parameters: { controls: { disable: false, include: ['bars', 'legend'] } },
   argTypes: {
     bars: { control: 'radio', options: ['vertical', 'horizontal', 'stacked', 'grouped'] },
@@ -226,6 +228,7 @@ const rectCount = (cell: HTMLElement) => cell.querySelectorAll('rect').length
 
 /** The same bars drawn up from the baseline or across from it. */
 export const Orientations = meta.story({
+  name: 'BarChart Orientations',
   render: () => (
     <Axis axis='orientation' rows={['vertical', 'horizontal'] as const} wide>
       {(orientation) => (orientation === 'vertical' ? <VerticalBars /> : <HorizontalBars />)}
@@ -243,6 +246,7 @@ export const Orientations = meta.story({
 
 /** Two series piled into one bar per month, or set side by side. */
 export const Layouts = meta.story({
+  name: 'BarChart Layouts',
   render: () => (
     <Axis axis='layout' rows={['stacked', 'grouped'] as const} wide>
       {(layout) => (layout === 'stacked' ? <StackedBars /> : <GroupedBars />)}

@@ -10,7 +10,8 @@ import { Slider } from './slider.component'
 
 const meta = preview.meta({
   title: 'Base Components/Slider',
-  component: Slider
+  component: Slider,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

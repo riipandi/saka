@@ -9,7 +9,8 @@ import { Progress, ProgressLabel, ProgressValue } from './progress.component'
 import { progressColors, progressSizes } from './progress.stylex'
 const meta = preview.meta({
   title: 'Base Components/Progress',
-  component: Progress
+  component: Progress,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

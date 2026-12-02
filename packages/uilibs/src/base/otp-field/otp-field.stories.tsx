@@ -19,7 +19,8 @@ import { OTPField, OTPFieldGroup, OTPFieldSeparator, OTPFieldSlot } from './otp-
 
 const meta = preview.meta({
   title: 'Base Components/OTPField',
-  component: OTPField
+  component: OTPField,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

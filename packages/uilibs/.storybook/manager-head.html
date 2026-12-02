@@ -24,4 +24,11 @@
     font-style: normal;
     font-display: swap;
   }
+
+  /* Storybook's sidebar ignores `core.disableWhatsNewNotifications` and still draws the green "unread" dot
+     on the settings button; the dot is that button's only ::before/::after. */
+  button[aria-label='Settings']::before,
+  button[aria-label='Settings']::after {
+    display: none;
+  }
 </style>

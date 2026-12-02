@@ -12,7 +12,8 @@ import { StepDots } from './step-dots.component'
 
 const meta = preview.meta({
   title: 'Extra Components/StepDots',
-  component: StepDots
+  component: StepDots,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

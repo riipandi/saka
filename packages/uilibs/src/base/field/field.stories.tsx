@@ -19,7 +19,8 @@ import {
 
 const meta = preview.meta({
   title: 'Base Components/Field',
-  component: Field
+  component: Field,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

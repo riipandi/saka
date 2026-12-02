@@ -20,7 +20,8 @@ import { InputPassword } from './input-password.component'
 
 const meta = preview.meta({
   title: 'Extra Components/InputPassword',
-  component: InputPassword
+  component: InputPassword,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

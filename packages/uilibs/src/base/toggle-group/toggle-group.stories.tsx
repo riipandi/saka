@@ -16,7 +16,8 @@ import { ToggleGroup, ToggleGroupItem } from './toggle-group.component'
 
 const meta = preview.meta({
   title: 'Base Components/ToggleGroup',
-  component: ToggleGroup
+  component: ToggleGroup,
+  parameters: { layout: 'centered' }
 })
 
 export const Playground = meta.story({

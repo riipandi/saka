@@ -9,7 +9,8 @@ import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, mulberry32, seriesColors, seriesNames } from './chart.samples'
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
-  title: 'Visualizations/Boxplot',
+  id: 'visualizations-boxplot',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -50,6 +51,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.story({
+  name: 'Boxplot',
   parameters: { controls: { disable: false, include: ['legend'] } },
   argTypes: {
     legend: { control: 'boolean' }
