@@ -649,3 +649,20 @@ Alternatives considered:
 
 - Keeping D17's fixed generator alone — kept as the default; the prop is optional.
 - Rebuilding the plugins when the generator changes — avoided: the generator is read through a ref.
+
+### Storybook 11 and the headless CLI replace the MCP addon
+
+Context (2026-12-02): the owner upgraded every frontend dependency and asked for Storybook 11 (`storybook` and `@storybook/*` 11.0.1, was 10.6.8) with the official agent skills.
+
+Decisions:
+
+- D1: `@storybook/addon-mcp` is removed; agents use the headless CLI that Storybook 11 ships (`storybook tools docs list|show`, `test run`), exposed as `just storybook-tools`. The MCP server needed a running dev server and a WebSocket-facing endpoint; the CLI reads the component manifests locally. `main.ts` keeps `features.componentsManifest` on for `storybook dev` and off for the build.
+- D2: the official skills are installed as copies in `.agents/skills/` (committed, pinned in `skills-lock.json`), and the generated `storybook-skills` section of `AGENTS.md` stays so `storybook upgrade` maintains it. Rejected: ignoring them like the TanStack links, which pnpm owns; these have no package to restore them from.
+- D3: `typescript` is `npm:@typescript/typescript6@^6.0.2` in the catalog and a `uilibs` devDependency, because Storybook 11's server-side docgen needs `typescript` 5.9 or 6.x and rejects TypeScript 7. Type-checking stays with `tsrs`.
+- D4: the story order moved to `storySorts` in `main.ts` (`story-sort-to-main`); the manager's `layout` and `sidebar` keys were already nested, so `set-config-layout` had nothing to move. The Interactions toolbar workaround reads `renderOptions.autoplay` and `currentRender`, both unchanged in 11.0.1.
+- D5: `@vitejs/plugin-react` 6.3 accepts `oxc-transform-react` `>=0.152 <0.157`, so the catalog pins `^0.156.0`. oxlint 1.96's `typescript/consistent-return` is off (it flags the `return setError(...)` and `return resolve()` early-return idiom throughout), and its three other new findings carry a disable at the site.
+
+Consequences:
+
+- (positive) agents read component docs and run the stories that a change affects without a dev server or an open port.
+- (negative) the Storybook skills are advice written for generic projects; where they differ from `frontend.md` the rules win, and a `storybook upgrade` may rewrite the generated `AGENTS.md` section.

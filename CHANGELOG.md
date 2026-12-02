@@ -10,9 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Principles and Browser Support pages in Storybook.
+- Storybook's official agent skills (`component-docs`, `write-stories`, `test-stories`, `ui-review`) in `.agents/skills/`, and `just storybook-tools` for the headless CLI (component docs and story tests without a dev server).
 
 ### Changed
 
+- Storybook 11 (was 10), with the story order in `main.ts`; `@storybook/addon-mcp` is removed in favor of the headless CLI.
+- Every frontend dependency is at its latest release, including `@keyline-icons/react` 3, `@tanstack/react-hotkeys` 0.29, and pnpm 12.25.1.
 - The Storybook sidebar starts with every group collapsed, in the order Base Components, Extra Components, Data Grid, Visualizations, Rich Editor, Foundations; the cross-component checks moved from Contracts to Foundations.
 
 ## [0.3.0] - 2026-12-02

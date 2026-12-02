@@ -24,8 +24,7 @@ export default {
         }
       }
     },
-    '@storybook/addon-vitest',
-    '@storybook/addon-mcp'
+    '@storybook/addon-vitest'
   ],
   framework: '@storybook/tanstack-react',
   // The manager's Allo face (`manager-head.html`); the preview gets it through `assets/fontface.css`.
@@ -36,8 +35,8 @@ export default {
     disableWhatsNewNotifications: true,
     enableCrashReports: false
   },
-  // The component manifests feed the MCP server (`storybook dev`), not the static site: left in a
-  // build they add 3.5 MB of JSON with the builder's absolute file paths.
+  // The component manifests feed the headless `storybook tools` CLI (`storybook dev`), not the static
+  // site: left in a build they add 3.5 MB of JSON with the builder's absolute file paths.
   features: { backgrounds: false, componentsManifest: process.env.STORYBOOK_BUILD !== '1' },
   async viteFinal(viteConfig) {
     return mergeConfig(viteConfig, {
@@ -54,5 +53,25 @@ export default {
         ...(compiler ? react({ compiler: { reportDiagnostics: true } }) : [])
       ]
     })
-  }
+  },
+  // Top-level groups, in the order the sidebar shows them; inside a group stories keep file order.
+  storySorts: [
+    {
+      order: [
+        'Introduction',
+        'Principles',
+        'Browser Support',
+        'Components',
+        'Design System',
+        'Styling',
+        'Theming',
+        'Base Components',
+        'Extra Components',
+        'Data Grid',
+        'Visualizations',
+        'Rich Editor',
+        'Foundations'
+      ]
+    }
+  ]
 } satisfies StorybookConfig

@@ -15,7 +15,7 @@
         ]
     },
     "scripts": {
-        "storybook": "NODE_OPTIONS=--disable-warning=DEP0205 storybook dev -p 6006 --no-open",
+        "storybook": "NODE_OPTIONS=--disable-warning=DEP0205 storybook dev -p 6006",
         "storybook:build": "STORYBOOK_BUILD=1 NODE_OPTIONS=--disable-warning=DEP0205 storybook build -o ../../apps/server/storybook",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",

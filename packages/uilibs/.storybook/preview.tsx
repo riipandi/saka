@@ -18,7 +18,7 @@ const gateMode = (value: unknown) => (value === 'todo' || value === 'off' ? valu
 const INTERACTIONS_GLOBAL = 'interactions'
 
 // A story's `play` runs on every load in the UI, so the canvas flickers through its clicks and
-// typing. Storybook 10.6.8 has no option for this (autoplay is off only under `?embed=true`), but the
+// typing. Storybook 11.0.1 has no option for this (autoplay is off only under `?embed=true`), but the
 // project `beforeEach` runs just before the render reads `renderOptions.autoplay`, and that render is
 // `currentRender`. The test run (Vitest browser mode) always plays; the UI plays only when the
 // Interactions toolbar global is `on`. Rerun in the Interactions panel (and its step buttons) emits
@@ -167,26 +167,6 @@ const preview: Preview = {
         desktop: { name: 'Desktop', styles: { width: '1200px', height: '900px' }, type: 'desktop' },
         // A phone turned on its side with the keyboard up: a tall popup must scroll in it.
         short: { name: 'Short', styles: { width: '390px', height: '320px' }, type: 'mobile' }
-      }
-    },
-    options: {
-      // Top-level groups, in the order the sidebar shows them; inside a group stories keep file order.
-      storySort: {
-        order: [
-          'Introduction',
-          'Principles',
-          'Browser Support',
-          'Components',
-          'Design System',
-          'Styling',
-          'Theming',
-          'Base Components',
-          'Extra Components',
-          'Data Grid',
-          'Visualizations',
-          'Rich Editor',
-          'Foundations'
-        ]
       }
     },
     // Controls show only on a component's `Playground`, which turns them back on with
