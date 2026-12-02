@@ -11,7 +11,8 @@ import { iconColors } from './icon.stylex'
 
 const meta = preview.meta({
   title: 'Extra Components/Icon',
-  component: Icon
+  component: Icon,
+  parameters: { layout: 'centered' }
 })
 
 // Feather-style raw svg (from the Reshaped docs) — fill/stroke via currentColor.

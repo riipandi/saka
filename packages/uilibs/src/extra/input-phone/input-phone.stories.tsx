@@ -17,7 +17,8 @@ import { InputPhone } from './input-phone.component'
 
 const meta = preview.meta({
   title: 'Extra Components/InputPhone',
-  component: InputPhone
+  component: InputPhone,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

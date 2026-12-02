@@ -10,7 +10,8 @@ import { Label } from './label.component'
 
 const meta = preview.meta({
   title: 'Extra Components/Label',
-  component: Label
+  component: Label,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

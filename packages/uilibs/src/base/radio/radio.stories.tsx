@@ -14,7 +14,8 @@ import { radioSizes } from './radio.stylex'
 
 const meta = preview.meta({
   title: 'Base Components/Radio',
-  component: RadioGroup
+  component: RadioGroup,
+  parameters: { layout: 'centered' }
 })
 
 const options = ['Gryffindor', 'Slytherin', 'Ravenclaw']

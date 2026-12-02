@@ -22,7 +22,8 @@ import {
 
 const meta = preview.meta({
   title: 'Base Components/Dialog',
-  component: Dialog
+  component: Dialog,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

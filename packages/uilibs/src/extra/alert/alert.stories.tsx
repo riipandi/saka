@@ -13,7 +13,8 @@ import { alertColors } from './alert.stylex'
 
 const meta = preview.meta({
   title: 'Extra Components/Alert',
-  component: Alert
+  component: Alert,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

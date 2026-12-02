@@ -16,7 +16,8 @@ import { toggleSizes, toggleVariants } from './toggle.stylex'
 
 const meta = preview.meta({
   title: 'Base Components/Toggle',
-  component: Toggle
+  component: Toggle,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

@@ -12,7 +12,8 @@ import { Image, type ImageBorderRadius, type ImageDisplayMode } from './image.co
 
 const meta = preview.meta({
   title: 'Extra Components/Image',
-  component: Image
+  component: Image,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

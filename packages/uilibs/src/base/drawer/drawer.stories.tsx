@@ -20,7 +20,8 @@ import { drawerDirections } from './drawer.stylex'
 
 const meta = preview.meta({
   title: 'Base Components/Drawer',
-  component: Drawer
+  component: Drawer,
+  parameters: { layout: 'centered' }
 })
 
 const directions: DrawerSwipeDirection[] = ['up', 'right', 'down', 'left']

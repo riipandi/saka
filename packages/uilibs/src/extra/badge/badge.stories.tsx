@@ -10,7 +10,8 @@ import { badgeSizes, badgeSolidColors, badgeVariants } from './badge.stylex'
 
 const meta = preview.meta({
   title: 'Extra Components/Badge',
-  component: Badge
+  component: Badge,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

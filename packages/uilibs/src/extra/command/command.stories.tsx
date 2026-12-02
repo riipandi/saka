@@ -16,7 +16,8 @@ import { CommandGroup, CommandInput, CommandItem } from './command.component'
 
 const meta = preview.meta({
   title: 'Extra Components/Command',
-  component: Command
+  component: Command,
+  parameters: { layout: 'centered' }
 })
 
 const commands = [

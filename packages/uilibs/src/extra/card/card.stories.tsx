@@ -21,7 +21,8 @@ import { cardSizes } from './card.stylex'
 
 const meta = preview.meta({
   title: 'Extra Components/Card',
-  component: Card
+  component: Card,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

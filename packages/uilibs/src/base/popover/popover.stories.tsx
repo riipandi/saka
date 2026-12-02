@@ -22,7 +22,8 @@ import { popoverPadding, popoverRadii } from './popover.stylex'
 
 const meta = preview.meta({
   title: 'Base Components/Popover',
-  component: Popover
+  component: Popover,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

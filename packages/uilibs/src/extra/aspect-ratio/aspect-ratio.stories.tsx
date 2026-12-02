@@ -8,7 +8,8 @@ import { AspectRatio } from './aspect-ratio.component'
 
 const meta = preview.meta({
   title: 'Extra Components/AspectRatio',
-  component: AspectRatio
+  component: AspectRatio,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

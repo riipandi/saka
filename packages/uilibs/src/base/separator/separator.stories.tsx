@@ -10,7 +10,8 @@ import { Separator } from './separator.component'
 
 const meta = preview.meta({
   title: 'Base Components/Separator',
-  component: Separator
+  component: Separator,
+  parameters: { layout: 'centered' }
 })
 
 const notifications = [

@@ -20,7 +20,8 @@ import { avatarFills, avatarSizes } from './avatar.stylex'
 
 const meta = preview.meta({
   title: 'Base Components/Avatar',
-  component: Avatar
+  component: Avatar,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

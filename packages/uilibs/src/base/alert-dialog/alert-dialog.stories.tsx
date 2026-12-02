@@ -25,7 +25,8 @@ import { alertDialogSizes } from './alert-dialog.stylex'
 
 const meta = preview.meta({
   title: 'Base Components/AlertDialog',
-  component: AlertDialog
+  component: AlertDialog,
+  parameters: { layout: 'centered' }
 })
 
 const colorNames = ['primary', 'neutral', 'critical', 'positive', 'warning'] as const

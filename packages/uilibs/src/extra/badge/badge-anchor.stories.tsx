@@ -17,7 +17,8 @@ import { Badge } from './badge.component'
 
 const meta = preview.meta({
   title: 'Extra Components/BadgeAnchor',
-  component: BadgeAnchor
+  component: BadgeAnchor,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({

@@ -22,7 +22,8 @@ const icons = [
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Extra Components/Icons',
-  tags: []
+  tags: [],
+  parameters: { layout: 'centered' }
 })
 
 interface PlaygroundArgs {

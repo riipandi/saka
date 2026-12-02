@@ -10,7 +10,8 @@ import { switchRootSizes } from './switch.stylex'
 
 const meta = preview.meta({
   title: 'Base Components/Switch',
-  component: Switch
+  component: Switch,
+  parameters: { layout: 'centered' }
 })
 
 const styles = stylex.create({
