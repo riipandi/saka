@@ -169,7 +169,7 @@ const styles = stylex.create({
 
 ## Typography
 
-Allo sets all interface text, and JetBrains Mono sets code. Allo is self-hosted from the `allo-font` package. Arabic text takes a Noto Sans Arabic face declared under the same family name, so a page needs no font token for it. That face and JetBrains Mono load from jsDelivr (`assets/fontface.css`), so a strict Content Security Policy must allow `cdn.jsdelivr.net` for fonts. Optical size follows the font size, so display text tightens by itself.
+Allo sets all interface text, and Reddit Mono sets code. Both are self-hosted, from the `allo-font` and `@fontsource-variable/reddit-mono` packages. Arabic text takes a Noto Sans Arabic face declared under the same family name, so a page needs no font token for it. That face loads from jsDelivr (`assets/fontface.css`), so a strict Content Security Policy must allow `cdn.jsdelivr.net` for fonts, on a page that renders Arabic. Optical size follows the font size, so display text tightens by itself.
 
 `title`, `headline`, and `body` are separate tokens, so headings can take another family without touching body text.
 
@@ -286,4 +286,4 @@ A look that more than one component shares is a StyleX recipe, not a copy. Compo
 
 ## Attribution
 
-The token structure, color roles, unit scale, and component prop vocabulary follow [Reshaped](https://www.reshaped.so/docs/getting-started/overview). The typeface [Allo](https://allo.joshpuckett.me) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) are released under the SIL Open Font License. Icons are [Keyline Icons](https://keylineicons.com), released under the MIT license.
+The token structure, color roles, unit scale, and component prop vocabulary follow [Reshaped](https://www.reshaped.so/docs/getting-started/overview). The typeface [Allo](https://allo.joshpuckett.me) and [Reddit Mono](https://fonts.google.com/specimen/Reddit+Mono) are released under the SIL Open Font License. Icons are [Keyline Icons](https://keylineicons.com), released under the MIT license.

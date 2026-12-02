@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Code is set in Reddit Mono, self-hosted from `@fontsource-variable/reddit-mono` (was JetBrains Mono from jsDelivr); the server document preloads the Allo and Reddit Mono faces, and `vixum` gains `Shell::preload_fonts`.
+
 ## [0.4.0] - 2026-12-03
 
 Moves Storybook to version 11 with CSF 4 stories, Storybook's agent skills, and a headless CLI, adds Principles and Browser Support pages, reorders the Storybook sidebar, and updates every frontend dependency.

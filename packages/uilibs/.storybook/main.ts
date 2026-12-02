@@ -27,8 +27,12 @@ export default defineMain({
     '@storybook/addon-vitest'
   ],
   framework: '@storybook/tanstack-react',
-  // The manager's Allo face (`manager-head.html`); the preview gets it through `assets/fontface.css`.
-  staticDirs: [{ from: '../node_modules/allo-font/fonts/webfonts', to: '/allo-font' }],
+  // The manager's Allo and Reddit Mono faces (`manager-head.html`); the preview gets them through
+  // `assets/fontface.css`.
+  staticDirs: [
+    { from: '../node_modules/allo-font/fonts/webfonts', to: '/allo-font' },
+    { from: '../node_modules/@fontsource-variable/reddit-mono/files', to: '/reddit-mono' }
+  ],
   core: {
     allowedHosts: ['localhost', '127.0.0.1'],
     disableTelemetry: true,

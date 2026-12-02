@@ -4,4 +4,4 @@
 // text in the same faces as the components.
 export const fontBase = '"Allo", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif'
 export const fontCode =
-  '"JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+  '"Reddit Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'

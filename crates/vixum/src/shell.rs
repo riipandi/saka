@@ -13,6 +13,7 @@ pub struct Shell {
     head: &'static str,
     body: &'static str,
     root_id: &'static str,
+    fonts: &'static [&'static str],
 }
 
 impl Shell {
@@ -23,6 +24,7 @@ impl Shell {
             head: "",
             body: "",
             root_id: "root",
+            fonts: &[],
         }
     }
 
@@ -45,6 +47,50 @@ impl Shell {
     pub fn root_id(mut self, id: &'static str) -> Self {
         self.root_id = id;
         self
+    }
+
+    /// Fonts to preload in the document head, before the stylesheets, so the browser fetches them
+    /// with the page and not after the CSS parses.
+    ///
+    /// Each source is the tail of a build manifest key (the font's path in `node_modules`, for
+    /// example `allo-font/fonts/webfonts/AlloVariable.woff2`), matched on a path boundary. A source
+    /// no manifest key ends with makes [`Vixum::embedded`](crate::Vixum::embedded) fail, so a
+    /// renamed font is caught at startup. [`Vixum::dev`](crate::Vixum::dev) emits no font preload:
+    /// Vite serves the font where the stylesheet names it, so the file has no stable URL to link.
+    ///
+    /// Since v0.5.0.
+    #[must_use]
+    pub fn preload_fonts(mut self, sources: &'static [&'static str]) -> Self {
+        self.fonts = sources;
+        self
+    }
+
+    /// The preload links for [`Shell::preload_fonts`], resolved against the build manifest.
+    pub(crate) fn font_tags(&self, manifest: &str) -> Result<String, Error> {
+        if self.fonts.is_empty() {
+            return Ok(String::new());
+        }
+        let manifest: Value =
+            serde_json::from_str(manifest).map_err(|err| Error(format!("the build manifest does not parse: {err}")))?;
+        let chunks = manifest
+            .as_object()
+            .ok_or_else(|| Error("the build manifest is not an object".into()))?;
+        let mut tags = String::new();
+        for source in self.fonts {
+            let file = chunks
+                .iter()
+                .find(|(key, _)| {
+                    key.strip_suffix(source)
+                        .is_some_and(|rest| rest.is_empty() || rest.ends_with('/'))
+                })
+                .and_then(|(_, chunk)| chunk["file"].as_str())
+                .ok_or_else(|| Error(format!("no font in the build manifest ends with `{source}`")))?;
+            let _ = write!(
+                tags,
+                "<link rel=\"preload\" as=\"font\" type=\"font/woff2\" crossorigin href=\"/{file}\">"
+            );
+        }
+        Ok(tags)
     }
 
     /// The whole document: `page_head` (the page's own head) and `tags` (the entry's scripts and
@@ -137,6 +183,33 @@ mod tests {
                 r#"<link rel="modulepreload" crossorigin href="/assets/shared-d4.js">"#,
                 r#"<script type="module" crossorigin src="/assets/main-a1.js"></script>"#,
             )
+        );
+    }
+
+    #[test]
+    fn fonts_resolve_against_manifest_keys_on_a_path_boundary() {
+        let manifest = r#"{
+            "app/main.tsx": {"file": "assets/main-a1.js", "isEntry": true},
+            "../../node_modules/.pnpm/allo-font@1.2.2/node_modules/allo-font/fonts/webfonts/AlloVariable.woff2": {"file": "assets/AlloVariable-b2.woff2"}
+        }"#;
+        let shell = Shell::new("en").preload_fonts(&["allo-font/fonts/webfonts/AlloVariable.woff2"]);
+        assert_eq!(
+            shell.font_tags(manifest).unwrap(),
+            r#"<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/AlloVariable-b2.woff2">"#
+        );
+        assert_eq!(Shell::new("en").font_tags(manifest).unwrap(), "");
+        // `lloVariable.woff2` is a suffix of the key but not a path segment.
+        assert!(
+            Shell::new("en")
+                .preload_fonts(&["lloVariable.woff2"])
+                .font_tags(manifest)
+                .is_err()
+        );
+        assert!(
+            Shell::new("en")
+                .preload_fonts(&["missing.woff2"])
+                .font_tags(manifest)
+                .is_err()
         );
     }
 

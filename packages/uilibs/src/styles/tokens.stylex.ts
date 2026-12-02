@@ -21,7 +21,7 @@ export const fontFamily = stylex.defineVars({
   headline: '"Allo", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif',
   title: '"Allo", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif',
   body: '"Allo", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif',
-  monospace: '"JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+  monospace: '"Reddit Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 })
 
 // The one custom property a plain CSS file can read: a `defineVars` name is hashed, unless its key

@@ -74,13 +74,16 @@ function useThemeGlobal(): StorybookTheme {
 // 1.7 leading, so the steps up to h1 32, h2 24, h3 20, and h4 16 (Storybook's own sizes, which are
 // `featured2`, `featured4`, and `featured5` on the component type scale) stay in proportion;
 // headings are semibold like those roles. Storybook's h2 is 400, light beside its h3. Table cells
-// stay at `body2` so a dense props table does not outgrow the prose around it. The values are
-// literal because a StyleX token has no name plain CSS can read.
+// stay at `body2` so a dense props table does not outgrow the prose around it. A code block is
+// 14px: Storybook's 13px reads small in Reddit Mono (`.docblock-source` in the `:is()` lifts the
+// rule above Storybook's own, which otherwise wins by stylesheet order). The values are literal because a StyleX token
+// has no name plain CSS can read.
 const docsTypeCss = `.sbdocs-content :is(h1, h2, h3, h4) { font-weight: 600; }
 .sbdocs-content h4 { font-size: 1rem; }
 .sbdocs-content :is(h5, h6) { font-size: 0.9375rem; }
 .sbdocs-content :is(p, li) { font-size: 0.9375rem; line-height: 1.7; }
 .sbdocs-content :is(p, li) code { font-size: 0.875em; }
+.sbdocs-content :is(pre, pre code, .docblock-source pre) { font-size: 0.875rem; }
 .sbdocs-content :is(td, th) { font-size: 0.875rem; line-height: 1.5; }`
 
 const docsTableCss = `.sbdocs table { display: block; max-width: 100%; overflow-x: auto; }

@@ -30,7 +30,7 @@ colors:
     positive: 'oklch(0.527 0.104 151.8)'
 typography:
   sans: Allo
-  mono: JetBrains Mono
+  mono: Reddit Mono
 layout:
   unit: 4px
   viewports: [0, 660px, 900px, 1280px]
@@ -60,7 +60,7 @@ The frontmatter lists the main roles in each mode. The full set has background, 
 
 ## Typography
 
-Allo sets all interface text and JetBrains Mono sets code. Text takes one of thirteen roles: three headlines (80, 64, and 48px, bold, tracked slightly tight), six featured sizes for headings (40 down to 18px, semibold), two body sizes (16 and 14px), and two captions (12 and 10px). Controls set their text at 14px, or 16px at the large size.
+Allo sets all interface text and Reddit Mono sets code. Text takes one of thirteen roles: three headlines (80, 64, and 48px, bold, tracked slightly tight), six featured sizes for headings (40 down to 18px, semibold), two body sizes (16 and 14px), and two captions (12 and 10px). Controls set their text at 14px, or 16px at the large size.
 
 ## Layout
 
@@ -88,4 +88,4 @@ The catalog in Storybook (`packages/uilibs/.storybook/stories/components.mdx`) l
 
 ## Credits
 
-The token structure, color roles, and component props follow [Reshaped](https://reshaped.so). The typefaces are [Allo](https://allo.joshpuckett.me) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both under the SIL Open Font License. Icons are [Keyline Icons](https://keylineicons.com), released under the MIT license.
+The token structure, color roles, and component props follow [Reshaped](https://reshaped.so). The typefaces are [Allo](https://allo.joshpuckett.me) and [Reddit Mono](https://fonts.google.com/specimen/Reddit+Mono), both under the SIL Open Font License. Icons are [Keyline Icons](https://keylineicons.com), released under the MIT license.

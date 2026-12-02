@@ -44,10 +44,10 @@ The resolver is async and receives the request parts and the matched route (its 
 
 ## API
 
-- `Shell`: the static document around every page: `lang`, shared `head` markup, `body` markup inside the root element, `root_id` (default `root`). Trusted markup, written as is.
+- `Shell`: the static document around every page: `lang`, shared `head` markup, `body` markup inside the root element, `root_id` (default `root`), and `preload_fonts`. Trusted markup, written as is.
 - `Page`: one page's head and status: `status`, `title`, `description`, `canonical`, `image` (Open Graph and a large Twitter card), `noindex`, `json_ld`, and raw `head`. Every value is HTML-escaped except `head`; JSON-LD escapes `<` so it cannot close its script.
 - `Route`: what the route table says: `Matched { pattern, params, title, description }`, `NotFound`, or `Unknown` (no table). `route.param("vaultId")` reads a percent-decoded path param (a splat is `_splat`); `route.title()` and `route.description()` are the route's `staticData`.
-- `Vixum::embedded(shell, manifest, routes, assets)` and `Vixum::dev(shell, origin, entry)` fail fast on a manifest without an entry chunk, JSON that does not parse, or an origin that is not absolute `http`.
+- `Vixum::embedded(shell, manifest, routes, assets)` and `Vixum::dev(shell, origin, entry)` fail fast on a manifest without an entry chunk, JSON that does not parse, a preloaded font the manifest lacks, or an origin that is not absolute `http`.
 
 ## Vite side
 
@@ -67,5 +67,6 @@ So the title a crawler reads is the one the browser shows, from one place. Match
 ## Notes
 
 - The entry tags are the entry chunk's script, its stylesheets and those of its static imports, and a `modulepreload` per static import, all from the site root.
+- `Shell::preload_fonts(&["allo-font/fonts/webfonts/AlloVariable.woff2"])` adds a `<link rel="preload" as="font" type="font/woff2" crossorigin>` per font, before the stylesheets. A source is the tail of a manifest key (the font's path in `node_modules`), matched on a path boundary; the hashed file comes from the manifest. A source with no match is an error from `Vixum::embedded`, so a renamed font fails at startup. `Vixum::dev` emits none: Vite serves the font where the stylesheet names it.
 - Documents are sent with `cache-control: no-cache`; cache the hashed assets in the assets router instead.
 - Dev mode is meant for debug builds only: gate `Vixum::dev` behind `cfg(debug_assertions)`.

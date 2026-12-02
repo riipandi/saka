@@ -59,12 +59,15 @@ impl Vixum {
     ///
     /// # Errors
     ///
-    /// When the manifest has no entry chunk, or either JSON document does not parse.
+    /// When the manifest has no entry chunk, either JSON document does not parse, or a font the
+    /// shell preloads ([`Shell::preload_fonts`]) is not in the manifest.
     pub fn embedded(shell: Shell, manifest: &str, routes: &str, assets: Router) -> Result<Self, Error> {
+        // Font preloads come first: the browser starts them before it parses the stylesheets.
+        let tags = shell.font_tags(manifest)? + &shell::entry_tags(manifest)?;
         Ok(Self {
             shell,
             mode: Mode::Embedded {
-                tags: shell::entry_tags(manifest)?,
+                tags,
                 routes: routes::parse(routes)?,
                 assets,
             },
@@ -293,6 +296,25 @@ mod tests {
         assert!(!nav("/@vite/client", "*/*"));
         assert!(!nav("/@react-refresh", "text/html"));
         assert!(!nav("/__vixum/routes.json", "*/*"));
+    }
+
+    #[tokio::test]
+    async fn preloaded_fonts_lead_the_entry_tags_and_a_missing_one_is_refused() {
+        let manifest = r#"{
+            "app/main.tsx": {"file": "assets/main-abc.js", "isEntry": true, "css": ["assets/main-abc.css"]},
+            "node_modules/reddit-mono/files/latin.woff2": {"file": "assets/latin-d1.woff2"}
+        }"#;
+        let shell = Shell::new("en").preload_fonts(&["reddit-mono/files/latin.woff2"]);
+        let app = Vixum::embedded(shell, manifest, "null", Router::new())
+            .unwrap()
+            .into_router(|_: Parts, _: Route| async { Page::new("Gringotts") });
+        let (_, html) = get_body(app, "/", "text/html").await;
+        let font = r#"<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/latin-d1.woff2">"#;
+        let css = r#"<link rel="stylesheet" crossorigin href="/assets/main-abc.css">"#;
+        assert!(html.find(font).unwrap() < html.find(css).unwrap());
+
+        let missing = Shell::new("en").preload_fonts(&["reddit-mono/files/renamed.woff2"]);
+        assert!(Vixum::embedded(missing, manifest, "null", Router::new()).is_err());
     }
 
     #[test]
