@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every frontend dependency is at its latest release, including `@keyline-icons/react` 3, `@tanstack/react-hotkeys` 0.29, and pnpm 12.25.1.
 - The Storybook sidebar starts with every group collapsed, in the order Base Components, Extra Components, Data Grid, Visualizations, Rich Editor, Foundations; the cross-component checks moved from Contracts to Foundations.
 
+### Fixed
+
+- The Accordion chevron no longer widens the page in WebKit, and the story console check ignores the browser's harmless ResizeObserver loop notice.
+
 ## [0.3.0] - 2026-12-02
 
 Adds Portext, a Portable Text editor and viewer, a round of new components and Reshaped-style props, keyboard and screen reader support across the data grid, and the Allo font with a Design System page in Storybook. Several `uilibs` props are renamed.
