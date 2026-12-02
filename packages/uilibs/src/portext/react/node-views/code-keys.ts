@@ -1,10 +1,11 @@
 import { defaultKeymap } from '@codemirror/commands'
 import { Prec, type Extension } from '@codemirror/state'
-import { keymap, type EditorView as CodeView } from '@codemirror/view'
+import { EditorView as CodeView, keymap } from '@codemirror/view'
 import { NodeSelection, Selection, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import { deleteBlock, redo, undo } from '../../core/commands'
 import { createKey, type PortextKeyOptions } from '../../core/keys'
+import { rememberArrow } from '../prose-dom'
 
 // How a CodeMirror editor inside a node view hands the keyboard back to ProseMirror (the official
 // example, https://prosemirror.net/examples/codemirror/). The node is an atom whose text is an
@@ -17,22 +18,34 @@ export interface CodeHost {
   keys: PortextKeyOptions
   /** Backspace and Delete in an empty editor remove the node: right for a code block, not a snippet (its other tabs hold code). */
   removeWhenEmpty?: boolean
+  /**
+   * Mod+Enter sends the message when this returns true; without it, or when it returns false,
+   * the key exits the block.
+   */
+  submit?: () => boolean
 }
 
 /**
  * True when an arrow key has nowhere to go inside the text: for `line` (up and down) the cursor is
- * on the first or last line, for `char` (left and right) it is at the very start or end of the text.
- * A selection that is not a cursor is collapsed by the arrow key first, as in any editor.
+ * on the first or last row of the text, for `char` (left and right) it is at the very start or end.
+ * A selection that is not a cursor is collapsed by the arrow key first, as in any editor. Long
+ * lines wrap, so a row is not a line: a move that lands on another row is not at the edge.
  */
 function atEdge(code: CodeView, unit: 'char' | 'line', dir: -1 | 1) {
   const range = code.state.selection.main
   if (!range.empty) return false
   const { doc } = code.state
   if (unit === 'line') {
-    return doc.lineAt(range.head).number === (dir < 0 ? 1 : doc.lines)
+    if (doc.lineAt(range.head).number !== (dir < 0 ? 1 : doc.lines)) return false
+    // On the last row the move only reaches the end of that row, so the row does not change.
+    const moved = code.moveVertically(range, dir > 0)
+    return code.coordsAtPos(moved.head)?.top === code.coordsAtPos(range.head)?.top
   }
   return dir < 0 ? range.head === 0 : range.head === doc.length
 }
+
+/** The node views that put the focus in their own text when they are selected by an arrow key. */
+const focusingNodes = new Set(['code_block', 'snippet'])
 
 /**
  * Moves the ProseMirror selection past the node in direction `dir` and puts the focus back in the
@@ -46,13 +59,21 @@ function leave({ view, getPos }: CodeHost, dir: -1 | 1) {
   // `findFrom` never turns back: at the first or last block of the document there is nowhere to go.
   const next = Selection.findFrom(view.state.doc.resolve(dir < 0 ? pos : pos + node.nodeSize), dir)
   if (!next) return true
+  rememberArrow(view, dir < 0 ? 'up' : 'down')
   view.dispatch(view.state.tr.setSelection(next).scrollIntoView())
-  view.focus()
+  // A code block or snippet that the selection reaches takes the focus when it renders; a `focus()`
+  // here would take it back to the editor root. Any other target gets the focus now.
+  const takesFocus = next instanceof NodeSelection && focusingNodes.has(next.node.type.name)
+  if (!takesFocus) view.focus()
   return true
 }
 
-/** Ctrl-Enter: the cursor goes to the paragraph after the node, which is made when there is none. */
-function exitBlock({ view, getPos, keys }: CodeHost) {
+/**
+ * Ctrl-Enter: the cursor goes to the paragraph after the node, which is made when there is none.
+ * A read only editor keeps its document, so the key does nothing there.
+ */
+function exitBlock({ view, getPos, keys }: CodeHost, code: CodeView) {
+  if (code.state.readOnly) return false
   const pos = getPos()
   const node = pos === undefined ? null : view.state.doc.nodeAt(pos)
   if (pos === undefined || !node) return false
@@ -64,6 +85,24 @@ function exitBlock({ view, getPos, keys }: CodeHost) {
   view.dispatch(tr.setSelection(TextSelection.create(tr.doc, after + 1)).scrollIntoView())
   view.focus()
   return true
+}
+
+/**
+ * Whether the node is the node selection now. A node view renders after the selection changed, and
+ * a render that is late must not act on a selection the next key has already moved.
+ */
+export function isNodeSelected({ view, getPos }: Pick<CodeHost, 'view' | 'getPos'>) {
+  const { selection } = view.state
+  return selection instanceof NodeSelection && selection.from === getPos()
+}
+
+/** Selects the node in the document, unless it is the selection already. */
+function selectNode(host: CodeHost) {
+  const pos = host.getPos()
+  if (pos === undefined || isNodeSelected(host)) return
+  host.view.dispatch(
+    host.view.state.tr.setSelection(NodeSelection.create(host.view.state.doc, pos))
+  )
 }
 
 /** Deletes the node; the cursor goes to the block that takes its place. */
@@ -79,9 +118,10 @@ export function removeBlock({ view, getPos, keys }: CodeHost) {
  * The keymap of a CodeMirror editor in a node view:
  * - the arrow keys leave at the edge of the text (up and left at the first line, down and right at
  *   the last);
- * - Ctrl-Enter (and Mod-Enter) exits to the paragraph after;
+ * - Ctrl-Enter (and Mod-Enter) sends the message in a compact editor, else exits to the paragraph after;
  * - undo and redo are ProseMirror's, because the history of the document holds the edits of the text;
- * - Backspace and Delete in an empty editor remove the node.
+ * - Backspace and Delete in an empty editor remove the node, unless the editor is read only;
+ * - focusing the text selects the node in the document.
  * CodeMirror's default keymap follows.
  */
 export function codeKeymap(host: CodeHost): Extension {
@@ -89,6 +129,7 @@ export function codeKeymap(host: CodeHost): Extension {
     atEdge(code, unit, dir) && leave(host, dir)
   const whenEmpty = (code: CodeView) => {
     if (host.removeWhenEmpty === false || code.state.doc.length > 0) return false
+    if (code.state.readOnly) return false
     removeBlock(host)
     return true
   }
@@ -99,7 +140,11 @@ export function codeKeymap(host: CodeHost): Extension {
         { key: 'ArrowLeft', run: arrow('char', -1) },
         { key: 'ArrowDown', run: arrow('line', 1) },
         { key: 'ArrowRight', run: arrow('char', 1) },
-        { key: 'Ctrl-Enter', mac: 'Mod-Enter', run: () => exitBlock(host) },
+        {
+          key: 'Ctrl-Enter',
+          mac: 'Mod-Enter',
+          run: (code) => (host.submit?.() ?? false) || exitBlock(host, code)
+        },
         {
           key: 'Mod-z',
           run: () => undo(host.view.state, host.view.dispatch),
@@ -120,6 +165,15 @@ export function codeKeymap(host: CodeHost): Extension {
         { key: 'Delete', run: whenEmpty }
       ])
     ),
-    keymap.of(defaultKeymap)
+    keymap.of(defaultKeymap),
+    // A click or a Tab into the text never reaches ProseMirror (the node view stops every event),
+    // so its selection would stay where it was, and the toolbar and its actions would still
+    // address that other block. The editor root keeps the focus where it is: only the selection moves.
+    CodeView.domEventHandlers({
+      focus: () => {
+        selectNode(host)
+        return false
+      }
+    })
   ]
 }

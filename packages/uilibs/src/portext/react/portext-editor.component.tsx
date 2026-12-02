@@ -36,7 +36,7 @@ import { Alert, AlertAction, AlertDescription } from '../../extra/alert'
 import { useMediaQuery } from '../../hooks/use-media-query'
 import { controlBase } from '../../styles/control.stylex'
 import type { StyleProp } from '../../styles/types'
-import { insertEmbed, insertSlash } from '../core/commands'
+import { insertEmbed, insertSlash, submit } from '../core/commands'
 import { docToPt } from '../core/convert'
 import type { PortextKeyOptions } from '../core/keys'
 import type { PortextMarkdownDegradation } from '../core/markdown'
@@ -74,7 +74,7 @@ import { PortextSourceView } from './source-view'
 import { PortextLinkControl } from './toolbar/link-popover'
 import { PortextToolbar } from './toolbar/portext-toolbar'
 import { PortextTips, Tip } from './toolbar/tips'
-import { usePortextView } from './use-portext-view'
+import { useLatest, usePortextView } from './use-portext-view'
 import { useSourceSession } from './use-source-session'
 
 /** The editor is always named: one of `aria-label` or `aria-labelledby` is required by type. */
@@ -369,8 +369,29 @@ function PortextEditorBody({
     onFiles
   })
 
+  const viewRef = useLatest(view)
+  const onSubmitRef = useLatest(onSubmit)
+  // The command of the Enter key, so an empty document is never sent.
+  const submitFromNode = React.useCallback(
+    () =>
+      viewRef.current
+        ? submit((submitted) => onSubmitRef.current?.(docToPt(submitted.doc)))(
+            viewRef.current.state,
+            viewRef.current.dispatch
+          )
+        : false,
+    [viewRef, onSubmitRef]
+  )
+  const hasSubmit = compact && onSubmit !== undefined
   React.useLayoutEffect(() => {
-    envStore.set({ labels, size, editable, disabled, keys })
+    envStore.set({
+      labels,
+      size,
+      editable,
+      disabled,
+      keys,
+      submit: hasSubmit ? submitFromNode : null
+    })
   })
 
   const focused = useEditorFocus(view)

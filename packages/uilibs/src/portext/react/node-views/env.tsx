@@ -17,6 +17,12 @@ export interface PortextNodeEnv {
   disabled: boolean
   /** The key generator every node a node view creates is keyed with (D33). */
   keys: PortextKeyOptions
+  /**
+   * Sends the message: set in a compact editor with `onSubmit`, null elsewhere. A code block runs
+   * it on Mod+Enter, because its keys never reach ProseMirror's own binding. False when there is
+   * nothing to send.
+   */
+  submit: (() => boolean) | null
 }
 
 const shallowEqual = (a: object, b: object) => {
@@ -46,7 +52,8 @@ export function createEnvStore(): PortextEnvStore {
         current.size !== next.size ||
         current.editable !== next.editable ||
         current.disabled !== next.disabled ||
-        current.keys.keyGenerator !== next.keys.keyGenerator
+        current.keys.keyGenerator !== next.keys.keyGenerator ||
+        current.submit !== next.submit
       if (!changed) return
       current = next
       for (const listener of listeners) listener()

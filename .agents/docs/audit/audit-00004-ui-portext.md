@@ -31,7 +31,7 @@ findings:
     total: 32
     by_severity: { critical: 0, high: 0, medium: 13, low: 16, info: 3 }
     by_status:
-        { open: 25, fixed: 7, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 19, fixed: 13, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 27
     unverified: 5
 cleanup_candidates: 6
@@ -75,12 +75,12 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 | ID | Severity | Category | Location | Title | Evidence | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| F-01 | medium | defect | `react/node-views/code-keys.ts:90-93` | Read-only editor edited through code block keys | verified | open |
+| F-01 | medium | defect | `react/node-views/code-keys.ts:90-93` | Read-only editor edited through code block keys | verified | fixed |
 | F-02 | medium | defect | `core/convert.ts:746-751` | Duplicating an `unknown` block repeats its `_key` | verified | fixed |
 | F-03 | medium | defect | `core/markdown.ts:182` | Marks with edge whitespace break the markdown round trip | verified | fixed |
-| F-04 | medium | defect | `react/node-views/code-keys.ts:49-50` | Arrow between adjacent code blocks drops focus | verified | open |
-| F-05 | medium | defect | `react/node-views/code-keys.ts:27-35` | One ArrowUp/Down escapes a wrapped line | verified | open |
-| F-06 | medium | defect | `react/node-views/use-node-views.ts:25` | Focusing a code block leaves the PM selection stale | verified | open |
+| F-04 | medium | defect | `react/node-views/code-keys.ts:49-50` | Arrow between adjacent code blocks drops focus | verified | fixed |
+| F-05 | medium | defect | `react/node-views/code-keys.ts:27-35` | One ArrowUp/Down escapes a wrapped line | verified | fixed |
+| F-06 | medium | defect | `react/node-views/use-node-views.ts:25` | Focusing a code block leaves the PM selection stale | verified | fixed |
 | F-07 | medium | build | `react/portext-viewer.component.tsx:181-189,573-585` | 14 implicit-any errors break `just typecheck` | verified | fixed |
 | F-08 | medium | a11y | `react/portext-editor.component.tsx:265-266` | Slash and mention menus announce nothing | unverified | open |
 | F-09 | medium | performance | `react/portext-viewer.component.tsx:602-609` | Viewer remounts every block when `labels` changes identity | verified | open |
@@ -88,7 +88,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-11 | medium | performance | `core/plugins/stats.ts:74` | Stats recount the whole document on every change | verified | open |
 | F-12 | medium | styling | `react/inline-html.tsx:90` | `code` inside `pre` gets the inline-code style | verified | open |
 | F-13 | medium | api | `react/portext-editor.component.tsx:93-170` | No `ref` or focus handle; viewer takes no `aria-*`/`id` | verified | open |
-| F-14 | low | defect | `react/node-views/code-keys.ts:102` | Compact Mod+Enter in a code block exits instead of sending | verified | open |
+| F-14 | low | defect | `react/node-views/code-keys.ts:102` | Compact Mod+Enter in a code block exits instead of sending | verified | fixed |
 | F-15 | low | a11y | `core/commands/lists.ts:44-50` | Tab is trapped in a list item at the deepest level | verified | fixed |
 | F-16 | low | defect | `core/toolbar-state.ts:105-113` | A mention-only message counts as empty | verified | fixed |
 | F-17 | low | a11y | `react/prose.stylex.ts:292,295,357` | Background-only states without a forced-colors branch | unverified | open |
@@ -100,7 +100,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-23 | low | rules | 67 comments under `src/portext` | Comments cite decision IDs and plan phases; no `Since v` | verified | open |
 | F-24 | low | i18n | `react/dialogs/image-dialog.tsx`, `react/labels.ts:539` | Literal placeholder, hardcoded keys, `undefined` erases a default | verified | open |
 | F-25 | low | a11y | `react/menus/drag-handle.tsx`, `core/commands/move-block.ts:44-58` | Keyboard block moves are not announced | verified | open |
-| F-26 | low | defect | `react/node-views/codemirror.ts:129-131,180-181` | `placeholder` and `editorClass` fixed despite the doc comment | verified | open |
+| F-26 | low | defect | `react/node-views/codemirror.ts:129-131,180-181` | `placeholder` and `editorClass` fixed despite the doc comment | verified | fixed |
 | F-27 | low | defect | `core/convert.ts:763` | A cleared document emits one empty keyed block, not `[]` | verified | fixed |
 | F-28 | info | product | `react/node-views/node-views.stylex.ts` (`snippetStyles.iframe`) | Snippet text is black on a dark viewer | unverified | open |
 | F-29 | info | a11y | `react/portext-viewer.component.tsx:504` | Every viewer table region is named "Table" | verified | open |
@@ -110,6 +110,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-01 Read-only editor edited through code block keys
 
+- **Status**: fixed. Evidence: `packages/uilibs/src/portext/react/code-block-keys.test.tsx` ("code block keys in a read only editor").
 - **Category**: defect
 - **Location**: `react/node-views/code-keys.ts:90-93` (`whenEmpty`), `:55-67` (`exitBlock`), `:70-76` (`removeBlock`)
 - **Problem**: the CodeMirror keymap runs ProseMirror transactions without checking read-only. `readOnly` keeps CodeMirror focusable (`code-block-view.tsx:37`), so the keys reach these handlers.
@@ -143,6 +144,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-04 Arrow between adjacent code blocks drops focus
 
+- **Status**: fixed. Evidence: `packages/uilibs/src/portext/react/code-block-keys.test.tsx` ("code block arrows": code to code, both directions).
 - **Location**: `react/node-views/code-keys.ts:49-50` (`leave`)
 - **Problem**: `view.dispatch` selects the next code block, React flushes its node view, whose `selected` effect focuses its CodeMirror (`code-block-view.tsx:48-55`, `snippet-view.tsx:74-79`); then `view.focus()` takes focus back to the ProseMirror root.
 - **Scenario**: two code blocks in a row; ArrowDown on the last line of the first.
@@ -153,6 +155,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-05 One ArrowUp/Down escapes a wrapped line
 
+- **Status**: fixed. Evidence: `packages/uilibs/src/portext/react/code-block-keys.test.tsx` ("ArrowDown on a wrapped first line").
 - **Location**: `react/node-views/code-keys.ts:27-35` (`atEdge`) with `react/node-views/codemirror.ts:179` (`EditorView.lineWrapping`)
 - **Problem**: the edge test uses the logical line; with wrapping on, a long first line spans several visual rows. The official ProseMirror example has no wrapping, so its logical test holds there and not here.
 - **Scenario**: a code block whose only line wraps over 3 rows; caret on row 2; ArrowDown leaves the block.
@@ -162,6 +165,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-06 Focusing a code block leaves the ProseMirror selection stale
 
+- **Status**: fixed. Evidence: `packages/uilibs/src/portext/react/code-block-keys.test.tsx` ("focusing a code block", editable and read only).
 - **Location**: `react/node-views/use-node-views.ts:25` (`stopEvent: () => true`), no focus handler in `code-block-view.tsx` or `snippet-view.tsx`
 - **Problem**: a click or Tab into CodeMirror never reaches ProseMirror, so the PM selection stays where it was. The official example forwards CodeMirror focus to a PM selection.
 - **Scenario**: caret in a Heading 1 with Bold; click into a code block; the toolbar still shows Bold pressed and "Heading 1"; a toolbar action applies to the heading.
@@ -229,6 +233,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-14 Compact Mod+Enter in a code block exits instead of sending
 
+- **Status**: fixed. Evidence: `packages/uilibs/src/portext/react/code-block-keys.test.tsx` ("Mod+Enter in a code block").
 - **Location**: `react/node-views/code-keys.ts:102`; docs `react/portext.mdx:278` ("sends, in a list item and a code block too")
 - **Problem**: the CodeMirror keymap (`Prec.high`) runs `exitBlock` and `stopEvent` keeps the key from ProseMirror's submit binding.
 - **Evidence**: verified by read; no test covers it (`core/keymap.test.ts:47,56` cover list and paragraph).
@@ -305,6 +310,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-26 `placeholder` and `editorClass` fixed despite the doc comment
 
+- **Status**: fixed. Evidence: the doc comment of `useCodeMirror` lists `extensions`, `placeholder`, and `editorClass` as fixed (no test; a comment).
 - **Location**: `react/node-views/codemirror.ts:129-131` says every option but `extensions` can change; `:180-181` bake both in at creation.
 - **Fix**: say so in the doc comment (no caller changes them).
 

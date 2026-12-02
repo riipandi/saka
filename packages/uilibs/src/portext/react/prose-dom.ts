@@ -364,6 +364,13 @@ const arrows = new WeakMap<EditorView, 'up' | 'down'>()
  */
 export const lastArrow = (view: EditorView) => arrows.get(view) ?? 'down'
 
+/**
+ * Records the direction a node view hands the cursor on, for a key that CodeMirror handled and
+ * ProseMirror therefore never saw: the block the cursor arrives in reads it with `lastArrow`.
+ */
+export const rememberArrow = (view: EditorView, direction: 'up' | 'down') =>
+  void arrows.set(view, direction)
+
 function arrowPlugin() {
   return new Plugin({
     props: {

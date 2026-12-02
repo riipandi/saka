@@ -22,7 +22,8 @@ import { prose } from '../prose.stylex'
 import { PortextSnippetFrame } from '../snippet-frame'
 import { Tip } from '../toolbar/tips'
 import { useLanguage } from '../use-language'
-import { codeKeymap, removeBlock } from './code-keys'
+import { useLatest } from '../use-portext-view'
+import { codeKeymap, isNodeSelected, removeBlock } from './code-keys'
 import { useCodeMirror } from './codemirror'
 import { useNodeEnv } from './env'
 import { FieldReset } from './field-reset'
@@ -49,11 +50,19 @@ interface SnippetCodeProps {
 /** One CodeMirror editor of a snippet: the HTML, CSS, or JavaScript text. */
 function SnippetCode({ tab, value, onChange, autofocus, edge }: SnippetCodeProps) {
   const { view, getPos } = useNodeViewContext()
-  const { labels, editable, disabled, keys } = useNodeEnv()
+  const { labels, editable, disabled, keys, submit } = useNodeEnv()
+  const submitRef = useLatest(submit)
   const support = useLanguage(languageOf[tab])
   const extensions = React.useMemo(
-    () => codeKeymap({ view, getPos, keys, removeWhenEmpty: false }),
-    [view, getPos, keys]
+    () =>
+      codeKeymap({
+        view,
+        getPos,
+        keys,
+        removeWhenEmpty: false,
+        submit: () => submitRef.current?.() ?? false
+      }),
+    [view, getPos, keys, submitRef]
   )
   const attributes = React.useMemo(
     () => ({ 'aria-label': labels.snippetEditor(tab) }),
@@ -73,10 +82,11 @@ function SnippetCode({ tab, value, onChange, autofocus, edge }: SnippetCodeProps
   })
   React.useEffect(() => {
     const code = viewRef.current
-    if (!autofocus || !code || !editable) return
+    if (!autofocus || !code || !editable || code.hasFocus || !isNodeSelected({ view, getPos }))
+      return
     code.focus()
     code.dispatch({ selection: { anchor: edge === 'up' ? code.state.doc.length : 0 } })
-  }, [autofocus, edge, editable, viewRef])
+  }, [autofocus, edge, editable, view, getPos, viewRef])
   return <div ref={hostRef} {...stylex.props(s.code, s.codeEditor)} />
 }
 

@@ -5,7 +5,8 @@ import { ButtonGroup, ButtonGroupText } from '../../../extra/button-group'
 import { CopyStatus, PortextCopyButton, useCopy } from '../copy-button'
 import { lastArrow } from '../prose-dom'
 import { useLanguage } from '../use-language'
-import { codeKeymap } from './code-keys'
+import { useLatest } from '../use-portext-view'
+import { codeKeymap, isNodeSelected } from './code-keys'
 import { useCodeMirror } from './codemirror'
 import { useNodeEnv } from './env'
 import { FieldReset } from './field-reset'
@@ -19,14 +20,18 @@ import { codeStyles as s } from './node-views.stylex'
  */
 export function CodeBlockView() {
   const { node, view, getPos, selected, setAttrs } = useNodeViewContext()
-  const { labels, editable, disabled, keys } = useNodeEnv()
+  const { labels, editable, disabled, keys, submit } = useNodeEnv()
+  const submitRef = useLatest(submit)
   const language = typeof node.attrs.language === 'string' ? node.attrs.language : null
   const code = String(node.attrs.code ?? '')
   const name = languageName(language, labels.plainText)
   const support = useLanguage(language)
   const copy = useCopy({ copied: labels.copied, failed: labels.copyFailed })
 
-  const extensions = React.useMemo(() => codeKeymap({ view, getPos, keys }), [view, getPos, keys])
+  const extensions = React.useMemo(
+    () => codeKeymap({ view, getPos, keys, submit: () => submitRef.current?.() ?? false }),
+    [view, getPos, keys, submitRef]
+  )
   const attributes = React.useMemo(
     () => ({ 'aria-label': labels.codeEditor(name) }),
     [labels, name]
@@ -48,11 +53,13 @@ export function CodeBlockView() {
   React.useEffect(() => {
     const editor = viewRef.current
     if (!selected || !editor || !editable || !view.dom.contains(document.activeElement)) return
+    // A click already put the focus and the cursor where the user pointed.
+    if (editor.hasFocus || !isNodeSelected({ view, getPos })) return
     editor.focus()
     editor.dispatch({
       selection: { anchor: lastArrow(view) === 'up' ? editor.state.doc.length : 0 }
     })
-  }, [selected, editable, view, viewRef])
+  }, [selected, editable, view, getPos, viewRef])
 
   return (
     <FieldReset>

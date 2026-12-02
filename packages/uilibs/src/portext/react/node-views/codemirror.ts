@@ -127,7 +127,7 @@ export interface UseCodeMirrorOptions {
 
 /**
  * A CodeMirror editor in a host element. The view is created once and destroyed on unmount; every
- * option but `extensions` can change over its life. An edit goes out through `onChange`, and a
+ * option but `extensions`, `placeholder`, and `editorClass` can change over its life. An edit goes out through `onChange`, and a
  * `doc` that differs from the text comes in as one minimal change, annotated so it is not
  * reported back.
  */

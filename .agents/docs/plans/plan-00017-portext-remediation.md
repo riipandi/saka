@@ -9,12 +9,12 @@ phases:
       note: cc8e0c9d
     - id: 2
       title: Core correctness (keys, markdown, lists, empty checks)
-      status: pending
-      note: —
+      status: committed
+      note: 6287f37c
     - id: 3
       title: Code block keyboard and focus
-      status: pending
-      note: —
+      status: committed
+      note: the commit titled "fix(uilibs): fix portext code block keys and focus" (hash in git log)
     - id: 4
       title: Editor and viewer API, announcements, labels
       status: pending
