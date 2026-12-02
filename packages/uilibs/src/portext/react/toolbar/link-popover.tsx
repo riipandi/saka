@@ -44,9 +44,13 @@ export function LinkForm({ view, initialHref, labels, keys, onDone }: LinkFormPr
   const apply = (event: React.FormEvent) => {
     event.preventDefault()
     const target = href.trim()
-    if (!isSafeLinkHref(target) || target === '') return setError(labels.linkInvalid)
+    if (!isSafeLinkHref(target) || target === '') {
+      setError(labels.linkInvalid)
+      return
+    }
     if (!setLink({ href: target }, keys)(view.state, view.dispatch, view)) {
-      return setError(labels.linkNeedsText)
+      setError(labels.linkNeedsText)
+      return
     }
     onDone()
   }

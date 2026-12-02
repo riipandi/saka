@@ -34,7 +34,10 @@ function EmbedForm({
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
     const target = url.trim()
-    if (!isHttpUrl(target)) return setError(labels.embedUrlInvalid)
+    if (!isHttpUrl(target)) {
+      setError(labels.embedUrlInvalid)
+      return
+    }
     onChoose(target)
     onClose()
   }

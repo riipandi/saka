@@ -71,9 +71,11 @@ export function PortextDragHandle({ view, state, labels, area }: PortextDragHand
       ) {
         return
       }
-      if (!view.editable) return setAt(null)
-      const found = blockUnder(view, event)
-      if (!found) return setAt(null)
+      const found = view.editable ? blockUnder(view, event) : null
+      if (!found) {
+        setAt(null)
+        return
+      }
       const style = getComputedStyle(found.dom)
       const line = Number.parseFloat(style.lineHeight) || handleSize
       const top =

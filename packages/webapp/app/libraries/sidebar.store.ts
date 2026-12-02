@@ -35,7 +35,10 @@ export const sidebarStore = createStore(
   ({ setState, get }) => {
     function setCollapsed(next: boolean) {
       const state = get()
-      if (state.rail) return setState((s) => (s.visit === next ? s : { ...s, visit: next }))
+      if (state.rail) {
+        setState((s) => (s.visit === next ? s : { ...s, visit: next }))
+        return
+      }
       if (state.stored === next) return
       try {
         localStorage.setItem(sidebarStorageKey, next ? 'collapsed' : 'expanded')
