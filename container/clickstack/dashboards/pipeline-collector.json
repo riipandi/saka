@@ -1,6 +1,6 @@
 {
     "name": "Pipeline Collector",
-    "tags": ["rusttp", "infra", "collector"],
+    "tags": ["saka", "infra", "collector"],
     "tiles": [
         {
             "name": "Accepted signals",

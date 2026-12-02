@@ -21,7 +21,7 @@ function RouteComponent() {
       <aside {...stylex.props(styles.panel)}>
         <Link to='/' {...stylex.props(layout.brand)}>
           <Logo />
-          Rusttp
+          Saka
         </Link>
         <div>
           <p {...stylex.props(styles.panelTitle)}>{m.auth_panel_title()}</p>
@@ -33,7 +33,7 @@ function RouteComponent() {
         <Stack direction='row' align='center'>
           <Link to='/' {...stylex.props(layout.brand, styles.mobileBrand)}>
             <Logo />
-            Rusttp
+            Saka
           </Link>
           <div {...stylex.props(styles.theme)}>
             <PreferencesMenu />

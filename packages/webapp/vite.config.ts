@@ -31,12 +31,12 @@ export default defineConfig(({ mode }) => ({
     // Builds and runs the Rust server in `vite dev`, rebuilding on change.
     rustServer({
       root: resolve('../..'),
-      pkg: 'rusttp-server',
+      pkg: 'saka-server',
       args: ['serve'],
       watch: ['apps', 'crates', 'Cargo.toml'],
       ignore: ['apps/server/frontend', 'apps/server/storybook'],
       extensions: ['rs', 'toml', 'html', 'js', 'sql'],
-      readyTarget: 'rusttp_server::transport::server'
+      readyTarget: 'saka_server::transport::server'
     }),
     paraglideVitePlugin({ project: './project.inlang' }),
     devtoolsJson(),

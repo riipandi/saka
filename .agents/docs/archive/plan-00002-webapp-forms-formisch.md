@@ -113,7 +113,7 @@ The owner chose Formisch with Valibot as the webapp form stack (2026-11-20) afte
 | E2E | `just e2e-test --project Chromium`, then `--project Firefox`, `--project Safari`, `--project "Mobile Safari"` | Chromium required green (existing auth tests + phase 3's three); the other projects run and any failure is reported with its output, or recorded n/a if the browser is not installed |
 | UI library | `pnpm --filter uilibs test` | n/a unless a phase touched `packages/uilibs/src`; then 433+ stories green |
 | Storybook build | `pnpm --filter uilibs storybook:build` | succeeds (phase 4 touched its MDX) |
-| Composition root | the built SPA served by the Rust server (`just e2e-test` builds it and starts `rusttp-server` on `127.0.0.1:3000`) | the auth pages render and submit through the server, covered by the E2E row |
+| Composition root | the built SPA served by the Rust server (`just e2e-test` builds it and starts `saka-server` on `127.0.0.1:3000`) | the auth pages render and submit through the server, covered by the E2E row |
 | Rust gates | `cargo clippy`, `cargo nextest` | n/a: no Rust file changes |
 
 ## Explicitly out of scope

@@ -5,10 +5,5 @@
     "where": "SpanAttributes['db.system.name'] != '' AND Duration > 100000000 AND ServiceName NOT LIKE 'hdx-oss-%'",
     "whereLanguage": "sql",
     "orderBy": "Duration DESC",
-    "tags": [
-        "rusttp",
-        "traces",
-        "database",
-        "latency"
-    ]
+    "tags": ["saka", "traces", "database", "latency"]
 }

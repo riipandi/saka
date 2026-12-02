@@ -33,7 +33,7 @@ Record each result in the report's `baseline`; a command that cannot run is a li
 | Story a11y gate | `pnpm --filter uilibs test` | axe on every story, light and dark; never alongside Storybook |
 | Webapp logic | `just test-web` | Stores, format, messages, schemas |
 | Entry budget | `pnpm --filter webapp build`, then `just size` | Entry load over 480 KB / 152 KB gzip |
-| Route sweep and flows | `cargo build -p rusttp-server` after the build, `target/debug/rusttp-server serve`, then in `packages/e2e`: `E2E_BASE_URL=http://127.0.0.1:3000 pnpm exec playwright test --project=Chromium` (`just e2e-test` builds and serves on its own) | axe and overflow on every route at 390 and 1440px, both themes; the flow specs |
+| Route sweep and flows | `cargo build -p saka-server` after the build, `target/debug/saka-server serve`, then in `packages/e2e`: `E2E_BASE_URL=http://127.0.0.1:3000 pnpm exec playwright test --project=Chromium` (`just e2e-test` builds and serves on its own) | axe and overflow on every route at 390 and 1440px, both themes; the flow specs |
 | Other engines | the same with `--project=Firefox`, `Safari`, `'Mobile Safari'` | Engine-specific breakage; many specs skip there by design |
 | Locale keys | the sorted-keys one-liner in `frontend.md` ("Webapp i18n") | Unsorted or missing keys |
 

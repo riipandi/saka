@@ -1,5 +1,5 @@
 {
-    "name": "rusttp error logs",
+    "name": "saka error logs",
     "displayName": "Error logs (5m)",
     "savedSearch": "Errors",
     "interval": "5m",
@@ -8,7 +8,5 @@
     "numConsecutiveWindows": 1,
     "message": "At least 10 error or fatal log lines in 5 minutes.",
     "note": "Open the Errors saved search to see which service and message dominate.",
-    "tags": [
-        "rusttp"
-    ]
+    "tags": ["saka"]
 }

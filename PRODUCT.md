@@ -12,7 +12,7 @@ Rust (axum, clap) for the server and its CLI; React with Vite and TanStack Route
 
 ## Users
 
-Developers starting a new application from the template with `cargo generate riipandi/rusttp`. They work in a terminal and an editor, know Rust and TypeScript, run `just dev`, and replace the sample pages with their own product. The README calls it a personal-use template, so the first user is its author.
+Developers starting a new application from the template with `cargo generate riipandi/saka`. They work in a terminal and an editor, know Rust and TypeScript, run `just dev`, and replace the sample pages with their own product. The README calls it a personal-use template, so the first user is its author.
 
 ## Product Purpose
 
@@ -35,7 +35,7 @@ Development runs through `just` recipes (`just dev` serves the Rust server with 
 
 ## Brand Commitments
 
-The name is Rusttp. The logo mark is the five-bar arch of `packages/webapp/public/favicon.svg` (`#d9531e`, `#fb8f5a` in dark), redrawn in `packages/webapp/app/components/logo.tsx`, orange on a neutral interface. The sample pages are a neutral baseline for adopters to replace, not an identity that derived projects must keep.
+The name is Saka. The logo mark is the five-bar arch of `packages/webapp/public/favicon.svg` (`#d9531e`, `#fb8f5a` in dark), redrawn in `packages/webapp/app/components/logo.tsx`, orange on a neutral interface. The sample pages are a neutral baseline for adopters to replace, not an identity that derived projects must keep.
 
 ## Evidence on Hand
 

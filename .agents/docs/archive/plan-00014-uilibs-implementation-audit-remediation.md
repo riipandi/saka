@@ -406,7 +406,7 @@ Counts: 81 IDs. 75 map to a phase, 1 (B-15) maps to an experiment that can close
 | Docs checker | `just check-ui-docs` and (phase 50) `check:docs:test` | clean; the `known` list unchanged |
 | Storybook build | `pnpm --filter uilibs storybook:build` | green; no `manifests/`; no addon-links or performance panel bundles; 735 index entries |
 | Webapp | `just test-web`, `pnpm --filter webapp build`, `just size` | all pass; entry JS within 480 KB raw and 152 KB gzip; entry CSS within its new limit |
-| Server embed | `cargo nextest run -p rusttp-server` | the Storybook route tests pass |
+| Server embed | `cargo nextest run -p saka-server` | the Storybook route tests pass |
 | CI | static checks per phase, a real run after the owner pushes | the legs, artifacts, and the WebKit PR workflow behave as described; the owner re-points required checks |
 | Visual | light and dark screenshots for phases 25, 33, 34, 35, 47, 56, 57 (and 28 if tried), viewed | the states named in each phase |
 | E2E | `just e2e-test --project Chromium` | run once at phase 73 (phases 44 and 47 change what the webapp renders: `Text` and the colors); recorded n/a elsewhere |

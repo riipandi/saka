@@ -122,7 +122,7 @@
     "home_server": "Server",
     "home_server_details": "axum, dengan Connect RPC di /rpc dan REST di /api.",
     "home_sign_in": "Masuk",
-    "home_title": "Rusttp menyajikan aplikasi React-nya sendiri dari satu biner Rust.",
+    "home_title": "Saka menyajikan aplikasi React-nya sendiri dari satu biner Rust.",
     "home_tooling": "Perkakas",
     "home_tooling_details": "Template jsx-email, tes end-to-end Playwright, dan spesifikasi API Hurl.",
     "home_web": "Web",

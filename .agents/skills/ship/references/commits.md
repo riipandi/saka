@@ -17,7 +17,7 @@ Signals that changes belong apart:
 ```sh
 git add crates/libmailer/src/lib.rs crates/libmailer/Cargo.toml docs/deployment.md
 git status --short
-git commit -F /tmp/rusttp-msg.txt
+git commit -F /tmp/saka-msg.txt
 ```
 
 ## Staging part of a file
@@ -25,10 +25,10 @@ git commit -F /tmp/rusttp-msg.txt
 `git add -p` is interactive and unavailable. Write the hunks you want as a patch and apply it to the index only:
 
 ```sh
-git diff -- apps/server/src/context.rs > /tmp/rusttp-context.diff
-# edit /tmp/rusttp-context.diff: keep the hunks of this unit, delete the others (whole @@ blocks)
-git apply --cached --check /tmp/rusttp-context.diff
-git apply --cached /tmp/rusttp-context.diff
+git diff -- apps/server/src/context.rs > /tmp/saka-context.diff
+# edit /tmp/saka-context.diff: keep the hunks of this unit, delete the others (whole @@ blocks)
+git apply --cached --check /tmp/saka-context.diff
+git apply --cached /tmp/saka-context.diff
 git diff --cached --stat
 ```
 

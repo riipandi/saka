@@ -5,10 +5,5 @@
     "where": "SpanKind = 'Server' AND Duration > 1000000000 AND ServiceName NOT LIKE 'hdx-oss-%'",
     "whereLanguage": "sql",
     "orderBy": "Duration DESC",
-    "tags": [
-        "rusttp",
-        "traces",
-        "http",
-        "latency"
-    ]
+    "tags": ["saka", "traces", "http", "latency"]
 }

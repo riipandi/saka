@@ -1,5 +1,5 @@
 {
-    "name": "rusttp http 5xx",
+    "name": "saka http 5xx",
     "displayName": "HTTP 5xx responses (5m)",
     "savedSearch": "HTTP 5xx responses",
     "interval": "5m",
@@ -8,7 +8,5 @@
     "numConsecutiveWindows": 1,
     "message": "The server answered at least 5 requests with a 5xx status in 5 minutes.",
     "note": "Group the HTTP 5xx saved search by route to find the failing handler.",
-    "tags": [
-        "rusttp"
-    ]
+    "tags": ["saka"]
 }

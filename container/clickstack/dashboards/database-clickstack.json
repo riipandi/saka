@@ -1,6 +1,6 @@
 {
     "name": "Database ClickStack",
-    "tags": ["rusttp", "infra", "clickhouse"],
+    "tags": ["saka", "infra", "clickhouse"],
     "tiles": [
         {
             "name": "On-disk size",

@@ -1,4 +1,4 @@
-//! HTTP application for the Rusttp server.
+//! HTTP application for the Saka server.
 
 mod config;
 mod transport;

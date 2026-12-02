@@ -74,15 +74,15 @@ RUN NODE_ENV=production pnpm --filter emails build \
 
 RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-target,target=/usr/src/target \
-    cargo build --release --locked -p rusttp-server \
-    && strip -s target/release/rusttp-server \
-    && mv target/release/rusttp-server /usr/src/rusttp-server
+    cargo build --release --locked -p saka-server \
+    && strip -s target/release/saka-server \
+    && mv target/release/saka-server /usr/src/saka-server
 
 # ------------------------------------------------------------------------------
 # Prune: only the binary and the data directories the runner needs.
 # ------------------------------------------------------------------------------
 FROM base AS pruner
-COPY --from=builder /usr/src/rusttp-server /srv/rusttp-server
+COPY --from=builder /usr/src/saka-server /srv/saka-server
 
 # The data directories; "others" may write because a container can run as an arbitrary uid.
 RUN mkdir -p /srv/storage/{backup,logs,uploads} && chmod -R 0775 /srv/storage
@@ -91,7 +91,7 @@ RUN mkdir -p /srv/storage/{backup,logs,uploads} && chmod -R 0775 /srv/storage
 # Runtime: distroless (glibc, no shell, no package manager), as nonroot.
 # ------------------------------------------------------------------------------
 FROM gcr.io/distroless/cc-debian13:${DISTROLESS_TAG} AS runner
-LABEL org.opencontainers.image.source="https://github.com/riipandi/rusttp"
+LABEL org.opencontainers.image.source="https://github.com/riipandi/saka"
 LABEL org.opencontainers.image.description="Rust modular monolith with a server-rendered React SPA"
 LABEL org.opencontainers.image.licenses="Apache-2.0 OR MIT"
 
@@ -107,8 +107,8 @@ VOLUME /srv/storage
 USER nonroot:nonroot
 EXPOSE 3000/tcp
 
-# No HEALTHCHECK yet: `rusttp-server health` is still a placeholder, and the image has no curl.
+# No HEALTHCHECK yet: `saka-server health` is still a placeholder, and the image has no curl.
 
 # SHELL: /busybox/sh
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["rusttp-server", "serve"]
+CMD ["saka-server", "serve"]

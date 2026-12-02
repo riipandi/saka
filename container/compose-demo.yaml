@@ -25,7 +25,7 @@ services:
       args:
         PB_VERSION: ${PB_VERSION:-0.42.3}
         DISTROLESS_TAG: debug-nonroot
-    image: rusttp-pocketbase:${PB_VERSION:-0.42.3}-debug
+    image: saka-pocketbase:${PB_VERSION:-0.42.3}-debug
     hostname: pocketbase
     ports: ["${PB_PORT:-9090}:9090"]
     volumes: ["pocketbase_data:/data:rw"]

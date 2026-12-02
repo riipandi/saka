@@ -6,7 +6,7 @@ Contracts and traps for the Rust side: `apps/`, `crates/`, `modules/` (planned),
 
 ## Layout
 
-- `apps/server` (`rusttp-server`, the default member, `Cargo.toml:4`) is the composition root: CLI, module registration, lifecycle, the app's migrations (`apps/server/migrations/`).
+- `apps/server` (`saka-server`, the default member, `Cargo.toml:4`) is the composition root: CLI, module registration, lifecycle, the app's migrations (`apps/server/migrations/`).
 - `apps/server/src/transport/`: `mod.rs` composes; `rpc.rs` Connect on `/rpc`; `http.rs` REST on `/api`; `spa.rs` the SPA document through `vixum`, assets through `memory-serve`; `static.rs` the HTML error page; `server.rs` the listener.
 - `apps/server/stub/`: `head.html` and `body.html` are the document shell, `error.html` the panic page. `build.rs` points memory-serve at `apps/server/frontend` (gitignored) and seeds it with a stub manifest (entry `stub/default.js`) and a `null` route table when the SPA is not built. A server test must pass on that stub build, which is all `.github/workflows/rust.yml` has: with no route table an unknown path is `Route::Unknown` and answers 200, not 404, so a test compares a path with an unknown one (as `transport/storybook.rs` does) instead of asserting the 404. Storybook is the second named memory-serve directory, `apps/server/storybook` (gitignored; `storybook:build` writes it, `build.rs` seeds an `index.html` from `stub/storybook.html` when it is empty); `frontend` stays first because `memory_serve::load!()` takes the first directory. `STORYBOOK=false` at build time (read by `build.rs`, which reruns when it changes) skips Storybook: the directory is not embedded or seeded, the `storybook` cfg is not set, and `transport/storybook.rs` compiles `router()` to an empty router, so `/storybook` answers the SPA's 404 in every mode; anything but `false` embeds it. The cfg is declared with `cargo::rustc-check-cfg` in `build.rs`.
 - `crates/<name>/`: framework libraries with no domain knowledge (`corelib`, `fetcher`, `libmailer`, `libqueue`, `libstorage`, `observer`, `scheduler`, `vixum`). `vixum` renders the SPA document (`Shell`, `Page`, `Route`) and proxies to Vite in dev.
@@ -47,7 +47,7 @@ Contracts and traps for the Rust side: `apps/`, `crates/`, `modules/` (planned),
 - Page values are HTML-escaped; the shell fragments and `Page::head` are trusted markup and never carry request data.
 - The route table comes from the route tree: `packages/plugins/src/vixum.ts` loads `app/routes.gen.ts` through Vite's SSR graph and lists `router.routesByPath` with each route's `staticData.pageTitle` and `pageDescription` (nearest up the parent chain). The build writes `frontend/routes.json` (`[{"path", "title"?, "description"?}]`); dev answers `/__vixum/routes.json` per navigation. `null` (no table) answers 200 everywhere.
 - Matching: static segments case-insensitive, `$param`, `{$param}`, `{-$param}` with optional static affixes, and a trailing `$` splat; static segments win, then affixed params. A match carries the percent-decoded params (`Route::param`, the splat as `_splat`) and the title and description. An unmatched navigation answers 404 with the document; the client still renders its not-found page.
-- The page title has one source, the route's `staticData.pageTitle` (`() => m.page_…()`, called once in English at build for `routes.json`). `__root.tsx` and `transport/spa.rs` both render `<pageTitle> - Rusttp`; keep the two templates identical. A title that depends on data comes from the resolver (`route.param(...)`).
+- The page title has one source, the route's `staticData.pageTitle` (`() => m.page_…()`, called once in English at build for `routes.json`). `__root.tsx` and `transport/spa.rs` both render `<pageTitle> - Saka`; keep the two templates identical. A title that depends on data comes from the resolver (`route.param(...)`).
 
 ## Rust code
 
@@ -73,13 +73,13 @@ Contracts and traps for the Rust side: `apps/`, `crates/`, `modules/` (planned),
 - Unit tests sit beside the code; `domain` is tested without a database.
 - Database tests use `#[sqlx::test]` against the app's migrations (`#[sqlx::test(migrations = "../../apps/server/migrations")]` from a module crate; the relative path is unverified).
 - App tests build the router with `build_app()` and drive it with `tower::ServiceExt::oneshot`.
-- `cargo test --workspace` unifies features across members, so it never proves a module can be unplugged; `cargo hack check --each-feature -p rusttp-server` does.
+- `cargo test --workspace` unifies features across members, so it never proves a module can be unplugged; `cargo hack check --each-feature -p saka-server` does.
 
 ## How to change it
 
 - **Add a domain module:** `modules/<name>/` with the anatomy in `architecture.md`; add it to `[workspace] members` and `[workspace.dependencies]`; an optional dependency and a feature in `apps/server/Cargo.toml`; register it under `#[cfg(feature = "<name>")]`; its tables as a new migration in `apps/server/migrations/`; Hurl specs in `api/specs/<name>/`.
 - **Add a framework crate with tables:** `crates/<name>/migrations/`, `migrations() -> MigrationSet` with a set name that never changes, registered in each app before the app set.
-- **Add a CLI command:** write it into `docs/commandline.md` first; add `Args` and `run` to the group's file (a new file only for a new group); add the variant and its arm; run `cargo test -p rusttp-server` and check `--help`.
+- **Add a CLI command:** write it into `docs/commandline.md` first; add `Args` and `run` to the group's file (a new file only for a new group); add the variant and its arm; run `cargo test -p saka-server` and check `--help`.
 - **Change a module's public `api`:** a contract change for every consumer; ask first (`AGENTS.md`, "Ambiguous decisions").
 
 ## Traps

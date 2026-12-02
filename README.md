@@ -1,14 +1,14 @@
-# 🦀 Rusttp
+# 🦀 The foundation for what's next
 
 [![(Rust)](https://img.shields.io/badge/rust-v1.100-orange.svg?logo=rust)](https://www.rust-lang.org/)
-[![Release SemVer](https://img.shields.io/github/v/release/riipandi/rusttp?logo=docker)](https://github.com/riipandi/rusttp/releases)
-[![CI Rust](https://github.com/riipandi/rusttp/actions/workflows/rust.yml/badge.svg)](https://github.com/riipandi/rusttp/actions/workflows/rust.yml)
-[![CI UI Library](https://github.com/riipandi/rusttp/actions/workflows/uilibs.yml/badge.svg)](https://github.com/riipandi/rusttp/actions/workflows/uilibs.yml)
-[![Contributing](https://img.shields.io/badge/Contributions-welcome-gray.svg)](https://github.com/riipandi/rusttp/graphs/contributors)
+[![Release SemVer](https://img.shields.io/github/v/release/riipandi/saka?logo=docker)](https://github.com/riipandi/saka/releases)
+[![CI Rust](https://github.com/riipandi/saka/actions/workflows/rust.yml/badge.svg)](https://github.com/riipandi/saka/actions/workflows/rust.yml)
+[![CI UI Library](https://github.com/riipandi/saka/actions/workflows/uilibs.yml/badge.svg)](https://github.com/riipandi/saka/actions/workflows/uilibs.yml)
+[![Contributing](https://img.shields.io/badge/Contributions-welcome-gray.svg)](https://github.com/riipandi/saka/graphs/contributors)
 
 ---
 
-Monolith Rust starter project template for building application with Axum, Clap, Vite, and TypeScript.
+A full-stack monolith starter template for building applications with Rust, React, TypeScript, Vite, and SQLite.
 
 > [!NOTE]
 > This is a personal-use template that may contain bugs. Breaking changes are possible, please review the release notes carefully.
@@ -23,7 +23,7 @@ You will need `Rust >=1.100`, `Docker >= 29.0`, and `Docker Compose >= 5.6` inst
 Install [`cargo-generate`](https://crates.io/crates/cargo-generate) sub-command then execute:
 
 ```sh
-cargo generate riipandi/rusttp -b main -n myapp-name
+cargo generate riipandi/saka -b main -n myapp-name
 ```
 
 > Don't forget to change `myapp-name` with your real application name.
@@ -80,7 +80,7 @@ Replace `REGISTRY_URL` with your container registry, ie: `ghcr.io` or `docker.io
 Push docker image:
 
 ```sh
-docker push REGISTRY/ORG/rusttp:latest
+docker push REGISTRY/ORG/saka:latest
 ```
 
 ## Deployment

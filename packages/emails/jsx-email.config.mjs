@@ -11,7 +11,7 @@ export const config = defineConfig({
     // Leaves `{{ … }}` placeholders alone: only valid URLs get the parameters (strict mode).
     urlPlugin({
       append: {
-        parameters: { utm_medium: 'email', utm_source: 'rusttp' }
+        parameters: { utm_medium: 'email', utm_source: 'saka' }
       }
     }),
     // Its default `backend` keeps `{{ }}` and `{% %}` template blocks intact. `Raw` content is still

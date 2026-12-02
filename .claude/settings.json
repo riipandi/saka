@@ -30,8 +30,8 @@
             "Bash(pnpm -s *)",
             "Bash(git *)",
             "Bash(gh *)",
-            "Bash(rm * /tmp/rusttp*)",
-            "Bash(rm * /private/tmp/rusttp*)"
+            "Bash(rm * /tmp/saka*)",
+            "Bash(rm * /private/tmp/saka*)"
         ],
         "ask": [
             "Edit(/package.json)",

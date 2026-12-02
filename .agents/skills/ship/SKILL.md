@@ -13,7 +13,7 @@ argument-hint: "[no-merge | no-release | release | patch | minor | major]"
 
 Take the work in this checkout from wherever it is to merged, and released when a release is due. `AGENTS.md` and `.agents/docs/` win over this skill. Invoking the skill is the owner's request to commit, push, open the PR, and merge; the release half runs only when step 9 says it is due, or when the owner asked for it.
 
-GitHub only (`gh`). The origin is `github.com/riipandi/rusttp`; if `git remote get-url origin` is not a GitHub URL, stop and say so.
+GitHub only (`gh`). The origin is `github.com/riipandi/saka`; if `git remote get-url origin` is not a GitHub URL, stop and say so.
 
 ## House rules that shape every step
 
@@ -54,7 +54,7 @@ Run the gates of the areas the branch changed, once, after a successful sync (`.
 - `packages/`: `just typecheck` and `pnpm lint`; `uilibs`: `just test-ui` and `just check-ui-docs` (and `check:docs:render` after `storybook:build` when a docs page changed); webapp logic: `just test-web`; routes or pages: the E2E recipes when the change warrants them.
 - Docs or agent files only: `just format-check`.
 
-Do not run them again after a later fetch or a rejected push unless conflict resolution or another edit changed files since. A failure is fixed, not shipped. Ship past a failing check only when the same check fails on `origin/<default>` without these changes (check it in a temporary worktree: `git worktree add /tmp/rusttp-base-<n> origin/<default>`, run the one check, `git worktree remove`), and say so in the PR body's Testing section.
+Do not run them again after a later fetch or a rejected push unless conflict resolution or another edit changed files since. A failure is fixed, not shipped. Ship past a failing check only when the same check fails on `origin/<default>` without these changes (check it in a temporary worktree: `git worktree add /tmp/saka-base-<n> origin/<default>`, run the one check, `git worktree remove`), and say so in the PR body's Testing section.
 
 A change to what renders or how input is handled also needs its live check, and a server change a probe against a running binary (`AGENTS.md`, "Validation"); if none was done in this session, say so under Heads-up rather than claiming it.
 
