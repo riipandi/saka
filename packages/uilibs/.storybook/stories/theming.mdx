@@ -5,7 +5,7 @@ import * as ProviderStories from '../../src/contracts/rtl.stories'
 
 # Theming
 
-Every color, shadow, radius, and motion value is a StyleX variable, so a theme is a set of replacement values. The light values are the defaults. The dark values are one `stylex.createTheme` that `ThemeProvider` switches on. A component never checks which theme is active.
+Every themed color, shadow, radius, type, and motion value is a StyleX variable, so a theme is a set of replacement values. The light values are the defaults. The dark values are a `stylex.createTheme` per variable group (colors and shadows) that `ThemeProvider` switches on. A few values are constants that no theme replaces; [Design System](?path=/docs/design-system--docs) lists which. A component never checks which theme is active.
 
 ## Setup
 
@@ -85,17 +85,17 @@ A ghost icon button that cycles light, dark, and system, with an animated icon. 
 
 Import tokens from `uilibs/styles/`. Use a token instead of a literal value, so a theme change reaches your styles.
 
-| Token                                                           | Description                                                                                                                                       |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `colors`                                                        | Roles `primary`, `neutral`, `positive`, `warning`, `critical`, each as `background`, `foreground`, and `border`. See below. From `colors.stylex`. |
-| `shadow`                                                        | `outline`, `raised`, `overlay`. From `colors.stylex`.                                                                                             |
-| `radius`                                                        | `xsmall` to `xxlarge`, `full`, `none`. From `tokens.stylex`.                                                                                      |
-| `fontFamily`, `fontSize`, `fontLineHeight`, `fontLetterSpacing` | The type scale from `headline1` to `caption2`, and `monospace`. From `tokens.stylex`. Headlines track tighter; every other role is `normal`.      |
-| `duration`, `easing`                                            | `rapid` to `slow`, and `standard`, `accelerate`, `decelerate`. From `tokens.stylex`.                                                              |
-| `unit`                                                          | Spacing in 4px steps, `x0_5` to `x20`. From `tokens.stylex`.                                                                                      |
-| `stroke`, `container`, `zIndex`, `breakpoints`                  | Ring widths, popup and panel widths, layers, and media queries. From `tokens.stylex`.                                                             |
+| Token                                                                                             | Description                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `colors`                                                                                          | Roles `primary`, `neutral`, `positive`, `warning`, `critical`, each as `background`, `foreground`, and `border`. See below. From `colors.stylex`.                                                              |
+| `shadow`                                                                                          | `outline`, `raised`, `overlay`. From `colors.stylex`.                                                                                                                                                          |
+| `radius`                                                                                          | `xsmall` to `xxlarge`, `full`, `none`. From `tokens.stylex`.                                                                                                                                                   |
+| `fontFamily`, `fontFamilyVar`, `fontWeightVar`, `fontSize`, `fontLineHeight`, `fontLetterSpacing` | `fontFamily` is the stacks (`headline`, `title`, `body`, `monospace`); the rest are per role, `headline1` to `caption2`. From `tokens.stylex`. Headlines track slightly tighter; every other role is `normal`. |
+| `duration`, `easing`                                                                              | `rapid` to `slow`, and `standard`, `accelerate`, `decelerate`. From `tokens.stylex`.                                                                                                                           |
+| `unit`                                                                                            | Spacing in 4px steps, `x0_5` to `x20`. From `tokens.stylex`.                                                                                                                                                   |
+| `stroke`, `container`, `zIndex`, `breakpoints`                                                    | Ring widths, popup and panel widths, layers, and media queries. From `tokens.stylex`.                                                                                                                          |
 
-Tokens made with `defineVars` (`colors`, `shadow`, `radius`, the type scale, `duration`, `easing`) can be replaced by a theme. Tokens made with `defineConsts` (`unit`, `stroke`, `container`, `zIndex`, `breakpoints`, `fontWeight`, `fixedColors`) are fixed at build time.
+Tokens made with `defineVars` (`colors`, `shadow`, `radius`, the type scale, `duration`, `easing`) can be replaced by a theme. Tokens made with `defineConsts` (`unit`, `stroke`, `container`, `zIndex`, `viewport`, `breakpoints`, `fontWeight`, `fixedColors`, `motionLoop`) are fixed at build time. Every token and its value is on [Design System](?path=/docs/design-system--docs).
 
 ### Color tokens
 
@@ -114,7 +114,7 @@ Also: `backgroundPage` for the page, `backgroundElevationBase` and `backgroundEl
 
 ### Across the app
 
-The library ships as source, so the tokens are yours to change. Edit the light values in `colors.stylex.ts` and the dark values in `themes.ts`. A dark theme is a `stylex.createTheme` that lists only the tokens that differ.
+The library ships as source, so the tokens are yours to change. Edit the light values in `colors.stylex.ts`, the dark values in `themes.ts`, and the restated `lightColors` in `themes.ts` (the light theme a `ThemeScope` uses inside a dark page; `contrast.test.ts` fails if it drifts from `colors.stylex.ts`). A dark theme is a `stylex.createTheme` that lists only the tokens that differ.
 
 ```tsx
 const darkColors = stylex.createTheme(colors, {
@@ -124,7 +124,7 @@ const darkColors = stylex.createTheme(colors, {
 })
 ```
 
-Change the primary role as a group: its background, highlighted, faded, border, and foreground values. Text pairs need a 4.5:1 contrast ratio and control edges 3:1, and the story tests check them in both themes.
+Change the primary role as a group: its background, highlighted, faded, border, and foreground values. Text pairs need a 4.5:1 contrast ratio and control edges 3:1, and `src/styles/contrast.test.ts` checks them in both themes.
 
 ### In one part of the page
 
@@ -199,7 +199,7 @@ Two things make a form read right to left, and `UIProvider` is only one of them.
 <Canvas of={ProviderStories.ProviderDirection} />
 
 - Set both. `dir` alone leaves a slider's keys running left to right; `direction` alone leaves the layout and the text as they were.
-- The Storybook toolbar's direction toggle sets both for any story.
+- The LTR/RTL button on the Storybook canvas sets both for any story. It is not shown on docs pages.
 - Calendar's month arrows, the data grid's expand chevrons, and its pager arrows mirror with `dir` alone; no `lang` is needed.
 - Menus, lists, fields, joined controls, and the close buttons of dialogs and sheets place their parts at the inline edges, so `dir` alone moves a check, a shortcut, or a rounded end to the other side. A submenu opens toward `inline-end`.
 - `Sheet`, `Drawer`, and `Toast` keep the screen side they are given: `side='left'` is the left edge in both directions.
@@ -216,7 +216,7 @@ The argument is a hue in degrees (red is about 25, orange 50, green 150, blue 25
 
 - **Contrast holds.** Chroma stays as it is, and lightness moves with the hue so every token keeps its luminance, which is what the 4.5:1 and 3:1 ratios measure. The same lightness is not the same luminance in every hue: a blue at 0.58 is brighter than an orange at 0.58.
 - **Check the result.** Run `pnpm --filter uilibs exec vitest run --project unit`. A hue with little room in the sRGB gamut, such as a saturated yellow, can clip a color; lower the chroma of the token that fails.
-- **It is one-way.** The values are rounded to four places, so running it back to the old hue lands near the old values, not on them. Revert with git.
+- **It is one-way.** Lightness is rounded to four places and hue to two, so running it back to the old hue lands near the old values, not on them. Revert with git.
 - **Not covered.** The categorical chart colors (`chart1` to `chart8`) and the `onBackgroundPrimary` text color stay as they are. Edit them by hand if the new brand needs them.
 
 ## Caveats

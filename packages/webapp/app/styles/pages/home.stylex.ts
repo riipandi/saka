@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { colors } from 'uilibs/styles/colors.stylex'
-import { fontSize, fontWeight, unit } from 'uilibs/styles/tokens.stylex'
+import { fontLetterSpacing, fontSize, fontWeight, unit } from 'uilibs/styles/tokens.stylex'
 import { breakpoints } from '#/styles/constants.stylex'
 
 // Spacing follows the viewport height (`dvh`, clamped), so the page is roomy on
@@ -19,7 +19,7 @@ export const styles = stylex.create({
     },
     fontWeight: fontWeight.bold,
     lineHeight: 1.05,
-    letterSpacing: '-0.03em',
+    letterSpacing: fontLetterSpacing.headline3,
     textWrap: 'balance'
   },
   lead: {

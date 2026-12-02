@@ -335,6 +335,9 @@ catalogs:
     '@vitest/ui':
       specifier: ^5.1.1
       version: 5.1.1
+    allo-font:
+      specifier: ^1.2.2
+      version: 1.2.2
     axe-core:
       specifier: ^4.14.1
       version: 4.14.1
@@ -581,6 +584,9 @@ importers:
       '@tanstack/react-virtual':
         specifier: 'catalog:'
         version: 3.14.26(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      allo-font:
+        specifier: 'catalog:'
+        version: 1.2.2
       country-flag-icons:
         specifier: ^1.6.20
         version: 1.6.20
@@ -4465,6 +4471,9 @@ packages:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
     engines: {node: '>=0.4.0'}
     hasBin: true
+
+  allo-font@1.2.2:
+    resolution: {integrity: sha512-7Eb84F7YtGhxxPRvzKTbkwdvYmExwDwB/qJTAdzz50gEYjyEhIwsXg1Oj7G9Wu2zH4x5x24GDuyFSOje3e/fIA==}
 
   ansi-regex@5.0.1:
     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
@@ -9982,6 +9991,8 @@ snapshots:
   abbrev@2.0.0: {}
 
   acorn@8.19.0: {}
+
+  allo-font@1.2.2: {}
 
   ansi-regex@5.0.1: {}
 

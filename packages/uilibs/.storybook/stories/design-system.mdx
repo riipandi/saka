@@ -1,0 +1,289 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  ColorTokens,
+  FixedColorTokens,
+  FontFamilies,
+  RadiusTokens,
+  ScaleTokens,
+  ShadowTokens,
+  TypeScale
+} from '../design-tokens'
+
+<Meta
+  title='Design System'
+  parameters={{ viewMode: 'docs', previewTabs: { canvas: { hidden: true } } }}
+/>
+
+# Design System
+
+The design system is the set of values every component is built from: color, spacing, radius, type, shadow, and motion, plus the rules for using them. A value has one name, so a name means the same thing in a design file, in the code, and on this page.
+
+The tables of values are read from the token source (`src/styles/colors.stylex.ts`, `themes.ts`, `tokens.stylex.ts`) when the page loads, so a value you see is the value the code ships. The prose around them is written by hand.
+
+## How the tokens work
+
+Every value is a token: a named StyleX value that a style reads instead of a literal. Choose a token by the job it does. Secondary text is `foregroundNeutralFaded` whatever gray that resolves to, and a theme can change the gray without touching a component.
+
+There are two kinds, and the difference decides what a theme can change:
+
+| Kind     | Made with             | Can a theme replace it | Examples                                                                                                                                              |
+| -------- | --------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Themed   | `stylex.defineVars`   | Yes                    | `colors`, `shadow`, `radius`, `duration`, `easing`, `fontFamily`, `fontFamilyVar`, `fontWeightVar`, `fontSize`, `fontLineHeight`, `fontLetterSpacing` |
+| Constant | `stylex.defineConsts` | No, fixed at build     | `unit`, `stroke`, `container`, `zIndex`, `viewport`, `breakpoints`, `fontWeight`, `fixedColors`, `motionLoop`                                         |
+
+Import a token from `uilibs/styles/<file>`, for example `import { colors } from 'uilibs/styles/colors.stylex'` and `import { unit, radius } from 'uilibs/styles/tokens.stylex'`. A style that writes a literal color, size, or duration instead is a defect: a theme change would not reach it. [Styling](?path=/docs/styling--docs) shows how to read a token in a style; [Theming](?path=/docs/theming--docs) shows how to replace one.
+
+The system has a light and a dark theme. The light values are the defaults. The dark values are a `stylex.createTheme` per variable group (`darkColors`, `darkShadows`) in `themes.ts`, which `ThemeProvider` switches on, so a component never checks which theme is active.
+
+## Naming
+
+A token name is camelCase and reads from general to specific: a role, then a part, then an optional modifier, as in `backgroundPrimaryFaded`. Size scales use `xxsmall`, `xsmall`, `small`, `medium`, `large`, `xlarge`, and `xxlarge`. Spacing is counted in units: `x1` is one 4px unit, `x4` is 16px, and `x0_5` is half a unit.
+
+## Color
+
+Colors are named by role, so a screen keeps its meaning when a value or the theme changes. There are five roles:
+
+| Role       | Use                                                   |
+| ---------- | ----------------------------------------------------- |
+| `neutral`  | Everyday interface: text, fills, dividers             |
+| `primary`  | The main action, links, selection, and the focus ring |
+| `positive` | Success                                               |
+| `warning`  | Caution                                               |
+| `critical` | Errors and destructive actions                        |
+
+A role takes a part, `background`, `border`, or `foreground`, and most take a modifier. Not every role has every combination; the tables below list exactly which tokens exist.
+
+| Modifier           | Use                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `Faded`            | A soft tint. Pair a `foreground` token with a `Faded` background for readable text. |
+| `Highlighted`      | The hover and pressed state of the solid background.                                |
+| `HighlightedFaded` | The hover state of a faded background.                                              |
+
+Each table shows the token's light and dark value. A swatch sits on that theme's page color, so a translucent token reads as it does in the product. Values are `oklch()`; an `/ 0.06` is the alpha.
+
+### Background
+
+Fills for surfaces and controls. `backgroundPage` is the canvas behind everything. `backgroundElevationBase` is a card and `backgroundElevationOverlay` is a floating surface (popover, menu, tooltip, dialog), so in dark mode a higher surface is also a lighter one. `backgroundTrack` is the track of Progress, Meter, and Slider, dark enough in both themes for the primary fill to read against it.
+
+<ColorTokens group='background' />
+
+### Border
+
+Borders, dividers, and outlines. `borderNeutralFaded` is the divider, and `borderNeutral` is the stronger edge. `borderControl` is the edge of a form control, held at 3:1 against the page for WCAG 1.4.11.
+
+<ColorTokens group='border' />
+
+### Foreground
+
+Text and icons on the page and on faded fills. `foregroundNeutral` is body text, `foregroundNeutralFaded` is secondary text, and the colored roles mark links and status.
+
+<ColorTokens group='foreground' />
+
+### Scrim and chart colors
+
+`scrim` is the backdrop of a modal (Dialog, Alert Dialog, Sheet, Drawer). `chart1` to `chart8` are the categorical series colors, in the order a chart assigns them: blue and orange first, the pair that survives the common color-vision deficiencies, then hues spread around the wheel. Each holds 3:1 against the page in both themes.
+
+<ColorTokens group='other' />
+
+### Fixed colors
+
+The same value in both themes, so they are constants and not variables, and a theme cannot override them. Text on a solid fill of a role is `onBackground<Role>`: white on the primary, positive, and critical fills, black on the warning fill. There is no `onBackground` token for `neutral`, because the neutral fill is a tint and its text is `foregroundNeutral`.
+
+<FixedColorTokens />
+
+## Spacing
+
+Spacing and sizing use a 4px base unit, so gaps, padding, and control heights share one grid. A size prop takes a number of units (`3` is 12px) or a CSS length string.
+
+<ScaleTokens scale='unit' bar />
+
+## Control size
+
+A form control and a Button of the same size are the same height, so a row of mixed controls lines up. The size also sets the type: `small` and `medium` use `body2`, `large` uses `body1`. Dense press targets (Button, Toggle, and Tabs) add `xsmall`; Item, InputGroupButton, and the toggle of InputPassword take it too.
+
+| Size     | Height | Text-entry padding (`controlSizes`) | Button padding | Type                |
+| -------- | ------ | ----------------------------------- | -------------- | ------------------- |
+| `xsmall` | 28px   | not offered                         | `unit.x2`      | `caption1` (Button) |
+| `small`  | 32px   | `unit.x3`                           | `unit.x3`      | `body2`             |
+| `medium` | 36px   | `unit.x3`                           | `unit.x4`      | `body2`             |
+| `large`  | 40px   | `unit.x4`                           | `unit.x6`      | `body1`             |
+
+### Glyph size
+
+An icon beside a label takes its size from the control, so it scales with the text. `xlarge` is not a control size: only Alert and Spinner draw a glyph that large.
+
+| Size     | Icon |
+| -------- | ---- |
+| `xsmall` | 14px |
+| `small`  | 16px |
+| `medium` | 16px |
+| `large`  | 18px |
+| `xlarge` | 20px |
+
+A mark inside a small box or a list row (a check, a chevron, a chip's dismiss cross) is 10px at `small`, 12px at `medium`, and 14px at `large`. These are plain numbers in `styles/glyph.ts` (`glyphSize`, `markSize`), because an icon takes them as its `size` prop at run time. Glyphs are [Keyline Icons](https://keylineicons.com) (`@keyline-icons/react`): a component takes an icon through its `icon` prop and sizes it, and hides it from assistive technology.
+
+## Radius
+
+Corner rounding. A theme can replace these.
+
+<RadiusTokens />
+
+## Stroke
+
+Line widths. `ring1` is a border or a ring edge, `ring2` is the focus outline, and `ring3` is a quote bar in Portext and the focus halo of Slider and Resizable.
+
+<ScaleTokens scale='stroke' />
+
+## Container
+
+Widths for popups, panels, and example layouts.
+
+<ScaleTokens scale='container' />
+
+## Z-index
+
+Stacking order for overlapping layers, low to high. A component names its layer and never writes a number, so a popover opened from a modal sits above it, a toast above both, and a dragged item above everything.
+
+<ScaleTokens scale='zIndex' />
+
+## Breakpoints
+
+Layout is mobile first: the small layout is the default, and each larger viewport overrides it from its minimum width. There is no `small` query; write the narrow case as `default`. `viewport` holds the widths as numbers for `useMediaQuery`, which restates them because a hook cannot import compiled StyleX constants.
+
+<ScaleTokens scale='viewport' />
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+import { breakpoints, unit } from 'uilibs/styles/tokens.stylex'
+
+const styles = stylex.create({
+  grid: {
+    gridTemplateColumns: {
+      default: '1fr',
+      [breakpoints.large]: 'repeat(2, 1fr)'
+    },
+    gap: unit.x4
+  }
+})
+```
+
+## Typography
+
+Allo sets all interface text, and JetBrains Mono sets code. Allo is self-hosted from the `allo-font` package. Arabic text takes a Noto Sans Arabic face declared under the same family name, so a page needs no font token for it. That face and JetBrains Mono load from jsDelivr (`assets/fontface.css`), so a strict Content Security Policy must allow `cdn.jsdelivr.net` for fonts. Optical size follows the font size, so display text tightens by itself.
+
+`title`, `headline`, and `body` are separate tokens, so headings can take another family without touching body text.
+
+<FontFamilies />
+
+### Weight
+
+<ScaleTokens scale='fontWeight' />
+
+### Type scale
+
+A role fixes family, size, line height, weight, and tracking together, so text takes a role and never a free size. A `Text` variant is the role name with a hyphen (`featured-3`). Headlines track slightly tighter than the rest, because large type looks loose at default spacing. Allo's optical size already tightens display text, so the headline tracking is only -0.01 to -0.015em.
+
+<TypeScale />
+
+A component composes `type.<role>` from `styles/type.stylex.ts` for text, and any size it sets itself comes from `fontSize`, never a literal. `descriptionText` is the supporting line under a title: the faded foreground with no margin.
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+import { type } from 'uilibs/styles/type.stylex'
+
+const styles = stylex.create({ title: { margin: 0 } })
+
+export const Title = ({ children }: { children: React.ReactNode }) => (
+  <h2 {...stylex.props(type.featured4, styles.title)}>{children}</h2>
+)
+```
+
+The role names in a theme's `fontSize`, `fontLineHeight`, `fontWeightVar`, and `fontLetterSpacing` are the same ones the table lists (`headline1`, `body2`, and so on), so a theme can change one role at a time.
+
+## Shadow and elevation
+
+A surface above the page picks a background and a shadow, and the two are chosen separately.
+
+| Surface                     | Background                   | Shadow           | Examples                                                      |
+| --------------------------- | ---------------------------- | ---------------- | ------------------------------------------------------------- |
+| Content on the page         | `backgroundElevationBase`    | `shadow.outline` | Card, Kanban column                                           |
+| Content lifted off the page | `backgroundElevationBase`    | `shadow.raised`  | Card with `raised`                                            |
+| Anchored popup              | `backgroundElevationOverlay` | `shadow.raised`  | Popover, menus, Select, Tooltip (a Popover takes `elevation`) |
+| Modal and floating panel    | `backgroundElevationOverlay` | `shadow.overlay` | Dialog, Alert Dialog, Sheet, Command                          |
+
+In dark mode a higher surface is also a lighter one (`backgroundElevationBase` is lighter than the page, and `backgroundElevationOverlay` lighter again), because a shadow alone is faint on a dark page. In the dark theme `outline` and `raised` add a faint white edge on top (a negative y offset) instead of a dark one; `overlay` stays black.
+
+<ShadowTokens />
+
+The `ring` recipe in `styles/utils.stylex.ts` draws a surface's edge as a `box-shadow` (a `ring1` outline in `borderNeutralFaded`) with that elevation's shadow layered under it: `ring.outline`, `ring.raised`, `ring.overlay`, and `ring.page` (a `ring2` page-colored separator for an overlapping group, such as an AvatarGroup). Popups use a ring and not a border, because Base UI's align-item-with-trigger math ignores borders, and a border would shift the aligned text by its width.
+
+## Motion
+
+Durations and easing curves for transitions. A state change that would jump gets a transition built from these tokens. A transition that moves or scales something has a `prefers-reduced-motion` branch (the press sink of Button drops with it); a color change on hover or focus uses `duration.fast` and has none. The backdrop of a modal fades in with `easing.decelerate`.
+
+<ScaleTokens scale='duration' />
+
+| Easing              | Use                                          |
+| ------------------- | -------------------------------------------- |
+| `easing.standard`   | Persistent and in-place changes              |
+| `easing.accelerate` | A surface leaving (no component uses it yet) |
+| `easing.decelerate` | A surface entering                           |
+
+<ScaleTokens scale='easing' />
+
+`motionLoop` holds the durations that are not themed, the loops (spinner, skeleton, loader text) and the entrance stagger of Command.
+
+<ScaleTokens scale='motionLoop' />
+
+## Shared recipes
+
+A look that more than one component shares is a StyleX recipe, not a copy. Compose a recipe first and the component's own style after it, so a local value wins.
+
+| Recipe            | File             | For                                                                                                                                                                   |
+| ----------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `controlSizes`    | `control.stylex` | The height, inline padding, and type of `small`, `medium`, and `large` controls                                                                                       |
+| `controlBase`     | `control.stylex` | A text-entry control: surface, `borderControl` edge, radius, focus, invalid, and disabled states; `within` is the same for a wrapper that holds the real input        |
+| `controlVariants` | `control.stylex` | The fill of a text-entry control: `outline`, `faded`, `ghost`, `headless`; `controlVariantsWithin` is the wrapper form                                                |
+| `controlPress`    | `control.stylex` | A press target (Button, Toggle, Tab, Checkbox, Radio, Switch): pointer cursor and an outside focus ring                                                               |
+| `focusRing`       | `utils.stylex`   | The keyboard focus ring alone                                                                                                                                         |
+| `ring`            | `utils.stylex`   | A surface's edge and shadow, per elevation                                                                                                                            |
+| `popupFx`         | `popup.stylex`   | An anchored popup: positioner layer, fade and shift from Base UI's data attributes, and the modal scrim                                                               |
+| `highlightedItem` | `popup.stylex`   | The highlighted row of a listbox popup or menu: a neutral fill and a 2px `foregroundPrimary` bar on the start edge, because the fill alone is 1.1:1 against the popup |
+| `popupList`       | `popup.stylex`   | The group label, the separator between groups, and the empty message every listbox popup shares                                                                       |
+| `type`            | `type.stylex`    | One style per typography role                                                                                                                                         |
+| `descriptionText` | `type.stylex`    | The supporting line under a title: faded foreground, no margin                                                                                                        |
+| `mirrorInRtl`     | `utils.stylex`   | A glyph that points along the reading direction mirrors in right to left                                                                                              |
+| `visuallyHidden`  | `utils.stylex`   | Text for assistive technology only                                                                                                                                    |
+| `unitLength`      | `utils.stylex`   | A size prop's CSS length: a number counts units, a string is taken as written                                                                                         |
+
+## Rules
+
+### Color and contrast
+
+- Text on the page is 4.5:1 and the parts that identify a control (its edge, the focus ring, a track's indicator) are 3:1, in both themes (WCAG 2.2 AA). `src/styles/contrast.test.ts` checks the pairs, and it fails if a `foreground*` or `onBackground*` text token has no pair.
+- Text on a solid fill is `onBackground<Role>`. Colored text on the page is `foreground<Role>`.
+- Primary marks the main action, links, selection, and the focus ring. Status colors keep their meaning when the primary changes.
+- Status never relies on color alone: add an icon or a label.
+- A disabled control uses the disabled tokens (`borderDisabled`, `foregroundDisabled`), never `opacity`, because opacity stacks: a disabled control inside a disabled field would drop to a quarter.
+
+### Focus
+
+- The keyboard focus ring appears on `:focus-visible` only: a 2px (`stroke.ring2`) outline in `foregroundPrimary`. A press target draws it outside the box with a 2px offset; a text-entry control draws it inside, over its border, so it never clips.
+- A control is never focused without a visible ring.
+
+### Layout and direction
+
+- Use logical properties (`marginInlineStart`, `insetInlineEnd`, `paddingBlock`) so a layout follows `dir`. A transform has no logical form: use `mirrorInRtl` for a glyph that points along the reading direction. [Theming](?path=/docs/theming--docs#right-to-left) covers the rest.
+
+### Type
+
+- Text takes a `type.<role>` or a `Text` variant, never a hand-written size, line height, or tracking.
+- Headings use the `headline` and `featured` roles, body copy uses `body1` and `body2`, and small print uses `caption1` and `caption2`.
+
+### Motion
+
+- Motion comes from `duration`, `easing`, and `motionLoop`. Anything that moves or scales has a branch for `prefers-reduced-motion`.
+
+## Attribution
+
+The token structure, color roles, unit scale, and component prop vocabulary follow [Reshaped](https://www.reshaped.so/docs/getting-started/overview). The typeface [Allo](https://allo.joshpuckett.me) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) are released under the SIL Open Font License. Icons are [Keyline Icons](https://keylineicons.com), released under the MIT license.

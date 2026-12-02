@@ -18,9 +18,9 @@ import * as stylex from '@stylexjs/stylex'
 // -----------------------------------------------------------------------------
 
 export const fontFamily = stylex.defineVars({
-  headline: '"Mona Sans Variable", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif',
-  title: '"Mona Sans Variable", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif',
-  body: '"Mona Sans Variable", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif',
+  headline: '"Allo", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif',
+  title: '"Allo", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif',
+  body: '"Allo", system-ui, -apple-system, Roboto, Aptos, Helvetica, sans-serif',
   monospace: '"JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 })
 
@@ -105,10 +105,12 @@ export const fontLineHeight = stylex.defineVars({
   caption2: '0.75rem'
 })
 
+// Allo's optical size already tightens display text (opsz follows the font size), so the headlines
+// track about half as tight as a face without one would.
 export const fontLetterSpacing = stylex.defineVars({
-  headline1: '-0.03em',
-  headline2: '-0.025em',
-  headline3: '-0.02em',
+  headline1: '-0.015em',
+  headline2: '-0.0125em',
+  headline3: '-0.01em',
   featured1: 'normal',
   featured2: 'normal',
   featured3: 'normal',

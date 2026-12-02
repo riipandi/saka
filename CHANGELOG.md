@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A Design System page in Storybook: every token (color, spacing, radius, type, shadow, motion) with its light and dark value, read from the token source, plus the shared recipes and the rules for using them.
+
+### Changed
+
+- The sans font is Allo (`allo-font`), self-hosted, instead of Mona Sans from a CDN. Headline tracking is relaxed to suit Allo's optical size, and the Storybook manager and docs use the same fonts as the components.
+- Storybook docs prose is 15px with a looser leading, and the Introduction, Components, Styling, and Theming pages were checked against the code and corrected.
+
 ## [0.2.0] - 2026-11-22
 
 ### Added
@@ -35,4 +46,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
+[Unreleased]: https://github.com/riipandi/rusttp/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/riipandi/rusttp/compare/v0.1.0...v0.2.0

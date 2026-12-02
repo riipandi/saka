@@ -21,7 +21,10 @@ These are the library's `dependencies`. The first line is what every app needs; 
 
 ```sh
 # Every app
-pnpm add @base-ui/react @stylexjs/stylex @stylexjs/atoms @keyline-icons/react react react-dom
+pnpm add @base-ui/react @stylexjs/stylex @keyline-icons/react allo-font react react-dom
+
+# Atoms in a style (see Styling)
+pnpm add @stylexjs/atoms
 
 # ThemeProvider (its script runs before first paint)
 pnpm add @tanstack/react-router
@@ -30,7 +33,7 @@ pnpm add @tanstack/react-router
 pnpm add react-day-picker
 
 # Input Phone
-pnpm add react-phone-number-input country-flag-icons
+pnpm add react-phone-number-input
 
 # Data Grid
 pnpm add @tanstack/react-table @tanstack/react-virtual
@@ -38,8 +41,11 @@ pnpm add @tanstack/react-table @tanstack/react-virtual
 # Charts
 pnpm add @tanstack/charts
 
-# Kanban, Sortable, and the data grid's row dragging
-pnpm add @dnd-kit/core @dnd-kit/modifiers @dnd-kit/sortable @dnd-kit/utilities
+# Kanban and Sortable
+pnpm add @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities
+
+# The data grid's row dragging also needs the modifiers
+pnpm add @dnd-kit/modifiers
 
 # Resizable
 pnpm add react-resizable-panels
@@ -71,10 +77,11 @@ export function Root({ children }: { children: React.ReactNode }) {
 ## Where to go next
 
 - [Components](?path=/docs/components--docs) is the catalog: the conventions, how to choose between look-alikes, and every component with a link to its page. Check it before you write a component of your own.
-- [Styling](?path=/docs/styling--docs) covers the `style` prop, atoms, tokens, data attributes, and CSS variables. A component takes `style` and never `className`.
-- [Theming](?path=/docs/theming--docs) covers the providers, the color tokens, and how to change the palette.
+- [Design System](?path=/docs/design-system--docs) lists every token (color, spacing, radius, type, shadow, motion), the shared recipes, and the rules for using them.
+- [Styling](?path=/docs/styling--docs) covers the `style` prop, atoms, state and responsive styles, and the shared helpers. A component takes `style` and never `className`.
+- [Theming](?path=/docs/theming--docs) covers the providers, the dark theme, one-off scopes, right-to-left text, and how to change the palette.
 - [Charts](?path=/docs/visualizations-charts--docs) covers the chart primitives and how to make a chart accessible.
 
 ## Design tokens
 
-The tokens follow [Reshaped UI](https://www.reshaped.so/docs/tokens): a color is a role (`primary`, `neutral`, `positive`, `warning`, `critical`) plus a part (`background`, `foreground`, `border`) plus an optional modifier (`Faded`, `Highlighted`). A text color on a solid background comes from the matching `onBackground*` token, so the pair stays readable in any theme. Surfaces that sit above the page use the elevation tokens, because a shadow alone is faint in dark mode. [Theming](?path=/docs/theming--docs) lists every token and says which a theme can replace.
+The tokens follow [Reshaped UI](https://www.reshaped.so/docs/tokens): a color is a role (`primary`, `neutral`, `positive`, `warning`, `critical`) plus a part (`background`, `foreground`, `border`) plus an optional modifier (`Faded`, `Highlighted`). A text color on a solid background comes from the matching `onBackground*` token, so the pair stays readable in any theme. Surfaces that sit above the page use the elevation tokens, because a shadow alone is faint in dark mode. [Design System](?path=/docs/design-system--docs) lists every token and says which a theme can replace.

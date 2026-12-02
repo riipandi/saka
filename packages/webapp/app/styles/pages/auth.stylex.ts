@@ -2,7 +2,13 @@
 // and the form column its pages fill.
 import * as stylex from '@stylexjs/stylex'
 import { colors } from 'uilibs/styles/colors.stylex'
-import { duration, fontSize, fontWeight, unit } from 'uilibs/styles/tokens.stylex'
+import {
+  duration,
+  fontLetterSpacing,
+  fontSize,
+  fontWeight,
+  unit
+} from 'uilibs/styles/tokens.stylex'
 import { breakpoints } from '#/styles/constants.stylex'
 
 export const styles = stylex.create({
@@ -37,7 +43,7 @@ export const styles = stylex.create({
     fontSize: fontSize.featured1,
     fontWeight: fontWeight.bold,
     lineHeight: 1.1,
-    letterSpacing: '-0.025em',
+    letterSpacing: fontLetterSpacing.headline3,
     textWrap: 'balance'
   },
   panelText: {

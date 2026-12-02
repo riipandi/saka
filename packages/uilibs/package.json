@@ -54,6 +54,7 @@
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-table": "catalog:",
         "@tanstack/react-virtual": "catalog:",
+        "allo-font": "catalog:",
         "country-flag-icons": "^1.6.20",
         "prosemirror-commands": "catalog:",
         "prosemirror-dropcursor": "catalog:",
