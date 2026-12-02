@@ -31,7 +31,7 @@ findings:
     total: 32
     by_severity: { critical: 0, high: 0, medium: 13, low: 16, info: 3 }
     by_status:
-        { open: 32, fixed: 0, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 30, fixed: 2, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 27
     unverified: 5
 cleanup_candidates: 6
@@ -81,7 +81,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-04 | medium | defect | `react/node-views/code-keys.ts:49-50` | Arrow between adjacent code blocks drops focus | verified | open |
 | F-05 | medium | defect | `react/node-views/code-keys.ts:27-35` | One ArrowUp/Down escapes a wrapped line | verified | open |
 | F-06 | medium | defect | `react/node-views/use-node-views.ts:25` | Focusing a code block leaves the PM selection stale | verified | open |
-| F-07 | medium | build | `react/portext-viewer.component.tsx:181-189,573-585` | 14 implicit-any errors break `just typecheck` | verified | open |
+| F-07 | medium | build | `react/portext-viewer.component.tsx:181-189,573-585` | 14 implicit-any errors break `just typecheck` | verified | fixed |
 | F-08 | medium | a11y | `react/portext-editor.component.tsx:265-266` | Slash and mention menus announce nothing | unverified | open |
 | F-09 | medium | performance | `react/portext-viewer.component.tsx:602-609` | Viewer remounts every block when `labels` changes identity | verified | open |
 | F-10 | medium | performance | `core/convert.ts:147-158` | `ptToDoc` is quadratic in block count | verified | open |
@@ -104,7 +104,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-27 | low | defect | `core/convert.ts:763` | A cleared document emits one empty keyed block, not `[]` | verified | open |
 | F-28 | info | product | `react/node-views/node-views.stylex.ts` (`snippetStyles.iframe`) | Snippet text is black on a dark viewer | unverified | open |
 | F-29 | info | a11y | `react/portext-viewer.component.tsx:504` | Every viewer table region is named "Table" | verified | open |
-| F-30 | low | tooling | `packages/uilibs/vite.config.ts:23-24` | Duplicate Storybook project name breaks the CLI test run | verified | open |
+| F-30 | low | tooling | `packages/uilibs/vite.config.ts:23-24` | Duplicate Storybook project name breaks the CLI test run | verified | fixed |
 | F-31 | info | security | `core/safe-url.ts:13-26`, `core/paste.ts` | Residual hardening notes | unverified | open |
 | F-32 | low | docs | `.agents/docs/index.md:85`, `handover-00019` | Ledger drift on the portext handover | verified | open |
 
@@ -169,6 +169,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-07 14 implicit-any errors break `just typecheck`
 
+- **Status**: fixed. Evidence: `pnpm --filter uilibs typecheck` reports no error under `src/portext`; the `marks` and `types` entries name their props.
 - **Location**: `react/portext-viewer.component.tsx:181-189` (`marks`), `:573-585` (`types`)
 - **Problem**: after `d9ae113a` (frontend dependency upgrade, `@portabletext/react` 8.0.2) the `marks` and `types` literals get no contextual parameter types (TS7031, TS7006). The plan-00016 phase 11 run was green, so the upgrade broke it.
 - **Impact**: `just typecheck` stops at `uilibs`; webapp, e2e, and emails are not checked at all.
@@ -321,6 +322,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-30 Duplicate Storybook project name breaks the CLI test run
 
+- **Status**: fixed. Evidence: `npx storybook tools test run src/portext/react/stories/*.stories.tsx` starts and passes (57 stories); `vite.config.ts` names the dark project `storybook-dark`. The CLI runs the light project only.
 - **Location**: `packages/uilibs/vite.config.ts:23-24`
 - **Problem**: two `storybookTest({ configDir, tags })` calls give both projects the name `storybook:<configDir>`; `storybook tools test run` refuses to start ("Project name … is not unique"). `AGENTS.md` ("Storybook") names that command as the way to run stories.
 - **Fix**: give the dark project its own name (the Vitest projects are already `storybook` and `storybook-dark`).

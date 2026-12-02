@@ -178,15 +178,19 @@ function LinkMarkView({ children, value }: PortableTextMarkComponentProps<LinkMa
   )
 }
 
+// `@portabletext/react` 8 no longer gives the map literals a contextual parameter type, so each
+// entry names its props.
 const marks: NonNullable<PortableTextComponents['marks']> = {
   // The default underline writes an inline `style`.
-  underline: ({ children }) => <u>{children}</u>,
-  code: ({ children }) => <code {...stylex.props(prose.inlineCode)}>{children}</code>,
-  sub: ({ children }) => <sub>{children}</sub>,
-  sup: ({ children }) => <sup>{children}</sup>,
+  underline: ({ children }: PortableTextMarkComponentProps) => <u>{children}</u>,
+  code: ({ children }: PortableTextMarkComponentProps) => (
+    <code {...stylex.props(prose.inlineCode)}>{children}</code>
+  ),
+  sub: ({ children }: PortableTextMarkComponentProps) => <sub>{children}</sub>,
+  sup: ({ children }: PortableTextMarkComponentProps) => <sup>{children}</sup>,
   link: LinkMarkView,
   // The default draws a `span` with a class of its own; the text of a mark nobody knows stays.
-  unknownMark: ({ children }) => <>{children}</>
+  unknownMark: ({ children }: PortableTextMarkComponentProps) => <>{children}</>
 }
 
 // ── Lists ────────────────────────────────────────────────────────────────────────────────────
@@ -550,6 +554,9 @@ function UnknownBlock({
 
 // ── The component map ────────────────────────────────────────────────────────────────────────
 
+type ListItemProps = PortableTextComponentProps<PortableTextListItemBlock>
+type TypeProps = PortableTextTypeComponentProps<Record<string, unknown>>
+
 function createComponents(
   labels: PortextViewerLabels,
   renderMention: PortextViewerProps['renderMention']
@@ -570,19 +577,23 @@ function createComponents(
     unknownBlockStyle: textBlock('normal'),
     list: { bullet: listOf('ul'), number: listOf('ol'), task: listOf('ul') },
     unknownList: listOf('ul'),
-    listItem: (props) => <ListItemView {...props} labels={labels} />,
-    unknownListItem: (props) => <ListItemView {...props} labels={labels} />,
+    listItem: (props: ListItemProps) => <ListItemView {...props} labels={labels} />,
+    unknownListItem: (props: ListItemProps) => <ListItemView {...props} labels={labels} />,
     marks,
-    unknownType: (props) => <UnknownBlock {...props} labels={labels} />,
+    unknownType: (props: PortableTextComponentProps<{ _type: string }>) => (
+      <UnknownBlock {...props} labels={labels} />
+    ),
     types: {
-      code: (props) => <CodeBlockView {...props} labels={labels} />,
-      mention: (props) => <MentionView {...props} render={renderMention} />,
-      snippet: (props) => <SnippetView {...props} labels={labels} />,
+      code: (props: TypeProps) => <CodeBlockView {...props} labels={labels} />,
+      mention: (props: TypeProps) => <MentionView {...props} render={renderMention} />,
+      snippet: (props: TypeProps) => <SnippetView {...props} labels={labels} />,
       image: ImageView,
       'horizontal-rule': DividerView,
-      embed: (props) => <EmbedView {...props} labels={labels} />,
-      callout: (props) => <CalloutView {...props} labels={labels} components={components} />,
-      table: (props) => <TableView {...props} components={components} labels={labels} />
+      embed: (props: TypeProps) => <EmbedView {...props} labels={labels} />,
+      callout: (props: TypeProps) => (
+        <CalloutView {...props} labels={labels} components={components} />
+      ),
+      table: (props: TypeProps) => <TableView {...props} components={components} labels={labels} />
     }
   }
   return components
