@@ -15,6 +15,13 @@ import { STORYBOOK_THEME_GLOBAL } from './theme-global'
 const consoleErrors: string[] = []
 const nativeConsoleError = console.error
 
+// A browser notification, not an exception: a ResizeObserver callback changed a size in the same
+// frame, so the engine could not deliver every observation until the next frame (it has no `error`
+// object, and an observer in a popup that resizes while a list filters can cause it). Vitest's browser
+// client turns that `ErrorEvent` into a `console.error` on purpose instead of failing the run, so
+// the gate would count it, and only a busy WebKit runner hits the frame that triggers it.
+const isResizeObserverLoop = (message: string) => message.startsWith('Error: ResizeObserver loop')
+
 const gateMode = (value: unknown) => (value === 'todo' || value === 'off' ? value : 'error')
 
 const INTERACTIONS_GLOBAL = 'interactions'
@@ -232,7 +239,8 @@ export default definePreview({
     setAutoplay(id, globals[INTERACTIONS_GLOBAL] === 'on')
     consoleErrors.length = 0
     console.error = (...args: unknown[]) => {
-      consoleErrors.push(args.map(String).join(' ').slice(0, 300))
+      const message = args.map(String).join(' ').slice(0, 300)
+      if (!isResizeObserverLoop(message)) consoleErrors.push(message)
       nativeConsoleError(...args)
     }
     await settlePage()
