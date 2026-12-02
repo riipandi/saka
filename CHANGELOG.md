@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+Adds Portext, a Portable Text editor and viewer, a round of new components and Reshaped-style props, keyboard and screen reader support across the data grid, and the Allo font with a Design System page in Storybook. Several `uilibs` props are renamed.
+
 ### Added
 
 - Portext, a rich text editor and viewer that stores Portable Text, with markdown conversion and paste, three presets (minimal, compact, full), source and preview views, tables, code blocks, images, embeds, callouts, snippets, and mentions.
@@ -70,5 +74,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
-[Unreleased]: https://github.com/riipandi/rusttp/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/riipandi/rusttp/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/riipandi/rusttp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/riipandi/rusttp/compare/v0.1.0...v0.2.0
