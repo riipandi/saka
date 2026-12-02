@@ -5,8 +5,8 @@ updated: 2026-12-03T06:27:04+07:00
 phases:
     - id: 1
       title: Restore the portext gates (viewer types, Storybook CLI)
-      status: pending
-      note: —
+      status: committed
+      note: cc8e0c9d
     - id: 2
       title: Core correctness (keys, markdown, lists, empty checks)
       status: pending

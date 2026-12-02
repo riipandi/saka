@@ -188,12 +188,8 @@ describe('portext convert: the empty value', () => {
     expect(docToPt(doc)).toStrictEqual([])
   })
 
-  it('is not the empty value once the block has a key, a style, or a list', () => {
-    for (const attrs of [
-      { key: 'dddddddddddd' },
-      { style: 'h1' },
-      { listItem: 'bullet', level: 1 }
-    ]) {
+  it('is not the empty value once the block has a style or a list', () => {
+    for (const attrs of [{ style: 'h1' }, { listItem: 'bullet', level: 1 }]) {
       const doc = schema.topNodeType.create(null, [schema.nodes.textblock!.create(attrs)])
       const value = docToPt(doc)
       expect(value).toHaveLength(1)
@@ -202,7 +198,9 @@ describe('portext convert: the empty value', () => {
   })
 
   it('gives an empty block one empty span', () => {
-    const [out] = loose(convert([blockOf([spanOf('', 'eeeeeeeeeeee')], {}, 'ffffffffffff')]))
+    const [out] = loose(
+      convert([blockOf([spanOf('', 'eeeeeeeeeeee')], { style: 'h1' }, 'ffffffffffff')])
+    )
     expect(out).toMatchObject({
       _key: 'ffffffffffff',
       children: [{ _type: 'span', text: '', marks: [] }]
@@ -778,5 +776,26 @@ describe('portext convert: the key generator', () => {
     expect(docToPt(doc)).toStrictEqual(first)
     expect(docToPt(ptToDoc(asValue(first)))).toStrictEqual(first)
     expect(loose(first)[1]!.children).toHaveLength(1)
+  })
+})
+
+describe('portext convert: an unknown block', () => {
+  it('gets a new key when a sibling holds the same one, as every other block does', () => {
+    const unknown = { _type: 'cryptex', _key: 'uuuuuuuuuuuu', code: 'ORCHID' }
+    const node = ptToDoc(asValue([unknown])).child(0)
+    expect(node.type.name).toBe('unknown')
+    const doc = schema.topNodeType.create(null, [node, node])
+    const keys = keysOf(docToPt(doc))
+    expect(keys[0]).toBe('uuuuuuuuuuuu')
+    expect(new Set(keys).size).toBe(2)
+  })
+})
+
+describe('portext convert: a cleared document', () => {
+  it('is the empty value although the empty block holds a key', () => {
+    const doc = schema.topNodeType.create(null, [
+      schema.nodes.textblock!.create({ key: 'dddddddddddd' })
+    ])
+    expect(docToPt(doc)).toStrictEqual([])
   })
 })

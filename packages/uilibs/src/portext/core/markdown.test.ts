@@ -618,3 +618,40 @@ describe('the key generator in markdown', () => {
     expect(() => fromMarkdown('One', { keyGenerator: () => '' })).toThrow(/keyGenerator/)
   })
 })
+
+describe('whitespace at the edge of a marked span', () => {
+  const trailing: PortextValue = [
+    paragraph('p1', [span('Robert '), span('Langdon ', ['strong']), span('ran')])
+  ]
+
+  it('is written outside the marker, so the text reads back with the mark on the word', () => {
+    expect(toMarkdown(trailing)).toBe('Robert **Langdon** ran')
+    const [block] = loose(fromMarkdown(toMarkdown(trailing)))
+    expect(block!.children!.map(({ text, marks }) => [text, marks])).toEqual([
+      ['Robert ', []],
+      ['Langdon', ['strong']],
+      [' ran', []]
+    ])
+  })
+
+  it('moves a leading space and a span of only spaces out of the mark as well', () => {
+    const value: PortextValue = [
+      paragraph('p1', [
+        span('Sophie'),
+        span(' Neveu', ['em']),
+        span('  ', ['strong']),
+        span('fled')
+      ])
+    ]
+    expect(toMarkdown(value)).toBe('Sophie _Neveu_  fled')
+  })
+
+  it('leaves a block the edit did not touch exactly as stored', () => {
+    const base: PortextValue = [...trailing, paragraph('p2', [span('Silas')])]
+    const edited = applyMarkdownEdit(base, toMarkdown(base))
+    expect(edited).toEqual(base)
+    const changed = applyMarkdownEdit(base, toMarkdown(base).replace('Silas', 'Remy'))
+    expect(keysOf(changed)).toEqual(['p1', 'p2'])
+    expect(changed[0]).toEqual(base[0])
+  })
+})

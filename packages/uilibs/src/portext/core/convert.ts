@@ -744,12 +744,22 @@ function blockToPt(ctx: WriteContext, node: Node, takenKeys: Set<string>): Porte
         mode: isSnippetMode(attrs.mode) ? attrs.mode : portextSnippetModes[0]
       }
     default: {
-      // `unknown`: the raw PT object, with its own key (a later sibling cannot take it).
+      // `unknown`: the raw PT object. Its key is claimed like any block's, so a copy of it (a
+      // duplicate, an own-slice paste) does not repeat the key.
       const value: PortextBlock = structuredClone(attrs.value)
-      if (typeof value._key === 'string') takenKeys.add(value._key)
+      value._key = claim(ctx, takenKeys, value._key)
       return value
     }
   }
+}
+
+// The key a node holds does not make it content: a cleared editor keeps the key it stamped.
+function isEmptyDoc(doc: Node): boolean {
+  const block = doc.firstChild
+  if (doc.childCount !== 1 || !block || block.type.name !== 'textblock') return false
+  if (block.childCount > 0) return false
+  const blank = block.type.create()
+  return block.type.create({ ...block.attrs, key: null }).eq(blank)
 }
 
 /**
@@ -759,8 +769,7 @@ function blockToPt(ctx: WriteContext, node: Node, takenKeys: Set<string>): Porte
  * stable. A key the document holds is never changed except to end a duplicate.
  */
 export function docToPt(doc: Node, options: PortextKeyOptions = {}): PortextValue {
-  const { schema } = doc.type
-  if (doc.childCount === 1 && doc.firstChild!.eq(schema.nodes.textblock!.create())) return []
+  if (isEmptyDoc(doc)) return []
   const ctx: WriteContext = { options, reserved: storedKeys(doc) }
   const takenKeys = new Set<string>()
   const value: PortextValue = []

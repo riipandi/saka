@@ -31,7 +31,7 @@ findings:
     total: 32
     by_severity: { critical: 0, high: 0, medium: 13, low: 16, info: 3 }
     by_status:
-        { open: 30, fixed: 2, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 25, fixed: 7, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 27
     unverified: 5
 cleanup_candidates: 6
@@ -76,8 +76,8 @@ The owner asked for recommendations instead of questions; each decision is recor
 | ID | Severity | Category | Location | Title | Evidence | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | F-01 | medium | defect | `react/node-views/code-keys.ts:90-93` | Read-only editor edited through code block keys | verified | open |
-| F-02 | medium | defect | `core/convert.ts:746-751` | Duplicating an `unknown` block repeats its `_key` | verified | open |
-| F-03 | medium | defect | `core/markdown.ts:182` | Marks with edge whitespace break the markdown round trip | verified | open |
+| F-02 | medium | defect | `core/convert.ts:746-751` | Duplicating an `unknown` block repeats its `_key` | verified | fixed |
+| F-03 | medium | defect | `core/markdown.ts:182` | Marks with edge whitespace break the markdown round trip | verified | fixed |
 | F-04 | medium | defect | `react/node-views/code-keys.ts:49-50` | Arrow between adjacent code blocks drops focus | verified | open |
 | F-05 | medium | defect | `react/node-views/code-keys.ts:27-35` | One ArrowUp/Down escapes a wrapped line | verified | open |
 | F-06 | medium | defect | `react/node-views/use-node-views.ts:25` | Focusing a code block leaves the PM selection stale | verified | open |
@@ -89,8 +89,8 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-12 | medium | styling | `react/inline-html.tsx:90` | `code` inside `pre` gets the inline-code style | verified | open |
 | F-13 | medium | api | `react/portext-editor.component.tsx:93-170` | No `ref` or focus handle; viewer takes no `aria-*`/`id` | verified | open |
 | F-14 | low | defect | `react/node-views/code-keys.ts:102` | Compact Mod+Enter in a code block exits instead of sending | verified | open |
-| F-15 | low | a11y | `core/commands/lists.ts:44-50` | Tab is trapped in a list item at the deepest level | verified | open |
-| F-16 | low | defect | `core/toolbar-state.ts:105-113` | A mention-only message counts as empty | verified | open |
+| F-15 | low | a11y | `core/commands/lists.ts:44-50` | Tab is trapped in a list item at the deepest level | verified | fixed |
+| F-16 | low | defect | `core/toolbar-state.ts:105-113` | A mention-only message counts as empty | verified | fixed |
 | F-17 | low | a11y | `react/prose.stylex.ts:292,295,357` | Background-only states without a forced-colors branch | unverified | open |
 | F-18 | low | styling | `react/portext-viewer.component.tsx:296` | Viewer code block ring clipped under the frame ring | unverified | open |
 | F-19 | low | styling | `react/prose.stylex.ts:85` | Headings hand-set type instead of `type.*` roles | verified | open |
@@ -101,7 +101,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-24 | low | i18n | `react/dialogs/image-dialog.tsx`, `react/labels.ts:539` | Literal placeholder, hardcoded keys, `undefined` erases a default | verified | open |
 | F-25 | low | a11y | `react/menus/drag-handle.tsx`, `core/commands/move-block.ts:44-58` | Keyboard block moves are not announced | verified | open |
 | F-26 | low | defect | `react/node-views/codemirror.ts:129-131,180-181` | `placeholder` and `editorClass` fixed despite the doc comment | verified | open |
-| F-27 | low | defect | `core/convert.ts:763` | A cleared document emits one empty keyed block, not `[]` | verified | open |
+| F-27 | low | defect | `core/convert.ts:763` | A cleared document emits one empty keyed block, not `[]` | verified | fixed |
 | F-28 | info | product | `react/node-views/node-views.stylex.ts` (`snippetStyles.iframe`) | Snippet text is black on a dark viewer | unverified | open |
 | F-29 | info | a11y | `react/portext-viewer.component.tsx:504` | Every viewer table region is named "Table" | verified | open |
 | F-30 | low | tooling | `packages/uilibs/vite.config.ts:23-24` | Duplicate Storybook project name breaks the CLI test run | verified | fixed |
@@ -121,6 +121,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-02 Duplicating an `unknown` block repeats its `_key`
 
+- **Status**: fixed. Evidence: `core/convert.test.ts` ("portext convert: an unknown block").
 - **Location**: `core/convert.ts:746-751`; reached by `core/commands/block-actions.ts:46` and own-slice paste
 - **Problem**: the `default` branch adds the raw key to `takenKeys` but never deduplicates it; the key plugin skips the node because `hasKey` is false (`core/pm-schema.ts:382-385`, `core/plugins/keys.ts:39`).
 - **Scenario**: a value with an unknown block `u1`; Duplicate it; `onChange` emits keys `["u1","u1",…]`.
@@ -131,6 +132,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-03 Marks with edge whitespace break the markdown round trip
 
+- **Status**: fixed. Evidence: `core/markdown.test.ts` ("whitespace at the edge of a marked span").
 - **Location**: `core/markdown.ts:182` (`toMarkdown`), re-parse in `applyMarkdownEdit`
 - **Problem**: a span `"bold "` with `strong` exports as `**bold **plain`; CommonMark does not close emphasis before whitespace, so the import shows literal asterisks.
 - **Scenario**: double-click a word on Windows (selects the trailing space), Bold, switch to the source view, edit the block.
@@ -235,6 +237,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-15 Tab is trapped in a list item at the deepest level
 
+- **Status**: fixed. Evidence: `core/lists.test.ts` ("Tab stops at level 8" asserts Tab returns false).
 - **Location**: `core/commands/lists.ts:44-50`
 - **Problem**: `indentList` returns true even when no item can go deeper, so Tab never moves focus out of a list; only Shift+Tab leaves.
 - **Fix**: return false when every selected item is at `maxListLevel`.
@@ -242,6 +245,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-16 A mention-only message counts as empty
 
+- **Status**: fixed. Evidence: `core/commands.test.ts` ("a mention alone is something to send").
 - **Location**: `core/toolbar-state.ts:105-113`
 - **Problem**: only block atoms count as content; an inline `mention` does not. Compact cannot send `@Robert Langdon`.
 - **Evidence**: verified, Node probe.
@@ -306,6 +310,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-27 A cleared document emits one empty keyed block, not `[]`
 
+- **Status**: fixed. Evidence: `core/convert.test.ts` ("portext convert: a cleared document"); `core/commands.test.ts` and `core/table.test.ts` now expect `[]`.
 - **Location**: `core/convert.ts:763` compares with an unkeyed empty textblock, so a stamped key makes `eq` false.
 - **Impact**: hosts that test `value.length === 0` for "empty" get it wrong after the user clears the text.
 - **Fix**: compare type, attrs except `key`, and `childCount === 0`.

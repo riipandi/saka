@@ -687,7 +687,7 @@ describe('portext table: rows and columns', () => {
 
     expect(run(view, deleteWholeTable)).toBe(true)
     // the document needs a block: the empty paragraph the schema puts where the table was
-    expect(strip(valueOf(view))).toEqual([block('')])
+    expect(valueOf(view)).toEqual([])
     expect(() => view.state.doc.check()).not.toThrow()
   })
 

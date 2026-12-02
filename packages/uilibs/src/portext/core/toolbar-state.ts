@@ -101,13 +101,13 @@ export function activeLink(state: EditorState): ActiveLink | null {
   return run ? { mark, ...run } : null
 }
 
-/** True when nothing in `doc` would be sent: no text but whitespace, and no block object. */
+/** True when nothing in `doc` would be sent: no text but whitespace, no block object, no mention. */
 export function isDocEmpty(doc: Node): boolean {
   let empty = true
   doc.descendants((node) => {
     if (!empty) return false
     if (node.isText) empty = (node.text ?? '').trim() === ''
-    else if (node.isAtom && node.isBlock) empty = false
+    else if (node.isAtom && node.type.name !== 'hard_break') empty = false
     return empty
   })
   return empty

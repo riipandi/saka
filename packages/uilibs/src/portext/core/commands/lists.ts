@@ -39,10 +39,13 @@ export const toggleList =
     )(state, dispatch)
   }
 
-/** One level deeper for each selected list item; false when the selection holds none. */
+/**
+ * One level deeper for each selected list item; false when the selection holds none or every one
+ * is at the deepest level, so Tab leaves the editor there instead of being trapped in the item.
+ */
 export const indentList: Command = (state, dispatch) => {
   const items = listItems(selectedTextblocks(state))
-  if (items.length === 0) return false
+  if (items.every(({ node }) => node.attrs.level >= maxListLevel)) return false
   if (dispatch) {
     const tr = updateTextblocks(state.tr, items, (node) => ({
       level: Math.min(node.attrs.level + 1, maxListLevel)

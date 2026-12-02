@@ -152,6 +152,45 @@ function reportFieldLosses(
 
 // ── Serializing ──────────────────────────────────────────────────────────────────────────────
 
+const edgeSpace = /^(\s*)([\s\S]*?)(\s*)$/
+
+/**
+ * `spans` where the whitespace at either end of a marked span is its own unmarked span: CommonMark
+ * does not close emphasis after a space, so `**Langdon **ran` would read back as literal asterisks.
+ */
+function spansWithoutEdgeSpace(spans: readonly unknown[]): unknown[] {
+  return spans.flatMap((span) => {
+    if (!isRecord(span) || span._type !== 'span' || !Array.isArray(span.marks)) return [span]
+    if (span.marks.length === 0 || typeof span.text !== 'string') return [span]
+    const [, lead = '', body = '', trail = ''] = edgeSpace.exec(span.text) ?? []
+    if (!lead && !trail) return [span]
+    const plain = (suffix: string, text: string) => ({
+      _type: 'span',
+      _key: `${stringOf(span._key)}${suffix}`,
+      text,
+      marks: []
+    })
+    if (!body) return [plain('w', span.text)]
+    return [
+      ...(lead ? [plain('l', lead)] : []),
+      { ...span, text: body },
+      ...(trail ? [plain('t', trail)] : [])
+    ]
+  })
+}
+
+const copyWithoutEdgeSpace = (node: unknown): unknown => {
+  if (Array.isArray(node)) return spansWithoutEdgeSpace(node.map(copyWithoutEdgeSpace))
+  if (!isRecord(node)) return node
+  return Object.fromEntries(
+    Object.entries(node).map(([name, field]) => [name, copyWithoutEdgeSpace(field)])
+  )
+}
+
+/** A deep copy of `node` with `spansWithoutEdgeSpace` applied to every list of children. */
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the copy keeps the shape of `node`
+const unmarkEdgeSpace = <T>(node: T): T => copyWithoutEdgeSpace(node) as T
+
 const keyOfPath = (path: SerializeDegradation['path']) => {
   const first = path[0]
   return typeof first === 'object' ? first._key : undefined
@@ -181,7 +220,7 @@ export interface ToMarkdownOptions {
 /** The markdown of a PT value. Only what markdown can hold is written; the rest is reported. */
 export function toMarkdown(value: PortextValue, options: ToMarkdownOptions = {}): string {
   const { onDegradation } = options
-  const markdown = portableTextToMarkdown(value, {
+  const markdown = portableTextToMarkdown(unmarkEdgeSpace(value), {
     schema: portextSchema,
     ...serializeOptions,
     ...(onDegradation && {
@@ -376,12 +415,13 @@ export function applyMarkdownEdit(
   const blocks: StoredBlock[] = stored.map((block) => embedToParagraph({ ...block }, options))
   const withMentions = new Map<string, { original: StoredBlock; asText: unknown }>()
   const asText = blocks.map((block): StoredBlock => {
-    const text = {
+    // The text that `toMarkdown` wrote: a block it only reshaped is put back as stored below.
+    const text = unmarkEdgeSpace({
       ...block,
       ...Object.fromEntries(
         Object.entries(block).map(([name, field]) => [name, mentionsToText(field)])
       )
-    }
+    })
     if (!sameJson(text, block)) withMentions.set(block._key, { original: block, asText: text })
     return text
   })

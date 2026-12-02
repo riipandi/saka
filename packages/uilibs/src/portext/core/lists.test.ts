@@ -27,7 +27,7 @@ describe('portext flat lists: Tab and Shift-Tab', () => {
   it('Tab stops at level 8, and Shift-Tab takes one level out', () => {
     const view = createEditor({ value: [item('Sword', 8)] })
     cursorAtEndOf(view, 0)
-    press(view, 'Tab')
+    expect(press(view, 'Tab')).toBe(false)
     expect(shape(view)).toEqual(['bullet8:Sword'])
     press(view, 'Tab', { shift: true })
     expect(shape(view)).toEqual(['bullet7:Sword'])
