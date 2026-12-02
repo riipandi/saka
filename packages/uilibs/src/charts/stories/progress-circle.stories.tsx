@@ -8,7 +8,8 @@ import { Chart, ChartContainer } from '../chart.component'
 import { canvasDecorator, seriesColors, seriesNames } from './chart.samples'
 
 const meta = preview.meta({
-  title: 'Visualizations/ProgressCircle',
+  id: 'visualizations-progresscircle',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -95,6 +96,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  name: 'ProgressCircle Playground',
   parameters: { controls: { disable: false, include: ['fraction'] } },
   argTypes: {
     fraction: { control: { type: 'range', min: 0, max: 1, step: 0.01 } }
@@ -111,7 +113,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
 })
 
 export const Gallery = meta.story({
-  name: 'Gallery',
+  name: 'ProgressCircle Gallery',
   render: () => (
     <div {...stylex.props(styles.galleryRow)}>
       <ProgressCircle fraction={0.25} label='Circulation desk queue' />

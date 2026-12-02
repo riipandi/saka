@@ -33,7 +33,7 @@ import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
 const meta = preview.meta({
-  title: 'Data Grid/Columns',
+  title: 'Table Data Grid/Columns',
   parameters: { layout: 'fullscreen' },
   decorators: [
     (Story) => (

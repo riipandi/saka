@@ -17,7 +17,8 @@ import {
 } from './chart.samples'
 
 const meta = preview.meta({
-  title: 'Visualizations/AreaChart',
+  id: 'visualizations-areachart',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -95,6 +96,7 @@ function OverlaidAreas({ legend = true, langdon = true, potter = true }: AreaOpt
 type PlaygroundArgs = Required<AreaOptions> & { layout: 'overlaid' | 'stacked' }
 
 export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  name: 'AreaChart Playground',
   parameters: { controls: { disable: false, include: ['layout', 'legend', 'langdon', 'potter'] } },
   argTypes: {
     layout: { control: 'radio', options: ['overlaid', 'stacked'] },
@@ -161,6 +163,7 @@ function StackedAreas({ legend = true, langdon = true, potter = true }: AreaOpti
  * `layout: stack()`; the stacked series color comes from the definition-level color scale.
  */
 export const Layouts = meta.story({
+  name: 'AreaChart Layouts',
   render: () => (
     <Axis axis='layout' rows={['overlaid', 'stacked'] as const} wide>
       {(layout) => (layout === 'overlaid' ? <OverlaidAreas /> : <StackedAreas />)}

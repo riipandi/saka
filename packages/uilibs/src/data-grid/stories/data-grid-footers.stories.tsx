@@ -22,7 +22,7 @@ import { demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
 const meta = preview.meta({
-  title: 'Data Grid/Footers',
+  title: 'Table Data Grid/Footers',
   parameters: { layout: 'fullscreen' },
   decorators: [
     (Story) => (

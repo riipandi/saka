@@ -19,7 +19,8 @@ import {
 } from './chart.samples'
 
 const meta = preview.meta({
-  title: 'Visualizations/LineChart',
+  id: 'visualizations-linechart',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -103,6 +104,7 @@ function MultipleLines({
 type PlaygroundArgs = Required<LineOptions>
 
 export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  name: 'LineChart Playground',
   parameters: { controls: { disable: false, include: ['points', 'legend', 'langdon', 'potter'] } },
   argTypes: {
     points: { control: 'boolean' },
@@ -161,6 +163,7 @@ function DotLines() {
 
 /** The line alone, or with a marker on every datum (`points`). */
 export const Variants = meta.story({
+  name: 'LineChart Variants',
   render: () => (
     <Axis axis='variant' rows={['line', 'dots'] as const} wide>
       {(variant) => (variant === 'line' ? <MultipleLines /> : <DotLines />)}
@@ -178,7 +181,7 @@ export const Variants = meta.story({
 // RTL smoke check: the chart renders inside Base UI's DirectionProvider with
 // the right-to-left direction, and pointer inspection keeps working.
 export const Rtl = meta.story({
-  name: 'RTL smoke',
+  name: 'LineChart RTL smoke',
   render: () => {
     const definition = defineChart({
       marks: [

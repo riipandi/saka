@@ -16,7 +16,8 @@ import {
 } from './chart.samples'
 
 const meta = preview.meta({
-  title: 'Visualizations/Heatmap',
+  id: 'visualizations-heatmap',
+  title: 'Visualizations',
   component: undefined,
   parameters: { layout: 'fullscreen' },
   decorators: [canvasDecorator]
@@ -155,6 +156,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  name: 'Heatmap Playground',
   parameters: { controls: { disable: false, include: ['period'] } },
   argTypes: {
     period: { control: 'radio', options: ['spelling', 'reading'] }
@@ -185,7 +187,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
 })
 
 export const ReadingLog = meta.story({
-  name: 'Reading log',
+  name: 'Heatmap Reading log',
   render: () => (
     <Heatmap
       days={readingDays}

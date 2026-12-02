@@ -12,7 +12,8 @@ import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartMotion, chartTheme, houses, houseConfig } from './chart.samples'
 
 const meta = preview.meta({
-  title: 'Visualizations/DonutChart',
+  id: 'visualizations-donutchart',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -81,6 +82,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  name: 'DonutChart Playground',
   parameters: { controls: { disable: false, include: ['legend', 'centerTotal'] } },
   argTypes: {
     legend: { control: 'boolean' },
@@ -113,7 +115,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
 })
 
 export const WithCenterTotal = meta.story({
-  name: 'With center total',
+  name: 'DonutChart With center total',
   parameters: {
     docs: {
       description: {

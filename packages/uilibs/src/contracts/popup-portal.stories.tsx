@@ -53,7 +53,7 @@ const spells = ['Lumos', 'Nox']
  * scope's color mode. `PopupShell` owns that, and this story fails when one wrapper stops using it.
  */
 export const PortalsIntoTheScope = meta.story({
-  name: 'Portals into the scope',
+  name: 'Popup portal',
   render: () => (
     <ThemeScope colorMode='inverted' style={styles.scope} data-testid='scope'>
       <Popover defaultOpen>

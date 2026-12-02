@@ -27,7 +27,8 @@ import {
 } from './chart.samples'
 
 const meta = preview.meta({
-  title: 'Visualizations/Accessibility',
+  id: 'visualizations-accessibility',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -80,6 +81,7 @@ function SparkChart({ label }: { label: string }) {
 
 /** `description` on the container becomes the accessible description of every chart inside it. */
 export const Description = meta.story({
+  name: 'Accessibility Description',
   render: () => (
     <ChartContainer config={checkoutConfig} description={description}>
       <CheckoutsChart label='Monthly checkouts' />
@@ -95,7 +97,7 @@ export const Description = meta.story({
 
 /** Only a chart with a tooltip is a Tab stop, and it draws the library focus ring. */
 export const TabOrder = meta.story({
-  name: 'Tab order',
+  name: 'Accessibility Tab order',
   render: () => (
     <div {...stylex.props(styles.stack)}>
       <Button>Before the charts</Button>
@@ -138,7 +140,7 @@ export const TabOrder = meta.story({
 
 /** The values for a screen reader: the same rows as the chart, in a `Table` captioned after it. */
 export const AsTable = meta.story({
-  name: 'As a table',
+  name: 'Accessibility As a table',
   render: () => (
     <div {...stylex.props(styles.stack)}>
       <ChartContainer config={checkoutConfig}>

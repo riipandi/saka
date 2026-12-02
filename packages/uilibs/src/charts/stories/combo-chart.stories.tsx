@@ -18,7 +18,8 @@ import {
 } from './chart.samples'
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
-  title: 'Visualizations/ComboChart',
+  id: 'visualizations-combochart',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -30,6 +31,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.story({
+  name: 'ComboChart',
   parameters: {
     docs: {
       description: {

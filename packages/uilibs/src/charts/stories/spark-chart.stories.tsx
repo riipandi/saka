@@ -11,7 +11,8 @@ import { Chart } from '../chart.component'
 import { canvasDecorator, checkouts, seriesColors } from './chart.samples'
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
-  title: 'Visualizations/SparkChart',
+  id: 'visualizations-sparkchart',
+  title: 'Visualizations',
   component: undefined,
   parameters: { layout: 'fullscreen' },
   decorators: [canvasDecorator]
@@ -80,6 +81,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.story({
+  name: 'SparkChart',
   parameters: { controls: { disable: false, include: ['shown'] } },
   argTypes: {
     shown: { control: 'check', options: cards.map((card) => card.label) }

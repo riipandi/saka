@@ -8,7 +8,8 @@ import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, mulberry32, seriesColors, seriesNames } from './chart.samples'
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
-  title: 'Visualizations/ScatterPlot',
+  id: 'visualizations-scatterplot',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -56,6 +57,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.story({
+  name: 'ScatterPlot',
   parameters: { controls: { disable: false, include: ['legend', 'trend', 'day', 'night'] } },
   argTypes: {
     legend: { control: 'boolean' },

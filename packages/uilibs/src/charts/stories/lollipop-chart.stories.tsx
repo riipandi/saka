@@ -9,7 +9,8 @@ import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, seriesColors, seriesNames } from './chart.samples'
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
-  title: 'Visualizations/LollipopChart',
+  id: 'visualizations-lollipopchart',
+  title: 'Visualizations',
   component: undefined,
   decorators: [canvasDecorator]
 })
@@ -44,6 +45,7 @@ interface PlaygroundArgs {
 }
 
 export const Playground = meta.story({
+  name: 'LollipopChart',
   parameters: { controls: { disable: false, include: ['legend'] } },
   argTypes: {
     legend: { control: 'boolean' }
