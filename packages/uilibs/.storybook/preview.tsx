@@ -174,6 +174,8 @@ const preview: Preview = {
       storySort: {
         order: [
           'Introduction',
+          'Principles',
+          'Browser Support',
           'Components',
           'Design System',
           'Styling',
@@ -181,9 +183,9 @@ const preview: Preview = {
           'Base Components',
           'Extra Components',
           'Data Grid',
-          'Rich Editor',
           'Visualizations',
-          'Contracts'
+          'Rich Editor',
+          'Foundations'
         ]
       }
     },

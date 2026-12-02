@@ -19,7 +19,7 @@ const styles = stylex.create({
 })
 
 const meta = {
-  title: 'Contracts/Ref as a prop',
+  title: 'Foundations/Ref as a prop',
   parameters: {
     layout: 'centered',
     // A row of every wrapper on purpose: it is wider than a phone.
