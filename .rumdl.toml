@@ -7,3 +7,5 @@
 # MD036: a bold or italic line may stand on its own without being a heading.
 # MD041: a file does not have to open with an H1 (skills and ledger documents open with frontmatter).
 disable = ["MD013", "MD025", "MD033", "MD036", "MD041"]
+# Storybook's skills are installed and updated by `storybook upgrade`; `skills-lock.json` holds their hashes.
+exclude = [".agents/skills/component-docs", ".agents/skills/storybook-*", ".agents/skills/test-stories", ".agents/skills/ui-review", ".agents/skills/write-stories"]
