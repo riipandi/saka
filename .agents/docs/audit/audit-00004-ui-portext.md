@@ -1,0 +1,374 @@
+---
+title: "Audit: Portext rich text editor and viewer"
+status: in_review
+created_at: 2026-12-03T06:11:42+07:00
+updated_at: 2026-12-03T06:11:42+07:00
+completed_at: null
+scope:
+    type: feature
+    feature: "Portext (PortextEditor, PortextViewer, core)"
+    paths: [packages/uilibs/src/portext/core, packages/uilibs/src/portext/react]
+    exclusions: [webapp consumer (none exists), Firefox and WebKit runs, IME, real screen reader, forced-colors OS mode]
+stack:
+    languages: [TypeScript]
+    frameworks: [React 19, ProseMirror, CodeMirror 6, Portable Text (@portabletext/*), StyleX, Base UI, Storybook 11, Vitest]
+    datastores: []
+repo:
+    branch: "portext-remediation"
+    commit: "c6bad2e4"
+    working_tree_clean: true
+environment:
+    executed: [lint, typecheck, unit-tests, story-tests-vitest, check-ui-docs, scratch-probes-chromium, scratch-benchmarks-node]
+    not_run: [storybook-cli-test-run, firefox, webkit, screenshots-per-width, forced-colors-emulation, reduced-motion-emulation, entry-budget]
+baseline:
+    build: not_run
+    tests: pass
+    lint: fail
+    dependency_scan: not_run
+    secret_scan: not_run
+    race_detector: not_available
+findings:
+    total: 32
+    by_severity: { critical: 0, high: 0, medium: 13, low: 16, info: 3 }
+    by_status:
+        { open: 32, fixed: 0, deferred: 0, wont_fix: 0, false_positive: 0 }
+    verified: 27
+    unverified: 5
+cleanup_candidates: 6
+optimization_opportunities: 5
+open_questions: 0
+tests_added: 0
+standards: [WCAG 2.2 AA, WAI-ARIA APG 1.2]
+generated_by: ui-audit
+---
+
+# Audit: Portext rich text editor and viewer
+
+## Executive summary
+
+- Portext is in good shape on security and on design-system use: every link, image, embed, paste, inline-HTML, and snippet path fails closed; every color, size, and duration comes from a token; every menu, popover, dialog, and toolbar is a `uilibs` component; editor and viewer share one `prose` sheet, so the same node looks the same in both. The defects sit in the CodeMirror code-block node view (keyboard and focus), in two round-trip edges of the core, in one type break after a dependency upgrade, and in performance on large documents.
+- 32 findings: 0 critical, 0 high, 13 medium, 16 low, 3 info. 27 verified (probe, gate, or exact read), 5 hypotheses.
+- Fix first: F-01 (a read-only editor can be edited through a code block), F-07 (`just typecheck` is red in the viewer), F-02 (duplicate `_key` after duplicating an unknown block).
+
+The owner asked for recommendations instead of questions; each decision is recorded in `plan-00017-portext-remediation.md` ("Decisions").
+
+## Scope and flow inventory
+
+- Flows: type and format in each preset (minimal, compact, full); slash and mention menus; code block and snippet editing (CodeMirror inside ProseMirror); source (markdown) view and back; preview and viewer rendering; paste (HTML, markdown, own slice, files); controlled `value` round trip; compact submit.
+- Trust boundaries: pasted HTML and markdown, link `href`, image `src`, embed URL, inline HTML, snippet HTML/CSS/JS (sandboxed iframe), the snippet height `postMessage`.
+- Related ledger: `issue-00012-portext-editor-leftovers.md` (toolbar wrap indent, 30 s test timeout) stays as filed; nothing here duplicates it. `handover-00019-portext-editor.md` says the docs commit "does not exist yet", but `cc975381` landed it, and `index.md:85` still lists that handover as `partial` while its frontmatter says `done` (F-32).
+- No consumer: `packages/webapp`, `apps/*`, `packages/e2e`, and `packages/emails` import nothing from `uilibs/portext` (grep), so the entry budget is untouched and the editor is unproven in a real page.
+
+## Baseline
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| Lint | `pnpm lint` | fail before linting: root `.oxlintrc.json:5` loads `@inlang/paraglide-js/eslint`, which the root `node_modules` cannot resolve (installed under `packages/webapp` only). A temporary config without that plugin over `src/portext`: 123 files, 0 diagnostics. |
+| Types | `just typecheck` | fail: 40 errors in `uilibs`, 14 of them in `react/portext-viewer.component.tsx` (F-07); the other 26 are in base, data-grid, extra, and theme stories (outside scope). Later packages were not reached. |
+| Portext unit | `pnpm exec vitest run --project unit src/portext` | pass: 20 files, 661 tests, 8.2 s |
+| Portext stories (CLI) | `npx storybook tools test run src/portext/react/stories/*.stories.tsx` | does not start: `vite.config.ts:23-24` creates two `storybookTest` projects with the same name (F-30) |
+| Portext stories (Vitest) | `pnpm exec vitest run --project storybook --project storybook-dark src/portext/react/stories/` | pass: 114 tests, axe light and dark, 390 px overflow gate |
+| Docs drift | `just check-ui-docs` | pass: 78 pages, 112 story files, 6 known exceptions |
+| Bundle | Storybook build stat | `portext-editor.component` chunk 631 KB raw, 209 KB gzip; viewer 15.7 KB. `@codemirror/language-data` is imported statically (`core/languages.ts:2`), each grammar lazily. Not on any webapp entry. |
+
+## Findings
+
+| ID | Severity | Category | Location | Title | Evidence | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-01 | medium | defect | `react/node-views/code-keys.ts:90-93` | Read-only editor edited through code block keys | verified | open |
+| F-02 | medium | defect | `core/convert.ts:746-751` | Duplicating an `unknown` block repeats its `_key` | verified | open |
+| F-03 | medium | defect | `core/markdown.ts:182` | Marks with edge whitespace break the markdown round trip | verified | open |
+| F-04 | medium | defect | `react/node-views/code-keys.ts:49-50` | Arrow between adjacent code blocks drops focus | verified | open |
+| F-05 | medium | defect | `react/node-views/code-keys.ts:27-35` | One ArrowUp/Down escapes a wrapped line | verified | open |
+| F-06 | medium | defect | `react/node-views/use-node-views.ts:25` | Focusing a code block leaves the PM selection stale | verified | open |
+| F-07 | medium | build | `react/portext-viewer.component.tsx:181-189,573-585` | 14 implicit-any errors break `just typecheck` | verified | open |
+| F-08 | medium | a11y | `react/portext-editor.component.tsx:265-266` | Slash and mention menus announce nothing | unverified | open |
+| F-09 | medium | performance | `react/portext-viewer.component.tsx:602-609` | Viewer remounts every block when `labels` changes identity | verified | open |
+| F-10 | medium | performance | `core/convert.ts:147-158` | `ptToDoc` is quadratic in block count | verified | open |
+| F-11 | medium | performance | `core/plugins/stats.ts:74` | Stats recount the whole document on every change | verified | open |
+| F-12 | medium | styling | `react/inline-html.tsx:90` | `code` inside `pre` gets the inline-code style | verified | open |
+| F-13 | medium | api | `react/portext-editor.component.tsx:93-170` | No `ref` or focus handle; viewer takes no `aria-*`/`id` | verified | open |
+| F-14 | low | defect | `react/node-views/code-keys.ts:102` | Compact Mod+Enter in a code block exits instead of sending | verified | open |
+| F-15 | low | a11y | `core/commands/lists.ts:44-50` | Tab is trapped in a list item at the deepest level | verified | open |
+| F-16 | low | defect | `core/toolbar-state.ts:105-113` | A mention-only message counts as empty | verified | open |
+| F-17 | low | a11y | `react/prose.stylex.ts:292,295,357` | Background-only states without a forced-colors branch | unverified | open |
+| F-18 | low | styling | `react/portext-viewer.component.tsx:296` | Viewer code block ring clipped under the frame ring | unverified | open |
+| F-19 | low | styling | `react/prose.stylex.ts:85` | Headings hand-set type instead of `type.*` roles | verified | open |
+| F-20 | low | styling | `react/portext-editor.stylex.ts:175` | Style picker previews drift from the prose | verified | open |
+| F-21 | low | motion | `react/portext-menus.stylex.ts:126` | Drag handle transition has no reduced-motion branch | verified | open |
+| F-22 | low | docs | `react/portext.mdx:277` | Keyboard table misses and misstates keys | verified | open |
+| F-23 | low | rules | 67 comments under `src/portext` | Comments cite decision IDs and plan phases; no `Since v` | verified | open |
+| F-24 | low | i18n | `react/dialogs/image-dialog.tsx`, `react/labels.ts:539` | Literal placeholder, hardcoded keys, `undefined` erases a default | verified | open |
+| F-25 | low | a11y | `react/menus/drag-handle.tsx`, `core/commands/move-block.ts:44-58` | Keyboard block moves are not announced | verified | open |
+| F-26 | low | defect | `react/node-views/codemirror.ts:129-131,180-181` | `placeholder` and `editorClass` fixed despite the doc comment | verified | open |
+| F-27 | low | defect | `core/convert.ts:763` | A cleared document emits one empty keyed block, not `[]` | verified | open |
+| F-28 | info | product | `react/node-views/node-views.stylex.ts` (`snippetStyles.iframe`) | Snippet text is black on a dark viewer | unverified | open |
+| F-29 | info | a11y | `react/portext-viewer.component.tsx:504` | Every viewer table region is named "Table" | verified | open |
+| F-30 | low | tooling | `packages/uilibs/vite.config.ts:23-24` | Duplicate Storybook project name breaks the CLI test run | verified | open |
+| F-31 | info | security | `core/safe-url.ts:13-26`, `core/paste.ts` | Residual hardening notes | unverified | open |
+| F-32 | low | docs | `.agents/docs/index.md:85`, `handover-00019` | Ledger drift on the portext handover | verified | open |
+
+### F-01 Read-only editor edited through code block keys
+
+- **Category**: defect
+- **Location**: `react/node-views/code-keys.ts:90-93` (`whenEmpty`), `:55-67` (`exitBlock`), `:70-76` (`removeBlock`)
+- **Problem**: the CodeMirror keymap runs ProseMirror transactions without checking read-only. `readOnly` keeps CodeMirror focusable (`code-block-view.tsx:37`), so the keys reach these handlers.
+- **Scenario**: `readOnly` editor with an empty code block; focus it; Backspace removes the block and `onChange` fires. Mod+Enter inserts a paragraph.
+- **Impact**: a read-only document changes; a host that saves on `onChange` persists it.
+- **Evidence**: verified, Chromium probe (the block disappears, `onChange` called). `disabled` is safe because CodeMirror is not focusable then.
+- **Fix**: return false from `whenEmpty` and `exitBlock` when `code.state.readOnly` (or the PM view is not editable).
+- **Confidence**: high
+
+### F-02 Duplicating an `unknown` block repeats its `_key`
+
+- **Location**: `core/convert.ts:746-751`; reached by `core/commands/block-actions.ts:46` and own-slice paste
+- **Problem**: the `default` branch adds the raw key to `takenKeys` but never deduplicates it; the key plugin skips the node because `hasKey` is false (`core/pm-schema.ts:382-385`, `core/plugins/keys.ts:39`).
+- **Scenario**: a value with an unknown block `u1`; Duplicate it; `onChange` emits keys `["u1","u1",…]`.
+- **Impact**: PT requires unique sibling keys; React lists, `@portabletext/react`, and any key-based diff or collaboration break.
+- **Evidence**: verified, Node probe.
+- **Fix**: `value._key = claim(ctx, takenKeys, value._key)` in that branch, as the other branches do.
+- **Confidence**: high
+
+### F-03 Marks with edge whitespace break the markdown round trip
+
+- **Location**: `core/markdown.ts:182` (`toMarkdown`), re-parse in `applyMarkdownEdit`
+- **Problem**: a span `"bold "` with `strong` exports as `**bold **plain`; CommonMark does not close emphasis before whitespace, so the import shows literal asterisks.
+- **Scenario**: double-click a word on Windows (selects the trailing space), Bold, switch to the source view, edit the block.
+- **Impact**: visible asterisks and lost formatting after a source edit or a markdown export.
+- **Evidence**: verified, Node probe.
+- **Fix**: before `portableTextToMarkdown`, move leading and trailing whitespace of marked spans into neighbouring unmarked text.
+- **Confidence**: high
+
+### F-04 Arrow between adjacent code blocks drops focus
+
+- **Location**: `react/node-views/code-keys.ts:49-50` (`leave`)
+- **Problem**: `view.dispatch` selects the next code block, React flushes its node view, whose `selected` effect focuses its CodeMirror (`code-block-view.tsx:48-55`, `snippet-view.tsx:74-79`); then `view.focus()` takes focus back to the ProseMirror root.
+- **Scenario**: two code blocks in a row; ArrowDown on the last line of the first.
+- **Impact**: keyboard users land on a node selection with no caret; typing replaces the block.
+- **Evidence**: verified, Chromium probe (neither editor focused, `ProseMirror-focused` set). `react/portext-nodes.test.tsx:108` covers paragraph to code only.
+- **Fix**: call `view.focus()` before `view.dispatch` in `leave`.
+- **Confidence**: high
+
+### F-05 One ArrowUp/Down escapes a wrapped line
+
+- **Location**: `react/node-views/code-keys.ts:27-35` (`atEdge`) with `react/node-views/codemirror.ts:179` (`EditorView.lineWrapping`)
+- **Problem**: the edge test uses the logical line; with wrapping on, a long first line spans several visual rows. The official ProseMirror example has no wrapping, so its logical test holds there and not here.
+- **Scenario**: a code block whose only line wraps over 3 rows; caret on row 2; ArrowDown leaves the block.
+- **Evidence**: verified, Chromium probe (a 45-row line left on the first ArrowDown).
+- **Fix**: for `line`, compare `code.moveVertically(range, dir > 0).head` with `range.head`; leave only when it does not move.
+- **Confidence**: high (fix untested)
+
+### F-06 Focusing a code block leaves the ProseMirror selection stale
+
+- **Location**: `react/node-views/use-node-views.ts:25` (`stopEvent: () => true`), no focus handler in `code-block-view.tsx` or `snippet-view.tsx`
+- **Problem**: a click or Tab into CodeMirror never reaches ProseMirror, so the PM selection stays where it was. The official example forwards CodeMirror focus to a PM selection.
+- **Scenario**: caret in a Heading 1 with Bold; click into a code block; the toolbar still shows Bold pressed and "Heading 1"; a toolbar action applies to the heading.
+- **Evidence**: verified, Chromium probe.
+- **Fix**: on CodeMirror focus, dispatch `NodeSelection.create(doc, getPos())` when the selection is not already that node, without `view.focus()`.
+- **Confidence**: high
+
+### F-07 14 implicit-any errors break `just typecheck`
+
+- **Location**: `react/portext-viewer.component.tsx:181-189` (`marks`), `:573-585` (`types`)
+- **Problem**: after `d9ae113a` (frontend dependency upgrade, `@portabletext/react` 8.0.2) the `marks` and `types` literals get no contextual parameter types (TS7031, TS7006). The plan-00016 phase 11 run was green, so the upgrade broke it.
+- **Impact**: `just typecheck` stops at `uilibs`; webapp, e2e, and emails are not checked at all.
+- **Evidence**: verified, `just typecheck` and `tsc` give the same errors.
+- **Fix**: annotate each component's props with the exported `PortableTextMarkComponentProps` / `PortableTextTypeComponentProps` types. The 26 errors outside portext are a separate item (out of scope, see "Coverage").
+- **Confidence**: high
+
+### F-08 Slash and mention menus announce nothing
+
+- **Location**: `react/portext-editor.component.tsx:265-266`
+- **Problem**: the textbox gets `aria-activedescendant` and `aria-controls` only; the popup is a Popover (`role=dialog`). Screen readers do not reliably announce the list opening, the result count, or the active option on a multiline `contenteditable`.
+- **Evidence**: unverified (code read; a real screen reader pass is roadmap-00001).
+- **Fix**: a polite live region that says the result count when the menu opens or filters and the active option's name when it changes. `role=combobox` with `aria-expanded` is rejected (plan D4).
+- **Confidence**: medium
+
+### F-09 Viewer remounts every block when `labels` changes identity
+
+- **Location**: `react/portext-viewer.component.tsx:602-609`; caller `react/portext-editor.component.tsx:216`, `:674`
+- **Problem**: the component map holds inline components created from `labels` and `renderMention`; a new identity makes new component types and React remounts the tree, iframes included. The editor builds `labels` with a fresh spread on every render and passes it to its Preview.
+- **Scenario**: editor in Preview with an embed; any editor re-render reloads the embed iframe. A host writing `labels={{…}}` or `renderMention={(m) => …}` inline hits the same.
+- **Evidence**: verified by read (identity chain); the reload is not measured.
+- **Fix**: a module-level component map that reads `labels` and `renderMention` from a context the viewer provides.
+- **Confidence**: high
+
+### F-10 `ptToDoc` is quadratic in block count
+
+- **Location**: `core/convert.ts:147-158` (`repairNode` calls `getStructuralCorrection` with all siblings per node)
+- **Evidence**: verified, Node benchmark: 29 ms at 1,000 blocks, 260 ms at 3,000, 2,718 ms at 9,000. Paid on mount, `replace`, paste, markdown `finish`, and through `sameContent` (`react/use-portext-view.ts:56-60,229-230`) on each render when a parent clones `value`.
+- **Fix**: a per-level pre-check (key set, types) that skips the structural call for clean nodes.
+- **Confidence**: high
+
+### F-11 Stats recount the whole document on every change
+
+- **Location**: `core/plugins/stats.ts:74`
+- **Evidence**: verified, Node benchmark: 100 ms per change at 3,000 blocks (about 1.1 MB); one typed character through all plugins took 104 ms, dominated by stats.
+- **Fix**: cache counts per text block in a `WeakMap<Node, Counts>` (PM nodes are persistent), sum per change.
+- **Confidence**: high
+
+### F-12 `code` inside `pre` gets the inline-code style
+
+- **Location**: `react/inline-html.tsx:90-93`
+- **Problem**: every `code` maps to `prose.inlineCode` (background, padding, `0.875em`), also inside `pre`, which is `prose.codeBlock`.
+- **Scenario**: an inline snippet `<pre><code>…</code></pre>` shows a box inside a box with smaller text.
+- **Evidence**: verified by read.
+- **Fix**: pass the parent tag to `styleOf`; skip `inlineCode` under `pre`.
+- **Confidence**: high
+
+### F-13 No `ref` or focus handle; viewer takes no `aria-*`/`id`
+
+- **Location**: `react/portext-editor.component.tsx:93-170`; `react/portext-viewer.component.tsx:57-69,611`
+- **Problem**: a host cannot focus the editor (compact chat clears and refocuses after send) and cannot name, anchor, or measure the viewer.
+- **Evidence**: verified by read.
+- **Fix**: plan D3.
+- **Confidence**: high
+
+### F-14 Compact Mod+Enter in a code block exits instead of sending
+
+- **Location**: `react/node-views/code-keys.ts:102`; docs `react/portext.mdx:278` ("sends, in a list item and a code block too")
+- **Problem**: the CodeMirror keymap (`Prec.high`) runs `exitBlock` and `stopEvent` keeps the key from ProseMirror's submit binding.
+- **Evidence**: verified by read; no test covers it (`core/keymap.test.ts:47,56` cover list and paragraph).
+- **Fix**: plan D5.
+- **Confidence**: high
+
+### F-15 Tab is trapped in a list item at the deepest level
+
+- **Location**: `core/commands/lists.ts:44-50`
+- **Problem**: `indentList` returns true even when no item can go deeper, so Tab never moves focus out of a list; only Shift+Tab leaves.
+- **Fix**: return false when every selected item is at `maxListLevel`.
+- **Confidence**: high
+
+### F-16 A mention-only message counts as empty
+
+- **Location**: `core/toolbar-state.ts:105-113`
+- **Problem**: only block atoms count as content; an inline `mention` does not. Compact cannot send `@Robert Langdon`.
+- **Evidence**: verified, Node probe.
+- **Fix**: treat inline atoms (mention) as content.
+
+### F-17 Background-only states without a forced-colors branch
+
+- **Location**: `react/prose.stylex.ts:292` (`selectedCell`), `:295` (`resizeHandle`), `:357` (`dropCursor`); `react/node-views/node-views.stylex.ts` (`gridStyles.cell` active)
+- **Problem**: forced colors drop backgrounds, so the drop cursor, the resize handle, the selected cells, and the active size-grid cell vanish. Only `prose.link` has a branch.
+- **Evidence**: unverified (no forced-colors emulation run).
+- **Fix**: a `forced-colors: active` branch per style using `Highlight` (background or outline).
+
+### F-18 Viewer code block ring clipped under the frame ring
+
+- **Location**: `react/portext-viewer.component.tsx:296` (`pre` composes `focusRing.root`, offset 0); parent `codeStyles.frame` has `overflow: hidden` and its own `:focus-within` ring (`react/node-views/node-views.stylex.ts:38-44`)
+- **Evidence**: unverified (not rendered).
+- **Fix**: drop `focusRing.root` from the `pre`; the frame ring shows focus.
+
+### F-19 Headings hand-set type instead of `type.*` roles
+
+- **Location**: `react/prose.stylex.ts:85` onward (`h1`…`h6`)
+- **Problem**: font size, weight, and line height are set from raw tokens without `fontFamily.title`, letter spacing, or the weight variable; `stylex-authoring.md` asks a part that sets its own size to compose a `type.<role>`. No visible drift today (title and body share a font); a theme retune would skip headings.
+- **Fix**: compose the matching `type.*` roles, then the margins; check light and dark.
+
+### F-20 Style picker previews drift from the prose
+
+- **Location**: `react/portext-editor.stylex.ts:175` (`stylePreviews`)
+- **Problem**: the blockquote preview is italic and faded (prose is neither); h5 is faded; h4 and h5 are medium weight (prose semibold); h6 uses `caption1` (prose `body2`). The comment says the previews are "drawn as it will look".
+- **Fix**: copy weight, color, and style from `prose`; keep only the scale reduced.
+
+### F-21 Drag handle transition has no reduced-motion branch
+
+- **Location**: `react/portext-menus.stylex.ts:126`; also `react/menus/drag-handle.tsx:50` repeats `unit.x6` as `handleSize = 24`
+- **Fix**: add the `motion.reduce` branch; comment the size pairing.
+
+### F-22 Keyboard table misses and misstates keys
+
+- **Location**: `react/portext.mdx:270-280` against `core/keymap.ts:74-88`
+- **Problem**: `Shift+Enter` is bound in every preset (soft break), the table says `compact` only; `Mod+Alt+0…6` (text styles), `Mod+Y`, `Mod+U`, `Mod+E`, `Mod+Shift+X`, `Mod+Shift+7/8/9` are missing, and the style picker has no tooltip that lists them.
+- **Fix**: add the rows; fix the `Shift+Enter` scope; update the `Mod+Enter` row with D5.
+
+### F-23 Comments cite decision IDs and plan phases; no `Since v`
+
+- **Location**: 67 hits of `grep -rnE "\(D[0-9]{1,2}\)|\bD[0-9]{2}\b|plan 000|phase [0-9]"` under `packages/uilibs/src/portext` (for example `core/schema.ts:53`, `core/sanitize.ts:4`, `react/use-portext-view.ts:43,119`, `react/node-views/code-block-view.tsx:15`, `core/pm-schema.ts:228`); `grep -c "Since v"` is 0 in both components
+- **Problem**: `AGENTS.md` ("Comments") forbids decision IDs and plan references and asks public items to end with `Since v<x.y.z>.`; Portext shipped in 0.3.0 (`CHANGELOG.md:51`).
+- **Fix**: replace each ID with the reason it stands for (`architecture.md` holds them); add `Since v0.3.0.` to the doc comments of the exported components, hooks, and helpers in `index.ts`.
+
+### F-24 Literal placeholder, hardcoded keys, `undefined` erases a default
+
+- **Location**: `react/dialogs/image-dialog.tsx` (alt placeholder `'Robert Langdon in the Louvre'`), `react/labels.ts:539` (`pasteDenied` says "Ctrl+V or ⌘V"), `react/portext-editor.component.tsx:216` and `react/portext-viewer.component.tsx:603` (`{ ...defaults, ...overrides }`)
+- **Fix**: route the alt placeholder through `labels`; build `pasteDenied` from the platform's key name; skip `undefined` values when merging labels. URL placeholders stay (URLs, not words).
+
+### F-25 Keyboard block moves are not announced
+
+- **Location**: `core/commands/move-block.ts:44-58` (dispatch only); `react/menus/drag-handle.tsx` (`title` on an `aria-hidden` element)
+- **Fix**: a polite status ("Moved up", "Moved down") after `Alt+Shift+Arrow`; drop the dead `title`.
+
+### F-26 `placeholder` and `editorClass` fixed despite the doc comment
+
+- **Location**: `react/node-views/codemirror.ts:129-131` says every option but `extensions` can change; `:180-181` bake both in at creation.
+- **Fix**: say so in the doc comment (no caller changes them).
+
+### F-27 A cleared document emits one empty keyed block, not `[]`
+
+- **Location**: `core/convert.ts:763` compares with an unkeyed empty textblock, so a stamped key makes `eq` false.
+- **Impact**: hosts that test `value.length === 0` for "empty" get it wrong after the user clears the text.
+- **Fix**: compare type, attrs except `key`, and `childCount === 0`.
+
+### F-28 Snippet text is black on a dark viewer
+
+- **Location**: `snippetStyles.iframe` (`colorScheme: 'normal'`, transparent background) and `core/sanitize.ts:270-277` (no colors in `srcdoc`)
+- **Fix**: plan D2 (pin the snippet canvas to a light surface).
+
+### F-29 Every viewer table region is named "Table"
+
+- **Location**: `react/portext-viewer.component.tsx:504` (`labels.tableRegion` is one string)
+- **Fix**: none now; noted for the screen reader pass (several tables on one page are indistinguishable).
+
+### F-30 Duplicate Storybook project name breaks the CLI test run
+
+- **Location**: `packages/uilibs/vite.config.ts:23-24`
+- **Problem**: two `storybookTest({ configDir, tags })` calls give both projects the name `storybook:<configDir>`; `storybook tools test run` refuses to start ("Project name … is not unique"). `AGENTS.md` ("Storybook") names that command as the way to run stories.
+- **Fix**: give the dark project its own name (the Vitest projects are already `storybook` and `storybook-dark`).
+
+### F-31 Residual hardening notes
+
+- Pasted relative or protocol-relative image `src` is allowed (`core/paste.ts`, `core/safe-url.ts:13`): a tracking pixel or a same-origin GET.
+- A host `script-src` without `'unsafe-inline'` is inherited by `srcdoc` and breaks snippets and their height report.
+- `URL.parse` (`core/safe-url.ts:14,26`, `core/embed.ts:67`) needs a recent engine; check it against the browserslist.
+- No action now; recorded for the webapp consumer plan.
+
+### F-32 Ledger drift on the portext handover
+
+- **Location**: `.agents/docs/index.md:85` lists `handover-00019-portext-editor.md` as `partial` with "the docs commit is not made"; the file says `status: done`, and `cc975381` is the docs commit. The handover body still says the commit "does not exist yet".
+- **Fix**: correct the index row and add a one-line note to the handover.
+
+## Optimization opportunities
+
+| Problem | Before | Proposal | Benefit | Risk | Effort |
+| --- | --- | --- | --- | --- | --- |
+| F-10 `ptToDoc` quadratic | 2.7 s at 9,000 blocks | per-level clean pre-check | linear mount and replace | repair misses a case; covered by `convert.test.ts` | M |
+| F-11 stats per change | 100 ms at 3,000 blocks | `WeakMap` per text block | per-keystroke cost near zero | stale count if a node is mutated (PM nodes are not) | S |
+| `applyMarkdownEdit` per source keystroke | 62 ms at 1,000 blocks, 170 ms at 2,000 | debounce the source-to-doc sync | smooth typing in source view | a view switch must flush the pending edit | S |
+| `setState` on every transaction (`react/use-portext-view.ts:178`) | not measured | measure first with React Profiler on a 1,000-block doc | fewer re-renders on selection moves | toolbar state must still follow the selection | — |
+| `collisionPadding={8}` repeated 14 times | — | one exported constant in the portext styles | one place to tune | none | S |
+
+## Cleanup candidates
+
+| Item | Type | Evidence of non-use | Confidence | Proposal | Status |
+| --- | --- | --- | --- | --- | --- |
+| `codeStyles.hostFlush`, `tableMenuStyles.headerSwitch`, `noticeStyles` (`react/node-views/node-views.stylex.ts:70,274,258`) | dead | grep: no reference outside the definition | high | delete | open |
+| Duplicate style entries: `imageStyles.picture` = `prose.image`; `noticeStyles.root` = `portextEditorStyles.notice`; `pickerStyles.popup` = `portextEditorStyles.linkPopup`; `tableMenuStyles.menu` = `snippetStyles.menuPopup`; three `{maxWidth: var(--available-width), width: fit-content}` popups | dup | read | high | keep one, reuse it | open |
+| Label keys `format`, `snippetIsolatedHelp`, `snippetInlineHelp` (`react/labels.ts:237,239,284`) | dead | grep: never read (check `labels[name]` lookups in `context-menu.tsx` before deleting) | medium | delete with the defaults and docs rows | open |
+| `slashPlugin` export (`core/plugins/slash.ts:15`, `index.ts:54`) | dead | grep: no reference in the repo | high | drop from `index.ts` | open |
+| `export` on file-local helpers: `diffText`, `loadLanguage`, `pixelWidth`, `sliceFor`, `insertSlice`, `uploadAt`, `portextSchemaDefinition` | stale | used only in their own file | medium | drop the `export` keyword where no test imports it | open |
+| `PortextNodeEnv.size` (`react/node-views/env.tsx:13`) | dead | stored and compared, never read | high | delete | open |
+
+## Decisions log
+
+- 2026-12-03: the owner asked for no confirmation round this time; the agent's recommendations are recorded as decisions D1 to D14 in `plan-00017-portext-remediation.md`, each with rejected alternatives.
+
+## Coverage and limitations
+
+- Read: every file under `src/portext/react` and the CodeMirror, convert, markdown, paste, sanitize, safe-url, embed, keys, keymap, lists, stats, and toolbar-state files of `core`. Probes ran in Chromium (Vitest browser project) and Node; their files lived in a temp directory and are not committed.
+- Not run: the Storybook CLI path (F-30), Firefox and WebKit, IME, screenshots at 390/768/1440 per theme and language, forced-colors and reduced-motion emulation, a real screen reader, and the entry budget (no consumer). Findings F-08, F-17, F-18, F-28, F-31 stay hypotheses until those runs.
+- `pnpm lint` fails on the workspace (root cannot resolve the paraglide oxlint plugin); a portext-only oxlint run without that plugin was clean. The 26 type errors outside portext are outside this scope and block `just typecheck` too.
+
+## Change log
+
+- 2026-12-03T06:11:42+07:00: status draft -> in_review (report written; fix plan `plan-00017-portext-remediation.md` awaiting approval)
+- 2026-12-03T06:11:42+07:00: the `index.md` row of F-32 corrected with this report; the handover body note waits for plan-00017 phase 8

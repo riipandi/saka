@@ -54,7 +54,9 @@ The Storybook skills are copies installed by `storybook automigrate skills` (pin
 
 A plan is a contract: frontmatter `status`, decisions with rejected alternatives, phases with commits. Never start, resume, or continue one without the owner's explicit instruction. Completed plans archive flat to `.agents/docs/archive/`.
 
-No live plan.
+| File | Status | Subject |
+| --- | --- | --- |
+| `plan-00017-portext-remediation.md` | awaiting-approval | Fix the 32 findings of audit-00004 in nine phases: gates, core correctness, code block keys and focus, editor and viewer API and announcements, styling and system modes, large-document performance, comment rules and dead code, docs, final validation. |
 
 Archived: `plan-00016-portext-editor.md` (done 2026-11-30), `plan-00015-uilibs-storybook-and-ui-polish.md` (done 2026-11-28), `plan-00014-uilibs-implementation-audit-remediation.md` (done 2026-11-27), `plan-00013-uilibs-grid-and-gate-leftovers.md` (done 2026-11-26), `plan-00012-uilibs-data-grid-audit-remediation.md` (done 2026-11-26), `plan-00001-uilibs-improvement.md`, `plan-00002-webapp-forms-formisch.md` (both done, 2026-11-20), `plan-00003-admin-sidebar-followups.md` (done, 2026-11-21), and `plan-00004-ui-audit-remediation.md`, `plan-00005-ui-leftovers-remediation.md`, `plan-00006-webapp-unit-tests.md`, `plan-00007-agent-docs-restructure.md`, `plan-00008-uilibs-stories-by-prop.md` (all done, 2026-11-22) `plan-00009-uilibs-reshaped-props-docs.md` (done 2026-11-24), and `plan-00010-uilibs-playground-controls.md` (done 2026-11-24) are in `.agents/docs/archive/`.
 
@@ -67,6 +69,7 @@ Findings that outlive a turn. The directory lists only files with `open` or `con
 | `issue-00001-workspace-hygiene.md` | considering (6 resolved, 1 considering) | Workspace hygiene: everything resolved except the location of domain modules (`modules/` vs `apps/server/modules/`). |
 | `issue-00011-uilibs-storybook-polish-leftovers.md` | open (1 resolved, 1 open, 3 considering) | Plan 00015 leftovers: the SPA's unhashed public files cached a week (resolved), three copies of the reduced-motion stylesheet walk, the CI edits unproven on GitHub, three position stories outside the 390 px gate, and a one-time WebKit flake of the Kanban Keyboard story. |
 | `issue-00012-portext-editor-leftovers.md` | considering (2 considering) | Plan 00016 leftovers: a wrapped toolbar keeps an indent at a line break, and `portext-nodes.test.tsx` needs a 30 s test timeout. |
+| `issue-00013-uilibs-typecheck-after-upgrade.md` | open (1 open) | 26 uilibs type errors outside portext (stories missing required props, implicit-any callbacks) stop `just typecheck` at uilibs. |
 
 ## Roadmap (`.agents/docs/roadmap/`)
 
@@ -82,11 +85,11 @@ Session compactions, `handover-<nnnnn>-<topic>.md`, titled `# Handover: <summary
 
 | File | Status | Subject |
 | --- | --- | --- |
-| `handover-00019-portext-editor.md` | partial | Plan 00016 built and its docs synced (phases 1 to 10 committed on `feat/portext-editor`, not pushed; the docs commit is not made); phase 11 final validation open. |
+| `handover-00019-portext-editor.md` | done | Plan 00016 closed: PortextEditor and PortextViewer landed, docs synced (`cc975381`), phase 11 final validation green. |
 
 ## Audits (`.agents/docs/audit/`)
 
-Point-in-time reviews written by the `deep-audit` or `ui-audit` skill. No live audit. `audit-00001-uilibs.md` (completed, 2026-11-20: 25 findings fixed, F-26 deferred) and `audit-00002-ui-uilibs.md` (completed, 2026-11-25: 14 fixed, F-11 won't fix, F-12 deferred) are in `.agents/docs/archive/`.
+Point-in-time reviews written by the `deep-audit` or `ui-audit` skill. Live: `audit-00004-ui-portext.md` (in_review, 2026-12-03: 32 findings, 13 medium, 16 low, 3 info; fix plan `plan-00017-portext-remediation.md`). `audit-00001-uilibs.md` (completed, 2026-11-20: 25 findings fixed, F-26 deferred) and `audit-00002-ui-uilibs.md` (completed, 2026-11-25: 14 fixed, F-11 won't fix, F-12 deferred) are in `.agents/docs/archive/`.
 
 ## Archive (`.agents/docs/archive/`)
 
