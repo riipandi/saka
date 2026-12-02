@@ -28,6 +28,8 @@ export default {
     '@storybook/addon-mcp'
   ],
   framework: '@storybook/tanstack-react',
+  // The manager's Allo face (`manager-head.html`); the preview gets it through `assets/fontface.css`.
+  staticDirs: [{ from: '../node_modules/allo-font/fonts/webfonts', to: '/allo-font' }],
   core: {
     allowedHosts: ['localhost', '127.0.0.1'],
     disableTelemetry: true,

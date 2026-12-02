@@ -4,7 +4,12 @@
         "EditorConfig.EditorConfig",
         "foxundermoon.shell-format",
         "ms-playwright.playwright",
+        "nefrob.vscode-just-syntax",
         "oxc.oxc-vscode",
-        "redhat.vscode-yaml"
+        "redhat.vscode-yaml",
+        "rust-lang.rust-analyzer",
+        "rvben.rumdl",
+        "Shellomo.enhanced-toml",
+        "vitest.explorer"
     ]
 }

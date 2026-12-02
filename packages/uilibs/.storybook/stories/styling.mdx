@@ -87,26 +87,26 @@ TypeScript types an attribute condition such as `'[data-pressed]'` as `unknown`,
 
 Each component page lists the attributes of every part. These are the ones you will meet most.
 
-| Attribute                                   | Meaning                                                                                      |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `data-disabled`                             | The part is disabled.                                                                        |
-| `data-highlighted`                          | The item is under the pointer or has keyboard focus: menu, select, combobox, autocomplete.   |
-| `data-checked`                              | A checkbox, radio, switch, or menu item is on.                                               |
-| `data-indeterminate`                        | A checkbox is mixed, or a progress bar has no known value.                                   |
-| `data-pressed`                              | A toggle is on, or a trigger is pressed.                                                     |
-| `data-open`                                 | An item, panel, or popup is open: accordion, collapsible, dialog, popover, tooltip.          |
-| `data-popup-open`                           | The trigger's popup is open.                                                                 |
-| `data-panel-open`                           | The trigger of an accordion item or collapsible has its panel open.                          |
-| `data-active`                               | The current tab or navigation item.                                                          |
-| `data-selected`                             | The chosen item in a select or combobox. Also set on `Card` when `selected`.                 |
-| `data-invalid`, `data-valid`                | A field control failed or passed validation.                                                 |
-| `data-focused`, `data-filled`, `data-dirty` | A field control has focus, has a value, or has changed.                                      |
-| `data-touched`, `data-required`             | A field control was visited, or must be filled.                                              |
-| `data-readonly`                             | A field control cannot be edited.                                                            |
-| `data-orientation`                          | `horizontal` or `vertical`.                                                                  |
-| `data-side`, `data-align`                   | Where a popup sits against its trigger: `top`, `right`, `bottom`, `left`, `start`, `center`. |
-| `data-starting-style`                       | A popup or panel is about to enter. It is present for the first frame only.                  |
-| `data-ending-style`                         | A popup or panel is leaving, until its exit animation ends.                                  |
+| Attribute                                   | Meaning                                                                                                                                              |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-disabled`                             | The part is disabled.                                                                                                                                |
+| `data-highlighted`                          | The item is under the pointer or has keyboard focus: menu, select, combobox, autocomplete.                                                           |
+| `data-checked`                              | A checkbox, radio, switch, or menu item is on.                                                                                                       |
+| `data-indeterminate`                        | A checkbox is mixed, or a progress bar has no known value.                                                                                           |
+| `data-pressed`                              | A toggle is on, or a trigger is pressed.                                                                                                             |
+| `data-open`                                 | An item, panel, or popup is open: accordion, collapsible, dialog, popover, tooltip.                                                                  |
+| `data-popup-open`                           | The trigger's popup is open.                                                                                                                         |
+| `data-panel-open`                           | The trigger of an accordion item or collapsible has its panel open.                                                                                  |
+| `data-active`                               | The current tab or navigation item.                                                                                                                  |
+| `data-selected`                             | The chosen item in a select or combobox. Also set on `Card` when `selected`.                                                                         |
+| `data-invalid`, `data-valid`                | A field control failed or passed validation.                                                                                                         |
+| `data-focused`, `data-filled`, `data-dirty` | A field control has focus, has a value, or has changed.                                                                                              |
+| `data-touched`, `data-required`             | A field control was visited, or must be filled.                                                                                                      |
+| `data-readonly`                             | A field control cannot be edited.                                                                                                                    |
+| `data-orientation`                          | `horizontal` or `vertical`.                                                                                                                          |
+| `data-side`, `data-align`                   | Where a popup sits against its trigger: `top`, `right`, `bottom`, `left`, `inline-start`, `inline-end`; `data-align` is `start`, `center`, or `end`. |
+| `data-starting-style`                       | A popup or panel is about to enter. It is present for the first frame only.                                                                          |
+| `data-ending-style`                         | A popup or panel is leaving, until its exit animation ends.                                                                                          |
 
 An attribute is present or absent, with these exceptions: `data-orientation`, `data-side`, and `data-align` carry a value. Match it with `[data-orientation='vertical']`.
 
@@ -122,13 +122,13 @@ const styles = stylex.create({
       '[data-starting-style]': 0,
       '[data-ending-style]': 0
     },
-    transitionDuration: '150ms',
+    transitionDuration: duration.fast,
     transitionProperty: 'opacity'
   }
 })
 ```
 
-The popups in this library already do this through `popupFx` in `uilibs/styles/popup.stylex`. Compose it rather than rewriting it.
+The anchored popups in this library (Popover, the menus, Select, Tooltip, and the like) already do this through `popupFx` in `uilibs/styles/popup.stylex`. Compose it rather than rewriting it. Dialog, Drawer, Sheet, Toast, and Navigation Menu keep their own transitions.
 
 ## CSS variables
 
@@ -150,8 +150,9 @@ All from `uilibs/styles/utils.stylex`.
 
 | Helper             | Description                                                                                                                                   |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `focusRing.root`   | The focus-visible outline every focusable part uses.                                                                                          |
+| `focusRing.root`   | The focus-visible outline shared by focusable parts. Controls and press targets get theirs from `controlBase` and `controlPress`.             |
 | `ring.<elevation>` | An edge drawn as a box shadow (`outline`, `raised`, `overlay`; `page` is a 2px page-colored separator). Use it on popups instead of a border. |
+| `mirrorInRtl`      | Mirrors a glyph that points along the reading direction (a chevron, an arrow) in right-to-left text.                                          |
 | `visuallyHidden`   | Text for assistive technology only, such as the name of an icon-only control.                                                                 |
 | `unitLength`       | A `unit` step count or a CSS length as a style value.                                                                                         |
 

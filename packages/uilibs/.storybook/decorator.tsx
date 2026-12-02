@@ -2,6 +2,7 @@ import type { StoryContext } from '@storybook/tanstack-react'
 import * as React from 'react'
 import { UIProvider } from '../src/base/provider'
 import { ThemeProvider, type ThemeStorage } from '../src/theme'
+import { fontCode } from './fonts'
 import { isStorybookTheme, STORYBOOK_THEME_GLOBAL } from './theme-global'
 
 type Direction = 'ltr' | 'rtl'
@@ -66,7 +67,7 @@ const barCss: React.CSSProperties = {
   alignItems: 'center',
   gap: 6,
   pointerEvents: 'none',
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+  fontFamily: fontCode,
   fontSize: 11,
   lineHeight: 1,
   userSelect: 'none'

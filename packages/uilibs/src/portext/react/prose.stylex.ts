@@ -13,7 +13,7 @@ import {
 } from '../../styles/tokens.stylex'
 import { editableMarker } from './portext-marker.stylex'
 
-// Prose styles from tokens, shared by the editor and the viewer (plan-00016, phase 7).
+// Prose styles from tokens, shared by the editor and the viewer.
 //
 // How they reach the DOM. A StyleX style cannot select a tag or a class it did not generate, and the
 // content of an editor is DOM that ProseMirror renders, so there is no `p` or `h2` rule to write.
@@ -140,7 +140,7 @@ export const prose = stylex.create({
   alignJustify: { textAlign: 'justify' },
 
   // ── Lists ────────────────────────────────────────────────────────────────────────────────
-  // A flat list (plan-00016, D5): every item is a block with its level, so the indent and the
+  // A flat list: every item is a block with its level, so the indent and the
   // marker come from the level alone. Items sit close; the block after the list gets the gap back.
   item: { marginBlockEnd: unit.x1, paddingInlineStart: indent },
   listEnd: { marginBlockEnd: unit.x3 },

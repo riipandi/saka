@@ -11,7 +11,7 @@ import { PortextEditor } from '../portext-editor.component'
 import { block, callout, code, cryptex, resizedTable, snippet } from './_fixtures'
 import { editorIn, placeCursor } from './_helpers'
 
-// The node views of the full preset (plan-00016, phase 9b): the code block, images, embeds,
+// The node views of the full preset: the code block, images, embeds,
 // callouts, snippets, and tables. Menus, mentions, and the Output view are in
 // `portext-menus.stories.tsx`.
 const meta = { title: 'Rich Editor/Nodes' } satisfies Meta

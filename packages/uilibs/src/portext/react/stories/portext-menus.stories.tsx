@@ -6,7 +6,7 @@ import { PortextEditor } from '../portext-editor.component'
 import { block, cryptex, findPeople, mention, people, resizedTable, span } from './_fixtures'
 import { blockTexts, editorIn, placeCursor, typeText } from './_helpers'
 
-// The menus around the writing area and the Output view (plan-00016, phase 9b): the context menu,
+// The menus around the writing area and the Output view: the context menu,
 // the mention menu, and the generated Portable Text.
 const meta = { title: 'Rich Editor/Menus and output' } satisfies Meta
 

@@ -792,7 +792,7 @@ const hugsContent = async (canvasElement: HTMLElement) => {
 
 /**
  * `dir='rtl'` on a wrapper, with no `lang` anywhere, mirrors the month arrows. The flip is a
- * `:dir(rtl)` rule, which the build must keep as `:dir()` (issue-00007): rewritten to a `:lang()`
+ * `:dir(rtl)` rule, which the build must keep as `:dir()`: rewritten to a `:lang()`
  * list it follows the language, and the picker's own `lang` (its locale) hides the wrapper's.
  */
 export const RightToLeft: Story = {
@@ -819,7 +819,7 @@ export const RightToLeft: Story = {
 /**
  * The language alone does not flip anything: Arabic text in a left-to-right page keeps its arrows.
  * The text itself comes from `locale` (`lang` sets only the attribute), and the glyphs from the
- * Arabic `@font-face` of `Mona Sans Variable` in `assets/fontface.css`, not from the OS.
+ * Arabic `@font-face` of `Allo` in `assets/fontface.css`, not from the OS.
  */
 export const ArabicLeftToRight: Story = {
   render: () => (
@@ -832,14 +832,12 @@ export const ArabicLeftToRight: Story = {
     await hugsContent(canvasElement)
     const heading = canvasElement.querySelector<HTMLElement>('[role="status"]')!
     await expect(heading.textContent).toMatch(/\p{Script=Arabic}/u)
-    await document.fonts.load('1em "Mona Sans Variable"', heading.textContent)
-    // The Arabic face must not take Latin text from Mona Sans: a Latin letter still finds a face.
-    await expect(
-      (await document.fonts.load('400 1em "Mona Sans Variable"', 'A')).length
-    ).toBeGreaterThan(0)
+    await document.fonts.load('1em "Allo"', heading.textContent)
+    // The Arabic face must not take Latin text from Allo: a Latin letter still finds a face.
+    await expect((await document.fonts.load('400 1em "Allo"', 'A')).length).toBeGreaterThan(0)
     // Chromium and Firefox serialize the range as `U+600-6FF`, WebKit as `U+0600-06FF`.
     const arabicFace = [...document.fonts].find(
-      (face) => face.family.includes('Mona Sans Variable') && /^U\+0*600-/i.test(face.unicodeRange)
+      (face) => face.family.includes('Allo') && /^U\+0*600-/i.test(face.unicodeRange)
     )
     await expect(arabicFace?.status).toBe('loaded')
   }

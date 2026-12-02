@@ -1,6 +1,6 @@
 # Agents Documentation Index
 
-updated: 2026-11-30T08:48:20+07:00
+updated: 2026-12-02T21:00:00+07:00
 
 Agent-only documentation. Start at the repo root `AGENTS.md` (workflow rules), then the core documents below. Everything else is reference, history, or contract — navigate from here.
 
@@ -22,7 +22,7 @@ Agent-only documentation. Start at the repo root `AGENTS.md` (workflow rules), t
 ## Terms
 
 - **Agent docs** — `.agents/docs/` (this ledger and the core documents), `AGENTS.md` (root and scoped), and the project skills in `.agents/skills/`: written for agents, English, with `file:line` evidence.
-- **Human docs** — `docs/`: written for people, no paths or internals.
+- **Human docs** — `README.md`, `PRODUCT.md`, `DESIGN.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/`, and the Storybook pages in `packages/uilibs/.storybook/stories/`: written for people, no internals beyond what a contributor needs.
 
 There is no `llms.txt`; "LLM docs" in an archived plan means agent docs.
 
@@ -39,6 +39,12 @@ A behavior change and its documentation land in the same commit; `rules.md` ("Wh
 | `deep-audit` | Evidence-based audit of a feature or the system (backend side); report in `audit/`. |
 | `ui-audit` | Audit of `packages/webapp` and `packages/uilibs`: a11y, StyleX tokens, i18n, entry budget, screens per state and width; same report shape as `deep-audit`. |
 | `rust-verify-harden` | Rust quality gates and the leak, deadlock, race, and boundary pass. |
+| `rebase` | Syncing the current branch onto the default branch without a stash. |
+| `ship` | Commit, push, PR, CI, merge, and the release when one is due (`references/release.md`). |
+
+## Subagents (`.claude/agents/`)
+
+`committer`, `scout`, and `tester` run on Haiku; `executor`, `researcher`, and `painter` on Sonnet. `AGENTS.md` ("Subagents") says which takes what.
 
 The other entries in `.agents/skills/` are links to skills shipped by pnpm packages (TanStack), git-ignored and owned upstream.
 

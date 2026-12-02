@@ -1,6 +1,7 @@
 import { GLOBALS_UPDATED } from 'storybook/internal/core-events'
 import { addons } from 'storybook/manager-api'
 import { getPreferredColorScheme, themes } from 'storybook/theming'
+import { fontBase, fontCode } from './fonts'
 import { STORYBOOK_THEME_GLOBAL } from './theme-global'
 
 /**
@@ -13,7 +14,9 @@ const isDark = (mode: unknown) =>
   mode === 'dark' || (mode === 'system' && getPreferredColorScheme() === 'dark')
 
 const syncManagerTheme = (mode: unknown) => {
-  addons.setConfig({ theme: isDark(mode) ? themes.dark : themes.light })
+  addons.setConfig({
+    theme: { ...(isDark(mode) ? themes.dark : themes.light), fontBase, fontCode }
+  })
 }
 
 // The addon panel starts hidden (toggle it with `A`); only Base Components starts open; the other groups open on demand (a selected story still

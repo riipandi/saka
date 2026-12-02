@@ -175,6 +175,7 @@ const preview: Preview = {
         order: [
           'Introduction',
           'Components',
+          'Design System',
           'Styling',
           'Theming',
           'Base Components',

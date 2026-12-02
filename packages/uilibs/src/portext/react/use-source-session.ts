@@ -43,7 +43,7 @@ export interface UseSourceSessionOptions {
 }
 
 /**
- * The conversion between the rich document and its markdown source (plan-00016, phase 7).
+ * The conversion between the rich document and its markdown source.
  *
  * - **Opening.** The source opens from `toMarkdown` of the rich document. Entering is what costs a
  *   conversion; the rich document itself is not touched, so its undo history stays.

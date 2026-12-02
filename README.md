@@ -2,8 +2,8 @@
 
 [![(Rust)](https://img.shields.io/badge/rust-v1.100-orange.svg?logo=rust)](https://www.rust-lang.org/)
 [![Release SemVer](https://img.shields.io/github/v/release/riipandi/rusttp?logo=docker)](https://github.com/riipandi/rusttp/releases)
-[![CI Test](https://github.com/riipandi/rusttp/actions/workflows/test.yml/badge.svg)](https://github.com/riipandi/rusttp/actions/workflows/test.yml)
-[![CI Release](https://github.com/riipandi/rusttp/actions/workflows/release.yml/badge.svg)](https://github.com/riipandi/rusttp/actions/workflows/release.yml)
+[![CI Rust](https://github.com/riipandi/rusttp/actions/workflows/rust.yml/badge.svg)](https://github.com/riipandi/rusttp/actions/workflows/rust.yml)
+[![CI UI Library](https://github.com/riipandi/rusttp/actions/workflows/uilibs.yml/badge.svg)](https://github.com/riipandi/rusttp/actions/workflows/uilibs.yml)
 [![Contributing](https://img.shields.io/badge/Contributions-welcome-gray.svg)](https://github.com/riipandi/rusttp/graphs/contributors)
 
 ---
@@ -86,6 +86,13 @@ docker push REGISTRY/ORG/rusttp:latest
 ## Deployment
 
 Read [docs/deployment.md](./docs/deployment.md) for detailed documentation.
+
+## Documentation
+
+- [docs/](./docs/index.md): the command line and deployment.
+- [PRODUCT.md](./PRODUCT.md): what the template is for and who it serves.
+- [DESIGN.md](./DESIGN.md): the look of the interface; every token is on the Design System page in Storybook (`just storybook`).
+- [CHANGELOG.md](./CHANGELOG.md): what changed in each release.
 
 ## Contributions
 
