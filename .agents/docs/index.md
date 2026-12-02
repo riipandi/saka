@@ -56,7 +56,7 @@ A plan is a contract: frontmatter `status`, decisions with rejected alternatives
 
 | File | Status | Subject |
 | --- | --- | --- |
-| `plan-00017-portext-remediation.md` | awaiting-approval | Fix the 32 findings of audit-00004 in nine phases: gates, core correctness, code block keys and focus, editor and viewer API and announcements, styling and system modes, large-document performance, comment rules and dead code, docs, final validation. |
+| `plan-00017-portext-remediation.md` | in-progress | Fix the 32 findings of audit-00004 and add a Bear-style writing mode in twelve phases: gates, core correctness, code block keys and focus, editor and viewer API and announcements, styling and seamless code frames, context menu, floating format toolbar, full page mode, large-document performance, comment rules and dead code, docs, final validation and ship. |
 
 Archived: `plan-00016-portext-editor.md` (done 2026-11-30), `plan-00015-uilibs-storybook-and-ui-polish.md` (done 2026-11-28), `plan-00014-uilibs-implementation-audit-remediation.md` (done 2026-11-27), `plan-00013-uilibs-grid-and-gate-leftovers.md` (done 2026-11-26), `plan-00012-uilibs-data-grid-audit-remediation.md` (done 2026-11-26), `plan-00001-uilibs-improvement.md`, `plan-00002-webapp-forms-formisch.md` (both done, 2026-11-20), `plan-00003-admin-sidebar-followups.md` (done, 2026-11-21), and `plan-00004-ui-audit-remediation.md`, `plan-00005-ui-leftovers-remediation.md`, `plan-00006-webapp-unit-tests.md`, `plan-00007-agent-docs-restructure.md`, `plan-00008-uilibs-stories-by-prop.md` (all done, 2026-11-22) `plan-00009-uilibs-reshaped-props-docs.md` (done 2026-11-24), and `plan-00010-uilibs-playground-controls.md` (done 2026-11-24) are in `.agents/docs/archive/`.
 
