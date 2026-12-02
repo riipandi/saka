@@ -201,6 +201,9 @@ catalogs:
     '@codemirror/view':
       specifier: ^6.44.2
       version: 6.44.2
+    '@fontsource-variable/reddit-mono':
+      specifier: ^5.3.0
+      version: 5.3.0
     '@formisch/react':
       specifier: ^1.2.0
       version: 1.2.0
@@ -552,6 +555,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
+      '@fontsource-variable/reddit-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
       '@keyline-icons/react':
         specifier: 'catalog:'
         version: 3.3.0(react@19.3.1)
@@ -1508,6 +1514,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/reddit-mono@5.3.0':
+    resolution: {integrity: sha512-hCHbT97yx4DOBU4JPo0SqQcShBYVChkPw4qayFROiBjPmuKQRPlz2eDBkQtwnrqHlXmSMDZ6lsJV+RXQ60D0tA==}
 
   '@formisch/react@1.2.0':
     resolution: {integrity: sha512-UsWPAIEt8DxfJZH9reeUkc6pAyY+YCGWTJDhrJaUEaKEUxhIFcezoBaFYSbuYuSzKlhj6lJVnIo5PMx8EgfJqg==}
@@ -6996,6 +7005,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/reddit-mono@5.3.0': {}
 
   '@formisch/react@1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(valibot@1.5.0(typescript@6.0.3))':
     dependencies:

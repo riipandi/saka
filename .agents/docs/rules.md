@@ -37,7 +37,7 @@ The cross-area rules behind `AGENTS.md`. Area rules: `backend.md` (Rust: `apps/`
 ## Licenses
 
 - rusttp is `MIT OR Apache-2.0` (`LICENSE-MIT`, `LICENSE-APACHE`, `Cargo.toml` `license`).
-- Allo (`allo-font`) and JetBrains Mono are SIL Open Font License 1.1; Keyline Icons are MIT. They and Reshaped (the token structure) are credited in `design-system.mdx` ("Attribution") and `DESIGN.md`.
+- Allo (`allo-font`) and Reddit Mono (`@fontsource-variable/reddit-mono`) are SIL Open Font License 1.1; Keyline Icons are MIT. They and Reshaped (the token structure) are credited in `design-system.mdx` ("Attribution") and `DESIGN.md`.
 
 ## Sample data
 

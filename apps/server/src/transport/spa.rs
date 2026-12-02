@@ -16,6 +16,11 @@ fn shell() -> Shell {
     Shell::new("en")
         .head(include_str!("../../stub/head.html"))
         .body(include_str!("../../stub/body.html"))
+        // The body and code faces; the other Allo obliques load only where a page uses them.
+        .preload_fonts(&[
+            "allo-font/fonts/webfonts/AlloVariable.woff2",
+            "reddit-mono/files/reddit-mono-latin-wght-normal.woff2",
+        ])
 }
 
 pub(super) fn router() -> Result<Router, vixum::Error> {

@@ -1,5 +1,14 @@
 <!-- The manager is a separate page from the preview, so `assets/fontface.css` does not reach it.
-     The woff2 files are the `allo-font` package, copied by `staticDirs` in `main.ts`. -->
+     The woff2 files are the `allo-font` and `@fontsource-variable/reddit-mono` packages, copied by
+     `staticDirs` in `main.ts`; the two faces the first paint needs are preloaded. -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./allo-font/AlloVariable.woff2" />
+<link
+  rel="preload"
+  as="font"
+  type="font/woff2"
+  crossorigin
+  href="./reddit-mono/reddit-mono-latin-wght-normal.woff2"
+/>
 <style>
   @font-face {
     font-family: 'Allo';
@@ -9,10 +18,9 @@
     font-display: swap;
   }
   @font-face {
-    font-family: 'JetBrains Mono Variable';
-    src: url(https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono:vf@5/latin-wght-normal.woff2)
-      format('woff2-variations');
-    font-weight: 100 800;
+    font-family: 'Reddit Mono Variable';
+    src: url('./reddit-mono/reddit-mono-latin-wght-normal.woff2') format('woff2-variations');
+    font-weight: 200 900;
     font-style: normal;
     font-display: swap;
   }

@@ -24,8 +24,17 @@ fn main() {
         fs::create_dir_all(dir.join(".vite")).expect("create the frontend directory");
         fs::create_dir_all(dir.join("assets")).expect("create the frontend assets directory");
         fs::write(dir.join("assets/stub.js"), include_str!("stub/default.js")).expect("write the stub entry");
-        fs::write(&manifest, r#"{"stub": {"file": "assets/stub.js", "isEntry": true}}"#)
-            .expect("write the stub manifest");
+        // The two fonts `spa.rs` preloads must resolve too, or the server refuses to start.
+        fs::write(dir.join("assets/stub.woff2"), []).expect("write the stub font");
+        fs::write(
+            &manifest,
+            r#"{
+                "stub": {"file": "assets/stub.js", "isEntry": true},
+                "allo-font/fonts/webfonts/AlloVariable.woff2": {"file": "assets/stub.woff2"},
+                "reddit-mono/files/reddit-mono-latin-wght-normal.woff2": {"file": "assets/stub.woff2"}
+            }"#,
+        )
+        .expect("write the stub manifest");
     }
     let routes = dir.join("routes.json");
     if !routes.exists() {
