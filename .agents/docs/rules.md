@@ -36,7 +36,7 @@ The cross-area rules behind `AGENTS.md`. Area rules: `backend.md` (Rust: `apps/`
 
 ## Licenses
 
-- rusttp is `MIT OR Apache-2.0` (`LICENSE-MIT`, `LICENSE-APACHE`, `Cargo.toml` `license`).
+- saka is `MIT OR Apache-2.0` (`LICENSE-MIT`, `LICENSE-APACHE`, `Cargo.toml` `license`).
 - Allo (`allo-font`) and Reddit Mono (`@fontsource-variable/reddit-mono`) are SIL Open Font License 1.1; Keyline Icons are MIT. They and Reshaped (the token structure) are credited in `design-system.mdx` ("Attribution") and `DESIGN.md`.
 
 ## Sample data
@@ -56,6 +56,6 @@ Every made-up value (test fixtures, seed rows, email `previewProps`, stories, mo
 ## Build and dev loop
 
 - The release binary embeds `apps/server/frontend` and `apps/server/storybook` at compile time: `just build` runs the email, Storybook (`storybook:build` writes straight into `apps/server/storybook`), and SPA builds before `cargo build --release`; `vite build` never builds Rust. `/storybook` is served unless `APP_MODE=production` (the default; `backend.md`, "Traps"). `STORYBOOK=false just build` (or `docker build --build-arg STORYBOOK=false`) skips the Storybook build and leaves it out of the binary; default `true`.
-- After `pnpm --filter webapp build`, rebuild the server (`cargo build -p rusttp-server`) before pointing E2E at it with `E2E_BASE_URL`: an older binary names asset hashes no longer on disk, and every spec times out.
+- After `pnpm --filter webapp build`, rebuild the server (`cargo build -p saka-server`) before pointing E2E at it with `E2E_BASE_URL`: an older binary names asset hashes no longer on disk, and every spec times out.
 - `just dev` opens the server's port (`:3000`), not Vite's: `plugins/rust-server` starts the debug server with `VITE_DEV_SERVER`, and vixum proxies everything but navigations and the HMR socket (which connects to `127.0.0.1:5173` directly) to Vite. A Rust change (`.rs`, `.toml`, `.sql`, the `stub/` shell) rebuilds, starts the new server beside the old one (debug builds bind with `SO_REUSEPORT`, `transport/server.rs`), and retires the old one with SIGINT once the new one logs `listening` (the plugin forces that target to `info`). A failed build or start leaves the old server running. Without `SO_REUSEPORT` (Windows) the plugin stops the old one first, accepting a short gap.
-- `deploy/Dockerfile` stages: `base` (Rust, Node.js and pnpm through Vite+ at the `ARG` versions, tini), `builder` (frozen install, email, Storybook, and SPA builds, stripped release build), `pruner` (`/srv` and `/srv/storage`), and the runner `gcr.io/distroless/cc-debian13:nonroot` with tini as PID 1 (no shell, uid `nonroot`). `.dockerignore` keeps host `node_modules`, `apps/server/frontend`, and `apps/server/storybook` out. No `HEALTHCHECK` until `rusttp-server health` lands; `just docker-shell` builds the `debug-nonroot` variant with busybox at `/busybox/sh`.
+- `deploy/Dockerfile` stages: `base` (Rust, Node.js and pnpm through Vite+ at the `ARG` versions, tini), `builder` (frozen install, email, Storybook, and SPA builds, stripped release build), `pruner` (`/srv` and `/srv/storage`), and the runner `gcr.io/distroless/cc-debian13:nonroot` with tini as PID 1 (no shell, uid `nonroot`). `.dockerignore` keeps host `node_modules`, `apps/server/frontend`, and `apps/server/storybook` out. No `HEALTHCHECK` until `saka-server health` lands; `just docker-shell` builds the `debug-nonroot` variant with busybox at `/busybox/sh`.

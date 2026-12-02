@@ -1,6 +1,6 @@
 {
     "name": "Application Errors",
-    "tags": ["rusttp", "application"],
+    "tags": ["saka", "application"],
     "filters": [
         {
             "name": "Service",

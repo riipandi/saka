@@ -1,6 +1,6 @@
 {
     "name": "Database Postgres",
-    "tags": ["rusttp", "infra", "postgres"],
+    "tags": ["saka", "infra", "postgres"],
     "tiles": [
         {
             "name": "Server up",

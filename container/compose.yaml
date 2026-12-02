@@ -7,7 +7,7 @@
 # 
 # Credentials are development-only.
 
-name: rusttp
+name: saka
 
 include:
   - ./compose-dev.yaml

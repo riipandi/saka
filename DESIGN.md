@@ -1,5 +1,5 @@
 ---
-name: rusttp
+name: saka
 description: A plain, neutral interface. White and near-black pages, gray structure, one terracotta for action, and color used for meaning.
 colors:
   light:
@@ -37,7 +37,7 @@ layout:
   control-heights: { xsmall: 28px, small: 32px, medium: 36px, large: 40px }
 ---
 
-# Design System: rusttp
+# Design System: saka
 
 ## Overview
 

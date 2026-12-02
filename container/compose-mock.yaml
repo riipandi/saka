@@ -78,10 +78,10 @@ services:
       OIDC_GITLAB_CLIENTID: ${OIDC_GITLAB_CLIENTID:-gitlab-client}
       OIDC_GITLAB_SECRET: ${OIDC_GITLAB_SECRET:-gitlab-secret}
       JAVA_TOOL_OPTIONS: >-
-        -Djavax.net.ssl.trustStore=/etc/rusttp/truststore.p12
+        -Djavax.net.ssl.trustStore=/etc/saka/truststore.p12
         -Djavax.net.ssl.trustStorePassword=changeit
         -Djavax.net.ssl.trustStoreType=PKCS12
-    volumes: ["../storage/config/conformance-trust.p12:/etc/rusttp/truststore.p12:ro"]
+    volumes: ["../storage/config/conformance-trust.p12:/etc/saka/truststore.p12:ro"]
     depends_on:
       conformance-mongodb: { condition: service_healthy }
     shm_size: 256m

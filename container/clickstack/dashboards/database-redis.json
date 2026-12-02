@@ -1,6 +1,6 @@
 {
     "name": "Database Redis",
-    "tags": ["rusttp", "infra", "redis"],
+    "tags": ["saka", "infra", "redis"],
     "tiles": [
         {
             "name": "Keys in use",

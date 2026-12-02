@@ -201,13 +201,13 @@ for file in "$dir"/*.json; do
 done
 
 # A dashboard this repository no longer ships is removed, so a renamed file does
-# not leave its old copy behind. The `rusttp` tag scopes the sweep: a dashboard
+# not leave its old copy behind. The `saka` tag scopes the sweep: a dashboard
 # created by hand on the same instance carries no such tag and is left alone.
 names=$(for file in "$dir"/*.json; do jq -r '.name' "$file"; done | jq -R . | jq -sc .)
 api_curl "$api/dashboards" |
     jq -r --argjson names "$names" '
         .data[]
-        | select((.tags // []) | index("rusttp"))
+        | select((.tags // []) | index("saka"))
         | select(.name as $name | $names | index($name) | not)
         | "\(.id) \(.name)"' >/tmp/stale.txt
 while read -r id name; do
@@ -220,7 +220,7 @@ while read -r id name; do
 done </tmp/stale.txt
 
 # Saved searches follow the dashboards: each /searches file names its source,
-# is created or updated by name, and a `rusttp`-tagged search no file ships
+# is created or updated by name, and a `saka`-tagged search no file ships
 # any more is removed.
 search_dir=/searches
 searches=$(api_curl "$api/saved-searches" | named_ids)
@@ -244,7 +244,7 @@ search_names=$(for file in "$search_dir"/*.json; do jq -r '.name' "$file"; done 
 api_curl "$api/saved-searches" |
     jq -r --argjson names "$search_names" '
         .data[]
-        | select((.tags // []) | index("rusttp"))
+        | select((.tags // []) | index("saka"))
         | select(.name as $name | $names | index($name) | not)
         | "\(.id) \(.name)"' >/tmp/stale.txt
 while read -r id name; do
@@ -334,16 +334,16 @@ upsert_hook() {
     printf '%s' "$hook"
 }
 
-hook=$(upsert_hook 'rusttp mailpit' "${CLICKSTACK_ALERT_MAILPIT_URL:-http://mailpit:8025/api/v1/send}" '{
-    "From": {"Email": "clickstack@rusttp.localhost", "Name": "ClickStack"},
-    "To": [{"Email": "alerts@rusttp.localhost"}],
+hook=$(upsert_hook 'saka mailpit' "${CLICKSTACK_ALERT_MAILPIT_URL:-http://mailpit:8025/api/v1/send}" '{
+    "From": {"Email": "clickstack@saka.localhost", "Name": "ClickStack"},
+    "To": [{"Email": "alerts@saka.localhost"}],
     "Subject": "{{title}}",
     "Text": "{{body}}\n\n{{link}}",
     "Tags": ["alert", "{{state}}"]
 }')
 channels=$(jq -cn --arg hook "$hook" '[{type: "webhook", webhookId: $hook}]')
 if [ -n "${CLICKSTACK_ALERT_WEBHOOK_URL:-}" ]; then
-    hook=$(upsert_hook 'rusttp alerts' "$CLICKSTACK_ALERT_WEBHOOK_URL" '{
+    hook=$(upsert_hook 'saka alerts' "$CLICKSTACK_ALERT_WEBHOOK_URL" '{
     "alert": {"state": "{{state}}", "title": "{{title}}", "threshold": {{threshold}},
               "message": "{{body}}"},
     "link": "{{link}}"
@@ -352,7 +352,7 @@ if [ -n "${CLICKSTACK_ALERT_WEBHOOK_URL:-}" ]; then
 fi
 
 # Each /alerts file watches one shipped saved search by name; the alert is
-# created or updated by name, and a `rusttp`-tagged alert no file ships any
+# created or updated by name, and a `saka`-tagged alert no file ships any
 # more is removed.
 alert_dir=/alerts
 searches=$(api_curl "$api/saved-searches" | named_ids)
@@ -378,7 +378,7 @@ alert_names=$(for file in "$alert_dir"/*.json; do jq -r '.name' "$file"; done | 
 api_curl "$api/alerts" |
     jq -r --argjson names "$alert_names" '
         .data[]
-        | select((.tags // []) | index("rusttp"))
+        | select((.tags // []) | index("saka"))
         | select(.name as $name | $names | index($name) | not)
         | "\(.id) \(.name)"' >/tmp/stale.txt
 while read -r id name; do

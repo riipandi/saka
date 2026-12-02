@@ -32,7 +32,7 @@ function RouteComponent() {
         >
           <Link to='/' {...stylex.props(layout.brand)}>
             <Logo />
-            Rusttp
+            Saka
           </Link>
           <PreferencesMenu />
         </Stack>

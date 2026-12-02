@@ -37,7 +37,7 @@ export default defineConfig({
     ? []
     : [
         {
-          command: 'pnpm --filter webapp build && cargo run -q -p rusttp-server -- serve',
+          command: 'pnpm --filter webapp build && cargo run -q -p saka-server -- serve',
           url: new URL('/healthz', ENV.baseURL).href,
           reuseExistingServer: !process.env['CI'],
           timeout: 300_000,

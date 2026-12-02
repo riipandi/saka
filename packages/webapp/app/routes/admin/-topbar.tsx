@@ -20,7 +20,7 @@ export function AdminTopBar() {
         brand={
           <>
             <Logo />
-            Rusttp
+            Saka
           </>
         }
         groups={groups(m)}
@@ -30,7 +30,7 @@ export function AdminTopBar() {
       {/* Not a link: the drawer's Overview item leads to `/admin`. */}
       <span {...stylex.props(layout.brand, styles.brand)}>
         <Logo />
-        Rusttp
+        Saka
       </span>
       <NotificationsPopover
         to='/admin/notifications'

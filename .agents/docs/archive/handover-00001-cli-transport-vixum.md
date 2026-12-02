@@ -38,7 +38,7 @@ Commits `8538719` and `b0b5d27` do not build on their own (a failed `git add` sp
 
 ## Open threads
 
-- **Page titles**: one source, route `staticData.pageTitle` / `pageDescription`; `__root.tsx` and `transport/spa.rs` must keep the same `<title> - Rusttp` template. Data-driven titles go in the resolver in `spa.rs` (`route.param(...)`).
+- **Page titles**: one source, route `staticData.pageTitle` / `pageDescription`; `__root.tsx` and `transport/spa.rs` must keep the same `<title> - Saka` template. Data-driven titles go in the resolver in `spa.rs` (`route.param(...)`).
 - **Placeholders**: `health`, `generate:keys`, `config:*`, `migrate:*`, `db:*`, `setup-admin`, `reset-password` are unimplemented. The README tells users to run `just run generate:keys`, which fails until it lands. No `HEALTHCHECK` in the image until `health` lands.
 - **OAuth/OIDC placement**: the owner's rule is JSON errors only under `/api` and `/rpc`; OAuth token/well-known endpoints were suggested under `/api/oauth/...`, not decided.
 - **Connect**: `api/connect/common.proto` is empty, no codegen, no `@connectrpc/connect-web` client in the webapp yet (a new JS dependency needs approval).

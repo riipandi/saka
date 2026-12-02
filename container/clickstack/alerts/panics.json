@@ -1,5 +1,5 @@
 {
-    "name": "rusttp panics",
+    "name": "saka panics",
     "displayName": "Panic detected",
     "savedSearch": "Panics",
     "interval": "1m",
@@ -8,7 +8,5 @@
     "numConsecutiveWindows": 1,
     "message": "A Rust panic was logged: a request handler or background task crashed.",
     "note": "Any `panicked at` log line fires on the next 1-minute check.",
-    "tags": [
-        "rusttp"
-    ]
+    "tags": ["saka"]
 }

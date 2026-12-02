@@ -5,9 +5,5 @@
     "where": "SpanKind = 'Server' AND toUInt16OrZero(SpanAttributes['http.response.status_code']) BETWEEN 400 AND 499 AND ServiceName NOT LIKE 'hdx-oss-%'",
     "whereLanguage": "sql",
     "orderBy": "Timestamp DESC",
-    "tags": [
-        "rusttp",
-        "traces",
-        "http"
-    ]
+    "tags": ["saka", "traces", "http"]
 }

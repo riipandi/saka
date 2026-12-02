@@ -2,7 +2,7 @@
 compose_file := "container/compose.yaml"
 
 [private]
-app_image := "ghcr.io/riipandi/rusttp"
+app_image := "ghcr.io/riipandi/saka"
 
 [private]
 app_version := `sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1`

@@ -45,7 +45,7 @@ If the owner already said to rebase this branch in the thread and knows about th
 
 Skip this step when `git status --porcelain` is empty.
 
-1. Save the staged state so partial staging survives: `git diff --cached --binary > /tmp/rusttp-rebase-staged-<branch>.patch`. Note whether it is empty.
+1. Save the staged state so partial staging survives: `git diff --cached --binary > /tmp/saka-rebase-staged-<branch>.patch`. Note whether it is empty.
 2. List every changed and untracked path with `git status --porcelain --untracked-files=all`, minus ignored files. Stage those paths by name (`git add -- <path> …`; never `git add -A` or `.`). A deleted file is staged with `git add -- <path>` too.
 3. Commit them as one temporary commit: `git commit -m "WIP: rebase autosave"` (no trailer; this commit never leaves the machine). Record its hash.
 
@@ -74,7 +74,7 @@ Only when step 3 made a WIP commit, and only if `HEAD`'s subject is `WIP: rebase
 
 1. `git reset --soft HEAD~1` puts the WIP changes back in the index.
 2. `git reset` (mixed, no paths) unstages them all, so the working tree holds the changes and untracked files are untracked again.
-3. If the staged patch from step 3 was not empty, run `git apply --cached /tmp/rusttp-rebase-staged-<branch>.patch`. If it no longer applies (the rebase changed those lines), leave everything unstaged and say which files were staged before.
+3. If the staged patch from step 3 was not empty, run `git apply --cached /tmp/saka-rebase-staged-<branch>.patch`. If it no longer applies (the rebase changed those lines), leave everything unstaged and say which files were staged before.
 4. Compare `git status --short` with the state from step 3. The same paths should show the same states.
 
 ## 6. Check

@@ -1,5 +1,5 @@
 [private]
-app_bin := "rusttp-server"
+app_bin := "saka-server"
 
 [doc('Run the dev server with hot reload')]
 [group('development')]

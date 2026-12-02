@@ -29,7 +29,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <UIProvider direction={getTextDirection(locale)}>
         <ThemeProvider attribute='data-theme' defaultTheme='system'>
-          <title>{pageTitle ? `${pageTitle} - Rusttp` : 'Rusttp'}</title>
+          <title>{pageTitle ? `${pageTitle} - Saka` : 'Saka'}</title>
           <Outlet />
           <DevTools queryClient={queryClient} />
         </ThemeProvider>
