@@ -41,7 +41,12 @@ export default defineMain({
   },
   // The component manifests feed the headless `storybook tools` CLI (`storybook dev`), not the static
   // site: left in a build they add 3.5 MB of JSON with the builder's absolute file paths.
-  features: { backgrounds: false, componentsManifest: process.env.STORYBOOK_BUILD !== '1' },
+  features: {
+    backgrounds: false,
+    componentsManifest: process.env.STORYBOOK_BUILD !== '1',
+    sidebarOnboardingChecklist: false,
+    menuOnboardingChecklist: false
+  },
   async viteFinal(viteConfig) {
     return mergeConfig(viteConfig, {
       build: {
@@ -63,12 +68,12 @@ export default defineMain({
     {
       order: [
         'Introduction',
-        'Principles',
-        'Browser Support',
         'Components',
+        'Design Principle',
         'Design System',
         'Styling',
         'Theming',
+        'Browser Support',
         'Base Components',
         'Extra Components',
         'Data Grid',
