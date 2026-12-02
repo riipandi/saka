@@ -1,8 +1,8 @@
 import { FileText, Package, Search } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback, AvatarImage } from '../../base/avatar'
 import { Button } from '../../base/button'
 import { Axis } from '../../contracts/story-axes'
@@ -16,12 +16,10 @@ import {
   EmptyTitle
 } from './empty.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Empty',
   component: Empty
-} satisfies Meta<typeof Empty>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   icon: { height: 16, width: 16 },
@@ -32,12 +30,10 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // The title and media kind belong to `EmptyTitle` and `EmptyMedia`.
 type PlaygroundArgs = Pick<ComponentProps<typeof EmptyMedia>, 'kind'> & { title: string }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['title', 'kind'] } },
   argTypes: {
     title: { control: 'text' },
@@ -60,10 +56,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       </EmptyContent>
     </Empty>
   )
-}
+})
 
 /** The media is a bare slot (`default`) or a tinted icon tile (`icon`). */
-export const Kinds: Story = {
+export const Kinds = meta.story({
   parameters: {
     docs: {
       source: {
@@ -98,9 +94,9 @@ export const Kinds: Story = {
     await expect(media('icon').backgroundColor).not.toBe(media('default').backgroundColor)
     await expect(media('icon').width).not.toBe(media('default').width)
   }
-}
+})
 
-export const Outline: Story = {
+export const Outline = meta.story({
   parameters: {
     docs: {
       source: {
@@ -135,9 +131,9 @@ export const Outline: Story = {
       </EmptyContent>
     </Empty>
   )
-}
+})
 
-export const WithAvatar: Story = {
+export const WithAvatar = meta.story({
   parameters: {
     docs: {
       source: {
@@ -177,9 +173,9 @@ export const WithAvatar: Story = {
       </EmptyContent>
     </Empty>
   )
-}
+})
 
-export const WithInputGroup: Story = {
+export const WithInputGroup = meta.story({
   name: 'Input group',
   render: () => (
     <Empty>
@@ -205,10 +201,10 @@ export const WithInputGroup: Story = {
     await userEvent.type(input, 'riddikulus')
     await expect(input).toHaveValue('riddikulus')
   }
-}
+})
 
 /** `render` swaps the `div` for a `section`, named by its title. */
-export const AsElement: Story = {
+export const AsElement = meta.story({
   parameters: {
     docs: {
       source: {
@@ -235,4 +231,4 @@ export const AsElement: Story = {
     await expect(region.tagName).toBe('SECTION')
     await expect(getComputedStyle(region).borderTopStyle).toBe('dashed')
   }
-}
+})

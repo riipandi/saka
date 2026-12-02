@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
@@ -15,13 +14,14 @@ import {
   dataGridFeatures,
   type DataGridFeatures
 } from '../'
+import preview from '../../../.storybook/preview'
 import { Badge } from '../../extra/badge'
 import { Card, CardContent, CardHeader } from '../../extra/card'
 import { unit } from '../../styles/tokens.stylex'
 import { demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Data Grid/Footers',
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -31,10 +31,7 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-export default meta
+})
 
 const footerStyles = stylex.create({
   muted: {
@@ -117,7 +114,7 @@ function baseColumns(): ColumnDef<DataGridFeatures, IBook>[] {
 }
 
 /** Column totals footer. */
-export const ColumnTotalsFooter: Story = {
+export const ColumnTotalsFooter = meta.story({
   name: 'Column totals footer',
   render: () => {
     const columns = useMemo(() => baseColumns(), [])
@@ -162,10 +159,10 @@ export const ColumnTotalsFooter: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Summary stats footer. */
-export const SummaryStatsFooter: Story = {
+export const SummaryStatsFooter = meta.story({
   name: 'Summary stats footer',
   render: () => {
     const columns = useMemo(() => baseColumns(), [])
@@ -237,10 +234,10 @@ export const SummaryStatsFooter: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Per-column aggregate footer. */
-export const PerColumnAggregateFooter: Story = {
+export const PerColumnAggregateFooter = meta.story({
   name: 'Per-column aggregate footer',
   render: () => {
     const columns = useMemo(() => baseColumns(), [])
@@ -298,4 +295,4 @@ export const PerColumnAggregateFooter: Story = {
       </DataGrid>
     )
   }
-}
+})

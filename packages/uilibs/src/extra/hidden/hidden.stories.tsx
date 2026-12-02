@@ -1,17 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { frameOf, ViewportFrame } from '../../contracts/viewport-frame'
 import { colors } from '../../styles/colors.stylex'
 import { fontFamily, fontSize, radius, unit } from '../../styles/tokens.stylex'
 import { Hidden } from './hidden.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Hidden',
   component: Hidden
-} satisfies Meta<typeof Hidden>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   tile: {
@@ -27,9 +25,7 @@ const styles = stylex.create({
   col: { display: 'flex', flexDirection: 'column', gap: unit.x4 }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['hide'] } },
   argTypes: { hide: { control: 'boolean' } },
   args: { hide: false },
@@ -43,10 +39,10 @@ export const Playground: Story = {
       args.hide ? 'none' : 'contents'
     )
   }
-}
+})
 
 /** Each frame is a viewport of its own width, so its media queries see that width. */
-export const Responsive: Story = {
+export const Responsive = meta.story({
   parameters: {
     docs: {
       source: {
@@ -101,10 +97,10 @@ export const Responsive: Story = {
       }
     }
   }
-}
+})
 
 /** A hidden block leaves the accessibility tree too, so it is never announced twice. */
-export const Hiding: Story = {
+export const Hiding = meta.story({
   parameters: {
     docs: {
       source: {
@@ -132,10 +128,10 @@ export const Hiding: Story = {
     await expect(canvas.getByText('Always visible')).toBeVisible()
     await expect(canvas.getByText('Never visible')).not.toBeVisible()
   }
-}
+})
 
 /** `render` swaps the element, such as a navigation landmark that shows on desktop only. */
-export const Render: Story = {
+export const Render = meta.story({
   parameters: {
     docs: {
       source: {
@@ -159,4 +155,4 @@ export const Render: Story = {
     if (getComputedStyle(hidden).display === 'none') await expect(nav).toBeNull()
     else await expect(nav).not.toBeNull()
   }
-}
+})

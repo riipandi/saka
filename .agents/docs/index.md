@@ -38,6 +38,8 @@ A behavior change and its documentation land in the same commit; `rules.md` ("Wh
 | `handoff` | Writing a handover on the owner's request. |
 | `deep-audit` | Evidence-based audit of a feature or the system (backend side); report in `audit/`. |
 | `ui-audit` | Audit of `packages/webapp` and `packages/uilibs`: a11y, StyleX tokens, i18n, entry budget, screens per state and width; same report shape as `deep-audit`. |
+| `component-docs` | Looking up a `uilibs` component's props and examples through Storybook before reusing it (Storybook's own skill; the catalog and `<name>.mdx` still come first). |
+| `write-stories`, `test-stories`, `ui-review` | Writing, running (`storybook tools test run`), and reviewing stories; Storybook's own skills, bounded by the story rules in `frontend.md`. `storybook-init`, `storybook-setup`, and `storybook-upgrade` are the setup and upgrade skills. |
 | `rust-verify-harden` | Rust quality gates and the leak, deadlock, race, and boundary pass. |
 | `rebase` | Syncing the current branch onto the default branch without a stash. |
 | `ship` | Commit, push, PR, CI, merge, and the release when one is due (`references/release.md`). |
@@ -46,7 +48,7 @@ A behavior change and its documentation land in the same commit; `rules.md` ("Wh
 
 `committer`, `scout`, and `tester` run on Haiku; `executor`, `researcher`, and `painter` on Sonnet. `AGENTS.md` ("Subagents") says which takes what.
 
-The other entries in `.agents/skills/` are links to skills shipped by pnpm packages (TanStack), git-ignored and owned upstream.
+The Storybook skills are copies installed by `storybook automigrate skills` (pinned in `skills-lock.json`, committed). The other entries in `.agents/skills/` are links to skills shipped by pnpm packages (TanStack), git-ignored and owned upstream.
 
 ## Plans (`.agents/docs/plans/`)
 

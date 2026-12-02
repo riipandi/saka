@@ -1,8 +1,8 @@
 import { Mic } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, fn, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { Field, FieldError, FieldLabel } from '../../base/field'
 import { cellOf } from '../../contracts/control-sizes'
@@ -10,13 +10,10 @@ import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { FileUpload, FileUploadTrigger } from './file-upload.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/FileUpload',
   component: FileUpload
-} satisfies Meta<typeof FileUpload>
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   width: {
@@ -66,7 +63,7 @@ const styles = stylex.create({
   }
 })
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: { disable: false, include: ['variant', 'inline', 'disabled', 'height'] }
   },
@@ -103,9 +100,9 @@ export const Playground: Story = {
       </div>
     )
   }
-}
+})
 
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -150,9 +147,9 @@ export const Variants: Story = {
     await expect(box('outline').borderTopStyle).toBe('dashed')
     await expect(box('headless').borderTopStyle).not.toBe('dashed')
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -207,10 +204,10 @@ export const States: Story = {
     await expect(invalid).toHaveAttribute('data-invalid')
     await expect(canvas.getByLabelText('Owl license')).toBe(invalid)
   }
-}
+})
 
 /** The keyboard stop is the hidden input: its drop zone draws a 2px ring, and an edge that clears 3:1. */
-export const Focus: Story = {
+export const Focus = meta.story({
   args: { name: 'file' },
   render: () => (
     <div {...stylex.props(styles.width)}>
@@ -236,9 +233,9 @@ export const Focus: Story = {
     await expect(ring.outlineStyle).toBe('solid')
     await expect(ring.outlineWidth).toBe('2px')
   }
-}
+})
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     docs: {
       source: {
@@ -266,10 +263,10 @@ export const Trigger: Story = {
       </FileUpload>
     </div>
   )
-}
+})
 
 /** The headless composition: the picker wraps any trigger, inline or block. */
-export const Headless: Story = {
+export const Headless = meta.story({
   parameters: {
     docs: {
       source: {
@@ -308,9 +305,9 @@ export const Headless: Story = {
       </FileUpload>
     </div>
   )
-}
+})
 
-export const Height: Story = {
+export const Height = meta.story({
   args: { name: 'file', height: 300 },
   render: (args) => (
     <div {...stylex.props(styles.width)}>
@@ -322,43 +319,47 @@ export const Height: Story = {
       </FileUpload>
     </div>
   )
-}
+})
 
-export const OnChange: StoryObj<{
-  name: string
-  handleChange: ReturnType<typeof fn>
-}> = {
-  name: 'name, onChange',
-  args: { name: 'test-name', handleChange: fn() },
-  render: ({ name, handleChange }) => (
-    <div data-testid='root' {...stylex.props(styles.width)}>
-      <FileUpload name={name} onChange={handleChange}>
-        Content
-      </FileUpload>
-    </div>
-  ),
-  play: async ({ canvas, args }) => {
-    const file = new File(['hello'], 'hello.png', { type: 'image/png' })
-    const input = canvas.getByTestId('root').querySelector('input')
-    if (!(input instanceof HTMLInputElement)) throw new Error('FileUpload input not rendered')
+export const OnChange = meta
+  .type<{
+    args: {
+      name: string
+      handleChange: ReturnType<typeof fn>
+    }
+  }>()
+  .story({
+    name: 'name, onChange',
+    args: { name: 'test-name', handleChange: fn() },
+    render: ({ name, handleChange }) => (
+      <div data-testid='root' {...stylex.props(styles.width)}>
+        <FileUpload name={name} onChange={handleChange}>
+          Content
+        </FileUpload>
+      </div>
+    ),
+    play: async ({ canvas, args }) => {
+      const file = new File(['hello'], 'hello.png', { type: 'image/png' })
+      const input = canvas.getByTestId('root').querySelector('input')
+      if (!(input instanceof HTMLInputElement)) throw new Error('FileUpload input not rendered')
 
-    await userEvent.upload(input, file)
+      await userEvent.upload(input, file)
 
-    await expect(input).toHaveAttribute('name', 'test-name')
-    await expect(input.files?.[0]).toBe(file)
-    await expect(input.files).toHaveLength(1)
+      await expect(input).toHaveAttribute('name', 'test-name')
+      await expect(input.files?.[0]).toBe(file)
+      await expect(input.files).toHaveLength(1)
 
-    await expect(args.handleChange).toHaveBeenCalledTimes(1)
-    await expect(args.handleChange).toHaveBeenCalledWith({
-      name: 'test-name',
-      value: [file],
-      event: expect.objectContaining({ target: input })
-    })
-  }
-}
+      await expect(args.handleChange).toHaveBeenCalledTimes(1)
+      await expect(args.handleChange).toHaveBeenCalledWith({
+        name: 'test-name',
+        value: [file],
+        event: expect.objectContaining({ target: input })
+      })
+    }
+  })
 
 /** A drop bypasses the input, so `accept` and `multiple` are applied to it by hand. */
-export const DropRespectsAccept: Story = {
+export const DropRespectsAccept = meta.story({
   name: 'Drop respects accept',
   args: { name: 'photos', onChange: fn() },
   render: (args) => (
@@ -386,16 +387,18 @@ export const DropRespectsAccept: Story = {
       })
     )
   }
-}
+})
 
 /** The consumer's drag handlers run once per event, and a disabled upload reports no drop. */
-export const ConsumerHandlers: StoryObj<{
-  onDrop: ReturnType<typeof fn>
-  onDropDisabled: ReturnType<typeof fn>
-}> = {
+const onDropDisabled = fn()
+
+export const ConsumerHandlers = meta.story({
   name: 'Consumer handlers',
-  args: { onDrop: fn(), onDropDisabled: fn() },
-  render: ({ onDrop, onDropDisabled }) => (
+  args: { name: 'permit', onDrop: fn() },
+  beforeEach: () => {
+    onDropDisabled.mockClear()
+  },
+  render: ({ onDrop }) => (
     <div {...stylex.props(styles.stack, styles.width)}>
       <FileUpload name='enabled' data-testid='enabled' onDrop={onDrop}>
         Drop the wand permit here
@@ -416,6 +419,6 @@ export const ConsumerHandlers: StoryObj<{
     drop('enabled')
     await expect(args.onDrop).toHaveBeenCalledTimes(1)
     drop('disabled')
-    await expect(args.onDropDisabled).not.toHaveBeenCalled()
+    await expect(onDropDisabled).not.toHaveBeenCalled()
   }
-}
+})

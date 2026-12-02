@@ -73,7 +73,7 @@ export function useSlashMenu({
         description: labels.slashDescription(id)
       })),
     // `features` is a new object every render; the names that decide the items are the key.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/use-memo
     [JSON.stringify(features), query, labels.slashTitle, labels.slashDescription, keys]
   )
   const open = editable && focused && slash?.active === true

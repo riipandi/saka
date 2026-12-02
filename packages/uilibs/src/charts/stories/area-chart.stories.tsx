@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { areaY, defineChart, fold, stack } from '@tanstack/charts'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { Chart, ChartContainer, ChartLegend } from '../chart.component'
@@ -16,15 +16,11 @@ import {
   seriesColors
 } from './chart.samples'
 
-const meta = {
+const meta = preview.meta({
   title: 'Visualizations/AreaChart',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 interface AreaOptions {
   legend?: boolean
@@ -98,7 +94,7 @@ function OverlaidAreas({ legend = true, langdon = true, potter = true }: AreaOpt
 
 type PlaygroundArgs = Required<AreaOptions> & { layout: 'overlaid' | 'stacked' }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['layout', 'legend', 'langdon', 'potter'] } },
   argTypes: {
     layout: { control: 'radio', options: ['overlaid', 'stacked'] },
@@ -114,7 +110,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(canvas.getByText('Robert Langdon')).toBeVisible()
     await expect(canvas.getByText('Harry Potter')).toBeVisible()
   }
-}
+})
 
 function StackedAreas({ legend = true, langdon = true, potter = true }: AreaOptions) {
   const rows = fold(checkouts, {
@@ -164,7 +160,7 @@ function StackedAreas({ legend = true, langdon = true, potter = true }: AreaOpti
  * Two series drawn over each other, or folded into one tall area with `fold` and stacked with
  * `layout: stack()`; the stacked series color comes from the definition-level color scale.
  */
-export const Layouts: Story = {
+export const Layouts = meta.story({
   render: () => (
     <Axis axis='layout' rows={['overlaid', 'stacked'] as const} wide>
       {(layout) => (layout === 'overlaid' ? <OverlaidAreas /> : <StackedAreas />)}
@@ -178,4 +174,4 @@ export const Layouts: Story = {
       await expect(cell.querySelectorAll('[role="img"] path').length).toBeGreaterThanOrEqual(2)
     }
   }
-}
+})

@@ -1,6 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
+import type { StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../base/tooltip'
 import { colors } from '../../styles/colors.stylex'
 import { breakpoints, fontSize, fontWeight, unit } from '../../styles/tokens.stylex'
@@ -14,16 +15,12 @@ import {
   type ReadingDay
 } from './chart.samples'
 
-const meta = {
+const meta = preview.meta({
   title: 'Visualizations/Heatmap',
   component: undefined,
   parameters: { layout: 'fullscreen' },
   decorators: [canvasDecorator]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 // GitHub-style activity heatmap: one column per week (Monday-based),
 // one row per weekday, fresh green intensity by chapters read.
@@ -157,7 +154,7 @@ interface PlaygroundArgs {
   period: 'spelling' | 'reading'
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['period'] } },
   argTypes: {
     period: { control: 'radio', options: ['spelling', 'reading'] }
@@ -185,9 +182,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       `${spellingTotal} chapters read spelling the mantra`
     )
   }
-}
+})
 
-export const ReadingLog: Story = {
+export const ReadingLog = meta.story({
   name: 'Reading log',
   render: () => (
     <Heatmap
@@ -204,7 +201,7 @@ export const ReadingLog: Story = {
       `${readingTotal} chapters read in the first year`
     )
   }
-}
+})
 
 const styles = stylex.create({
   wrapper: {

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect } from 'storybook/test'
+import preview from '../../.storybook/preview'
 import { Button } from '../base/button'
 import { Input } from '../base/input'
 import { Select, SelectTrigger, SelectValue } from '../base/select'
@@ -18,7 +18,7 @@ const styles = stylex.create({
   caption: { fontSize: 13, opacity: 0.7 }
 })
 
-const meta = {
+const meta = preview.meta({
   title: 'Foundations/Ref as a prop',
   parameters: {
     layout: 'centered',
@@ -30,14 +30,10 @@ const meta = {
       }
     }
   }
-} satisfies Meta
-
-export default meta
-
-type Story = StoryObj<typeof meta>
+})
 
 /** Every wrapper takes `ref` as a prop (React 19); a type error here fails `just typecheck`. */
-export const RefAsAProp: Story = {
+export const RefAsAProp = meta.story({
   name: 'Ref as a prop',
   render: () => {
     const input = React.useRef<HTMLInputElement>(null)
@@ -85,4 +81,4 @@ export const RefAsAProp: Story = {
       'input,button,textarea,textarea,button'
     )
   }
-}
+})

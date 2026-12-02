@@ -28,6 +28,7 @@
         "react/no-array-index-key": "error",
         "react/react-in-jsx-scope": "off",
         "react/self-closing-comp": ["error", { "html": true, "component": true }],
+        "typescript/consistent-return": "off",
         "typescript/consistent-type-definitions": ["error", "interface"],
         "typescript/no-explicit-any": "error",
         "typescript/no-floating-promises": "error",

@@ -70,3 +70,9 @@ storybook:
 [no-exit-message]
 storybook-build:
     @pnpm --silent --filter uilibs storybook:build
+
+[doc('Storybook headless CLI, e.g. `just storybook-tools test run --changed`, `docs list`, `docs show --id <id>`')]
+[group('storybook')]
+[no-exit-message]
+storybook-tools *args:
+    @pnpm --silent --filter uilibs exec storybook tools {{ args }}

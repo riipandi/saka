@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { Input } from '../../base/input'
 import { cellOf, expectTypeRole } from '../../contracts/control-sizes'
@@ -19,12 +19,10 @@ import {
 } from './card.component'
 import { cardSizes } from './card.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Card',
   component: Card
-} satisfies Meta<typeof Card>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   card: {
@@ -47,9 +45,7 @@ const styles = stylex.create({
   above: { position: 'relative', zIndex: zIndex.raised }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['size', 'selected', 'raised'] } },
   argTypes: {
     size: { control: 'radio', options: Object.keys(cardSizes) },
@@ -81,9 +77,9 @@ export const Playground: Story = {
     await userEvent.type(input, 'Snape Walks the Aisles')
     await expect(input).toHaveValue('Snape Walks the Aisles')
   }
-}
+})
 
-export const Action: Story = {
+export const Action = meta.story({
   parameters: {
     docs: {
       source: {
@@ -119,9 +115,9 @@ export const Action: Story = {
       </CardContent>
     </Card>
   )
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -160,9 +156,9 @@ export const Sizes: Story = {
       ).getBoundingClientRect().height
     await expect(height('small')).toBeLessThan(height('medium'))
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -198,10 +194,10 @@ export const States: Story = {
     await expect(style('selected').outlineWidth).toBe('1px')
     await expect(canvas.getByTestId('selected')).toHaveAttribute('data-selected')
   }
-}
+})
 
 /** `render` swaps the `div` for another element; the card keeps its look and its `data-selected`. */
-export const AsElement: Story = {
+export const AsElement = meta.story({
   parameters: {
     docs: {
       source: {
@@ -229,7 +225,7 @@ export const AsElement: Story = {
     await expect(article).toHaveAttribute('data-selected')
     await expect(getComputedStyle(article).outlineWidth).toBe('1px')
   }
-}
+})
 
 /** What the browser finds at the centre of an element: the real hit target, cover included. */
 function hit(element: HTMLElement) {
@@ -240,7 +236,7 @@ function hit(element: HTMLElement) {
 const onSave = fn()
 
 /** The title's link covers the whole card; a control inside keeps its own press by sitting above it. */
-export const StretchedLink: Story = {
+export const StretchedLink = meta.story({
   parameters: {
     docs: {
       source: {
@@ -300,4 +296,4 @@ export const StretchedLink: Story = {
     await waitFor(() => expect(link).toHaveFocus())
     await waitFor(() => expect(getComputedStyle(card).outlineStyle).toBe('solid'))
   }
-}
+})

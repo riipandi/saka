@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { pressUntil } from '../../../contracts/keyboard'
 import { untilGone } from '../../../contracts/overlay'
@@ -14,11 +14,7 @@ import { editorIn, placeCursor } from './_helpers'
 // The node views of the full preset: the code block, images, embeds,
 // callouts, snippets, and tables. Menus, mentions, and the Output view are in
 // `portext-menus.stories.tsx`.
-const meta = { title: 'Rich Editor/Nodes' } satisfies Meta
-
-type Story = StoryObj
-
-export default meta
+const meta = preview.meta({ title: 'Rich Editor/Nodes' })
 
 const styles = stylex.create({
   column: { display: 'flex', flexDirection: 'column', gap: unit.x3, width: '100%' },
@@ -35,7 +31,7 @@ const codeBlocks = [block('Sophie Neveu typed the word.'), cryptex, block('Then 
  * A code block is a CodeMirror editor in a node view, with its language and a copy button in a strip
  * above the code. The arrow keys cross between the text and the code.
  */
-export const CodeBlock: Story = {
+export const CodeBlock = meta.story({
   parameters: {
     docs: {
       source: {
@@ -69,10 +65,10 @@ export const CodeBlock: Story = {
       expect(window.getSelection()?.anchorNode?.textContent).toBe('Then she looked up.')
     )
   }
-}
+})
 
 /** The language picker: a search field and every language, the current one checked. */
-export const LanguagePickerOpen: Story = {
+export const LanguagePickerOpen = meta.story({
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -92,7 +88,7 @@ export const LanguagePickerOpen: Story = {
     await waitFor(() => expect(screen.getAllByRole('option').length).toBeGreaterThan(20))
     await expect(screen.getAllByRole('option')[0]).toHaveTextContent('Plain text')
   }
-}
+})
 
 // ── Images ────────────────────────────────────────────────────────────────────────────────────
 
@@ -110,7 +106,7 @@ const crest = [
 ]
 
 /** An image block. One that cannot load keeps its box and names itself by its alt text. */
-export const Image: Story = {
+export const Image = meta.story({
   render: () => <PortextEditor aria-label='Chapter' preset='full' defaultValue={crest} />,
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -118,10 +114,10 @@ export const Image: Story = {
       expect(within(editor).getByRole('img', { name: 'The Hogwarts crest' })).toBeVisible()
     )
   }
-}
+})
 
 /** The image dialog: a file or an address, and alt text, which is required. */
-export const ImageDialogOpen: Story = {
+export const ImageDialogOpen = meta.story({
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -141,7 +137,7 @@ export const ImageDialogOpen: Story = {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Insert' }))
     await expect(await within(dialog).findByText('Alt text is required.')).toBeVisible()
   }
-}
+})
 
 /**
  * A backend that answers when the story says so: no timers, so the story reads the same every run.
@@ -208,7 +204,7 @@ async function startUpload(canvasElement: HTMLElement) {
 }
 
 /** A file chosen in the dialog uploads through `onUploadImage`; the image lands where the placeholder was. */
-export const ImageUpload: Story = {
+export const ImageUpload = meta.story({
   parameters: {
     docs: {
       source: {
@@ -231,10 +227,10 @@ export const ImageUpload: Story = {
     await waitFor(() => expect(within(editor).getByRole('img', { name: 'Hedwig' })).toBeVisible())
     await expect(canvas.queryByText('Uploading owl.png…')).toBeNull()
   }
-}
+})
 
 /** A rejected upload says so and inserts no image. */
-export const ImageUploadRejected: Story = {
+export const ImageUploadRejected = meta.story({
   render: () => <UploadDemo />,
   play: async ({ canvasElement }) => {
     const canvas = await startUpload(canvasElement)
@@ -246,7 +242,7 @@ export const ImageUploadRejected: Story = {
     await expect(canvas.queryByText('Uploading owl.png…')).toBeNull()
     await expect(editor.querySelector('img, [role=img]')).toBeNull()
   }
-}
+})
 
 // ── Embed ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -254,7 +250,7 @@ export const ImageUploadRejected: Story = {
  * A provider on the allowlist is a sandboxed iframe; any other address is a link card. The frame
  * plays once its block is selected, so a click on the block selects it instead of the provider's page.
  */
-export const Embed: Story = {
+export const Embed = meta.story({
   globals: desktop,
   render: () => (
     <PortextEditor
@@ -282,12 +278,12 @@ export const Embed: Story = {
       within(editor).getByRole('link', { name: 'https://www.wizardingworld.com/news' })
     ).toBeVisible()
   }
-}
+})
 
 // ── Callout ───────────────────────────────────────────────────────────────────────────────────
 
 /** A callout's tone is a select above its text; the text is edited in place. */
-export const Callout: Story = {
+export const Callout = meta.story({
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -304,7 +300,7 @@ export const Callout: Story = {
     await untilGone(() => screen.queryByRole('listbox'))
     await waitFor(() => expect(tone).toHaveTextContent('Warning'))
   }
-}
+})
 
 // ── Snippet ───────────────────────────────────────────────────────────────────────────────────
 
@@ -318,7 +314,7 @@ const wizardingSnippet = snippet({
  * A snippet is tabs of HTML, CSS, and JS with a preview. Isolated runs all three in a sandboxed
  * frame (never `allow-same-origin`); inline keeps sanitized HTML only and hides the CSS and JS tabs.
  */
-export const Snippet: Story = {
+export const Snippet = meta.story({
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -355,10 +351,10 @@ export const Snippet: Story = {
     await userEvent.click(within(tabs).getByRole('tab', { name: 'Preview' }))
     await expect(await canvas.findByText(/Inline blocks use the page’s styles/)).toBeVisible()
   }
-}
+})
 
 /** The ⋮ menu: the two render modes, and a destructive Delete. */
-export const SnippetMenuOpen: Story = {
+export const SnippetMenuOpen = meta.story({
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -374,10 +370,10 @@ export const SnippetMenuOpen: Story = {
     await expect(within(menu).getByRole('menuitemradio', { name: 'Isolated frame' })).toBeChecked()
     await expect(within(menu).getByRole('menuitem', { name: 'Delete block' })).toBeVisible()
   }
-}
+})
 
 /** A snippet in a 390 px page: the tab list scrolls sideways, so no label is cut. */
-export const SnippetTabs: Story = {
+export const SnippetTabs = meta.story({
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -392,12 +388,12 @@ export const SnippetTabs: Story = {
       await expect(tab.scrollWidth).toBeLessThanOrEqual(tab.clientWidth + 1)
     }
   }
-}
+})
 
 // ── Tables ────────────────────────────────────────────────────────────────────────────────────
 
 /** A table whose first two columns were resized: the widths are stored, and the third takes the rest. */
-export const Tables: Story = {
+export const Tables = meta.story({
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -411,10 +407,10 @@ export const Tables: Story = {
     await waitFor(() => expect(cols.map((col) => col.style.width)).toEqual(['160px', '140px', '']))
     await expect(getComputedStyle(editor.querySelector('table')!).tableLayout).toBe('fixed')
   }
-}
+})
 
 /** While the cursor is in a cell the table has a floating menu: row, column, header, and the rest. */
-export const TableMenuOpen: Story = {
+export const TableMenuOpen = meta.story({
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -434,13 +430,13 @@ export const TableMenuOpen: Story = {
       'true'
     )
   }
-}
+})
 
 /**
  * The toolbar's table button opens a 10 by 10 grid (6 by 6 on a phone). The arrow keys move one
  * rectangle, the title reads its size, and Enter inserts it. The grid is left open here.
  */
-export const TableInsert: Story = {
+export const TableInsert = meta.story({
   render: () => (
     <PortextEditor aria-label='Chapter' preset='full' defaultValue={[block('House points')]} />
   ),
@@ -466,4 +462,4 @@ export const TableInsert: Story = {
     ).toBeChecked()
     await expect(editor.querySelector('table')).toBeNull()
   }
-}
+})

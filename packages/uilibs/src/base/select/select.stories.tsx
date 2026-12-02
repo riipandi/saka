@@ -1,7 +1,7 @@
 import { Sparkles } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   controlSizeNames,
   controlVariantNames,
@@ -27,12 +27,10 @@ import {
   SelectValue
 } from './select.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Select',
   component: Select
-} satisfies Meta<typeof Select>
-
-type Story = StoryObj<typeof meta>
+})
 
 const fruits = [
   { label: 'Phoenix feather', value: 'phoenix' },
@@ -92,8 +90,6 @@ const invalidPlans = [
   { label: 'Ministry of Magic', value: 'enterprise' }
 ]
 
-export default meta
-
 // The look lives on the trigger and the placement on the content.
 type PlaygroundArgs = ComponentProps<typeof Select> &
   Pick<ComponentProps<typeof SelectTrigger>, 'size' | 'variant'> &
@@ -102,7 +98,7 @@ type PlaygroundArgs = ComponentProps<typeof Select> &
     'side' | 'sideOffset' | 'align' | 'alignOffset' | 'alignItemWithTrigger'
   >
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -188,10 +184,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
     await expect(canvas.getByText('Dragon heartstring')).toBeInTheDocument()
   }
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -220,10 +216,10 @@ export const Variants: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlVariants(canvasElement)
-}
+})
 
 /** A glyph before the value: decoration only, so the trigger keeps its name and the chevron stays at the edge. */
-export const Icons: Story = {
+export const Icons = meta.story({
   parameters: {
     docs: {
       source: {
@@ -289,9 +285,9 @@ export const Icons: Story = {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -323,9 +319,9 @@ export const Sizes: Story = {
     await expectControlHeights(canvasElement)
     await expectGlyphSizes(canvasElement, controlSizeNames)
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   render: () => (
     <Axis axis='state' rows={['default', 'disabled', 'invalid'] as const}>
       {(state) =>
@@ -375,9 +371,9 @@ export const States: Story = {
     await expect(invalid).toHaveAttribute('aria-invalid', 'true')
     await expect(invalid).toHaveAttribute('data-invalid')
   }
-}
+})
 
-export const Groups: Story = {
+export const Groups = meta.story({
   parameters: {
     docs: {
       source: {
@@ -422,9 +418,9 @@ export const Groups: Story = {
       </SelectContent>
     </Select>
   )
-}
+})
 
-export const Scrollable: Story = {
+export const Scrollable = meta.story({
   args: { items: timezones },
   render: (args) => (
     <Select {...args}>
@@ -440,9 +436,9 @@ export const Scrollable: Story = {
       </SelectContent>
     </Select>
   )
-}
+})
 
-export const DisabledOptions: Story = {
+export const DisabledOptions = meta.story({
   name: 'Disabled options',
   args: { items: plansWithOptions, defaultValue: 'pro' },
   render: (args) => (
@@ -459,7 +455,7 @@ export const DisabledOptions: Story = {
       </SelectContent>
     </Select>
   )
-}
+})
 
 function WandCores({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -480,14 +476,14 @@ function WandCores({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a list a play opened has closed again: this story keeps
 // the list open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <WandCores defaultOpen />,
   play: async () => {
     const list = await screen.findByRole('listbox')
     await waitFor(() => expect(list).toBeVisible())
     await expect(within(list).getAllByRole('option')).toHaveLength(fruits.length)
   }
-}
+})
 
 const highlightedName = () =>
   screen.queryAllByRole('option').find((option) => option.hasAttribute('data-highlighted'))
@@ -496,7 +492,7 @@ const visible = () => expect(screen.getByRole('listbox')).toBeVisible()
 const popupInKeyboard = () => screen.queryByRole('listbox')
 
 /** Enter, Space, or ArrowDown opens the list; the arrows, Home, End, and typeahead move the highlight; Enter picks and Escape closes. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <WandCores />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Wand core' })
@@ -539,4 +535,4 @@ export const Keyboard: Story = {
     await expect(trigger).toHaveTextContent('Dragon heartstring')
     await expect(trigger).toHaveFocus()
   }
-}
+})

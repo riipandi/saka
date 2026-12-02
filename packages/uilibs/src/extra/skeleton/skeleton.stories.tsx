@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { Axis } from '../../contracts/story-axes'
 import { container, radius } from '../../styles/tokens.stylex'
@@ -9,12 +9,10 @@ import { visuallyHidden } from '../../styles/utils.stylex'
 import { Skeleton } from './skeleton.component'
 import { skeletonRadius } from './skeleton.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Skeleton',
   component: Skeleton
-} satisfies Meta<typeof Skeleton>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   root: {
@@ -88,9 +86,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['width', 'height', 'borderRadius'] } },
   argTypes: {
     width: { control: 'text' },
@@ -113,9 +109,9 @@ export const Playground: Story = {
     const scene = canvas.getByTestId('skeleton-scene')
     await expect(scene.querySelectorAll('div').length).toBe(4)
   }
-}
+})
 
-export const Card: Story = {
+export const Card = meta.story({
   parameters: {
     docs: {
       source: {
@@ -134,9 +130,9 @@ export const Card: Story = {
       <Skeleton style={styles.cardLine} />
     </div>
   )
-}
+})
 
-export const List: Story = {
+export const List = meta.story({
   parameters: {
     docs: {
       source: {
@@ -165,13 +161,13 @@ export const List: Story = {
       ))}
     </div>
   )
-}
+})
 
 /**
  * A skeleton is a silent placeholder, so the container around it carries the loading state:
  * `aria-busy` on a `status` region, and a visually hidden word for what is loading.
  */
-export const Busy: Story = {
+export const Busy = meta.story({
   parameters: {
     docs: {
       source: {
@@ -222,7 +218,7 @@ export const Busy: Story = {
     await expect(status).toHaveTextContent('Hedwig has delivered 3 letters.')
     await expect(status).not.toHaveTextContent('Loading')
   }
-}
+})
 
 const shapes = {
   avatar: { width: 12, height: 12, borderRadius: 'full' },
@@ -231,7 +227,7 @@ const shapes = {
 } as const
 
 /** Size and corner by prop: a count of `unit` steps (`12` is 48px) or a CSS length, and a radius token. */
-export const Shapes: Story = {
+export const Shapes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -274,10 +270,10 @@ export const Shapes: Story = {
       '10px'
     ])
   }
-}
+})
 
 /** `render` swaps the `div` for another element, such as a `span` inside running text. */
-export const AsElement: Story = {
+export const AsElement = meta.story({
   parameters: {
     docs: { source: { code: `<Skeleton render={<span />} width={20} height={4} />` } }
   },
@@ -288,4 +284,4 @@ export const AsElement: Story = {
     await expect(ghost.tagName).toBe('SPAN')
     await expect(getComputedStyle(ghost).width).toBe('80px')
   }
-}
+})

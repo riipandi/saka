@@ -1,8 +1,8 @@
 import { MoreVertical } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, userEvent, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import {
   DropdownMenu,
@@ -25,12 +25,10 @@ import {
   TableRow
 } from './table.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Table',
   component: Table
-} satisfies Meta<typeof Table>
-
-type Story = StoryObj<typeof meta>
+})
 
 const invoices = [
   { invoice: 'GRN001', status: 'Settled', method: 'Galleon transfer', amount: '$250.00' },
@@ -71,14 +69,12 @@ const styles = stylex.create({
   fit: { width: 'auto' }
 })
 
-export default meta
-
 // `align` sets the Amount column, `verticalAlign` every body cell, and `highlighted` the first row.
 type PlaygroundArgs = Omit<ComponentProps<typeof Table>, 'align' | 'width'> &
   Pick<ComponentProps<typeof TableCell>, 'align' | 'verticalAlign'> &
   Pick<ComponentProps<typeof TableRow>, 'highlighted'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -143,9 +139,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(within(table).getAllByRole('row')).toHaveLength(invoices.length + 2)
     await expect(within(table).getByRole('cell', { name: 'Total' })).toHaveAttribute('colspan', '3')
   }
-}
+})
 
-export const Footer: Story = {
+export const Footer = meta.story({
   render: () => (
     <div {...stylex.props(styles.footerRoot)}>
       <Table>
@@ -174,9 +170,9 @@ export const Footer: Story = {
       </Table>
     </div>
   )
-}
+})
 
-export const Actions: Story = {
+export const Actions = meta.story({
   render: () => (
     <div {...stylex.props(styles.actionsRoot)}>
       <Table>
@@ -215,7 +211,7 @@ export const Actions: Story = {
       </Table>
     </div>
   )
-}
+})
 
 const timetable = (
   <>
@@ -242,7 +238,7 @@ const timetable = (
  * A table wider than its column scrolls inside a focusable region. It is named by `labels.region`,
  * or by its caption when there is no label.
  */
-export const ScrollRegion: Story = {
+export const ScrollRegion = meta.story({
   parameters: {
     docs: {
       source: {
@@ -284,10 +280,10 @@ export const ScrollRegion: Story = {
     await userEvent.tab()
     await expect(captioned).toHaveFocus()
   }
-}
+})
 
 /** A table that fits its column adds no Tab stop and no region landmark. */
-export const FitsColumn: Story = {
+export const FitsColumn = meta.story({
   // The timetable is 579 px wide: it fits a desktop column, not a phone's.
   globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
@@ -316,12 +312,12 @@ export const FitsColumn: Story = {
     await userEvent.tab()
     await expect(canvasElement.contains(document.activeElement)).toBe(false)
   }
-}
+})
 
 const edges = ['none', 'border', 'columnBorder', 'both'] as const
 
 /** An edge around the table, between its columns, or both. */
-export const Borders: Story = {
+export const Borders = meta.story({
   parameters: {
     docs: {
       source: {
@@ -392,10 +388,10 @@ export const Borders: Story = {
       await expect(cell(edge, 2)).toBe('0px')
     }
   }
-}
+})
 
 /** A highlighted row holds a tint, so a selected row reads apart from a hovered one. */
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -432,12 +428,12 @@ export const States: Story = {
     }
     await expect(tint('highlighted')).not.toBe(tint('default'))
   }
-}
+})
 
 const aligns = ['start', 'center', 'end'] as const
 
 /** Content alignment of a cell on both axes, and a cell's width as a count of `unit` steps or a CSS length. */
-export const Alignment: Story = {
+export const Alignment = meta.story({
   parameters: {
     docs: {
       source: {
@@ -529,4 +525,4 @@ export const Alignment: Story = {
     await expect(first('width', 'width', 'td').getBoundingClientRect().width).toBe(80)
     await expect(getComputedStyle(first('width', 'minWidth', 'td')).minWidth).toBe('160px')
   }
-}
+})

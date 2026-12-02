@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { binX, cumulative, defineChart, rect } from '@tanstack/charts'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, mulberry32, seriesColors, seriesNames } from './chart.samples'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Visualizations/CumulativeHistogram',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 // Cumulative histogram of 120 OWL Potions scores. `binX` counts students per
 // 5-point band, `cumulative` folds the counts into a running total so the
@@ -43,7 +41,7 @@ interface PlaygroundArgs {
   legend: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['legend'] } },
   argTypes: {
     legend: { control: 'boolean' }
@@ -103,4 +101,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(bars.length).toBeGreaterThanOrEqual(12)
     await expect(canvas.getByText('Cumulative students')).toBeVisible()
   }
-}
+})

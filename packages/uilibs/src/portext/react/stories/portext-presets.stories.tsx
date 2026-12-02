@@ -1,8 +1,8 @@
 import { At, Paperclip } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { cellOf } from '../../../contracts/control-sizes'
 import { pressUntil } from '../../../contracts/keyboard'
@@ -37,11 +37,7 @@ import {
 // The full and compact presets: the slash menu, the link bubble, the footer, the drag handle, and
 // the composer. The editor's own axes (`Playground`, `Variants`, `Sizes`, `States`) are in
 // `portext-editor.stories.tsx`.
-const meta = { title: 'Rich Editor/Presets' } satisfies Meta
-
-type Story = StoryObj
-
-export default meta
+const meta = preview.meta({ title: 'Rich Editor/Presets' })
 
 const styles = stylex.create({
   column: { display: 'flex', flexDirection: 'column', gap: unit.x3, width: '100%' },
@@ -114,7 +110,7 @@ const sentMessages = (root: HTMLElement) =>
  * area, and a row of actions under it: Aa, your own buttons, the slash button, and Send. Enter
  * sends; the editor does not clear itself, so the parent sets `value` to `[]`.
  */
-export const Compact: Story = {
+export const Compact = meta.story({
   parameters: {
     docs: {
       source: {
@@ -159,7 +155,7 @@ export const Compact: Story = {
       'true'
     )
   }
-}
+})
 
 const formatting = ['shown', 'hidden'] as const
 
@@ -167,7 +163,7 @@ const formatting = ['shown', 'hidden'] as const
  * The Aa button shows and hides the formatting toolbar. It keeps one name and says the state with
  * `aria-pressed`, and a pointer press leaves the focus in the writing area.
  */
-export const Formatting: Story = {
+export const Formatting = meta.story({
   parameters: {
     docs: {
       source: {
@@ -221,10 +217,10 @@ export const Formatting: Story = {
     await expect(await hidden.findByRole('toolbar', { name: 'Formatting' })).toBeInTheDocument()
     await expect(toggle(hidden)).toHaveAttribute('aria-pressed', 'true')
   }
-}
+})
 
 /** Enter sends, Shift+Enter is a new line, and Enter with nothing written does nothing. */
-export const CompactKeyboard: Story = {
+export const CompactKeyboard = meta.story({
   render: () => <Composer initial={emptyValue} formatting={false} />,
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Message')
@@ -272,7 +268,7 @@ export const CompactKeyboard: Story = {
       'Four cardinalsOne Camerlengo'
     )
   }
-}
+})
 
 // ── Full: toolbar, footer, handle ─────────────────────────────────────────────────────────────
 
@@ -282,7 +278,7 @@ export const CompactKeyboard: Story = {
  * Preview, Source, and Output tabs, the slash menu, the link bubble, the footer, and the block
  * drag handle; and every node view: code, callout, table, embeds, snippets, and mentions.
  */
-export const Full: Story = {
+export const Full = meta.story({
   parameters: {
     docs: {
       source: {
@@ -336,10 +332,10 @@ export const Full: Story = {
     await untilGone(() => screen.queryByRole('menu'))
     await waitFor(() => expect(editor).toHaveFocus())
   }
-}
+})
 
 /** Characters, words, and reading time, from the stats plugin, updated as you type. */
-export const Statistics: Story = {
+export const Statistics = meta.story({
   parameters: {
     docs: {
       source: {
@@ -358,14 +354,14 @@ export const Statistics: Story = {
     typeText(editor, ' II')
     await waitFor(() => expect(footer()).toHaveTextContent('43 characters · 7 words · 1 min read'))
   }
-}
+})
 
 /**
  * A grip beside the block under the pointer drags the block with ProseMirror's own drag and drop;
  * Alt+Shift+ArrowUp and ArrowDown move the block with the keyboard. The grip is for the pointer
  * and is hidden from assistive technology.
  */
-export const Handle: Story = {
+export const Handle = meta.story({
   parameters: {
     docs: {
       source: {
@@ -403,10 +399,10 @@ export const Handle: Story = {
     await waitFor(() => expect(block).toHaveClass('ProseMirror-selectednode'))
     handle.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: data }))
   }
-}
+})
 
 /** Alt+Shift+ArrowDown and ArrowUp move the block that holds the cursor. */
-export const BlockKeyboard: Story = {
+export const BlockKeyboard = meta.story({
   render: () => (
     <PortextEditor aria-label='Archive notes' preset='full' defaultValue={vaticanBlocks} />
   ),
@@ -445,7 +441,7 @@ export const BlockKeyboard: Story = {
       { when: () => blockTexts(editor)[0] === original[0] }
     )
   }
-}
+})
 
 // ── Slash menu ────────────────────────────────────────────────────────────────────────────────
 
@@ -459,7 +455,7 @@ const slash = (preset: 'compact' | 'full', name = 'Letter') => (
 )
 
 /** A `/` at the start of a block opens the menu: blocks in groups, each with an icon, a description, and the markdown that makes it. */
-export const SlashOpen: Story = {
+export const SlashOpen = meta.story({
   render: () => slash('full'),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Letter')
@@ -479,10 +475,10 @@ export const SlashOpen: Story = {
     await expect(editor).toHaveFocus()
     await expect(editor).toHaveAttribute('aria-controls', list.id)
   }
-}
+})
 
 /** The menu opens under the `/`, at the start of its line. */
-export const SlashPlacement: Story = {
+export const SlashPlacement = meta.story({
   globals: desktop,
   render: () => slash('full'),
   play: async ({ canvasElement }) => {
@@ -500,7 +496,7 @@ export const SlashPlacement: Story = {
       await expect(Math.abs(box.left - line.left)).toBeLessThan(24)
     })
   }
-}
+})
 
 /** The text of the menu's header: the query, or the hint while there is none. */
 const slashHeader = () => document.querySelector('[data-portext="slash-query"]')
@@ -519,7 +515,7 @@ const slashTitles = () =>
  * Tab chooses like Enter, a query with no match shows the empty state, and a space after it
  * closes the menu. Escape closes the menu and leaves the text.
  */
-export const SlashKeyboard: Story = {
+export const SlashKeyboard = meta.story({
   render: () => slash('full'),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Letter')
@@ -603,7 +599,9 @@ export const SlashKeyboard: Story = {
     await pressUntil(
       '{Tab}',
       () => expect(editor.querySelector('[data-list-item="number"]')).not.toBeNull(),
-      { when: () => editor.querySelector('[data-list-item="number"]') === null }
+      {
+        when: () => editor.querySelector('[data-list-item="number"]') === null
+      }
     )
     await untilGone(() => screen.queryByRole('listbox'))
     await expect(blockTexts(editor)).toEqual(['The Vatican Archives', 'The Priory', '', ''])
@@ -629,7 +627,7 @@ export const SlashKeyboard: Story = {
     typeText(editor, 'l')
     await expect(screen.queryByRole('dialog')).toBeNull()
   }
-}
+})
 
 const slashSizes = ['small', 'medium', 'large'] as const
 
@@ -644,7 +642,7 @@ const expected = {
  * The slash menu follows the editor's `size`: its title is one step under the editor's text and its
  * description one under that, and the rows, the icon, the header, and the width grow with it.
  */
-export const SlashSizes: Story = {
+export const SlashSizes = meta.story({
   globals: desktop,
   parameters: {
     docs: {
@@ -701,10 +699,10 @@ export const SlashSizes: Story = {
     await expect(heights[0]!).toBeLessThan(heights[1]!)
     await expect(heights[1]!).toBeLessThan(heights[2]!)
   }
-}
+})
 
 /** The compact preset has the menu without tables, tasks, or callouts, and its slash button types the `/`. */
-export const SlashCompact: Story = {
+export const SlashCompact = meta.story({
   render: () => slash('compact', 'Message'),
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Message')
@@ -723,14 +721,14 @@ export const SlashCompact: Story = {
     await expect(editor).toHaveFocus()
     await expect(editor).toHaveTextContent('')
   }
-}
+})
 
 // ── Link bubble ───────────────────────────────────────────────────────────────────────────────
 
 const inDiagram = (editor: HTMLElement) => placeCursor(editor, editor.querySelector('a')!, 4)
 
 /** A popover over the link the cursor is in: its address, Edit, and Remove. */
-export const BubbleOpen: Story = {
+export const BubbleOpen = meta.story({
   render: () => <PortextEditor aria-label='Note' preset='full' defaultValue={diagramNote} />,
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Note')
@@ -747,10 +745,10 @@ export const BubbleOpen: Story = {
     // It takes no focus from the text.
     await expect(editor).toHaveFocus()
   }
-}
+})
 
 /** Edit changes the address in the bubble; Remove takes the link off the text. */
-export const Bubble: Story = {
+export const Bubble = meta.story({
   render: () => <PortextEditor aria-label='Note' preset='full' defaultValue={diagramNote} />,
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Note')
@@ -783,7 +781,7 @@ export const Bubble: Story = {
     await untilGone(() => screen.queryByRole('dialog'))
     await expect(editor).toHaveTextContent('Read the Illuminati diagram before midnight.')
   }
-}
+})
 
 // ── Style picker and tooltips ─────────────────────────────────────────────────────────────────
 
@@ -791,7 +789,7 @@ export const Bubble: Story = {
  * The text style picker, open. Its list is as wide as its longest item, never narrower than the
  * picker, and no item wraps: "Heading 1" stays on one line.
  */
-export const StylePickerOpen: Story = {
+export const StylePickerOpen = meta.story({
   render: () => <PortextEditor aria-label='Letter' preset='full' defaultValue={vaticanBlocks} />,
   play: async ({ canvasElement, canvas }) => {
     await editorIn(canvasElement, 'Letter')
@@ -818,13 +816,13 @@ export const StylePickerOpen: Story = {
     }
     await expect(within(list).getByRole('option', { name: 'Heading 1' })).toBeVisible()
   }
-}
+})
 
 /**
  * Tooltips open after 700 ms, so a pointer that crosses the toolbar opens none; once one is open
  * its neighbor opens at once. `tooltips={false}` draws none and every button keeps its name.
  */
-export const Tooltips: Story = {
+export const Tooltips = meta.story({
   globals: desktop,
   parameters: {
     docs: {
@@ -884,4 +882,4 @@ export const Tooltips: Story = {
     }
     await expect(screen.queryByText('Bold')).toBeNull()
   }
-}
+})

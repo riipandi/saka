@@ -48,7 +48,7 @@ export function Table({
   style,
   labels,
   ...props
-}: PartProps<React.ComponentProps<'table'>, 'border'> & {
+}: PartProps<React.ComponentProps<'table'>, 'align' | 'border'> & {
   /** Draws an edge around the table, with rounded corners. */
   border?: boolean
   /** Draws an edge between the columns. */

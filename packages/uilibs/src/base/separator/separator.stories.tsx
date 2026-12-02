@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, fontFamily, fontSize, fontWeight } from '../../styles/tokens.stylex'
 import { Separator } from './separator.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Separator',
   component: Separator
-} satisfies Meta<typeof Separator>
-
-type Story = StoryObj<typeof meta>
+})
 
 const notifications = [
   { title: 'Your Gringotts vault statement is ready', time: '2h ago' },
@@ -61,9 +59,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   // Both separators of each orientation take the args; `Orientations` shows the orientation axis.
   parameters: { controls: { disable: false, include: ['color', 'inset'] } },
   argTypes: {
@@ -97,9 +93,9 @@ export const Playground: Story = {
     await userEvent.tab()
     await expect(document.body).toHaveFocus()
   }
-}
+})
 
-export const Orientations: Story = {
+export const Orientations = meta.story({
   parameters: {
     docs: {
       source: {
@@ -148,9 +144,9 @@ export const Orientations: Story = {
     await expect(box('horizontal').width).toBeGreaterThan(box('horizontal').height)
     await expect(box('vertical').height).toBeGreaterThan(box('vertical').width)
   }
-}
+})
 
-export const List: Story = {
+export const List = meta.story({
   render: () => (
     <div {...stylex.props(styles.listRoot)}>
       {notifications.map((item, index) => (
@@ -164,9 +160,9 @@ export const List: Story = {
       ))}
     </div>
   )
-}
+})
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -188,9 +184,9 @@ export const Colors: Story = {
     }
     await expect(fill('neutral')).not.toBe(fill('neutral-faded'))
   }
-}
+})
 
-export const Inset: Story = {
+export const Inset = meta.story({
   parameters: {
     docs: {
       source: {
@@ -210,4 +206,4 @@ export const Inset: Story = {
     // The inset line stops 12px short of each edge.
     await expect(width('full') - width('inset')).toBe(24)
   }
-}
+})

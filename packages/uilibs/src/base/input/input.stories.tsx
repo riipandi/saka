@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   controlSizeNames,
   controlVariantNames,
@@ -16,12 +16,10 @@ import { Button } from '../button'
 import { Field, FieldError, FieldLabel } from '../field'
 import { Input } from './input.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Input',
   component: Input
-} satisfies Meta<typeof Input>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   wrap: {
@@ -48,9 +46,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: { disable: false, include: ['placeholder', 'size', 'variant', 'disabled'] }
   },
@@ -66,10 +62,10 @@ export const Playground: Story = {
       <Input type='email' {...args} />
     </div>
   )
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -86,9 +82,9 @@ export const Variants: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlVariants(canvasElement)
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -104,9 +100,9 @@ export const Sizes: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlHeights(canvasElement)
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -158,9 +154,9 @@ export const States: Story = {
     await expect(both).toHaveAttribute('data-invalid')
     await expectDisabledLook(both, { text: true, edge: true })
   }
-}
+})
 
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   name: 'With label',
   render: () => (
     <div {...stylex.props(styles.field)}>
@@ -170,9 +166,9 @@ export const WithLabel: Story = {
       <Input id='input-with-label-email' placeholder='luna.lovegood@ravenclaw.edu' type='email' />
     </div>
   )
-}
+})
 
-export const File: Story = {
+export const File = meta.story({
   name: 'File',
   render: () => (
     <Field style={styles.narrow}>
@@ -180,9 +176,9 @@ export const File: Story = {
       <Input id='input-file-picture' type='file' />
     </Field>
   )
-}
+})
 
-export const WithButton: Story = {
+export const WithButton = meta.story({
   name: 'With button',
   render: () => (
     <Field style={styles.wrap}>
@@ -199,10 +195,10 @@ export const WithButton: Story = {
     await expect(el).toHaveValue('plexiglass')
     await expect(canvas.getByRole('button', { name: 'Accio' })).toBeEnabled()
   }
-}
+})
 
 /** Tab reaches an input and typing fills it; Tab skips a disabled input, and Shift + Tab walks back. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <div {...stylex.props(styles.field)}>
       <Input aria-label='Spell' placeholder='Spell' />
@@ -227,4 +223,4 @@ export const Keyboard: Story = {
     await userEvent.tab({ shift: true })
     await expect(spell).toHaveFocus()
   }
-}
+})

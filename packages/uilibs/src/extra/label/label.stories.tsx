@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Checkbox } from '../../base/checkbox'
 import { Field, FieldLabel } from '../../base/field'
 import { Input } from '../../base/input'
 import { colors } from '../../styles/colors.stylex'
 import { Label } from './label.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Label',
   component: Label
-} satisfies Meta<typeof Label>
-
-export default meta
+})
 
 const styles = stylex.create({
   criticalProbe: {
@@ -24,7 +22,7 @@ const styles = stylex.create({
 // A label has no props of its own, so the control is the text it names.
 type PlaygroundArgs = ComponentProps<typeof Label> & { label: string }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     docs: {
       source: {
@@ -52,10 +50,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.click(canvas.getByText(/hogwarts letter and its terms/i))
     await expect(checkbox).toHaveAttribute('aria-checked', 'true')
   }
-}
+})
 
 /** A label outside a `Field` has the look of `FieldLabel`, and turns critical with `data-invalid`. */
-export const Invalid: StoryObj = {
+export const Invalid = meta.story({
   parameters: {
     docs: { source: { code: `<Label htmlFor='owl-name' data-invalid>Owl name, invalid</Label>` } }
   },
@@ -87,10 +85,10 @@ export const Invalid: StoryObj = {
       canvas.getByText('Owl name').parentElement?.getBoundingClientRect().width ?? 0
     )
   }
-}
+})
 
 /** `render` swaps the `label` for a `span` that names a group through `aria-labelledby`. */
-export const AsElement: StoryObj = {
+export const AsElement = meta.story({
   parameters: {
     docs: {
       source: {
@@ -124,10 +122,10 @@ export const AsElement: StoryObj = {
     await expect(getComputedStyle(label).fontSize).toBe(plain.fontSize)
     await expect(getComputedStyle(label).fontWeight).toBe(plain.fontWeight)
   }
-}
+})
 
 /** `htmlFor` names a control the label does not wrap, so a click on the text focuses it. */
-export const ForInput: StoryObj = {
+export const ForInput = meta.story({
   name: 'Point at a control',
   parameters: {
     docs: {
@@ -149,4 +147,4 @@ export const ForInput: StoryObj = {
     await userEvent.click(canvas.getByText('Owl name'))
     await expect(input).toHaveFocus()
   }
-}
+})

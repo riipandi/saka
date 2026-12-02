@@ -1,16 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../.storybook/preview'
 import { pressUntil } from '../contracts/keyboard'
 import { ThemeSwitcher } from './theme-switcher'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/ThemeSwitcher',
   component: ThemeSwitcher
-} satisfies Meta<typeof ThemeSwitcher>
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 const icons = ['light', 'dark', 'system'] as const
 
@@ -39,7 +35,7 @@ function reducedMotionRules(element: Element) {
 }
 
 /** Each state's name is a `labels` entry, so the button speaks the page's language. */
-export const Labels: Story = {
+export const Labels = meta.story({
   parameters: {
     docs: {
       source: {
@@ -66,10 +62,10 @@ export const Labels: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Cast Nox' }))
     await canvas.findByRole('button', { name: 'Follow the castle' })
   }
-}
+})
 
 /** A press switches to the next theme and names the one after it; its icon follows. */
-export const Default: Story = {
+export const Default = meta.story({
   parameters: { docs: { source: { code: `<ThemeSwitcher />` } } },
   render: () => <ThemeSwitcher />,
   play: async ({ canvas, canvasElement }) => {
@@ -93,10 +89,10 @@ export const Default: Story = {
       if (index < steps.length - 1) await userEvent.click(button)
     }
   }
-}
+})
 
 /** The icons cross-fade and turn, and a user who asks for reduced motion gets the swap at once. */
-export const Motion: Story = {
+export const Motion = meta.story({
   parameters: { docs: { source: { code: `<ThemeSwitcher />` } } },
   render: () => <ThemeSwitcher />,
   play: async ({ canvasElement }) => {
@@ -119,10 +115,10 @@ export const Motion: Story = {
     await expect(rules.length).toBeGreaterThan(0)
     await expect(rules.some((rule) => rule.style.transitionDuration === '0s')).toBe(true)
   }
-}
+})
 
 /** Tab reaches the button, and Enter and Space each switch to the next theme. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <ThemeSwitcher />,
   play: async ({ canvas }) => {
     // The first state is `system`; the cycle is light, dark, system.
@@ -145,4 +141,4 @@ export const Keyboard: Story = {
     })
     await expect(button).toHaveFocus()
   }
-}
+})

@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, fontFamily, fontSize } from '../../styles/tokens.stylex'
 import { Slider } from './slider.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Slider',
   component: Slider
-} satisfies Meta<typeof Slider>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   root: {
@@ -42,11 +40,9 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 const thumbValue = (thumb: HTMLElement) => thumb.getAttribute('aria-valuenow')
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: { disable: false, include: ['min', 'max', 'step', 'orientation', 'disabled'] }
   },
@@ -83,9 +79,9 @@ export const Playground: Story = {
     await userEvent.keyboard('{Home}')
     await expect(thumb).toHaveAttribute('aria-valuenow', '0')
   }
-}
+})
 
-export const Orientations: Story = {
+export const Orientations = meta.story({
   parameters: {
     docs: {
       source: {
@@ -116,9 +112,9 @@ export const Orientations: Story = {
       await expect(width > height).toBe(orientation === 'horizontal')
     }
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -149,9 +145,9 @@ export const States: Story = {
       cellOf(canvasElement, 'state', 'default').querySelector('[data-disabled]')
     ).toBeNull()
   }
-}
+})
 
-export const Range: Story = {
+export const Range = meta.story({
   parameters: {
     docs: {
       source: {
@@ -167,9 +163,9 @@ export const Range: Story = {
     await expect(min).toHaveAttribute('aria-valuenow', '25')
     await expect(max).toHaveAttribute('aria-valuenow', '75')
   }
-}
+})
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   parameters: {
     docs: {
       source: {
@@ -197,10 +193,10 @@ export const Controlled: Story = {
       </div>
     )
   }
-}
+})
 
 /** The arrow keys step the thumb, Shift or Page Up and Down take the large step, Home and End jump to the ends, and a range has one tab stop per thumb. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   args: {
     defaultValue: [20, 60],
     min: 0,
@@ -243,4 +239,4 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{End}')
     await expect(thumbValue(max)).toBe('100')
   }
-}
+})

@@ -1,20 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { defineChart, dot, link, text } from '@tanstack/charts'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scalePoint } from '@tanstack/charts/scales/point'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, seriesColors, seriesNames } from './chart.samples'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Visualizations/Slopegraph',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 // Slopegraph: house cup standings at Christmas versus year end. One line per
 // house spans the two instants, with the values printed at each end so the
@@ -43,7 +41,7 @@ interface PlaygroundArgs {
   shown: string[]
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['legend', 'shown'] } },
   argTypes: {
     legend: { control: 'boolean' },
@@ -143,4 +141,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(canvas.getByText('276')).toBeVisible()
     await expect(canvas.getByText('Hufflepuff')).toBeVisible()
   }
-}
+})

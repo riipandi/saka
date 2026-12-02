@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf, expectTypeRole } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { type } from '../../styles/type.stylex'
@@ -12,12 +12,10 @@ import {
   textWeightStyles
 } from './text.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Text',
   component: Text
-} satisfies Meta<typeof Text>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   col: {
@@ -30,9 +28,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -69,7 +65,7 @@ export const Playground: Story = {
     numeric: false
   },
   render: (args) => <Text {...args} />
-}
+})
 
 const variantNames = [
   'headline-1',
@@ -104,7 +100,7 @@ const roleOf: Record<(typeof variantNames)[number], keyof typeof type> = {
   'caption-2': 'caption2'
 }
 
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: { docs: { source: { code: `<Text variant='featured-3'>Lumos</Text>` } } },
   render: () => (
     <Axis axis='variant' rows={variantNames}>
@@ -129,11 +125,11 @@ export const Variants: Story = {
       )
     }
   }
-}
+})
 
 const weightNames = ['regular', 'medium', 'semibold', 'bold', 'extrabold'] as const
 
-export const Weights: Story = {
+export const Weights = meta.story({
   render: () => (
     <Axis axis='weight' rows={weightNames}>
       {(weight) => <Text weight={weight}>{weight}</Text>}
@@ -147,7 +143,7 @@ export const Weights: Story = {
     )
     await expect(new Set(weights).size).toBe(weightNames.length)
   }
-}
+})
 
 const colorNames = [
   'neutral',
@@ -159,7 +155,7 @@ const colorNames = [
   'disabled'
 ] as const
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: { docs: { source: { code: `<Text color='critical'>critical</Text>` } } },
   render: () => (
     <Axis axis='color' rows={colorNames}>
@@ -178,10 +174,10 @@ export const Colors: Story = {
     )
     await expect(new Set(tints).size).toBe(colorNames.length)
   }
-}
+})
 
 /** The variant takes a per-breakpoint object as well as a single value. */
-export const Responsive: Story = {
+export const Responsive = meta.story({
   parameters: {
     docs: {
       source: {
@@ -203,26 +199,26 @@ export const Responsive: Story = {
       </Text>
     </div>
   )
-}
+})
 
-export const Decoration: Story = {
+export const Decoration = meta.story({
   render: () => (
     <div {...stylex.props(styles.col)}>
       <Text decoration='underline'>Underline</Text>
       <Text decoration='line-through'>Line through</Text>
     </div>
   )
-}
+})
 
-export const Wrap: Story = {
+export const Wrap = meta.story({
   render: () => (
     <Text wrap='balance' variant='featured-3'>
       The manuscript every symbologist wants to decipher
     </Text>
   )
-}
+})
 
-export const Monospace: Story = {
+export const Monospace = meta.story({
   render: () => (
     <div {...stylex.props(styles.col)}>
       <Text monospace>Fib: 1 1 2 3 5 8</Text>
@@ -231,9 +227,9 @@ export const Monospace: Story = {
       </Text>
     </div>
   )
-}
+})
 
-export const MaxLines: Story = {
+export const MaxLines = meta.story({
   render: () => (
     <div {...stylex.props(styles.clamp)}>
       <Text maxLines={2}>
@@ -244,13 +240,13 @@ export const MaxLines: Story = {
       </Text>
     </div>
   )
-}
+})
 
-export const Numeric: Story = {
+export const Numeric = meta.story({
   render: () => <Text numeric>1234567890</Text>
-}
+})
 
-export const Align: Story = {
+export const Align = meta.story({
   render: () => (
     <div {...stylex.props(styles.col)}>
       <Text align='start'>Expelliarmus</Text>
@@ -258,9 +254,9 @@ export const Align: Story = {
       <Text align='end'>Expelliarmus</Text>
     </div>
   )
-}
+})
 
-export const Render: Story = {
+export const Render = meta.story({
   parameters: {
     docs: {
       source: {
@@ -285,4 +281,4 @@ export const Render: Story = {
     await expect(els[1]?.tagName).toBe('H2')
     await expect(els[2]?.tagName).toBe('H3')
   }
-}
+})

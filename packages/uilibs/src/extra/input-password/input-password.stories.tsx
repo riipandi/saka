@@ -1,8 +1,8 @@
 import { EyeOff, Eye } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Field, FieldError, FieldLabel } from '../../base/field'
 import {
   cellOf,
@@ -18,12 +18,10 @@ import { controlSizes } from '../../styles/control.stylex'
 import { container } from '../../styles/tokens.stylex'
 import { InputPassword } from './input-password.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/InputPassword',
   component: InputPassword
-} satisfies Meta<typeof InputPassword>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   field: {
@@ -34,11 +32,9 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 const glyphs = { eye: Eye, eyeOff: EyeOff }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   // `defaultVisible` only seeds the state, so the render remounts the field when it changes.
   parameters: {
     controls: {
@@ -84,10 +80,10 @@ export const Playground: Story = {
       <InputPassword key={String(args.defaultVisible)} {...args} />
     </div>
   )
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: { source: { code: `<InputPassword variant='faded' aria-label='Password faded' />` } }
   },
@@ -97,9 +93,9 @@ export const Variants: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlVariants(canvasElement)
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: { source: { code: `<InputPassword size='large' aria-label='Password large' />` } }
   },
@@ -109,9 +105,9 @@ export const Sizes: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlHeights(canvasElement)
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -155,9 +151,9 @@ export const States: Story = {
     const invalid = canvas.getByLabelText('Vault passphrase')
     await expect(invalid).toHaveAttribute('data-invalid')
   }
-}
+})
 
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   name: 'With label',
   render: () => (
     <Field style={styles.field}>
@@ -165,18 +161,18 @@ export const WithLabel: Story = {
       <InputPassword id='input-password-labeled' placeholder='Pick a strong one...' />
     </Field>
   )
-}
+})
 
-export const VisibleByDefault: Story = {
+export const VisibleByDefault = meta.story({
   name: 'Visible by default',
   render: () => (
     <div {...stylex.props(styles.field)}>
       <InputPassword defaultVisible defaultValue='alohomora-2024' aria-label='Password' />
     </div>
   )
-}
+})
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   parameters: {
     docs: {
       source: {
@@ -207,18 +203,18 @@ export const Controlled: Story = {
       </div>
     )
   }
-}
+})
 
-export const CustomIcons: Story = {
+export const CustomIcons = meta.story({
   name: 'Custom icons',
   render: () => (
     <div {...stylex.props(styles.field)}>
       <InputPassword placeholder='Custom toggle icons...' showIcon={Eye} hideIcon={EyeOff} />
     </div>
   )
-}
+})
 
-export const Interaction: Story = {
+export const Interaction = meta.story({
   render: () => (
     <div {...stylex.props(styles.field)}>
       <InputPassword id='input-password-toggle' placeholder='Type and toggle...' />
@@ -240,9 +236,9 @@ export const Interaction: Story = {
     await expect(el).toHaveAttribute('type', 'password')
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   }
-}
+})
 
-export const Translated: Story = {
+export const Translated = meta.story({
   render: () => (
     <InputPassword aria-label='Kata sandi' labels={{ toggle: 'Tampilkan kata sandi' }} />
   ),
@@ -252,10 +248,10 @@ export const Translated: Story = {
     await expect(toggle).toHaveAccessibleName('Tampilkan kata sandi')
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   }
-}
+})
 
 /** Tab moves from the input to the toggle; Space and Enter press the toggle and focus stays on it. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <div {...stylex.props(styles.field)}>
       <InputPassword aria-label='Vault passphrase' defaultValue='alohomora' />
@@ -285,4 +281,4 @@ export const Keyboard: Story = {
     await expect(toggle).toHaveAccessibleName('Show password')
     await expect(toggle).toHaveFocus()
   }
-}
+})

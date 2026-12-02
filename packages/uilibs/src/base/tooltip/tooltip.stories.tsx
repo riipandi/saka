@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf, expectDisabledLook } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { Axis, PlacementStage, expectPlacedOn } from '../../contracts/story-axes'
@@ -9,12 +9,10 @@ import { fixedColors } from '../../styles/colors.stylex'
 import { Button } from '../button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Tooltip',
   component: TooltipProvider
-} satisfies Meta<typeof TooltipProvider>
-
-type Story = StoryObj<typeof meta>
+})
 
 const sides = ['top', 'right', 'bottom', 'left'] as const
 
@@ -32,16 +30,16 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // The text, color, and placement belong to `TooltipContent`; the delay to the provider.
 type PlaygroundArgs = ComponentProps<typeof TooltipProvider> &
   Pick<
     ComponentProps<typeof TooltipContent>,
     'color' | 'side' | 'sideOffset' | 'align' | 'alignOffset'
-  > & { label: string }
+  > & {
+    label: string
+  }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -105,11 +103,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.unhover(trigger)
     await waitFor(() => expect(screen.queryByText('Add to the Restricted Section')).toBeNull())
   }
-}
+})
 
 // The a11y gate runs after `play`, when Playground's tooltip is closed again: this story keeps the
 // popup, its surface, and its arrow open so the gate checks them.
-export const Open: Story = {
+export const Open = meta.story({
   args: { delay: 0 },
   render: () => (
     <TooltipProvider>
@@ -122,10 +120,10 @@ export const Open: Story = {
   play: async () => {
     await waitFor(() => expect(screen.getByText('Extinguish the wand light')).toBeVisible())
   }
-}
+})
 
 /** Each trigger sits in the middle of a stage, so every tooltip opens on the side it names. */
-export const Sides: Story = {
+export const Sides = meta.story({
   globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
     docs: {
@@ -163,10 +161,10 @@ export const Sides: Story = {
       await waitFor(() => expect(screen.queryByText(`Reveals the ${side} of the map`)).toBeNull())
     }
   }
-}
+})
 
 // Disabled native buttons don't fire pointer events, so the trigger is the wrapping span.
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -211,7 +209,7 @@ export const States: Story = {
     )
     await userEvent.unhover(wrapper)
   }
-}
+})
 
 const colorNames = ['neutral', 'inverted', 'dark'] as const
 
@@ -219,7 +217,7 @@ const colorNames = ['neutral', 'inverted', 'dark'] as const
  * Every surface, each in its own provider and open, so the a11y gate checks the contrast of all
  * three. The probe is the constant black: `dark` is the same black in both themes.
  */
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -262,12 +260,12 @@ export const Colors: Story = {
     await expect(new Set(colorNames.map(look)).size).toBe(colorNames.length)
     await expect(look('dark')).toBe(`${black.backgroundColor}|${black.color}`)
   }
-}
+})
 
 const tip = () => screen.queryByText('Light the wand tip')
 
 /** Focusing the trigger opens the tooltip, Escape closes it, and blurring the trigger closes it too. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <TooltipProvider>
       <Tooltip>
@@ -297,4 +295,4 @@ export const Keyboard: Story = {
     await userEvent.tab()
     await waitFor(() => expect(tip()).toBeNull())
   }
-}
+})

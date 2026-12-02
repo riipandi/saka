@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { Axis, PlacementStage, expectPlacedOn } from '../../contracts/story-axes'
@@ -20,12 +20,10 @@ import {
 } from './popover.component'
 import { popoverPadding, popoverRadii } from './popover.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Popover',
   component: Popover
-} satisfies Meta<typeof Popover>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   // A row tall enough for the open popup to the right of its trigger, so open popups do not overlap.
@@ -47,15 +45,13 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 type PlaygroundArgs = ComponentProps<typeof Popover> &
   Pick<
     ComponentProps<typeof PopoverContent>,
     'side' | 'sideOffset' | 'align' | 'alignOffset' | 'elevation' | 'padding' | 'borderRadius'
   >
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -120,12 +116,12 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.click(document.body)
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }
-}
+})
 
 const sides = ['top', 'right', 'bottom', 'left'] as const
 
 /** Each trigger sits in the middle of a stage, so every popover opens on the side it names. */
-export const Placement: Story = {
+export const Placement = meta.story({
   globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
     docs: {
@@ -164,9 +160,9 @@ export const Placement: Story = {
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     }
   }
-}
+})
 
-export const Parts: Story = {
+export const Parts = meta.story({
   name: 'Header, title, description',
   render: () => (
     <Popover>
@@ -179,9 +175,9 @@ export const Parts: Story = {
       </PopoverContent>
     </Popover>
   )
-}
+})
 
-export const Form: Story = {
+export const Form = meta.story({
   parameters: {
     docs: {
       source: {
@@ -229,7 +225,7 @@ export const Form: Story = {
       </PopoverContent>
     </Popover>
   )
-}
+})
 
 const elevations = ['outline', 'raised', 'overlay'] as const
 
@@ -241,7 +237,7 @@ const probes = stylex.create({
 })
 
 /** `elevation` names the `shadow` token the popup draws. All three stay open so the a11y gate sees them. */
-export const Elevations: Story = {
+export const Elevations = meta.story({
   parameters: {
     docs: {
       source: {
@@ -290,7 +286,7 @@ export const Elevations: Story = {
     }
     await expect(seen.size).toBe(3)
   }
-}
+})
 
 const steps = { '0': 0, '2': 2, '4': 4, '8': 8 } as const
 const paddings = ['0', '2', '4', '8'] as const
@@ -299,7 +295,7 @@ const paddingOf = async (name: string) =>
   getComputedStyle(await screen.findByRole('dialog', { name: `Padding ${name}` })).paddingTop
 
 /** Padding counts `unit` steps: `4` (16px) is the default, `0` leaves the content flush. All stay open for the a11y gate. */
-export const Paddings: Story = {
+export const Paddings = meta.story({
   parameters: {
     docs: {
       source: {
@@ -337,7 +333,7 @@ export const Paddings: Story = {
     // One step is 4px; the default is four steps.
     for (const name of paddings) await expect(await paddingOf(name)).toBe(`${steps[name] * 4}px`)
   }
-}
+})
 
 const radii = ['medium', 'large'] as const
 
@@ -346,7 +342,7 @@ const cornerOf = async (radius: string) =>
     .borderTopLeftRadius
 
 /** The corner radius of the popup; `medium` is the default. */
-export const Radii: Story = {
+export const Radii = meta.story({
   parameters: {
     docs: {
       source: {
@@ -382,7 +378,7 @@ export const Radii: Story = {
     await expect(await cornerOf('medium')).toBe('8px')
     await expect(await cornerOf('large')).toBe('10px')
   }
-}
+})
 
 function Cryptex({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -404,19 +400,19 @@ function Cryptex({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a popover a play opened has closed again: this story keeps
 // the popup open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Cryptex defaultOpen />,
   play: async () => {
     const popover = await screen.findByRole('dialog', { name: 'Cryptex settings' })
     await waitFor(() => expect(popover).toBeVisible())
     await expect(popover).toHaveAccessibleDescription('Dial the letters to crack the vault seal.')
   }
-}
+})
 
 const openedInKeyboard = () => screen.getByRole('dialog', { name: 'Cryptex settings' })
 
 /** Enter or Space opens the popover from its trigger, Tab moves between its controls, and Escape closes it and returns focus. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Cryptex />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Open the cryptex' })
@@ -445,4 +441,4 @@ export const Keyboard: Story = {
     await pressUntil('{Escape}', () => expect(screen.queryByRole('dialog')).toBeNull())
     await waitFor(() => expect(trigger).toHaveFocus())
   }
-}
+})

@@ -1,5 +1,4 @@
 import { Plus, Search } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
@@ -20,6 +19,7 @@ import {
   type DataGridFeatures,
   type DataGridRowStatus
 } from '../'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { pressUntil } from '../../contracts/keyboard'
 import { Badge } from '../../extra/badge'
@@ -29,7 +29,7 @@ import { unit } from '../../styles/tokens.stylex'
 import { demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Data Grid/Editing',
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -39,10 +39,7 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-export default meta
+})
 
 /* ------------------------------------------------------------------ */
 /* Shared styles */
@@ -108,7 +105,7 @@ const editingStyles = stylex.create({
 /* CRUD features */
 /* ------------------------------------------------------------------ */
 
-export const CrudFeatures: Story = {
+export const CrudFeatures = meta.story({
   name: 'CRUD features',
   render: () => {
     const [query, setQuery] = useState('')
@@ -243,13 +240,13 @@ export const CrudFeatures: Story = {
       async () => (await canvas.findByRole('textbox', { name: 'Search novels' })).parentElement!
     )
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* CRUD in frame container */
 /* ------------------------------------------------------------------ */
 
-export const CrudInFrameContainer: Story = {
+export const CrudInFrameContainer = meta.story({
   name: 'CRUD in frame container',
   render: () => {
     const [rows, setRows] = useState(demoData)
@@ -332,7 +329,7 @@ export const CrudInFrameContainer: Story = {
   play: async ({ canvas }) => {
     await expectOnePadding(canvas, () => canvas.findByRole('heading', { name: 'Catalog' }))
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Spreadsheet editing */
@@ -359,7 +356,7 @@ const rowMeta: Record<string, DataGridRowStatus | undefined> = {
   '5': 'dirty'
 }
 
-export const SpreadsheetEditing: Story = {
+export const SpreadsheetEditing = meta.story({
   name: 'Spreadsheet editing',
   render: () => {
     const [data, setData] = useState(productData)
@@ -500,7 +497,7 @@ export const SpreadsheetEditing: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 const centerOf = (element: Element) => {
   const rect = element.getBoundingClientRect()
@@ -511,7 +508,7 @@ const centerOf = (element: Element) => {
  * Dragging the square at the corner of a selection down fills the rows it reaches with the
  * selection's values (the batch itself is unit-tested in `data-grid-cell-ops.test.ts`).
  */
-export const SpreadsheetFill: Story = {
+export const SpreadsheetFill = meta.story({
   name: 'Spreadsheet fill',
   render: () => {
     const [data, setData] = useState(productData.slice(0, 5))
@@ -583,13 +580,13 @@ export const SpreadsheetFill: Story = {
     // The selection grew over source plus filled cells.
     await expect(canvasElement.querySelectorAll('td[data-cell-selected]')).toHaveLength(3)
   }
-}
+})
 
 /**
  * With cell selection on, the grid is the one Tab stop and rows are not: Enter on the focused cell
  * opens its row (when no editor takes the key), the keyboard twin of clicking the row.
  */
-export const RowClickCellSelection: Story = {
+export const RowClickCellSelection = meta.story({
   name: 'Row click, cell selection',
   render: () => {
     const [opened, setOpened] = useState('nothing')
@@ -639,7 +636,7 @@ export const RowClickCellSelection: Story = {
     // The press did not also move the focus down: Enter opened the row and stayed on the cell.
     await expect(canvasElement.querySelector('td[data-cell-focused]')).toBe(second)
   }
-}
+})
 
 function KeyboardGrid() {
   const [data, setData] = useState(productData.slice(0, 5))
@@ -694,7 +691,7 @@ function KeyboardGrid() {
 }
 
 /** Arrow keys move the focused cell; Home, End, and the Ctrl or Cmd arrows jump; Enter edits; Delete clears. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <KeyboardGrid />,
   play: async ({ canvasElement, canvas }) => {
     // With cell selection on, the named table is a grid.
@@ -760,14 +757,14 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{Delete}')
     await waitFor(() => expect(at(3, 2).textContent).toBe(''))
   }
-}
+})
 
 /**
  * Where focus shows. A grid that holds focus with no active cell (the first Tab, or after Escape
  * clears the selection) draws the library ring on the table; once a cell is active, the cell's own
  * edge is the indicator and the table draws nothing, so the two never double.
  */
-export const Focus: Story = {
+export const Focus = meta.story({
   render: () => <KeyboardGrid />,
   play: async ({ canvasElement, canvas }) => {
     const grid = canvas.getByRole('grid', { name: 'Novels' })
@@ -813,4 +810,4 @@ export const Focus: Story = {
     await expect(grid).toHaveFocus()
     await waitFor(() => expect(ring()).toEqual(entry))
   }
-}
+})

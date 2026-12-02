@@ -69,6 +69,7 @@ A skill advises; this file and `.agents/docs/` win. Project skills live in `.age
 - `rebase`: sync the current branch onto the default branch, keeping uncommitted work without a stash.
 - `ship`: commit, push, PR, merge, and, when the merged work warrants it, the release.
 - `security-review`: before an auth, session, crypto, or storage change claims done.
+- Storybook (committed in `.agents/skills/`, pinned by `skills-lock.json`): `component-docs` before reusing a component, `write-stories` for stories, `test-stories` or `just storybook-tools test run --changed` to run them, `ui-review` to show a change; the generated `## Storybook` section below is maintained by `storybook upgrade`.
 - UI: `emil-design-eng` and `apple-design` when composing; `impeccable` for a polish pass (it reads `PRODUCT.md` and `DESIGN.md`); `clarity` for human prose.
 
 ## Git
@@ -78,3 +79,23 @@ A skill advises; this file and `.agents/docs/` win. Project skills live in `.age
 - Message: `{feat,fix,docs,refactor,test,chore,ci}[(scope)]: <concise message>`. Never push unasked.
 - Commit only when asked; a plan go-ahead covers its phases' commits, and invoking `ship` covers its commits, push, PR, and merge. Otherwise recommend the message and paths.
 - Never `git reset --hard`, `git checkout .`, `git clean -fd`, `git stash`, `git commit --no-verify`, or `git push --force`.
+
+<!-- BEGIN:storybook-skills -->
+<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
+
+## Storybook
+
+For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
+
+1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
+2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
+3. To test stories in the CLI run:
+
+   ```sh
+   npx storybook tools test run [files...]   # every story, or these story files
+   npx storybook tools test run --changed    # the stories your changes affect
+   ```
+
+4. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+
+<!-- END:storybook-skills -->

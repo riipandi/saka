@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import type { ComponentProps } from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   controlHeights,
   controlSizeNames,
@@ -17,19 +17,15 @@ import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { Field, FieldError, FieldLabel } from '../field'
 import { NumberField, NumberFieldGroup } from './number-field.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/NumberField',
   component: NumberField
-} satisfies Meta<typeof NumberField>
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 type PlaygroundArgs = ComponentProps<typeof NumberField> &
   Pick<ComponentProps<typeof NumberFieldGroup>, 'controls'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -79,10 +75,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.type(input, '17')
     await expect(input).toHaveValue('17')
   }
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -109,9 +105,9 @@ export const Variants: Story = {
   ),
   play: async ({ canvasElement }) =>
     expectControlVariants(canvasElement, (cell) => cell.querySelector('[role="group"]'))
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -164,9 +160,9 @@ export const Sizes: Story = {
       decrease
     )
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -227,9 +223,9 @@ export const States: Story = {
     await expect(invalid).toHaveAttribute('aria-invalid', 'true')
     await expect(invalid.closest('[role="group"]')).toHaveAttribute('data-invalid')
   }
-}
+})
 
-export const MinMaxStep: Story = {
+export const MinMaxStep = meta.story({
   parameters: {
     docs: {
       source: {
@@ -265,9 +261,9 @@ export const MinMaxStep: Story = {
     await userEvent.tab()
     await expect(input).toHaveValue('7')
   }
-}
+})
 
-export const Formatted: Story = {
+export const Formatted = meta.story({
   args: {
     defaultValue: 49.99,
     min: 0,
@@ -282,10 +278,10 @@ export const Formatted: Story = {
       </Label>
     </NumberField>
   )
-}
+})
 
 /** The arrow keys step the value, Shift steps by ten, Home and End jump to the limits; the steppers are not tab stops. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <NumberField defaultValue={7} min={0} max={99}>
       <Label>
@@ -318,4 +314,4 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{ArrowDown}')
     await expect(input).toHaveValue('0')
   }
-}
+})

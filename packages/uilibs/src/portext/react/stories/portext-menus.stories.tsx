@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../../.storybook/preview'
 import { untilGone } from '../../../contracts/overlay'
 import type { PortextValue } from '../../core/types'
 import { PortextEditor } from '../portext-editor.component'
@@ -8,11 +8,7 @@ import { blockTexts, editorIn, placeCursor, typeText } from './_helpers'
 
 // The menus around the writing area and the Output view: the context menu,
 // the mention menu, and the generated Portable Text.
-const meta = { title: 'Rich Editor/Menus and output' } satisfies Meta
-
-type Story = StoryObj
-
-export default meta
+const meta = preview.meta({ title: 'Rich Editor/Menus and output' })
 
 const letter: PortextValue = [
   block('Harry Potter and Ron Weasley waited on platform nine and three-quarters.'),
@@ -26,7 +22,7 @@ const letter: PortextValue = [
  * The Output tab: the Portable Text the editor emits, as read only JSON with line numbers, folding,
  * and a copy button. It follows the edits made in the Write tab.
  */
-export const Output: Story = {
+export const Output = meta.story({
   parameters: {
     docs: {
       source: {
@@ -57,7 +53,7 @@ export const Output: Story = {
     await expect(output).toHaveAttribute('aria-readonly', 'true')
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Copy output' })).toBeVisible())
   }
-}
+})
 
 // ── Context menu ──────────────────────────────────────────────────────────────────────────────
 
@@ -69,7 +65,7 @@ const contextEditor = () => (
  * A right click on text opens the menu of the writing area: cut, copy, and paste, format, link,
  * turn into, and the block actions. A caret in a table cell adds row and column items.
  */
-export const ContextMenuOpen: Story = {
+export const ContextMenuOpen = meta.story({
   render: () => contextEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -85,10 +81,10 @@ export const ContextMenuOpen: Story = {
     }
     await expect(within(menu).queryByRole('menuitem', { name: 'Row' })).toBeNull()
   }
-}
+})
 
 /** Inside a table cell the menu has the row and column submenus and resets the column widths. */
-export const ContextMenuTable: Story = {
+export const ContextMenuTable = meta.story({
   render: () => contextEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -104,13 +100,13 @@ export const ContextMenuTable: Story = {
     await expect(within(menu).getByRole('menuitem', { name: 'Column' })).toBeVisible()
     await expect(within(menu).getByRole('menuitem', { name: 'Reset column widths' })).toBeVisible()
   }
-}
+})
 
 /**
  * Shift+F10 and the ContextMenu key open the same menu at the caret. Escape closes it and puts the
  * focus back in the editor.
  */
-export const ContextMenuKeyboard: Story = {
+export const ContextMenuKeyboard = meta.story({
   render: () => contextEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -128,10 +124,10 @@ export const ContextMenuKeyboard: Story = {
     await userEvent.keyboard('{Escape}')
     await untilGone(() => screen.queryByRole('menu', { name: 'Editor actions' }))
   }
-}
+})
 
 /** Duplicate runs its command on the block under the caret. */
-export const ContextMenuDuplicate: Story = {
+export const ContextMenuDuplicate = meta.story({
   render: () => contextEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -143,7 +139,7 @@ export const ContextMenuDuplicate: Story = {
     const [first, copy] = blockTexts(editor)
     await expect(copy).toBe(first)
   }
-}
+})
 
 // ── Mentions ──────────────────────────────────────────────────────────────────────────────────
 
@@ -167,7 +163,7 @@ const mentions = (search = findPeople) => (
  * Typing `@` opens the slash menu's popup over the people `onMentionSearch` finds. Enter inserts a
  * chip, which is one atom: it is deleted whole and read as one name.
  */
-export const Mentions: Story = {
+export const Mentions = meta.story({
   parameters: {
     docs: {
       source: {
@@ -196,10 +192,10 @@ export const Mentions: Story = {
     )
     await untilGone(() => screen.queryByRole('listbox', { name: 'People' }))
   }
-}
+})
 
 /** The menu is open on `@`: every person the search found, the first highlighted. */
-export const MentionsOpen: Story = {
+export const MentionsOpen = meta.story({
   render: () => mentions(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -211,10 +207,10 @@ export const MentionsOpen: Story = {
       expect(screen.getByRole('dialog', { name: 'Mention someone' })).toBeVisible()
     )
   }
-}
+})
 
 /** While the search is pending the menu says so; a search that finds no one says that. */
-export const MentionsStates: Story = {
+export const MentionsStates = meta.story({
   render: () => mentions(pending),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -223,10 +219,10 @@ export const MentionsStates: Story = {
     const status = await screen.findByText('Searching…')
     await waitFor(() => expect(status).toBeVisible())
   }
-}
+})
 
 /** A query nobody matches shows the empty state, and Escape closes the menu. */
-export const MentionsEmpty: Story = {
+export const MentionsEmpty = meta.story({
   render: () => mentions(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -237,4 +233,4 @@ export const MentionsEmpty: Story = {
     await userEvent.keyboard('{Escape}')
     await untilGone(() => screen.queryByText('No one matches.'))
   }
-}
+})

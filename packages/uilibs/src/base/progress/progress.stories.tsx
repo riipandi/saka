@@ -1,18 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Axis } from '../../contracts/story-axes'
 import { container } from '../../styles/tokens.stylex'
 import { Button } from '../button'
 import { Progress, ProgressLabel, ProgressValue } from './progress.component'
 import { progressColors, progressSizes } from './progress.stylex'
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Progress',
   component: Progress
-} satisfies Meta<typeof Progress>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   root: {
@@ -30,9 +28,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['value', 'min', 'max', 'color', 'size'] } },
   argTypes: {
     value: { control: 'number' },
@@ -48,9 +44,9 @@ export const Playground: Story = {
       <ProgressValue />
     </Progress>
   )
-}
+})
 
-export const Label: Story = {
+export const Label = meta.story({
   parameters: {
     docs: {
       source: {
@@ -73,9 +69,9 @@ export const Label: Story = {
     await expect(el).toHaveAttribute('aria-valuenow', '72')
     await expect(el).toHaveAttribute('aria-valuemax', '100')
   }
-}
+})
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   args: { value: 20 },
   render: () => {
     const [value, setValue] = React.useState(20)
@@ -105,7 +101,7 @@ export const Controlled: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Decrypt next ring' }))
     await expect(bar).toHaveAttribute('aria-valuenow', '60')
   }
-}
+})
 
 const colorNames = ['neutral', 'primary', 'positive', 'warning', 'critical'] as const
 
@@ -117,7 +113,7 @@ const barParts = (canvasElement: HTMLElement, selector: string) => {
   return { track: getComputedStyle(track), indicator: getComputedStyle(indicator) }
 }
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -141,9 +137,9 @@ export const Colors: Story = {
     )
     await expect(new Set(fills).size).toBe(5)
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -164,4 +160,4 @@ export const Sizes: Story = {
     await expect(height('small')).toBe('2px')
     await expect(height('medium')).toBe('4px')
   }
-}
+})

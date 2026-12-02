@@ -1,8 +1,8 @@
 import { Image as ImageIcon } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { cellOf } from '../../contracts/control-sizes'
 import { mediaRules, watchTransitions } from '../../contracts/motion'
@@ -10,20 +10,16 @@ import { Axis } from '../../contracts/story-axes'
 import { container } from '../../styles/tokens.stylex'
 import { Image, type ImageBorderRadius, type ImageDisplayMode } from './image.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Image',
   component: Image
-} satisfies Meta<typeof Image>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   frame: { maxWidth: '100%', width: container.large },
   small: { maxWidth: '100%', width: container.xxsmall },
   stack: { alignItems: 'flex-start', display: 'flex', flexDirection: 'column', gap: 16 }
 })
-
-export default meta
 
 /** A wide picture drawn inline, so no story waits on the network: 400 by 200, split in two colors. */
 const banner =
@@ -57,7 +53,7 @@ function imgOf(root: HTMLElement) {
   return img
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -90,10 +86,10 @@ export const Playground: Story = {
     // The box is square, whatever the picture's own 2:1.
     await expect(Math.abs(width / height - 1)).toBeLessThan(0.02)
   }
-}
+})
 
 /** `cover` crops the picture to fill the box; `contain` fits all of it, with bars at the sides. */
-export const DisplayModes: Story = {
+export const DisplayModes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -127,9 +123,9 @@ export const DisplayModes: Story = {
       ).toBeLessThan(0.02)
     }
   }
-}
+})
 
-export const BorderRadii: Story = {
+export const BorderRadii = meta.story({
   parameters: {
     docs: {
       source: {
@@ -163,10 +159,10 @@ export const BorderRadii: Story = {
     await expect(radiusOf('medium')).toBeLessThan(radiusOf('large'))
     await expect(radiusOf('large')).toBeLessThan(radiusOf('full'))
   }
-}
+})
 
 /** A source that fails keeps the box and its ratio, and `fallback` fills it. */
-export const Fallback: Story = {
+export const Fallback = meta.story({
   parameters: {
     docs: {
       source: {
@@ -210,10 +206,10 @@ export const Fallback: Story = {
     await expect(Math.abs(ratio('The Marauder’s Map') - 16 / 9)).toBeLessThan(0.02)
     await expect(Math.abs(ratio('The Pensieve') - 1)).toBeLessThan(0.02)
   }
-}
+})
 
 /** A new `src` after a failure gets a new try. */
-export const Recovery: Story = {
+export const Recovery = meta.story({
   parameters: {
     docs: {
       source: {
@@ -242,10 +238,10 @@ export const Recovery: Story = {
     await waitFor(() => expect(canvasElement.querySelector('img')).not.toBeNull())
     await expect(canvas.queryByText('Not found')).toBeNull()
   }
-}
+})
 
 /** The picture fades in once it has loaded, and not at all under reduced motion. */
-export const FadeIn: Story = {
+export const FadeIn = meta.story({
   parameters: {
     docs: {
       source: { code: `<Image src={src} alt='The Marauder’s Map' aspectRatio={2} />` }
@@ -294,10 +290,10 @@ export const FadeIn: Story = {
     const rules = mediaRules(img, 'prefers-reduced-motion')
     await expect(rules.some((rule) => rule.style.transitionProperty === 'none')).toBe(true)
   }
-}
+})
 
 /** A picture that only decorates takes `alt=''`; a fallback for it is hidden from assistive technology too. */
-export const Decorative: Story = {
+export const Decorative = meta.story({
   parameters: {
     docs: {
       source: {
@@ -329,10 +325,10 @@ export const Decorative: Story = {
     await expect(fallback).toHaveAttribute('aria-hidden', 'true')
     await expect(fallback).not.toHaveAttribute('role')
   }
-}
+})
 
 /** Without a ratio the box takes the picture's own height. */
-export const NaturalHeight: Story = {
+export const NaturalHeight = meta.story({
   parameters: {
     docs: { source: { code: `<Image src={banner} alt='The banners, at their own height' />` } }
   },
@@ -348,4 +344,4 @@ export const NaturalHeight: Story = {
     const { width, height } = img.getBoundingClientRect()
     await expect(Math.abs(width / height - 2)).toBeLessThan(0.05)
   }
-}
+})

@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import type { GroupImperativeHandle } from 'react-resizable-panels'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
@@ -12,7 +12,7 @@ import { container, radius, stroke, unit } from '../../styles/tokens.stylex'
 import { fontLineHeight, fontSize, fontWeight } from '../../styles/tokens.stylex'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './resizable.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Resizable',
   component: ResizablePanelGroup,
   parameters: { layout: 'fullscreen' },
@@ -24,11 +24,7 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta<typeof ResizablePanelGroup>
-
-export default meta
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   canvas: {
@@ -82,7 +78,7 @@ const styles = stylex.create({
 type PlaygroundArgs = React.ComponentProps<typeof ResizablePanelGroup> &
   Pick<React.ComponentProps<typeof ResizableHandle>, 'variant' | 'withHandle'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['orientation', 'variant', 'withHandle'] } },
   argTypes: {
     orientation: { control: 'radio', options: ['horizontal', 'vertical'] },
@@ -115,12 +111,12 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await waitFor(() => expect(getComputedStyle(handle).boxShadow).not.toBe('none'))
     await expect(panel?.getBoundingClientRect().width ?? 0).toBeGreaterThan(before)
   }
-}
+})
 
 const handleVariants = ['line', 'pill', 'spring', 'capsule'] as const
 
 /** The handle: a bare line, or a grip drawn as a pill, a spring-loaded pill, or a capsule. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -161,7 +157,7 @@ export const Variants: Story = {
       await expect(handle.children).toHaveLength(variant === 'line' ? 1 : 2)
     }
   }
-}
+})
 
 /** A CSS color as sRGB over the colors behind it, the way the eye sees it: the browser does the parsing. */
 function over(...layers: string[]) {
@@ -192,7 +188,7 @@ function contrast(a: number[], b: number[]) {
  * "drag me" meets 3:1 against the panels: the grip, or the line when there is no grip. Hover and
  * drag are CSS states that synthetic events cannot raise; the screenshots cover them.
  */
-export const RestingContrast: Story = {
+export const RestingContrast = meta.story({
   name: 'Handle contrast at rest',
   parameters: { canvas: 'auto' },
   render: () => (
@@ -239,10 +235,10 @@ export const RestingContrast: Story = {
       }
     }
   }
-}
+})
 
 /** Each group flows along its own axis, and the arrow keys grow the first panel along it. */
-export const Orientations: Story = {
+export const Orientations = meta.story({
   parameters: {
     docs: {
       source: {
@@ -285,9 +281,9 @@ export const Orientations: Story = {
       await waitFor(() => expect(panel.getBoundingClientRect()[side]).toBeGreaterThan(before))
     }
   }
-}
+})
 
-export const NestedMixed: Story = {
+export const NestedMixed = meta.story({
   parameters: {
     docs: {
       source: {
@@ -324,9 +320,9 @@ export const NestedMixed: Story = {
       </ResizablePanel>
     </ResizablePanelGroup>
   )
-}
+})
 
-export const Nested: Story = {
+export const Nested = meta.story({
   render: () => (
     <ResizablePanelGroup style={styles.frame}>
       <ResizablePanel defaultSize='50%' style={styles.content}>
@@ -346,9 +342,9 @@ export const Nested: Story = {
       </ResizablePanel>
     </ResizablePanelGroup>
   )
-}
+})
 
-export const NestedPills: Story = {
+export const NestedPills = meta.story({
   render: () => (
     <ResizablePanelGroup style={styles.frame}>
       <ResizablePanel defaultSize='30%' minSize='15%' style={styles.content}>
@@ -368,9 +364,9 @@ export const NestedPills: Story = {
       </ResizablePanel>
     </ResizablePanelGroup>
   )
-}
+})
 
-export const ThreePanels: Story = {
+export const ThreePanels = meta.story({
   parameters: {
     docs: {
       source: {
@@ -399,9 +395,9 @@ export const ThreePanels: Story = {
       </ResizablePanel>
     </ResizablePanelGroup>
   )
-}
+})
 
-export const StateTracked: Story = {
+export const StateTracked = meta.story({
   render: () => {
     const [sizes, setSizes] = React.useState<Record<string, number>>({
       left: 30,
@@ -425,11 +421,11 @@ export const StateTracked: Story = {
       </ResizablePanelGroup>
     )
   }
-}
+})
 
 // Controlled layout: state drives the panel size labels, presets apply a new
 // layout through the group's imperative `setLayout` API.
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => {
     const groupRef = React.useRef<GroupImperativeHandle | null>(null)
     const [sizes, setSizes] = React.useState<Record<string, number>>({
@@ -482,10 +478,10 @@ export const Controlled: Story = {
     await waitFor(() => expect(canvas.getAllByText('50%')).toHaveLength(2))
     await expect(panel?.getBoundingClientRect().width ?? 0).toBeGreaterThan(before)
   }
-}
+})
 
 /** A handle is one Tab stop; the arrows move the bar, and Home and End send it to a panel's limit. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <ResizablePanelGroup style={styles.frame}>
       <ResizablePanel
@@ -527,4 +523,4 @@ export const Keyboard: Story = {
     await pressUntil('{Home}', () => expect(handle).toHaveAttribute('aria-valuenow', '20'))
     await expect(handle).toHaveFocus()
   }
-}
+})

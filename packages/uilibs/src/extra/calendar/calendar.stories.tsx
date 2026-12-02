@@ -1,5 +1,4 @@
 import { useDirection } from '@base-ui/react/direction-provider'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { addDays, format } from 'date-fns'
 import * as React from 'react'
@@ -7,6 +6,7 @@ import type { DayButton } from 'react-day-picker'
 import type { DateRange } from 'react-day-picker'
 import { arSA } from 'react-day-picker/locale'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button/button.component'
 import { buttonFills } from '../../base/button/button.stylex'
 import { Field, FieldGroup, FieldLabel } from '../../base/field/field.component'
@@ -88,13 +88,10 @@ const storyStyles = stylex.create({
 
 type DayButtonProps = Omit<React.ComponentProps<typeof DayButton>, 'style'>
 
-const meta: Meta<typeof Calendar> = {
+const meta = preview.meta({
   title: 'Extra Components/Calendar',
   component: Calendar
-}
-
-export default meta
-type Story = StoryObj<typeof Calendar>
+})
 
 const jan = new Date(2026, 0, 12)
 
@@ -102,7 +99,7 @@ const jan = new Date(2026, 0, 12)
 const nav = (name: string) => ({ labelNav: () => `Navigation bar ${name}` })
 
 /** Single picks one day, multiple any number, range a start and an end with the days between. */
-export const Modes: Story = {
+export const Modes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -146,10 +143,10 @@ export const Modes: Story = {
     await expect(count('range', '[data-range-end="true"]')).toBe(1)
     await expect(count('range', '[data-range-middle="true"]')).toBe(3)
   }
-}
+})
 
 /** The caption is a label or two dropdowns; `numberOfMonths` draws that many months side by side. */
-export const Layouts: Story = {
+export const Layouts = meta.story({
   parameters: {
     docs: {
       source: { code: `<Calendar mode='single' captionLayout='dropdown' numberOfMonths={2} />` }
@@ -188,7 +185,7 @@ export const Layouts: Story = {
       }
     }
   }
-}
+})
 
 type PlaygroundArgs = Pick<
   React.ComponentProps<typeof Calendar>,
@@ -202,7 +199,7 @@ type PlaygroundArgs = Pick<
   | 'endMonth'
 >
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -255,9 +252,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       />
     )
   }
-}
+})
 
-export const DatePickerSingle: Story = {
+export const DatePickerSingle = meta.story({
   parameters: {
     docs: {
       source: {
@@ -301,9 +298,9 @@ export const DatePickerSingle: Story = {
       </Popover>
     )
   }
-}
+})
 
-export const DatePickerRange: Story = {
+export const DatePickerRange = meta.story({
   render: () => {
     const [range, setRange] = React.useState<DateRange | undefined>({
       from: new Date(),
@@ -332,9 +329,9 @@ export const DatePickerRange: Story = {
       </Popover>
     )
   }
-}
+})
 
-export const DateTimePicker: Story = {
+export const DateTimePicker = meta.story({
   render: () => {
     const [date, setDate] = React.useState<Date | undefined>(new Date())
     const [open, setOpen] = React.useState(false)
@@ -380,8 +377,8 @@ export const DateTimePicker: Story = {
       </Popover>
     )
   }
-}
-export const WithPresets: Story = {
+})
+export const WithPresets = meta.story({
   render: () => {
     const [date, setDate] = React.useState<Date | undefined>(
       new Date(new Date().getFullYear(), 1, 12)
@@ -430,9 +427,9 @@ export const WithPresets: Story = {
       </Card>
     )
   }
-}
+})
 
-export const DateAndTime: Story = {
+export const DateAndTime = meta.story({
   render: () => {
     const [date, setDate] = React.useState<Date | undefined>(
       new Date(new Date().getFullYear(), new Date().getMonth(), 12)
@@ -474,9 +471,9 @@ export const DateAndTime: Story = {
       </Card>
     )
   }
-}
+})
 
-export const BookedDates: Story = {
+export const BookedDates = meta.story({
   render: () => {
     const [date, setDate] = React.useState<Date | undefined>(
       new Date(new Date().getFullYear(), 0, 6)
@@ -502,9 +499,9 @@ export const BookedDates: Story = {
       </Card>
     )
   }
-}
+})
 
-export const CustomDays: Story = {
+export const CustomDays = meta.story({
   parameters: {
     docs: {
       source: {
@@ -619,7 +616,7 @@ export const CustomDays: Story = {
       await expect(getComputedStyle(day).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
     }
   }
-}
+})
 
 const ring = (element: HTMLElement) => {
   const style = getComputedStyle(element)
@@ -627,7 +624,7 @@ const ring = (element: HTMLElement) => {
 }
 
 /** Keyboard focus draws the 2 px ring on the previous and next buttons and on the day, and the arrow keys move it. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   parameters: {
     docs: { source: { code: `<Calendar mode='single' defaultMonth={jan} selected={jan} />` } }
   },
@@ -694,10 +691,10 @@ export const Keyboard: Story = {
       when: () => month() !== before
     })
   }
-}
+})
 
 /** A day eases its fill on hover and on pick, and swaps it at once under reduced motion. */
-export const Motion: Story = {
+export const Motion = meta.story({
   parameters: {
     docs: { source: { code: `<Calendar mode='single' defaultMonth={jan} />` } }
   },
@@ -728,9 +725,9 @@ export const Motion: Story = {
     const rules = mediaRules(day(12), 'prefers-reduced-motion')
     await expect(rules.some((rule) => rule.style.transitionProperty === 'none')).toBe(true)
   }
-}
+})
 
-export const WeekNumbers: Story = {
+export const WeekNumbers = meta.story({
   parameters: {
     docs: {
       source: {
@@ -757,9 +754,9 @@ export const WeekNumbers: Story = {
       </Card>
     )
   }
-}
+})
 
-export const Direction: Story = {
+export const Direction = meta.story({
   render: () => {
     const direction = useDirection()
 
@@ -771,7 +768,7 @@ export const Direction: Story = {
       />
     )
   }
-}
+})
 
 /** The two month arrows' horizontal scale; found by position, since a locale renames them. */
 const arrowFlip = (canvasElement: HTMLElement) =>
@@ -795,7 +792,7 @@ const hugsContent = async (canvasElement: HTMLElement) => {
  * `:dir(rtl)` rule, which the build must keep as `:dir()`: rewritten to a `:lang()`
  * list it follows the language, and the picker's own `lang` (its locale) hides the wrapper's.
  */
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   parameters: {
     docs: {
       source: {
@@ -814,14 +811,14 @@ export const RightToLeft: Story = {
     await expect(arrowFlip(canvasElement)).toEqual([-1, -1])
     await hugsContent(canvasElement)
   }
-}
+})
 
 /**
  * The language alone does not flip anything: Arabic text in a left-to-right page keeps its arrows.
  * The text itself comes from `locale` (`lang` sets only the attribute), and the glyphs from the
  * Arabic `@font-face` of `Allo` in `assets/fontface.css`, not from the OS.
  */
-export const ArabicLeftToRight: Story = {
+export const ArabicLeftToRight = meta.story({
   render: () => (
     <div dir='ltr'>
       <Calendar mode='single' lang='ar' locale={arSA} />
@@ -841,4 +838,4 @@ export const ArabicLeftToRight: Story = {
     )
     await expect(arabicFace?.status).toBe('loaded')
   }
-}
+})

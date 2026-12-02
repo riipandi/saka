@@ -1,7 +1,7 @@
 import type { DragEndEvent } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { Mail, MapPin, User, Wallet } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
+import type { StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
@@ -26,12 +26,13 @@ import {
   type DataGridTableInstance,
   type DataGridFeatures
 } from '../'
+import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { pressUntil } from '../../contracts/keyboard'
 import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Data Grid/Columns',
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -41,10 +42,9 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta
+})
 
-type Story = StoryObj<typeof meta>
-export default meta
+type Canvas = Parameters<NonNullable<StoryObj['play']>>[0]['canvas']
 
 /** What dnd-kit's live region says: the keyboard drag announcement a screen reader hears. */
 const live = () => document.querySelector('[id^="DndLiveRegion"]')?.textContent ?? ''
@@ -185,7 +185,7 @@ function bookColumns(
 }
 
 /** Column icons. */
-export const ColumnIcons: Story = {
+export const ColumnIcons = meta.story({
   name: 'Column icons',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -206,10 +206,10 @@ export const ColumnIcons: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Sortable columns. */
-export const SortableColumns: Story = {
+export const SortableColumns = meta.story({
   name: 'Sortable columns',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -230,10 +230,10 @@ export const SortableColumns: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Movable columns via the header menu. */
-export const MovableColumns: Story = {
+export const MovableColumns = meta.story({
   name: 'Movable columns',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -258,10 +258,10 @@ export const MovableColumns: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Draggable columns via dnd-kit. */
-export const DraggableColumns: Story = {
+export const DraggableColumns = meta.story({
   name: 'Draggable columns',
   render: () => {
     const columns = useMemo(
@@ -348,13 +348,13 @@ export const DraggableColumns: Story = {
       expect(live()).toBe('Dragging cancelled. title returned to its place.')
     )
   }
-}
+})
 
 /**
  * A draggable column keeps its pinned geometry: the sortable cell's drag style must not replace
  * the offset and width the pinning gives it.
  */
-export const DraggablePinnedColumns: Story = {
+export const DraggablePinnedColumns = meta.story({
   name: 'Draggable pinned columns',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -421,10 +421,10 @@ export const DraggablePinnedColumns: Story = {
     // An unpinned column stays in the flow.
     await expect(getComputedStyle(cells('country', 'thead')).position).not.toBe('sticky')
   }
-}
+})
 
 /** Column resizing. */
-export const ColumnResizing: Story = {
+export const ColumnResizing = meta.story({
   name: 'Column resizing',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -490,10 +490,10 @@ export const ColumnResizing: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** A resizable column that cannot sort draws a plain label, and a click on it sorts nothing. */
-export const ResizableNotSortable: Story = {
+export const ResizableNotSortable = meta.story({
   name: 'Resizable, not sortable',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -556,7 +556,7 @@ export const ResizableNotSortable: Story = {
     await expect(title.querySelector('button')).not.toBeNull()
     await expect(genre.querySelector('button')).toBeNull()
   }
-}
+})
 
 const keyboardResizeColumns: ColumnDef<DataGridFeatures, IBook>[] = [
   { accessorKey: 'title', id: 'title', header: 'Title', size: 240, minSize: 120, maxSize: 400 },
@@ -626,7 +626,7 @@ async function dragBy(separator: HTMLElement, dx: number) {
  * A column resizes from the keyboard through its separator: an arrow moves the edge 10 px (50 with
  * Shift), Home and End jump to the limits, Enter restores the default width.
  */
-export const ResizeByKeyboard: Story = {
+export const ResizeByKeyboard = meta.story({
   name: 'Column resizing, keyboard',
   render: () => <KeyboardResizeGrid direction='ltr' />,
   play: async ({ canvas }) => {
@@ -685,9 +685,9 @@ export const ResizeByKeyboard: Story = {
     await waitFor(() => expect(value()).toBe(200))
     await waitFor(() => expect(width()).toBeCloseTo(200, 0))
   }
-}
+})
 
-const resizeRtlPlay: Story['play'] = async ({ canvas }) => {
+const resizeRtl = async (canvas: Canvas) => {
   await canvas.findByRole('table', { name: 'Novels' })
   const { separator, value, width } = genreHandle(canvas)
   const cell = separator.closest('th')
@@ -717,24 +717,24 @@ const resizeRtlPlay: Story['play'] = async ({ canvas }) => {
  * Right to left, with the table option also set (the grid ignores it): the end edge is on the left,
  * so the arrow that points left widens, the same direction a drag takes.
  */
-export const ResizeByKeyboardRtl: Story = {
+export const ResizeByKeyboardRtl = meta.story({
   name: 'Column resizing, keyboard, right to left',
   render: () => <KeyboardResizeGrid direction='rtl' />,
-  play: resizeRtlPlay
-}
+  play: ({ canvas }) => resizeRtl(canvas)
+})
 
 /**
  * Right to left from `dir` alone: with no `columnResizeDirection`, the same keys and the same drag
  * apply, because the grid reads the direction the handle is laid out in.
  */
-export const ResizeByKeyboardRtlFromDir: Story = {
+export const ResizeByKeyboardRtlFromDir = meta.story({
   name: 'Column resizing, keyboard, right to left from dir',
   render: () => <KeyboardResizeGrid direction='rtl' fromDir />,
-  play: resizeRtlPlay
-}
+  play: ({ canvas }) => resizeRtl(canvas)
+})
 
 /** Pinnable columns. */
-export const PinnableColumns: Story = {
+export const PinnableColumns = meta.story({
   name: 'Pinnable columns',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -759,7 +759,7 @@ export const PinnableColumns: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** The middle of an element, relative to its top-left corner. */
 const middle = (element: Element) => {
@@ -768,7 +768,7 @@ const middle = (element: Element) => {
 }
 
 /** Sticky header. */
-export const StickyHeader: Story = {
+export const StickyHeader = meta.story({
   name: 'Sticky header',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -843,10 +843,10 @@ export const StickyHeader: Story = {
     })
     await waitFor(() => expect(viewport.scrollTop).toBeGreaterThan(dragged))
   }
-}
+})
 
 /** Column controls. */
-export const ColumnControls: Story = {
+export const ColumnControls = meta.story({
   name: 'Column controls',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -876,10 +876,10 @@ export const ColumnControls: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /** Column visibility controls. */
-export const ColumnVisibilityControls: Story = {
+export const ColumnVisibilityControls = meta.story({
   name: 'Column visibility controls',
   render: () => {
     const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
@@ -956,4 +956,4 @@ export const ColumnVisibilityControls: Story = {
       </DataGrid>
     )
   }
-}
+})

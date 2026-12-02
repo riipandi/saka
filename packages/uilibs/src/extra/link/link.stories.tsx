@@ -1,5 +1,4 @@
 import { ArrowRight, Book } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import {
   createMemoryHistory,
@@ -12,28 +11,25 @@ import {
 } from '@tanstack/react-router'
 import * as React from 'react'
 import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { Link } from './link.component'
 import { linkColors, linkVariants } from './link.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Link',
   component: Link
-} satisfies Meta<typeof Link>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   row: { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 16 },
   paragraph: { margin: 0, maxWidth: '40ch' }
 })
 
-export default meta
-
 const glyphs = { none: undefined, book: Book, arrow: ArrowRight }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: { disable: false, include: ['children', 'color', 'variant', 'icon', 'endIcon'] }
   },
@@ -53,11 +49,11 @@ export const Playground: Story = {
     endIcon: undefined
   },
   render: (args) => <Link href='#daily-prophet' {...args} />
-}
+})
 
 const colorNames = ['primary', 'neutral', 'critical', 'positive', 'warning', 'inherit'] as const
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: { code: `<Link href='#critical' color='critical'>Visit Hogsmeade (critical)</Link>` }
@@ -83,9 +79,9 @@ export const Colors: Story = {
       getComputedStyle(cellOf(canvasElement, 'color', 'inherit')).color
     )
   }
-}
+})
 
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -117,9 +113,9 @@ export const Variants: Story = {
       expect(getComputedStyle(link('plain')).textDecorationLine).toBe('underline')
     )
   }
-}
+})
 
-export const Glyphs: Story = {
+export const Glyphs = meta.story({
   parameters: {
     docs: {
       source: {
@@ -147,9 +143,9 @@ export const Glyphs: Story = {
     // A flex parent blockifies `inline-flex` to `flex`: either way the link is a row, not inline text.
     await expect(getComputedStyle(link).display).toContain('flex')
   }
-}
+})
 
-export const InText: Story = {
+export const InText = meta.story({
   parameters: {
     docs: {
       source: {
@@ -174,7 +170,7 @@ export const InText: Story = {
     await expect(getComputedStyle(link).display).toBe('inline')
     await expect(getComputedStyle(link).textDecorationLine).toBe('underline')
   }
-}
+})
 
 // Storybook's TanStack framework swaps the router's `Link` component for a mock that only logs a
 // `navigate` action, so a click on it never changes the route. `useLinkProps` is the router's own
@@ -220,7 +216,7 @@ function RouterStory() {
   return <RouterProvider router={router} />
 }
 
-export const WithRouterLink: Story = {
+export const WithRouterLink = meta.story({
   parameters: {
     docs: {
       source: {
@@ -247,12 +243,12 @@ export const WithRouterLink: Story = {
     await expect(dungeons).toHaveAttribute('aria-current', 'page')
     await expect(hall).not.toHaveAttribute('aria-current')
   }
-}
+})
 
 const onClick = fn()
 const onRef = fn()
 
-export const Handlers: Story = {
+export const Handlers = meta.story({
   parameters: {
     docs: {
       source: {
@@ -288,12 +284,12 @@ export const Handlers: Story = {
     await expect(onClick).toHaveBeenCalledTimes(1)
     await expect(onRef).toHaveBeenCalledWith('A')
   }
-}
+})
 
 const onKeyboardClick = fn()
 
 /** Tab visits the links of a sentence in order; Enter follows the focused one. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <p {...stylex.props(styles.paragraph)}>
       Read the{' '}
@@ -334,4 +330,4 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{Enter}')
     await expect(onKeyboardClick).toHaveBeenLastCalledWith('timetable')
   }
-}
+})

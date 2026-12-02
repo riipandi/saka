@@ -50,11 +50,13 @@ export function Widget({ tone }: WidgetProps) {
 }
 `,
   'extra/widget/widget.mdx': page(['| `tone` | `calm`, `loud` <br /> The mood. |']),
-  'extra/widget/widget.stories.tsx': `export const Playground = {
+  'extra/widget/widget.stories.tsx': `const meta = preview.meta({ title: 'Extra Components/Widget', component: Widget })
+
+export const Playground = meta.story({
   parameters: { controls: { include: ['tone'] } },
   argTypes: { tone: { control: 'radio' } },
   render: (args) => <Widget tone={args.tone} />
-}
+})
 `
 }
 
@@ -89,7 +91,9 @@ return <span />
     ]),
     // `dense` and `size` are listed and never read, `size` and `hidden` have no counterpart in
     // `include` or `argTypes`, and `compact` is a documented scalar that `include` omits.
-    'extra/widget/widget.stories.tsx': `export const Playground = {
+    'extra/widget/widget.stories.tsx': `const meta = preview.meta({ title: 'Extra Components/Widget', component: Widget })
+
+export const Playground = meta.type<{ args: { size: number } }>().story({
 parameters: { controls: { include: ['tone', 'dense', 'size'] } },
 argTypes: {
   tone: { control: 'radio' },
@@ -97,7 +101,7 @@ argTypes: {
   hidden: { control: 'text' }
 },
 render: (args) => <Widget tone={args.tone} />
-}
+})
 `
   })
   assert.equal(status, 1)

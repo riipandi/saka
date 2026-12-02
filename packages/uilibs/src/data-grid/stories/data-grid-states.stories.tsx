@@ -1,5 +1,4 @@
 import { Plus, Search } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
@@ -19,6 +18,7 @@ import {
   type DataGridLabels,
   type DataGridTableInstance
 } from '../'
+import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { Button } from '../../base/button'
 import { Badge } from '../../extra/badge'
@@ -29,7 +29,7 @@ import { unit } from '../../styles/tokens.stylex'
 import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Data Grid/States',
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -39,10 +39,7 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-export default meta
+})
 
 /* ------------------------------------------------------------------ */
 /* Shared bits */
@@ -159,7 +156,7 @@ function usePagedTable(columns: ColumnDef<DataGridFeatures, IBook>[]) {
 /* Card container */
 /* ------------------------------------------------------------------ */
 
-export const CardContainer: Story = {
+export const CardContainer = meta.story({
   name: 'Card container',
   render: () => {
     const columns = useMemo<ColumnDef<DataGridFeatures, IBook>[]>(
@@ -252,13 +249,13 @@ export const CardContainer: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Loading skeleton */
 /* ------------------------------------------------------------------ */
 
-export const LoadingSkeleton: Story = {
+export const LoadingSkeleton = meta.story({
   name: 'Loading skeleton',
   render: () => {
     const [isLoading, setIsLoading] = useState(true)
@@ -330,10 +327,10 @@ export const LoadingSkeleton: Story = {
     await waitFor(() => expect(table).not.toHaveAttribute('aria-busy'))
     await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('5 rows loaded'))
   }
-}
+})
 
 /** Spinner mode says "Loading..." once, not twice: the spinner is hidden and the grid's live region speaks. */
-export const LoadingSpinner: Story = {
+export const LoadingSpinner = meta.story({
   name: 'Loading spinner',
   render: () => {
     const [isLoading, setIsLoading] = useState(true)
@@ -376,10 +373,10 @@ export const LoadingSpinner: Story = {
     await waitFor(() => expect(table).not.toHaveAttribute('aria-busy'))
     await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('5 rows loaded'))
   }
-}
+})
 
 /** A header button keeps keyboard focus when loading starts, and a click on it still does nothing. */
-export const HeaderFocusWhileLoading: Story = {
+export const HeaderFocusWhileLoading = meta.story({
   name: 'Header focus while loading',
   render: () => {
     const [isLoading, setIsLoading] = useState(false)
@@ -449,7 +446,7 @@ export const HeaderFocusWhileLoading: Story = {
     await userEvent.click(author)
     await expect(author.closest('th')).toHaveAttribute('aria-sort', 'none')
   }
-}
+})
 
 function AvatarCell32(row: IBook) {
   return (
@@ -558,7 +555,7 @@ const localizedOrders: IOrderRow[] = demoData.slice(0, 6).map((row, index) => ({
   total: 120.5 + index * 84.25
 }))
 
-export const LocalizedLabels: Story = {
+export const LocalizedLabels = meta.story({
   name: 'Localized labels',
   render: () => {
     const [locale, setLocale] = useState<'en' | 'de' | 'id'>('en')
@@ -639,7 +636,7 @@ export const LocalizedLabels: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Server side pagination */
@@ -700,7 +697,7 @@ async function fetchServerPage(params: {
   }
 }
 
-export const ServerSidePagination: StoryObj<{ latency: number }> = {
+export const ServerSidePagination = meta.type<{ args: { latency: number } }>().story({
   args: { latency: 500 },
   name: 'Server side pagination',
   render: ({ latency }) => {
@@ -866,4 +863,4 @@ export const ServerSidePagination: StoryObj<{ latency: number }> = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('textbox', { name: 'Search novels' })).toBeVisible()
   }
-}
+})

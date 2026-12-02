@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { type ComponentProps, useState } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { pressUntil } from '../../contracts/keyboard'
 import { Button } from '../button'
 import {
@@ -13,12 +13,10 @@ import {
   type ToasterPosition
 } from './toast.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Toast',
   component: ToastProvider
-} satisfies Meta<typeof ToastProvider>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   row: {
@@ -61,8 +59,6 @@ function DurationButton() {
   )
 }
 
-export default meta
-
 const positions: readonly ToasterPosition[] = [
   'top-left',
   'top-center',
@@ -80,7 +76,7 @@ type PlaygroundArgs = Pick<ComponentProps<typeof ToastProvider>, 'timeout' | 'li
     color: ToastColor
   }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -118,9 +114,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await waitFor(() => expect(screen.getByText('Scheduled: Hogsmeade trip')).toBeInTheDocument())
     await expect(screen.getByText(/departure from platform 9¾/i)).toBeInTheDocument()
   }
-}
+})
 
-export const ToastPromise: StoryObj<{ latency: number }> = {
+export const ToastPromise = meta.type<{ args: { latency: number } }>().story({
   args: { latency: 2000 },
   name: 'Promise',
   render: ({ latency }) => (
@@ -172,18 +168,18 @@ export const ToastPromise: StoryObj<{ latency: number }> = {
     await expect(fade.animationName === 'none').toBe(reduce)
     await expect(reducedMotionRules(glyph!.parentElement!).some(none('animationName'))).toBe(true)
   }
-}
+})
 
-export const Duration: Story = {
+export const Duration = meta.story({
   render: () => (
     <ToastProvider>
       <DurationButton />
       <Toaster />
     </ToastProvider>
   )
-}
+})
 
-export const Types: Story = {
+export const Types = meta.story({
   parameters: {
     docs: {
       source: {
@@ -221,9 +217,9 @@ export const Types: Story = {
       <Toaster />
     </ToastProvider>
   )
-}
+})
 
-export const Action: Story = {
+export const Action = meta.story({
   parameters: {
     docs: {
       source: {
@@ -260,7 +256,7 @@ export const Action: Story = {
       <Toaster />
     </ToastProvider>
   )
-}
+})
 
 // One Toaster, moved by the button that raises the toast: a toast is `fixed` to the viewport, so a
 // stage around the buttons would change nothing.
@@ -288,7 +284,7 @@ function PositionDemo() {
   )
 }
 
-export const Position: Story = {
+export const Position = meta.story({
   parameters: {
     docs: {
       source: {
@@ -324,7 +320,7 @@ export const Position: Story = {
     }
     // The last toast stays open, as in `Open`: the a11y gate runs after `play` and reads it.
   }
-}
+})
 
 /** Every style rule inside a `prefers-reduced-motion` media query that applies to the element. */
 function reducedMotionRules(element: Element) {
@@ -371,7 +367,7 @@ function contrast(foreground: number[], background: number[]) {
   return (Math.max(fg ?? 0, bg ?? 0) + 0.05) / (Math.min(fg ?? 0, bg ?? 0) + 0.05)
 }
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -447,9 +443,9 @@ export const Colors: Story = {
     // Four roles, four different tints and title colors.
     await expect(seen.size).toBe(colorNames.length - 1)
   }
-}
+})
 
-export const CloseLabel: Story = {
+export const CloseLabel = meta.story({
   name: 'Close label',
   render: () => (
     <ToastProvider>
@@ -466,7 +462,7 @@ export const CloseLabel: Story = {
     // so it is found by its attribute, not by role.
     await expect(toastRoot?.querySelector('button')).toHaveAttribute('aria-label', 'Dismiss')
   }
-}
+})
 
 function Notice() {
   return (
@@ -484,7 +480,7 @@ function Notice() {
 
 // A toast has no open-at-rest prop (it is raised by calling `toast`), so this story raises one that
 // does not time out. The a11y gate runs after `play`, so it reads the toast left on screen.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Notice />,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Send an owl' }))
@@ -492,13 +488,13 @@ export const Open: Story = {
     await waitFor(() => expect(toastRoot).toBeVisible())
     await expect(toastRoot).toHaveAccessibleName('Owl delivered')
   }
-}
+})
 
 const titleInKeyboard = () => screen.queryByText('Owl delivered')
 const region = () => screen.getByRole('region', { name: 'Notifications' })
 
 /** F6 moves focus to the toasts, Tab reaches a toast, and Escape closes the focused toast. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Notice />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Send an owl' })
@@ -525,4 +521,4 @@ export const Keyboard: Story = {
     })
     await waitFor(() => expect(trigger).toHaveFocus())
   }
-}
+})

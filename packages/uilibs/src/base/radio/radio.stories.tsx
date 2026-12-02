@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
-import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, mocked } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf, expectBoxSizes, expectDisabledLook } from '../../contracts/control-sizes'
 import { mediaRules, pose } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
@@ -12,12 +12,10 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from '.
 import { RadioGroup, RadioGroupItem } from './radio.component'
 import { radioSizes } from './radio.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Radio',
   component: RadioGroup
-} satisfies Meta<typeof RadioGroup>
-
-type Story = StoryObj<typeof meta>
+})
 
 const options = ['Gryffindor', 'Slytherin', 'Ravenclaw']
 
@@ -71,12 +69,10 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 type PlaygroundArgs = ComponentProps<typeof RadioGroup> &
   Pick<ComponentProps<typeof RadioGroupItem>, 'size'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['size', 'disabled', 'readOnly'] } },
   argTypes: {
     size: { control: 'radio', options: Object.keys(radioSizes) },
@@ -104,11 +100,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(ravenclaw).toHaveAttribute('aria-checked', 'true')
     await expect(slytherin).toHaveAttribute('aria-checked', 'false')
   }
-}
+})
 
 const states = ['default', 'disabled', 'invalid'] as const
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -164,9 +160,9 @@ export const States: Story = {
     for (const item of items('invalid')) await expect(item).toHaveAttribute('data-invalid')
     for (const item of items('default')) await expect(item).not.toHaveAttribute('data-invalid')
   }
-}
+})
 
-export const Description: Story = {
+export const Description = meta.story({
   parameters: {
     docs: {
       source: {
@@ -197,9 +193,9 @@ export const Description: Story = {
       ))}
     </RadioGroup>
   )
-}
+})
 
-export const ChoiceCard: Story = {
+export const ChoiceCard = meta.story({
   parameters: {
     docs: {
       source: {
@@ -236,9 +232,9 @@ export const ChoiceCard: Story = {
       ))}
     </RadioGroup>
   )
-}
+})
 
-export const OnValueChange: StoryObj<{ handleChange: ReturnType<typeof fn> }> = {
+export const OnValueChange = meta.type<{ args: { handleChange: ReturnType<typeof fn> } }>().story({
   name: 'onValueChange',
   args: { handleChange: fn() },
   render: (args) => (
@@ -253,11 +249,11 @@ export const OnValueChange: StoryObj<{ handleChange: ReturnType<typeof fn> }> = 
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole('radio', { name: 'Gryffindor' }))
     // onValueChange carries (value, eventDetails) — check the value arg.
-    await expect(args.handleChange.mock.calls[0]?.[0]).toBe('Gryffindor')
+    await expect(mocked(args.handleChange).mock.calls[0]?.[0]).toBe('Gryffindor')
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -286,12 +282,12 @@ export const Sizes: Story = {
       medium: [16, 16],
       large: [20, 20]
     })
-}
+})
 
 const dot = (radio: HTMLElement) => radio.querySelector<HTMLElement>(':scope > span')
 
 /** The dot scales and fades in and out, and reduced motion keeps the fade and drops the scale. */
-export const Motion: Story = {
+export const Motion = meta.story({
   render: () => (
     <RadioGroup defaultValue='Gryffindor' aria-label='House'>
       {['Gryffindor', 'Slytherin'].map((house) => (
@@ -327,10 +323,10 @@ export const Motion: Story = {
     await waitFor(() => expect(dot(gryffindor)).toBeNull())
     await expect(dot(slytherin)).not.toBeNull()
   }
-}
+})
 
 /** Tab enters the group on the checked option, the arrow keys move focus and select, and Space selects the focused one. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   args: { defaultValue: 'Slytherin' },
   render: (args) => (
     <>
@@ -373,4 +369,4 @@ export const Keyboard: Story = {
     await userEvent.tab()
     await expect(after).toHaveFocus()
   }
-}
+})

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
@@ -8,12 +8,10 @@ import { Badge } from '../badge'
 import { Spinner } from './spinner.component'
 import { spinnerColors } from './spinner.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Spinner',
   component: Spinner
-} satisfies Meta<typeof Spinner>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   spinnerSm: { height: 12, width: 12 },
@@ -37,9 +35,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['size', 'color'] } },
   argTypes: {
     size: { control: 'radio', options: ['small', 'medium', 'large'] },
@@ -59,9 +55,9 @@ export const Playground: Story = {
     await expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     await expect(canvas.queryByRole('status')).toBeNull()
   }
-}
+})
 
-export const Alone: Story = {
+export const Alone = meta.story({
   parameters: {
     docs: { source: { code: `<Spinner labels={{ loading: 'Consulting the Marauder’s Map' }} />` } }
   },
@@ -72,9 +68,9 @@ export const Alone: Story = {
       canvas.getByRole('status', { name: 'Consulting the Marauder’s Map' })
     ).toBeInTheDocument()
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: { source: { code: `<Spinner size='large' labels={{ loading: 'Loading large' }} />` } }
   },
@@ -92,9 +88,9 @@ export const Sizes: Story = {
       )
     await expect([side('small'), side('medium'), side('large')]).toEqual([12, 16, 20])
   }
-}
+})
 
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: { code: `<Spinner color='primary' labels={{ loading: 'Loading primary' }} />` }
@@ -112,9 +108,9 @@ export const Colors: Story = {
       new Set(['inherit', 'primary', 'positive', 'warning', 'critical'].map(tint)).size
     ).toBe(5)
   }
-}
+})
 
-export const Composition: Story = {
+export const Composition = meta.story({
   render: () => (
     <div {...stylex.props(styles.stack)}>
       <Badge variant='faded'>
@@ -127,4 +123,4 @@ export const Composition: Story = {
       </p>
     </div>
   )
-}
+})

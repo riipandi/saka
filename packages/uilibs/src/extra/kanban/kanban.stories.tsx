@@ -1,8 +1,8 @@
 import { GripVertical } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { useState } from 'react'
 import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback, AvatarImage } from '../../base/avatar'
 import { Button } from '../../base/button'
 import { Meter } from '../../base/meter'
@@ -18,12 +18,9 @@ import { Kanban, KanbanBoard, KanbanItem, KanbanOverlay } from './'
 import { KanbanColumn, KanbanColumnContent, KanbanColumnHandle } from './'
 import type { KanbanRootProps } from './'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Kanban'
-} satisfies Meta<typeof Kanban>
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 // ---------------------------------------------------------------------------
 // Shared styles
@@ -569,7 +566,7 @@ function KanbanPlayground({
   )
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -590,13 +587,13 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     onValueCommit: fn()
   },
   render: (args) => <KanbanPlayground {...args} />
-}
+})
 
 // ---------------------------------------------------------------------------
 // Story 1: Kanban board with placeholder overlay
 // ---------------------------------------------------------------------------
 
-export const PlaceholderOverlay: Story = {
+export const PlaceholderOverlay = meta.story({
   parameters: {
     docs: {
       source: {
@@ -683,13 +680,13 @@ export const PlaceholderOverlay: Story = {
       </div>
     )
   }
-}
+})
 
 // ---------------------------------------------------------------------------
 // Story 2: Kanban board with dynamic overlay
 // ---------------------------------------------------------------------------
 
-export const DynamicOverlay: Story = {
+export const DynamicOverlay = meta.story({
   render: () => {
     const [columns, setColumns] = useState<Column[]>(initialColumns)
     const value = getColumnsValue(columns)
@@ -765,13 +762,13 @@ export const DynamicOverlay: Story = {
       </div>
     )
   }
-}
+})
 
 // ---------------------------------------------------------------------------
 // Story 3: Kanban board with frame columns
 // ---------------------------------------------------------------------------
 
-export const FrameColumns: Story = {
+export const FrameColumns = meta.story({
   render: () => {
     const [columns, setColumns] = useState<Column[]>(initialColumns)
     const value = getColumnsValue(columns)
@@ -854,13 +851,13 @@ export const FrameColumns: Story = {
       </div>
     )
   }
-}
+})
 
 // ---------------------------------------------------------------------------
 // Story 4: Minimal kanban with stacked frame
 // ---------------------------------------------------------------------------
 
-export const StackedFrame: Story = {
+export const StackedFrame = meta.story({
   render: () => {
     const [columns, setColumns] = useState<Column[]>([
       {
@@ -994,13 +991,13 @@ export const StackedFrame: Story = {
       </div>
     )
   }
-}
+})
 
 // ---------------------------------------------------------------------------
 // Story 5: Feature roadmap kanban with progress
 // ---------------------------------------------------------------------------
 
-export const FeatureRoadmap: Story = {
+export const FeatureRoadmap = meta.story({
   render: () => {
     const roadmapColumns: Column[] = [
       {
@@ -1161,13 +1158,13 @@ export const FeatureRoadmap: Story = {
       </div>
     )
   }
-}
+})
 
 // ---------------------------------------------------------------------------
 // Story 6: Kanban board persisted to a backend
 // ---------------------------------------------------------------------------
 
-export const PersistedToBackend: StoryObj<{ latency: number }> = {
+export const PersistedToBackend = meta.type<{ args: { latency: number } }>().story({
   args: { latency: 500 },
   parameters: {
     docs: {
@@ -1279,13 +1276,13 @@ export const PersistedToBackend: StoryObj<{ latency: number }> = {
       </div>
     )
   }
-}
+})
 
 // Items and columns the a11y gate must not read mid-fade after a drag or a cancel.
 const SETTLED = '[data-slot="kanban-item"], [data-slot="kanban-column"]'
 
 /** A keyboard drag names the task, not its id, and speaks the language `labels` give. */
-export const KeyboardAnnouncements: Story = {
+export const KeyboardAnnouncements = meta.story({
   render: () => {
     const [value, setValue] = useState<Record<string, Task[]>>({
       todo: [
@@ -1336,10 +1333,10 @@ export const KeyboardAnnouncements: Story = {
     await waitFor(() => expect(live()).toContain('Dragging cancelled. Research competitors'))
     await untilOpaque(SETTLED)
   }
-}
+})
 
 /** The board is a named region, and each column handle is named after its column. */
-export const Names: Story = {
+export const Names = meta.story({
   parameters: {
     docs: {
       source: {
@@ -1419,10 +1416,10 @@ export const Names: Story = {
       .map((handle) => handle.getAttribute('aria-label'))
     await expect(names).toEqual(initialColumns.map((column) => `Reorder column ${column.title}`))
   }
-}
+})
 
 /** Items and column handles are the Tab stops: Space lifts one, the arrows move it, Space drops it, Escape puts it back. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   // The columns sit side by side from `medium` up, so ArrowRight reorders them; on a phone they
   // stack and the arrow is ArrowDown.
   globals: { viewport: { value: 'desktop', isRotated: false } },
@@ -1507,4 +1504,4 @@ export const Keyboard: Story = {
     await waitFor(() => expect(columns()).toEqual(['done', 'todo']))
     await untilOpaque(SETTLED)
   }
-}
+})

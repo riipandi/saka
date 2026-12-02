@@ -1,21 +1,19 @@
 import { FileText, Mic, Search, Sparkles } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { textColorStyles, textVariantStyles, textWeightStyles } from '../text/text.stylex'
 import { LoaderText } from './loader-text.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/LoaderText',
   component: LoaderText
-} satisfies Meta<typeof LoaderText>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   stack: {
@@ -25,11 +23,9 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 const glyphs = { none: undefined, mic: Mic, search: Search, sparkles: Sparkles }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -53,10 +49,10 @@ export const Playground: Story = {
     children: 'Transcribing with the Quick-Quotes Quill'
   },
   render: (args) => <LoaderText {...args} />
-}
+})
 
 /** Both texts stay mounted for the cross-fade; only the current one is visible and announced. */
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -96,16 +92,16 @@ export const States: Story = {
     await expect(completed.loading).toHaveAttribute('aria-hidden', 'true')
     await expect(completed.completed).toHaveAttribute('aria-hidden', 'false')
   }
-}
+})
 
-export const WithoutIcon: Story = {
+export const WithoutIcon = meta.story({
   parameters: { docs: { source: { code: `<LoaderText>Deciphering the cryptex</LoaderText>` } } },
   name: 'Text only',
   args: { children: 'Deciphering the cryptex' },
   render: (args) => <LoaderText {...args} />
-}
+})
 
-export const Completed: Story = {
+export const Completed = meta.story({
   parameters: {
     docs: {
       source: {
@@ -160,9 +156,9 @@ export const Completed: Story = {
     await expect(loading).toBeVisible()
     await expect(accessibleText()).toEqual(['Transcribing with the Quick-Quotes Quill'])
   }
-}
+})
 
-export const Sequence: Story = {
+export const Sequence = meta.story({
   render: () => (
     <div
       {...stylex.props(
@@ -183,4 +179,4 @@ export const Sequence: Story = {
       </LoaderText>
     </div>
   )
-}
+})

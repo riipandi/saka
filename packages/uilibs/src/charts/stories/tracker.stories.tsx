@@ -1,18 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../base/tooltip'
 import { duration, easing, fontSize, radius, unit } from '../../styles/tokens.stylex'
 import { canvasDecorator, shelfStatuses, statusColors, statusLabels } from './chart.samples'
 import type { AvailabilityStatus } from './chart.samples'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Visualizations/Tracker',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 // Tremor-style tracker: one small segment per day, colored by shelf status.
 // Each segment is a Base UI Tooltip trigger, so the popup follows the design
@@ -115,7 +113,7 @@ interface PlaygroundArgs {
   weekLabels: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['weekLabels'] } },
   argTypes: {
     weekLabels: { control: 'boolean' }
@@ -136,4 +134,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       await waitFor(() => expect(screen.getByText('Day 1: Last copies')).toBeVisible())
     }
   }
-}
+})

@@ -1,6 +1,6 @@
 import { ChevronDown } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import {
   DropdownMenu,
@@ -16,16 +16,12 @@ import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-group.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/ButtonGroup',
   component: ButtonGroup
-} satisfies Meta<typeof ButtonGroup>
+})
 
-type Story = StoryObj<typeof meta>
-
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['orientation', 'size', 'variant'] } },
   argTypes: {
     orientation: { control: 'radio', options: ['horizontal', 'vertical'] },
@@ -40,9 +36,9 @@ export const Playground: Story = {
       <Button>Stupefy</Button>
     </ButtonGroup>
   )
-}
+})
 
-export const Orientations: Story = {
+export const Orientations = meta.story({
   parameters: {
     docs: {
       source: {
@@ -78,9 +74,9 @@ export const Orientations: Story = {
     await expect(v2.top).toBeGreaterThan(v1.top)
     await expect(v2.left).toBe(v1.left)
   }
-}
+})
 
-export const Split: Story = {
+export const Split = meta.story({
   parameters: {
     docs: {
       source: {
@@ -128,9 +124,9 @@ export const Split: Story = {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Apparate to Hogsmeade' }))
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   }
-}
+})
 
-export const Text: Story = {
+export const Text = meta.story({
   parameters: {
     docs: {
       source: {
@@ -153,9 +149,9 @@ export const Text: Story = {
       <Button variant='outline'>All</Button>
     </ButtonGroup>
   )
-}
+})
 
-export const WithInput: Story = {
+export const WithInput = meta.story({
   parameters: {
     docs: {
       source: {
@@ -173,10 +169,10 @@ export const WithInput: Story = {
       <Button variant='outline'>Join the Order</Button>
     </ButtonGroup>
   )
-}
+})
 
 /** Filled buttons have no border to share, so the group draws a divider between them. */
-export const FilledDividers: Story = {
+export const FilledDividers = meta.story({
   name: 'Filled buttons get dividers',
   // A Fragment and a Tooltip-wrapped Button are members like the rest: no duplicate keys, and the
   // console gate stays on.
@@ -208,7 +204,7 @@ export const FilledDividers: Story = {
       await expect(style.borderLeftStyle).toBe('solid')
     }
   }
-}
+})
 
 const middleLine = (el: Element) => {
   const { top, height } = el.getBoundingClientRect()
@@ -216,7 +212,7 @@ const middleLine = (el: Element) => {
 }
 
 /** Text between children is kept, not dropped. */
-export const KeepsText: Story = {
+export const KeepsText = meta.story({
   name: 'Keeps text children',
   render: () => (
     <ButtonGroup aria-label='Choices'>
@@ -247,7 +243,7 @@ export const KeepsText: Story = {
     }
     await expect(middleLine(within(group).getByText('or'))).toBeCloseTo(middleLine(accept), 0)
   }
-}
+})
 
 const height = (el: HTMLElement) => el.getBoundingClientRect().height
 
@@ -255,7 +251,7 @@ const height = (el: HTMLElement) => el.getBoundingClientRect().height
  * A size or a variant on the group is the default of every member; a member can still set its own,
  * which makes a mixed group the caller's choice (the second group).
  */
-export const Defaults: Story = {
+export const Defaults = meta.story({
   name: 'Group sets size and variant',
   render: () => (
     <Axis axis='group' rows={['buttons', 'fields', 'own size'] as const} wide>
@@ -313,7 +309,7 @@ export const Defaults: Story = {
     await expect(height(within(override).getByRole('button', { name: 'Reparo' }))).toBe(32)
     await expect(height(within(override).getByRole('button', { name: 'Reducto' }))).toBe(40)
   }
-}
+})
 
 const onApparate = fn()
 const onDisapparate = fn()
@@ -321,7 +317,7 @@ const onDisapparate = fn()
 const menuInKeyboard = () => screen.queryByRole('menu')
 
 /** Tab visits each member in order; Enter and Space press a button; the split button's menu opens with Enter. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <ButtonGroup aria-label='Apparition'>
       <Button onClick={onApparate}>Apparate</Button>
@@ -370,4 +366,4 @@ export const Keyboard: Story = {
     await waitFor(() => expect(more).toHaveFocus())
     await expect(onDisapparate).not.toHaveBeenCalled()
   }
-}
+})

@@ -1,6 +1,5 @@
 import type { DragEndEvent, UniqueIdentifier } from '@dnd-kit/core'
 import { ChevronDown, ChevronUp, RefreshCw } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
@@ -32,6 +31,7 @@ import {
   type DataGridFeatures,
   type DataGridTableInstance
 } from '../'
+import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { Button, buttonSquare } from '../../base/button'
 import { pressUntil } from '../../contracts/keyboard'
@@ -42,7 +42,7 @@ import { visuallyHidden } from '../../styles/utils.stylex'
 import { demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Data Grid/Rows',
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -52,10 +52,7 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta
-
-type Story = StoryObj<typeof meta>
-export default meta
+})
 
 /* ------------------------------------------------------------------ */
 /* Shared module-scope styles */
@@ -134,7 +131,7 @@ function labelsStartingWith(root: HTMLElement, prefix: string) {
   )
 }
 
-export const RowSelection: Story = {
+export const RowSelection = meta.story({
   name: 'Row selection',
   render: () => {
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
@@ -196,7 +193,7 @@ export const RowSelection: Story = {
     await expect(names.every((name) => titles.has(name))).toBe(true)
     await expect(canvas.getByRole('checkbox', { name: names[0] })).toBeVisible()
   }
-}
+})
 
 /** The rows that are Tab stops: with `onRowClick` set there is exactly one at a time. */
 const rowStops = (root: HTMLElement) =>
@@ -206,7 +203,7 @@ const rowStops = (root: HTMLElement) =>
  * With `onRowClick`, the rows are one Tab stop: the arrows move between rows, and Enter or Space on
  * a row opens it. A control inside the row (the checkbox) keeps its own keys.
  */
-export const RowClick: Story = {
+export const RowClick = meta.story({
   name: 'Row click',
   render: () => {
     const [opened, setOpened] = useState('nothing')
@@ -320,7 +317,7 @@ export const RowClick: Story = {
     await expect(ring.outlineStyle).toBe('solid')
     await expect(parseFloat(ring.outlineOffset)).toBeLessThan(0)
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Expandable rows */
@@ -401,7 +398,7 @@ function ExpandableColumns(): ColumnDef<DataGridFeatures, IDetail>[] {
   ]
 }
 
-export const ExpandableRows: Story = {
+export const ExpandableRows = meta.story({
   name: 'Expandable rows',
   render: () => {
     const [expanded, setExpanded] = useState<ExpandedState>({})
@@ -439,7 +436,7 @@ export const ExpandableRows: Story = {
     await expect(await canvas.findByRole('button', { name: `Collapse ${second}` })).toBeVisible()
     await expect(canvas.getByRole('button', { name: `Expand ${first}` })).toBeVisible()
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Sub table (condensed) */
@@ -525,7 +522,7 @@ function SubTable({ items }: { items: IOrder['lines'] }) {
   )
 }
 
-export const SubTableStory: Story = {
+export const SubTableStory = meta.story({
   name: 'Sub table',
   render: () => {
     const [expanded, setExpanded] = useState<ExpandedState>({ '1': true })
@@ -580,13 +577,13 @@ export const SubTableStory: Story = {
       </DataGrid>
     )
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Draggable rows */
 /* ------------------------------------------------------------------ */
 
-export const DraggableRows: Story = {
+export const DraggableRows = meta.story({
   name: 'Draggable rows',
   render: () => {
     const [pagination, setPagination] = useState<PaginationState>({
@@ -707,7 +704,7 @@ export const DraggableRows: Story = {
       expect(live()).toBe(`Dragging cancelled. ${title} returned to its place.`)
     )
   }
-}
+})
 
 const borderColumns: ColumnDef<DataGridFeatures, IBook>[] = [
   { id: 'drag', size: 40, header: () => 'Reorder', cell: () => <DataGridTableDndRowHandle /> },
@@ -748,7 +745,7 @@ function BorderGrid({ label, rowBorder }: { label: string; rowBorder?: boolean }
  * `tableLayout.rowBorder` is on by default: draggable rows draw a separator under every row but
  * the last, like any other row, and `rowBorder: false` removes them.
  */
-export const DraggableRowBorders: Story = {
+export const DraggableRowBorders = meta.story({
   name: 'Draggable rows, borders',
   render: () => (
     <div {...stylex.props(s.stack)}>
@@ -767,10 +764,10 @@ export const DraggableRowBorders: Story = {
     await expect(await separators('Default borders')).toEqual(['1px', '1px', '0px'])
     await expect(await separators('No borders')).toEqual(['0px', '0px', '0px'])
   }
-}
+})
 
 /** A column pinned to the end keeps its width in a grid with draggable rows. */
-export const DraggableRowsEndPinned: Story = {
+export const DraggableRowsEndPinned = meta.story({
   name: 'Draggable rows, end pinned column',
   render: () => {
     const data = demoData.slice(0, 3)
@@ -811,13 +808,13 @@ export const DraggableRowsEndPinned: Story = {
       await expect(cell.getBoundingClientRect().width).toBeCloseTo(width, 0)
     }
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Row pinning */
 /* ------------------------------------------------------------------ */
 
-export const RowPinningSupport: Story = {
+export const RowPinningSupport = meta.story({
   name: 'Row pinning support',
   render: () => {
     const [rowPinning, setRowPinning] = useState<{ top: string[]; bottom: string[] }>({
@@ -934,7 +931,7 @@ export const RowPinningSupport: Story = {
       await canvas.findByRole('button', { name: target.replace('Pin ', 'Unpin ') })
     ).toBeVisible()
   }
-}
+})
 
 /* ------------------------------------------------------------------ */
 /* Tree rows (condensed) */
@@ -1124,10 +1121,10 @@ function TreeGrid({ pageSize }: { pageSize?: number }) {
   )
 }
 
-export const TreeRows: Story = {
+export const TreeRows = meta.story({
   name: 'Tree rows',
   render: () => <TreeGrid />
-}
+})
 
 const turn = (el: Element) => new DOMMatrix(getComputedStyle(el).transform)
 
@@ -1136,7 +1133,7 @@ const turn = (el: Element) => new DOMMatrix(getComputedStyle(el).transform)
  * and the pager's arrows swap. Both flips are `:dir(rtl)` rules, which follow the `dir` attribute
  * only when the build keeps `:dir()`.
  */
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: () => (
     <div dir='rtl'>
       <TreeGrid pageSize={1} />
@@ -1171,7 +1168,7 @@ export const RightToLeft: Story = {
       await expect(arrow.d).toBeCloseTo(-1)
     }
   }
-}
+})
 
 /** Every style rule inside a `prefers-reduced-motion` media query that applies to the element. */
 function reducedMotionRules(element: Element) {
@@ -1192,7 +1189,7 @@ function reducedMotionRules(element: Element) {
 }
 
 /** The expand chevron turns with a transition, and a user who asks for reduced motion gets none. */
-export const Motion: Story = {
+export const Motion = meta.story({
   render: () => <TreeGrid pageSize={1} />,
   play: async ({ canvas }) => {
     const chevron = (await canvas.findAllByRole('button', { name: /^Expand / }))[0]!.querySelector(
@@ -1207,7 +1204,7 @@ export const Motion: Story = {
     const rules = reducedMotionRules(chevron)
     await expect(rules.some((rule) => rule.style.transitionProperty === 'none')).toBe(true)
   }
-}
+})
 
 /** Tree story header uses the real column header component. */
 function DataGridColumnHeaderInline({

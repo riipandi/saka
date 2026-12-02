@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Field, FieldError, FieldLabel } from '../../base/field'
 import {
   cellOf,
@@ -15,12 +15,10 @@ import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { container } from '../../styles/tokens.stylex'
 import { InputPhone } from './input-phone.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/InputPhone',
   component: InputPhone
-} satisfies Meta<typeof InputPhone>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   field: {
@@ -34,9 +32,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -74,10 +70,10 @@ export const Playground: Story = {
       <InputPhone aria-label='Phone number' {...args} />
     </div>
   )
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: { source: { code: `<InputPhone variant='faded' aria-label='Phone faded' />` } }
   },
@@ -87,9 +83,9 @@ export const Variants: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlVariants(canvasElement)
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: { source: { code: `<InputPhone size='large' aria-label='Phone large' />` } }
   },
@@ -99,9 +95,9 @@ export const Sizes: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlHeights(canvasElement)
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -165,9 +161,9 @@ export const States: Story = {
       cellOf(canvasElement, 'state', 'invalid').querySelector('[data-invalid]')
     ).not.toBeNull()
   }
-}
+})
 
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   name: 'With label',
   render: () => (
     <Field style={styles.field}>
@@ -175,18 +171,18 @@ export const WithLabel: Story = {
       <InputPhone id='phone-labeled' defaultCountry='GB' placeholder='020 7946 0958' />
     </Field>
   )
-}
+})
 
-export const International: Story = {
+export const International = meta.story({
   name: 'International option',
   render: () => (
     <div {...stylex.props(styles.wrap)}>
       <InputPhone defaultCountry='ID' placeholder='812 3456 7890' />
     </div>
   )
-}
+})
 
-export const RestrictedCountries: Story = {
+export const RestrictedCountries = meta.story({
   parameters: {
     docs: {
       source: {
@@ -200,9 +196,9 @@ export const RestrictedCountries: Story = {
       <InputPhone countries={['ID', 'SG', 'MY']} defaultCountry='ID' placeholder='812 3456 7890' />
     </div>
   )
-}
+})
 
-export const WithDefaultValue: Story = {
+export const WithDefaultValue = meta.story({
   name: 'With default value',
   render: () => (
     <div {...stylex.props(styles.wrap)}>
@@ -213,9 +209,9 @@ export const WithDefaultValue: Story = {
     const el = canvas.getByRole('textbox')
     await expect(el).toHaveValue('+1 213 555 1234')
   }
-}
+})
 
-export const WithoutCountry: Story = {
+export const WithoutCountry = meta.story({
   name: 'Without country',
   render: () => (
     <Field style={styles.field}>
@@ -227,10 +223,10 @@ export const WithoutCountry: Story = {
     // No flag button rendered; the digits span the whole group.
     await expect(canvas.queryByRole('combobox')).toBeNull()
   }
-}
+})
 
 /** The country button is named for the country it shows, and its flag carries the full name. */
-export const CountryNames: Story = {
+export const CountryNames = meta.story({
   name: 'Country names',
   render: () => (
     <div {...stylex.props(styles.field)}>
@@ -248,9 +244,9 @@ export const CountryNames: Story = {
     const id = canvas.getByRole('combobox', { name: 'Pilih negara, Indonesia' })
     await expect(id.querySelector('svg title')).toHaveTextContent('Indonesia')
   }
-}
+})
 
-export const Interaction: Story = {
+export const Interaction = meta.story({
   render: () => (
     <div {...stylex.props(styles.wrap)}>
       <InputPhone id='phone-typing' aria-label='Phone number' defaultCountry='US' />
@@ -261,4 +257,4 @@ export const Interaction: Story = {
     await userEvent.type(el, '2135551234')
     await expect(el).toHaveValue('(213) 555-1234')
   }
-}
+})

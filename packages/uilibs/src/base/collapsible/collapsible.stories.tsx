@@ -1,8 +1,8 @@
 import { ChevronRight, File as FileIcon, Folder as FolderIcon } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
@@ -11,12 +11,10 @@ import { fontWeight, radius } from '../../styles/tokens.stylex'
 import { Button } from '../button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Collapsible',
   component: Collapsible
-} satisfies Meta<typeof Collapsible>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   root: {
@@ -140,9 +138,7 @@ function File({ name, depth = 1 }: { name: string; depth?: number }) {
   )
 }
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   // `defaultOpen` only seeds the state, so the render remounts the panel when it changes.
   parameters: {
     controls: { disable: false, include: ['defaultOpen', 'disabled'] },
@@ -200,9 +196,9 @@ export const Playground: Story = {
     await userEvent.click(trigger)
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -243,9 +239,9 @@ export const States: Story = {
     await userEvent.click(disabled)
     await expect(disabled).toHaveAttribute('aria-expanded', 'false')
   }
-}
+})
 
-export const FileTree: Story = {
+export const FileTree = meta.story({
   parameters: {
     docs: {
       source: {
@@ -286,10 +282,10 @@ export const FileTree: Story = {
     await expect(closed).toHaveAttribute('aria-expanded', 'true')
     await expect(canvas.getByText('golden-snitch.ico')).toBeInTheDocument()
   }
-}
+})
 
 /** Tab reaches the trigger, Enter opens the panel, Space closes it, and Tab skips a disabled trigger. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => (
     <>
       <Collapsible>
@@ -329,4 +325,4 @@ export const Keyboard: Story = {
     await expect(disabled).not.toHaveFocus()
     await expect(after).toHaveFocus()
   }
-}
+})

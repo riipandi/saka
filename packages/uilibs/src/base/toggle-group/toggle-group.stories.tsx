@@ -1,6 +1,6 @@
 import { AlignCenter, AlignLeft } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   cellOf,
   denseControlHeights,
@@ -14,16 +14,12 @@ import { Button } from '../button'
 import { toggleSizes } from '../toggle/toggle.stylex'
 import { ToggleGroup, ToggleGroupItem } from './toggle-group.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/ToggleGroup',
   component: ToggleGroup
-} satisfies Meta<typeof ToggleGroup>
+})
 
-type Story = StoryObj<typeof meta>
-
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -91,9 +87,9 @@ export const Playground: Story = {
     await expect(charm).toHaveAttribute('data-pressed')
     await expect(hex).not.toHaveAttribute('data-pressed')
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <Axis axis='size' rows={denseControlSizeNames}>
       {(size) => (
@@ -109,9 +105,9 @@ export const Sizes: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => await expectControlHeights(canvasElement, denseControlHeights)
-}
+})
 
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -148,12 +144,12 @@ export const Variants: Story = {
       await expect(pressed.backgroundColor).not.toBe(rest.backgroundColor)
     }
   }
-}
+})
 
 const colorNames = ['neutral', 'primary', 'critical', 'positive', 'warning'] as const
 
 /** `selectedVariant` and `selectedColor` reach every item through the group; the a11y gate checks each pair. */
-export const Colors: Story = {
+export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -210,11 +206,11 @@ export const Colors: Story = {
       await expect(rest.boxShadow).toBe('none')
     }
   }
-}
+})
 
 const items = (root: HTMLElement) => Array.from(root.querySelectorAll('button'))
 
-export const Orientations: Story = {
+export const Orientations = meta.story({
   parameters: {
     docs: {
       source: {
@@ -261,9 +257,9 @@ export const Orientations: Story = {
     await expect(v2.top).toBeGreaterThan(v1.top)
     await expect(v2.left).toBe(v1.left)
   }
-}
+})
 
-export const Spacings: Story = {
+export const Spacings = meta.story({
   parameters: {
     docs: {
       source: {
@@ -304,9 +300,9 @@ export const Spacings: Story = {
     await expect(space('gap')).toBeGreaterThan(0)
     await expect(space('joined')).toBeLessThanOrEqual(0)
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   render: () => (
     <Axis axis='state' rows={['default', 'disabled'] as const}>
       {(state) => (
@@ -338,10 +334,10 @@ export const States: Story = {
       await expect(item).not.toBeDisabled()
     }
   }
-}
+})
 
 /** Tab enters the group in one stop, the arrows move focus along it, and Space or Enter presses the focused item. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   args: { defaultValue: ['bold'], multiple: false },
   render: (args) => (
     <>
@@ -380,4 +376,4 @@ export const Keyboard: Story = {
     await userEvent.tab()
     await expect(after).toHaveFocus()
   }
-}
+})

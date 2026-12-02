@@ -1,17 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, radius } from '../../styles/tokens.stylex'
 import { AspectRatio } from './aspect-ratio.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/AspectRatio',
   component: AspectRatio
-} satisfies Meta<typeof AspectRatio>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   frame: {
@@ -35,9 +33,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       source: {
@@ -63,11 +59,11 @@ export const Playground: Story = {
       </AspectRatio>
     </div>
   )
-}
+})
 
 const ratios = { '16:9': 16 / 9, '1:1': 1, '9:16': 9 / 16 } as const
 
-export const Ratios: Story = {
+export const Ratios = meta.story({
   parameters: {
     docs: {
       source: {
@@ -101,4 +97,4 @@ export const Ratios: Story = {
       })
     }
   }
-}
+})

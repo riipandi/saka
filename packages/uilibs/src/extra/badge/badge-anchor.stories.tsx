@@ -1,7 +1,7 @@
 import { Bell } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { Button } from '../../base/button'
 import { cellOf } from '../../contracts/control-sizes'
@@ -15,20 +15,16 @@ import {
 } from './badge-anchor.component'
 import { Badge } from './badge.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/BadgeAnchor',
   component: BadgeAnchor
-} satisfies Meta<typeof BadgeAnchor>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   // Longhands: a `padding` shorthand loses to the Badge's own `paddingInline`.
   dot: { height: unit.x2, paddingBlock: 0, paddingInline: 0, width: unit.x2 },
   row: { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: unit.x6 }
 })
-
-export default meta
 
 const corners = [
   'top-end',
@@ -59,7 +55,7 @@ function centre(anchor: HTMLElement) {
 
 const near = (actual: number, expected: number) => Math.abs(actual - expected) <= 1
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['corner', 'overlap'] } },
   argTypes: {
     corner: { control: 'radio', options: corners },
@@ -81,10 +77,10 @@ export const Playground: Story = {
     await waitFor(() => expect(centre(anchor).x).toBeGreaterThan(centre(anchor).width / 2))
     await expect(centre(anchor).y).toBeLessThan(centre(anchor).height / 2)
   }
-}
+})
 
 /** The badge is centred on each corner of the element's box, and the box does not change size. */
-export const Corners: Story = {
+export const Corners = meta.story({
   parameters: {
     docs: {
       source: {
@@ -126,10 +122,10 @@ export const Corners: Story = {
       })
     }
   }
-}
+})
 
 /** On a round element the badge sits on its rim, 14.6% in from the corner of the box. */
-export const Overlaps: Story = {
+export const Overlaps = meta.story({
   parameters: {
     docs: {
       source: {
@@ -172,10 +168,10 @@ export const Overlaps: Story = {
     await expect(dx).toBeGreaterThan(0)
     await expect(dy).toBeLessThan(0)
   }
-}
+})
 
 /** Start and end follow the writing direction: in a right-to-left box, the end is on the left. */
-export const Rtl: Story = {
+export const Rtl = meta.story({
   parameters: {
     docs: {
       source: {
@@ -208,10 +204,10 @@ export const Rtl: Story = {
       if (!(near(c.x, 0) && near(c.y, 0))) throw new Error(`Badge centre at ${c.x}, ${c.y}`)
     })
   }
-}
+})
 
 /** A count on an icon button, and a dot on an avatar. */
-export const Anchors: Story = {
+export const Anchors = meta.story({
   parameters: {
     docs: {
       source: {
@@ -285,4 +281,4 @@ export const Anchors: Story = {
     const { width, height } = dot.getBoundingClientRect()
     await expect(width).toBe(height)
   }
-}
+})

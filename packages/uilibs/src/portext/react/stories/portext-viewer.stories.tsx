@@ -1,22 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { expect, waitFor, within } from 'storybook/test'
+import preview from '../../../../.storybook/preview'
 import { cellOf, controlSizeNames } from '../../../contracts/control-sizes'
 import { Axis } from '../../../contracts/story-axes'
 import { PortextViewer, type PortextViewerProps } from '../portext-viewer.component'
 import { embeds, everyBlock, manuscript, shortLetter, unknownValue, unsafeValue } from './_fixtures'
 
-const meta = {
+const meta = preview.meta({
   title: 'Rich Editor/Viewer',
   component: PortextViewer
-} satisfies Meta<typeof PortextViewer>
-
-type Story = StoryObj<typeof meta>
-
-export default meta
+})
 
 // ── Playground ────────────────────────────────────────────────────────────────────────────────
 
-export const Playground: StoryObj<Pick<PortextViewerProps, 'size'>> = {
+export const Playground = meta.type<{ args: Pick<PortextViewerProps, 'size'> }>().story({
   parameters: {
     controls: { disable: false, include: ['size'] },
     docs: {
@@ -34,12 +30,12 @@ export const Playground: StoryObj<Pick<PortextViewerProps, 'size'>> = {
       await canvas.findByRole('heading', { level: 1, name: 'The Order of the Phoenix' })
     ).toBeVisible()
   }
-}
+})
 
 // ── Every block ───────────────────────────────────────────────────────────────────────────────
 
 /** One block of every type, so the Storybook page is also the reference for what the viewer draws. */
-export const EveryBlock: Story = {
+export const EveryBlock = meta.story({
   parameters: {
     docs: {
       source: {
@@ -120,7 +116,7 @@ export const EveryBlock: Story = {
     ).toHaveAttribute('rel', 'noopener noreferrer')
     await expect(within(root).getByText('Unsupported block: prophecy')).toBeVisible()
   }
-}
+})
 
 // ── Phase 9 content ───────────────────────────────────────────────────────────────────────────
 
@@ -129,7 +125,7 @@ export const EveryBlock: Story = {
  * button, a link card, a table whose colgroup keeps the widths, snippets in
  * both render modes, and mention chips.
  */
-export const Manuscript: Story = {
+export const Manuscript = meta.story({
   parameters: {
     docs: {
       source: {
@@ -163,13 +159,13 @@ export const Manuscript: Story = {
     // The inline snippet is the page's own markup, sanitized.
     await expect(within(root).getByText('umbrella')).toBeVisible()
   }
-}
+})
 
 /**
  * An embed on the provider allowlist is a sandboxed, lazily loaded frame whose address is the
  * provider's player, not the address that was pasted; any other `http(s)` address is a link card.
  */
-export const Embeds: Story = {
+export const Embeds = meta.story({
   parameters: {
     docs: {
       source: {
@@ -191,10 +187,10 @@ export const Embeds: Story = {
       within(canvasElement).getByRole('link', { name: 'https://www.wizardingworld.com/news' })
     ).toHaveAttribute('rel', 'noopener noreferrer')
   }
-}
+})
 
 /** `renderMention` replaces the chip, to link a mention to a profile. */
-export const Mentions: Story = {
+export const Mentions = meta.story({
   parameters: {
     docs: {
       source: {
@@ -216,14 +212,14 @@ export const Mentions: Story = {
     await expect(link).toHaveAttribute('href', '#/people/sn')
     await expect(canvasElement.querySelector('[data-mention-id]')).toBeNull()
   }
-}
+})
 
 // ── Sizes ─────────────────────────────────────────────────────────────────────────────────────
 
 const sizeFontPx = { small: 14, medium: 14, large: 16 } as const
 
 /** `size` sets the type, the same scale the editor's writing area uses. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -244,7 +240,7 @@ export const Sizes: Story = {
       await expect(getComputedStyle(paragraph).fontSize).toBe(`${sizeFontPx[size]}px`)
     }
   }
-}
+})
 
 // ── States ────────────────────────────────────────────────────────────────────────────────────
 
@@ -255,7 +251,7 @@ const states = ['empty', 'unknown', 'unsafe'] as const
  * the rest of the content still shows. A link or image with an address that is not safe loses the
  * address: the text stays, the image is not drawn.
  */
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -298,4 +294,4 @@ export const States: Story = {
     await expect(cell('unsafe').querySelector('a[href^="javascript"]')).toBeNull()
     await expect(cell('unsafe').querySelector('img')).toBeNull()
   }
-}
+})

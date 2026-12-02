@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent, waitFor } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '../../base/field'
 import {
@@ -18,12 +18,10 @@ import { container, unit } from '../../styles/tokens.stylex'
 import { fontFamily, fontSize, fontLineHeight, fontWeight } from '../../styles/tokens.stylex'
 import { Textarea } from './textarea.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Textarea',
   component: Textarea
-} satisfies Meta<typeof Textarea>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   wrap: {
@@ -55,9 +53,7 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: {
       disable: false,
@@ -88,10 +84,10 @@ export const Playground: Story = {
     await userEvent.type(el, 'Dear Editor,')
     await expect(el).toHaveValue('Dear Editor,')
   }
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: { source: { code: `<Textarea variant='faded' rows={1} aria-label='Prophecy faded' />` } }
   },
@@ -101,9 +97,9 @@ export const Variants: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlVariants(canvasElement)
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: { source: { code: `<Textarea size='large' rows={1} aria-label='Prophecy large' />` } }
   },
@@ -115,9 +111,9 @@ export const Sizes: Story = {
   // A textarea is not one line: its sizes are minimum heights.
   play: async ({ canvasElement }) =>
     expectControlHeights(canvasElement, { small: 56, medium: 64, large: 72 })
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   parameters: {
     docs: {
       source: {
@@ -162,9 +158,9 @@ export const States: Story = {
     await expect(invalid).toHaveAttribute('data-invalid')
     await expect(invalid).toHaveAccessibleDescription('Your letter must be at least 10 characters.')
   }
-}
+})
 
-export const WithField: Story = {
+export const WithField = meta.story({
   name: 'With field',
   render: () => (
     <Field style={styles.wrap}>
@@ -175,11 +171,11 @@ export const WithField: Story = {
       </FieldDescription>
     </Field>
   )
-}
+})
 
 const MAX_CHARS = 280
 
-export const AutoResize: Story = {
+export const AutoResize = meta.story({
   parameters: {
     docs: {
       source: {
@@ -247,13 +243,13 @@ export const AutoResize: Story = {
     await userEvent.type(el, '{Enter}'.repeat(6))
     await expect(el.scrollHeight).toBeLessThanOrEqual(el.clientHeight)
   }
-}
+})
 
 const letter =
   'Dear Mr. Potter, we are pleased to inform you that you have been accepted at Hogwarts School of Witchcraft and Wizardry. Please find enclosed a list of all necessary books and equipment. Term begins on 1 September. We await your owl by no later than 31 July.'
 
 /** A `value` set from outside resizes the textarea: no keystroke is needed. */
-export const ControlledResize: Story = {
+export const ControlledResize = meta.story({
   parameters: {
     docs: {
       source: {
@@ -293,4 +289,4 @@ export const ControlledResize: Story = {
     // The box shows the whole letter: nothing scrolls inside it, and no last line is cut off.
     await expect(el.scrollHeight).toBeLessThanOrEqual(el.clientHeight)
   }
-}
+})

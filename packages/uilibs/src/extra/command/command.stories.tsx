@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { detectPlatform, formatForDisplay, useHotkey } from '@tanstack/react-hotkeys'
 import * as React from 'react'
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { expectHighlightedItem } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
@@ -14,12 +14,10 @@ import { Command, CommandDialog, CommandEmpty } from './command.component'
 import { CommandList, CommandSeparator, CommandShortcut } from './command.component'
 import { CommandGroup, CommandInput, CommandItem } from './command.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Command',
   component: Command
-} satisfies Meta<typeof Command>
-
-type Story = StoryObj<typeof meta>
+})
 
 const commands = [
   { value: 'expelliarmus', label: 'Expelliarmus', group: 'Spells' },
@@ -110,13 +108,11 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // The placeholder belongs to `CommandInput`; the rest are root props.
 type PlaygroundArgs = React.ComponentProps<typeof Command> &
   Pick<React.ComponentProps<typeof CommandInput>, 'placeholder'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: { disable: false, include: ['placeholder', 'autoHighlight', 'disabled'] },
     docs: {
@@ -178,9 +174,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.type(input, 'aquamenti maxima')
     await waitFor(() => expect(screen.getByText('No spells found.')).toBeInTheDocument())
   }
-}
+})
 
-export const Groups: Story = {
+export const Groups = meta.story({
   parameters: {
     docs: {
       source: {
@@ -229,9 +225,9 @@ export const Groups: Story = {
       </CommandList>
     </Command>
   )
-}
+})
 
-export const Scrollable: Story = {
+export const Scrollable = meta.story({
   render: () => (
     <Command items={spells} itemToStringValue={itemLabel} style={styles.root}>
       <CommandInput placeholder='Search spells…' />
@@ -245,9 +241,9 @@ export const Scrollable: Story = {
       </CommandList>
     </Command>
   )
-}
+})
 
-export const DialogHotkey: Story = {
+export const DialogHotkey = meta.story({
   parameters: {
     docs: {
       source: {
@@ -326,9 +322,9 @@ useHotkey('Mod+J', () => setOpen((prev) => !prev))
     await userEvent.click(screen.getByText('Potions'))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }
-}
+})
 
-export const TranslatedDialog: Story = {
+export const TranslatedDialog = meta.story({
   render: () => (
     <CommandDialog
       open
@@ -363,7 +359,7 @@ export const TranslatedDialog: Story = {
     probe.remove()
     await expect(getComputedStyle(dialog).boxShadow.endsWith(overlay)).toBe(true)
   }
-}
+})
 
 function Palette({
   open,
@@ -397,14 +393,14 @@ function Palette({
 
 // The a11y gate runs after `play`, when a dialog a play opened has closed again: this story keeps
 // the palette open so the gate checks it.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Palette />,
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Command Palette' })
     await waitFor(() => expect(dialog).toBeVisible())
     await expect(within(dialog).getAllByRole('option')).toHaveLength(commands.length)
   }
-}
+})
 
 // Records the commands the palette runs; the play resets it, so the light and dark runs do not share.
 const run = fn()
@@ -414,7 +410,7 @@ const options = () => screen.queryAllByRole('option')
 const index = () => options().findIndex((option) => option.hasAttribute('data-highlighted'))
 
 /** The arrows move a visible highlight through the list, typing filters it, Enter runs the highlighted command, and Escape closes the palette. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Palette onRun={run} />,
   play: async () => {
     run.mockClear()
@@ -466,4 +462,4 @@ export const Keyboard: Story = {
       return gone(() => screen.queryByRole('dialog'))()
     })
   }
-}
+})

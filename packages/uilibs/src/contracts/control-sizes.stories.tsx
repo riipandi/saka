@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../.storybook/preview'
 import { Autocomplete, AutocompleteInput } from '../base/autocomplete'
 import { Button } from '../base/button'
 import { Combobox, ComboboxInput, ComboboxTrigger } from '../base/combobox'
@@ -17,7 +17,7 @@ import { InputPassword } from '../extra/input-password'
 import { InputPhone } from '../extra/input-phone'
 import { HiddenLabel, controlSizeNames } from './control-sizes'
 
-const meta = {
+const meta = preview.meta({
   title: 'Foundations/Control heights per size',
   parameters: {
     layout: 'centered',
@@ -30,11 +30,7 @@ const meta = {
       }
     }
   }
-} satisfies Meta
-
-export default meta
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   row: { display: 'contents' },
@@ -50,7 +46,7 @@ const styles = stylex.create({
 const houses = [{ label: 'Gryffindor', value: 'gryffindor' }]
 
 /** Every text control, Toggle, Tab list, and Menubar beside a Button of the same size: one row of equal heights per size. */
-export const ControlHeightsPerSize: Story = {
+export const ControlHeightsPerSize = meta.story({
   name: 'Control heights per size',
   render: () => (
     <div {...stylex.props(styles.grid)}>
@@ -144,4 +140,4 @@ export const ControlHeightsPerSize: Story = {
       }
     }
   }
-}
+})

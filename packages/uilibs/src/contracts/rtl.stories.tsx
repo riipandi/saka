@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
 import type { ColumnDef } from '@tanstack/react-table'
 import { useMemo } from 'react'
 import { expect, screen, waitFor, within } from 'storybook/test'
+import preview from '../../.storybook/preview'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../base/accordion'
 import { Button } from '../base/button'
 import {
@@ -69,7 +69,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { container, unit } from '../styles/tokens.stylex'
 import { pressUntil } from './keyboard'
 
-const meta = {
+const meta = preview.meta({
   title: 'Foundations/Right to left',
   parameters: {
     docs: {
@@ -79,11 +79,7 @@ const meta = {
       }
     }
   }
-} satisfies Meta
-
-export default meta
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   frame: { maxWidth: container.large, width: '100%' },
@@ -125,7 +121,7 @@ const corner = (element: Element, side: 'left' | 'right') =>
   px(element, `border-top-${side}-radius`)
 
 /** A menu of every part that sits at an inline edge: the check, the inset, the shortcut, the chevron. */
-export const Menu: Story = {
+export const Menu = meta.story({
   render: () => (
     <DropdownMenu defaultOpen>
       <DropdownMenuTrigger render={<Button variant='outline' />}>Open the menu</DropdownMenuTrigger>
@@ -163,10 +159,10 @@ export const Menu: Story = {
     await expect(atLeft(chevron, owl)).toBe(true)
     await expect(flip(chevron)).toBe(-1)
   }
-}
+})
 
 /** A list opens with its check at the inline end and room reserved there. */
-export const ComboboxPopup: Story = {
+export const ComboboxPopup = meta.story({
   name: 'Combobox',
   render: () => (
     <Combobox items={['Gryffindor', 'Slytherin']} defaultOpen defaultValue='Gryffindor'>
@@ -191,10 +187,10 @@ export const ComboboxPopup: Story = {
     await waitFor(() => expect(atLeft(selected.querySelector('svg')!, selected)).toBe(true))
     await expect(px(selected, 'padding-left')).toBeGreaterThan(px(selected, 'padding-right'))
   }
-}
+})
 
 /** The command's shortcut sits at the inline end. */
-export const CommandShortcutEnd: Story = {
+export const CommandShortcutEnd = meta.story({
   name: 'Command',
   render: () => (
     <div {...stylex.props(styles.frame)}>
@@ -216,10 +212,10 @@ export const CommandShortcutEnd: Story = {
     const item = await canvas.findByRole('option', { name: /Lumos/ })
     await expect(atLeft(within(item).getByText('⌘L'), item)).toBe(true)
   }
-}
+})
 
 /** The chevron is at the inline end, and the trigger's text aligns to the inline start. */
-export const Disclosure: Story = {
+export const Disclosure = meta.story({
   render: () => (
     <div {...stylex.props(styles.frame)}>
       <Accordion defaultValue={['end']}>
@@ -242,10 +238,10 @@ export const Disclosure: Story = {
     const start = canvas.getByRole('button', { name: 'Is it enchanted?' })
     await expect(atLeft(start.querySelector('svg')!, start)).toBe(false)
   }
-}
+})
 
 /** Text that aligns to the start sits at the right edge, and a value sits at the inline end. */
-export const TextAlign: Story = {
+export const TextAlign = meta.story({
   render: () => (
     <div {...stylex.props(styles.frame)}>
       <Field>
@@ -279,10 +275,10 @@ export const TextAlign: Story = {
     const progress = canvas.getByRole('progressbar')
     await expect(atLeft(canvas.getByText('40%'), progress)).toBe(true)
   }
-}
+})
 
 /** The previous and next glyphs and the breadcrumb separator point along the reading direction. */
-export const Navigation: Story = {
+export const Navigation = meta.story({
   render: () => (
     <div {...stylex.props(styles.stack)}>
       <Pagination>
@@ -318,10 +314,10 @@ export const Navigation: Story = {
       .querySelector('li svg')!
     await expect(flip(separator)).toBe(-1)
   }
-}
+})
 
 /** Joined controls round their outer corners on the inline start and end, and share one edge. */
-export const Joined: Story = {
+export const Joined = meta.story({
   render: () => (
     <div {...stylex.props(styles.stack)}>
       <ToggleGroup variant='outline' spacing='joined'>
@@ -381,10 +377,10 @@ export const Joined: Story = {
     await expect(px(increase, 'border-right-width')).toBeGreaterThan(0)
     await expect(px(increase, 'border-left-width')).toBe(0)
   }
-}
+})
 
 /** An addon at the inline start is on the right and pads on that side. */
-export const InputAddon: Story = {
+export const InputAddon = meta.story({
   render: () => (
     <div {...stylex.props(styles.frame)}>
       <InputGroup>
@@ -408,10 +404,10 @@ export const InputAddon: Story = {
     await expect(px(start, 'padding-right')).toBeGreaterThan(px(start, 'padding-left'))
     await expect(px(end, 'padding-left')).toBeGreaterThan(px(end, 'padding-right'))
   }
-}
+})
 
 /** A checked thumb travels to the inline end, the left edge. */
-export const SwitchThumb: Story = {
+export const SwitchThumb = meta.story({
   render: () => (
     <div {...stylex.props(styles.stack)}>
       <Switch aria-label='Checked' defaultChecked />
@@ -426,10 +422,10 @@ export const SwitchThumb: Story = {
     await waitFor(() => expect(atLeft(checked.firstElementChild!, checked)).toBe(true))
     await expect(atLeft(unchecked.firstElementChild!, unchecked)).toBe(false)
   }
-}
+})
 
 /** The close button of a dialog sits at the inline end, the left edge. */
-export const DialogClose: Story = {
+export const DialogClose = meta.story({
   name: 'Dialog',
   render: () => (
     <Dialog defaultOpen>
@@ -449,10 +445,10 @@ export const DialogClose: Story = {
     const close = within(dialog).getByRole('button', { name: 'Close' })
     await waitFor(() => expect(atLeft(close, dialog)).toBe(true))
   }
-}
+})
 
 /** A sheet on the left keeps the left edge in right-to-left, and its close button is at the inline end. */
-export const SheetClose: Story = {
+export const SheetClose = meta.story({
   name: 'Sheet',
   render: () => (
     <Sheet defaultOpen>
@@ -470,10 +466,10 @@ export const SheetClose: Story = {
     const close = within(sheet).getByRole('button', { name: 'Close' })
     await waitFor(() => expect(atLeft(close, sheet)).toBe(true))
   }
-}
+})
 
 /** A range rounds its first day on the inline start, the right edge. */
-export const CalendarRange: Story = {
+export const CalendarRange = meta.story({
   render: () => (
     <Calendar
       mode='range'
@@ -490,10 +486,10 @@ export const CalendarRange: Story = {
     await expect(corner(last, 'left')).toBeGreaterThan(0)
     await expect(corner(last, 'right')).toBe(0)
   }
-}
+})
 
 /** The fade at the scroll origin sits on the right edge, so its gradient runs the other way. */
-export const ScrollFade: Story = {
+export const ScrollFade = meta.story({
   render: () => (
     <ScrollArea fade orientation='horizontal' style={styles.scroll}>
       <div {...stylex.props(styles.wide)}>Daily Prophet editions</div>
@@ -512,7 +508,7 @@ export const ScrollFade: Story = {
     })
     await expect(getComputedStyle(viewport).maskImage).toContain('to left')
   }
-}
+})
 
 interface Spell {
   id: string
@@ -552,7 +548,7 @@ function PinnedGrid() {
 }
 
 /** A pinned column draws its divider on the side that faces the scrolling columns. */
-export const PinnedColumns: Story = {
+export const PinnedColumns = meta.story({
   render: () => (
     <div {...stylex.props(styles.frame)}>
       <PinnedGrid />
@@ -567,7 +563,7 @@ export const PinnedColumns: Story = {
     await expect(offset(start)).toBe('1')
     await expect(offset(end)).toBe('-1')
   }
-}
+})
 
 const houses = [
   { label: 'Gryffindor', value: 'gryffindor' },
@@ -582,7 +578,7 @@ const houses = [
  * right to left. `UIProvider direction='rtl'` tells the Base UI parts that read a direction in
  * script: a slider's arrow keys, a menu's submenu keys, a tab list's roving focus.
  */
-export const ProviderDirection: Story = {
+export const ProviderDirection = meta.story({
   parameters: {
     docs: {
       source: {
@@ -675,4 +671,4 @@ export const ProviderDirection: Story = {
     await expect(screen.getAllByRole('option')).toHaveLength(houses.length)
     await pressUntil('{Escape}', () => expect(screen.queryByRole('listbox')).toBeNull())
   }
-}
+})

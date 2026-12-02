@@ -1,20 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { boxY, defineChart } from '@tanstack/charts'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, mulberry32, seriesColors, seriesNames } from './chart.samples'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Visualizations/Boxplot',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 // Tukey boxplots of final Charms exam scores per house. 30 observations per
 // house — seeded noise with house-specific medians and spreads; Slytherin
@@ -51,7 +49,7 @@ interface PlaygroundArgs {
   legend: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['legend'] } },
   argTypes: {
     legend: { control: 'boolean' }
@@ -100,4 +98,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(chart.querySelectorAll('rect').length).toBeGreaterThanOrEqual(4)
     await expect(canvas.getByText('Slytherin')).toBeVisible()
   }
-}
+})

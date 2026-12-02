@@ -1,8 +1,8 @@
 import { Copy, Search } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Field } from '../../base/field'
 import {
   controlSizeNames,
@@ -25,12 +25,10 @@ import {
   type InputGroupAddonAlign
 } from './input-group.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/InputGroup',
   component: InputGroup
-} satisfies Meta<typeof InputGroup>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   icon: { height: 14, width: 14 },
@@ -45,12 +43,10 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // `align` is set on the first group's addon; the second keeps its button at the end.
 type PlaygroundArgs = ComponentProps<typeof InputGroup> & { align: InputGroupAddonAlign }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: { controls: { disable: false, include: ['size', 'variant', 'align'] } },
   argTypes: {
     size: { control: 'radio', options: Object.keys(controlSizes) },
@@ -74,10 +70,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       </InputGroup>
     </div>
   )
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -109,9 +105,9 @@ export const Variants: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlVariants(canvasElement)
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -143,9 +139,9 @@ export const Sizes: Story = {
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlHeights(canvasElement)
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   render: () => (
     <Axis axis='state' rows={['default', 'invalid'] as const}>
       {(state) => (
@@ -172,9 +168,9 @@ export const States: Story = {
       'data-invalid'
     )
   }
-}
+})
 
-export const Icon: Story = {
+export const Icon = meta.story({
   render: () => (
     <InputGroup style={styles.group}>
       <InputGroupAddon>
@@ -183,9 +179,9 @@ export const Icon: Story = {
       <InputGroupInput placeholder='Search the Restricted Section…' />
     </InputGroup>
   )
-}
+})
 
-export const Button: Story = {
+export const Button = meta.story({
   parameters: {
     docs: {
       source: {
@@ -214,9 +210,9 @@ export const Button: Story = {
       </InputGroupAddon>
     </InputGroup>
   )
-}
+})
 
-export const WithKbd: Story = {
+export const WithKbd = meta.story({
   name: 'Kbd',
   render: () => (
     <InputGroup style={styles.group}>
@@ -226,9 +222,9 @@ export const WithKbd: Story = {
       </InputGroupAddon>
     </InputGroup>
   )
-}
+})
 
-export const WithSpinner: Story = {
+export const WithSpinner = meta.story({
   name: 'Spinner',
   render: () => (
     <InputGroup style={styles.group}>
@@ -238,9 +234,9 @@ export const WithSpinner: Story = {
       </InputGroupAddon>
     </InputGroup>
   )
-}
+})
 
-export const Textarea: Story = {
+export const Textarea = meta.story({
   parameters: {
     docs: {
       source: {
@@ -268,4 +264,4 @@ export const Textarea: Story = {
     await userEvent.type(textarea, 'Padfoot, the map is a fake.')
     await expect(textarea).toHaveValue('Padfoot, the map is a fake.')
   }
-}
+})

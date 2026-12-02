@@ -1,17 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { colors } from '../../styles/colors.stylex'
 import { fontFamily, fontSize, radius, unit } from '../../styles/tokens.stylex'
 import { Container } from './container.component'
 import { containerSizes } from './container.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Extra Components/Container',
   component: Container
-} satisfies Meta<typeof Container>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   page: {
@@ -30,9 +28,7 @@ const styles = stylex.create({
   col: { display: 'flex', flexDirection: 'column', gap: unit.x3 }
 })
 
-export default meta
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['size', 'padding'] } },
   argTypes: {
     size: { control: 'select', options: Object.keys(containerSizes) },
@@ -51,10 +47,10 @@ export const Playground: Story = {
     await expect(style.padding).toBe(`${Number(args.padding) * 4}px`)
     await expect(style.maxWidth).not.toBe('none')
   }
-}
+})
 
 /** The tokens are 10rem to 32rem, and the container centers in its parent. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -94,10 +90,10 @@ export const Sizes: Story = {
     await expect(box.width).toBeLessThan(parent.width)
     await expect(Math.abs(box.left - parent.left - (parent.right - box.right))).toBeLessThan(1)
   }
-}
+})
 
 /** A size beyond the tokens is a CSS length. */
-export const Length: Story = {
+export const Length = meta.story({
   parameters: {
     docs: {
       source: {
@@ -119,10 +115,10 @@ export const Length: Story = {
     // `ch` resolves against the font: the computed value is the resolved length, never `60ch`.
     await expect(getComputedStyle(container).maxWidth).toMatch(/^\d+(\.\d+)?px$/)
   }
-}
+})
 
 /** `padding` counts `unit` steps, like Stack's `gap`. */
-export const Padding: Story = {
+export const Padding = meta.story({
   parameters: {
     docs: {
       source: {
@@ -142,10 +138,10 @@ export const Padding: Story = {
   play: async ({ canvas }) => {
     await expect(getComputedStyle(canvas.getByTestId('container')).padding).toBe('16px')
   }
-}
+})
 
 /** `render` swaps the element, such as the page's `main`. */
-export const Render: Story = {
+export const Render = meta.story({
   parameters: {
     docs: {
       source: {
@@ -165,4 +161,4 @@ export const Render: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('region', { name: 'Reading column' }).tagName).toBe('SECTION')
   }
-}
+})

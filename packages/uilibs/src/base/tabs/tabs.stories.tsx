@@ -1,8 +1,8 @@
 import { Bell as BellIcon, User } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   cellOf,
   denseControlHeights,
@@ -16,12 +16,10 @@ import { container } from '../../styles/tokens.stylex'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs.component'
 import { tabsSizes } from './tabs.stylex'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Tabs',
   component: Tabs
-} satisfies Meta<typeof Tabs>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   tabs: {
@@ -36,13 +34,11 @@ const styles = stylex.create({
   icon: { width: 16, height: 16 }
 })
 
-export default meta
-
 // The list's look is a `TabsList` prop; the orientation is the root's.
 type PlaygroundArgs = ComponentProps<typeof Tabs> &
   Pick<ComponentProps<typeof TabsList>, 'variant' | 'size'> & { itemWidth?: 'auto' | 'equal' }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: { disable: false, include: ['orientation', 'variant', 'size', 'itemWidth'] }
   },
@@ -86,12 +82,12 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(account).toHaveAttribute('aria-selected', 'false')
     await expect(canvas.getByText('Change the password to your vault.')).toBeInTheDocument()
   }
-}
+})
 
 const variantNames = ['pills', 'pills-raised', 'bordered', 'borderless'] as const
 
 /** The four lists: a tinted pill list, the same lifted on the raised surface, an underline on a rail, and the underline alone. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -132,9 +128,9 @@ export const Variants: Story = {
     await expect(list('borderless').borderBottomWidth).toBe('0px')
     await expect(list('pills').borderBottomWidth).toBe('0px')
   }
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -170,9 +166,9 @@ export const Sizes: Story = {
       await expectHitArea(tab)
     }
   }
-}
+})
 
-export const Orientations: Story = {
+export const Orientations = meta.story({
   parameters: {
     docs: {
       source: {
@@ -214,9 +210,9 @@ export const Orientations: Story = {
     await expect(v2.top).toBeGreaterThan(v1.top)
     await expect(v2.left).toBe(v1.left)
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   render: () => (
     <Axis axis='state' rows={['default', 'disabled'] as const}>
       {(state) => (
@@ -244,9 +240,9 @@ export const States: Story = {
     await expect(disabled).toHaveAttribute('aria-selected', 'false')
     await expect(locked('default')).not.toHaveAttribute('data-disabled')
   }
-}
+})
 
-export const Icons: Story = {
+export const Icons = meta.story({
   args: { defaultValue: 'account' },
   render: (args) => (
     <Tabs {...args} style={styles.tabs}>
@@ -264,10 +260,10 @@ export const Icons: Story = {
       <TabsContent value='notifications'>Manage your owl post preferences.</TabsContent>
     </Tabs>
   )
-}
+})
 
 /** Tab enters the list on the selected tab, the arrows move focus and Enter selects, Home and End jump, and Tab leaves for the panel. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   args: { defaultValue: 'account' },
   render: (args) => (
     <Tabs {...args} style={styles.tabs}>
@@ -316,10 +312,10 @@ export const Keyboard: Story = {
     await userEvent.tab({ shift: true })
     await waitFor(() => expect(keys).toHaveFocus())
   }
-}
+})
 
 /** `itemWidth='equal'`: the list spans its parent and every trigger takes an equal share of it. */
-export const Widths: Story = {
+export const Widths = meta.story({
   parameters: {
     docs: {
       source: {
@@ -363,7 +359,7 @@ export const Widths: Story = {
     const list = cell.querySelector('[role="tablist"]')
     await expect(list?.getBoundingClientRect().width).toBe(cell.getBoundingClientRect().width)
   }
-}
+})
 
 /** Every style rule inside a media query that mentions `query` and applies to the element. */
 function mediaRules(element: Element, query: string) {
@@ -399,7 +395,7 @@ const motionCases = [
  * One indicator slides to the selected tab, and the panel fades in. The pill lists draw the active
  * pill with it and the underline lists draw the bar; the tab itself keeps no active background.
  */
-export const Motion: Story = {
+export const Motion = meta.story({
   parameters: {
     docs: {
       source: {
@@ -508,4 +504,4 @@ export const Motion: Story = {
       ).toBe(true)
     }
   }
-}
+})

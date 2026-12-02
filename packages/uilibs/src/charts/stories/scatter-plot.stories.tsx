@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import { defineChart, dot, linearRegressionY } from '@tanstack/charts'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { Chart, ChartContainer, ChartLegend } from '../chart.component'
 import { canvasDecorator, chartTheme, mulberry32, seriesColors, seriesNames } from './chart.samples'
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Visualizations/ScatterPlot',
   component: undefined,
   decorators: [canvasDecorator]
-} satisfies Meta
-
-export default meta
+})
 
 // Practice hours versus spell power for 48 students, split into two cohorts.
 // A dashed least-squares line summarizes the positive correlation; a couple
@@ -57,7 +55,7 @@ interface PlaygroundArgs {
   night: boolean
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['legend', 'trend', 'day', 'night'] } },
   argTypes: {
     legend: { control: 'boolean' },
@@ -158,4 +156,4 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await expect(canvas.getByText('Day class')).toBeVisible()
     await expect(canvas.getByText('Night study')).toBeVisible()
   }
-}
+})

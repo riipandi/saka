@@ -9,16 +9,16 @@
         "lint:fix": "oxlint --fix packages"
     },
     "devDependencies": {
-        "oxfmt": "^0.79.0",
-        "oxlint": "^1.94.0",
+        "oxfmt": "catalog:",
+        "oxlint": "catalog:",
         "tsrs": "catalog:"
     },
     "devEngines": {
         "packageManager": {
             "name": "pnpm",
-            "version": "12.21.0",
+            "version": "12.25.1",
             "onFail": "download"
         }
     },
-    "packageManager": "pnpm@12.21.0"
+    "packageManager": "pnpm@12.25.1"
 }

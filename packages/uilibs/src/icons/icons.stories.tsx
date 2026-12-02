@@ -1,8 +1,8 @@
 import { CircleMinus, CirclePlus } from '@keyline-icons/react'
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { expect } from 'storybook/test'
+import preview from '../../.storybook/preview'
 import { Button } from '../base/button'
 import { colors } from '../styles/colors.stylex'
 import { fontSize, fontWeight } from '../styles/tokens.stylex'
@@ -20,13 +20,10 @@ const icons = [
   { name: 'WhatsApp', component: WhatsAppIcon }
 ] as const
 
-const meta = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'Extra Components/Icons',
   tags: []
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<PlaygroundArgs>
+})
 
 interface PlaygroundArgs {
   size?: number
@@ -44,7 +41,7 @@ function PlaygroundComponent({ size = 24, color }: PlaygroundArgs) {
   )
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { controls: { disable: false, include: ['size', 'color'] } },
   argTypes: {
     size: { control: { type: 'range', min: 12, max: 64, step: 4 } },
@@ -52,9 +49,9 @@ export const Playground: Story = {
   },
   args: { size: 24, color: undefined },
   render: (args) => <PlaygroundComponent {...args} />
-}
+})
 
-export const Gallery: Story = {
+export const Gallery = meta.story({
   parameters: {
     controls: { disable: true },
     docs: {
@@ -105,11 +102,11 @@ export const Gallery: Story = {
       await expect(canvas.getByRole('img', { name: label })).toBeInTheDocument()
     }
   }
-}
+})
 
 const sizeSteps = [16, 20, 24, 32, 48] as const
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div {...stylex.props(atoms.display.flex, atoms.flexDirection.column, atoms.gap['1.5rem'])}>
@@ -137,9 +134,9 @@ export const Sizes: Story = {
       ))}
     </div>
   )
-}
+})
 
-export const Raw: Story = {
+export const Raw = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div
@@ -156,9 +153,9 @@ export const Raw: Story = {
       ))}
     </div>
   )
-}
+})
 
-export const InContext: Story = {
+export const InContext = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div {...stylex.props(atoms.display.flex, atoms.alignItems.center, atoms.gap['0.75rem'])}>
@@ -172,10 +169,10 @@ export const InContext: Story = {
       <WhatsAppIcon size={16} color={colors.foregroundNeutralFaded} />
     </div>
   )
-}
+})
 
 /** Beside a visible label an icon is decoration: hide it, and the button's name is its text. */
-export const InButton: Story = {
+export const InButton = meta.story({
   name: 'In a button',
   parameters: {
     controls: { disable: true },
@@ -199,4 +196,4 @@ export const InButton: Story = {
     // `aria-hidden` removes the icon's own `GitHub` name, so the button is not read twice.
     await expect(canvas.queryByRole('img', { name: 'GitHub' })).toBeNull()
   }
-}
+})

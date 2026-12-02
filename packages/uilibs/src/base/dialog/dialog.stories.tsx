@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import { backdropOf, cellOf, expectTypeRole } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { expectScrollsIntoView, untilGone } from '../../contracts/overlay'
@@ -20,12 +20,10 @@ import {
   DialogTrigger
 } from './dialog.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/Dialog',
   component: Dialog
-} satisfies Meta<typeof Dialog>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   narrow: {
@@ -46,13 +44,11 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 // The look lives on `DialogContent`, so its props reach the story as args beside the root's.
 type PlaygroundArgs = ComponentProps<typeof Dialog> &
   Pick<ComponentProps<typeof DialogContent>, 'size' | 'blurredOverlay' | 'showCloseButton'>
 
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   parameters: {
     controls: {
       disable: false,
@@ -101,9 +97,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     await userEvent.click(screen.getByRole('button', { name: 'Erase' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }
-}
+})
 
-export const CloseButton: Story = {
+export const CloseButton = meta.story({
   name: 'Close button',
   render: () => (
     <Dialog>
@@ -122,9 +118,9 @@ export const CloseButton: Story = {
     await userEvent.click(await screen.findByRole('button', { name: 'Seal the vault' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }
-}
+})
 
-export const Custom: Story = {
+export const Custom = meta.story({
   name: 'Custom width',
   render: () => (
     <Dialog>
@@ -142,9 +138,9 @@ export const Custom: Story = {
       </DialogContent>
     </Dialog>
   )
-}
+})
 
-export const Scrollable: Story = {
+export const Scrollable = meta.story({
   parameters: {
     docs: {
       source: {
@@ -213,7 +209,7 @@ export const Scrollable: Story = {
       </DialogContent>
     </Dialog>
   )
-}
+})
 
 const owlRules = [
   'Owls deliver post to the address on the envelope and to no other.',
@@ -225,7 +221,7 @@ const owlRules = [
 ]
 
 /** In a window shorter than the dialog, the dialog scrolls as a whole: its title and its footer can both be reached. */
-export const ShortWindow: Story = {
+export const ShortWindow = meta.story({
   parameters: {
     docs: {
       source: {
@@ -273,9 +269,9 @@ export const ShortWindow: Story = {
     await userEvent.keyboard('{Escape}')
     await untilGone(() => screen.queryByRole('dialog'))
   }
-}
+})
 
-export const NoCloseButton: Story = {
+export const NoCloseButton = meta.story({
   parameters: {
     docs: {
       source: {
@@ -314,12 +310,12 @@ export const NoCloseButton: Story = {
       </DialogContent>
     </Dialog>
   )
-}
+})
 
 const sizes = ['small', 'medium'] as const
 
 /** `medium` is the default width (32rem); `small` is the narrower 24rem. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   // The page shows this usage, not the axis harness that renders every value.
   parameters: {
     docs: {
@@ -368,12 +364,12 @@ export const Sizes: Story = {
     const room = window.innerWidth - 32
     await expect(widths).toEqual([Math.min(384, room), Math.min(512, room)])
   }
-}
+})
 
 const overlays = ['plain', 'blurred'] as const
 
 /** `blurredOverlay` blurs the page behind the backdrop by one unit step. */
-export const Overlays: Story = {
+export const Overlays = meta.story({
   parameters: {
     docs: {
       source: {
@@ -419,7 +415,7 @@ export const Overlays: Story = {
     }
     await expect(filters).toEqual(['none', 'blur(4px)'])
   }
-}
+})
 
 function Cryptex({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
@@ -441,7 +437,7 @@ function Cryptex({ defaultOpen }: { defaultOpen?: boolean }) {
 
 // The a11y gate runs after `play`, when a dialog a play opened has closed again: this story keeps
 // the popup, its backdrop, and its close button open so the gate checks them.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => <Cryptex defaultOpen />,
   play: async () => {
     const dialog = await screen.findByRole('dialog', {
@@ -450,10 +446,10 @@ export const Open: Story = {
     await waitFor(() => expect(dialog).toBeVisible())
     await expect(dialog).toHaveAccessibleDescription('Five letters turn the rings of the cryptex.')
   }
-}
+})
 
 /** Enter or Space opens the dialog from its trigger, Tab stays inside it, and Escape closes it and returns focus. */
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   render: () => <Cryptex />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Open the cryptex' })
@@ -498,4 +494,4 @@ export const Keyboard: Story = {
     })
     await waitFor(() => expect(trigger).toHaveFocus())
   }
-}
+})

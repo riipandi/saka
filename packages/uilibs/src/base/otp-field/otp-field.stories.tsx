@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent } from 'storybook/test'
+import preview from '../../../.storybook/preview'
 import {
   cellOf,
   controlSizeNames,
@@ -17,12 +17,10 @@ import { fontSize, radius } from '../../styles/tokens.stylex'
 import { Field, FieldError, FieldLabel } from '../field'
 import { OTPField, OTPFieldGroup, OTPFieldSeparator, OTPFieldSlot } from './otp-field.component'
 
-const meta = {
+const meta = preview.meta({
   title: 'Base Components/OTPField',
   component: OTPField
-} satisfies Meta<typeof OTPField>
-
-type Story = StoryObj<typeof meta>
+})
 
 const styles = stylex.create({
   col: {
@@ -44,11 +42,9 @@ const styles = stylex.create({
   }
 })
 
-export default meta
-
 const valueOf = (slot: HTMLElement) => (slot instanceof HTMLInputElement ? slot.value : '')
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     controls: { disable: false, include: ['length', 'size', 'variant', 'mask', 'disabled'] }
   },
@@ -74,10 +70,10 @@ export const Playground: Story = {
       ))}
     </OTPField>
   )
-}
+})
 
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: {
     docs: {
       source: {
@@ -108,9 +104,9 @@ export const Variants: Story = {
   ),
   play: async ({ canvasElement }) =>
     expectControlVariants(canvasElement, (cell) => cell.querySelector('input'))
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
@@ -146,9 +142,9 @@ export const Sizes: Story = {
       await expect(slot.getBoundingClientRect().width).toBe(slot.getBoundingClientRect().height)
     }
   }
-}
+})
 
-export const States: Story = {
+export const States = meta.story({
   args: { length: 4 },
   render: () => (
     <Axis axis='state' rows={['default', 'disabled', 'invalid'] as const}>
@@ -204,9 +200,9 @@ export const States: Story = {
     await expect(invalid[0]).toHaveAccessibleName('Verification code')
     await expect(invalid[1]).toHaveAccessibleName('Character 2 of 4')
   }
-}
+})
 
-export const Joined: Story = {
+export const Joined = meta.story({
   parameters: {
     docs: {
       source: {
@@ -237,9 +233,9 @@ export const Joined: Story = {
       </OTPFieldGroup>
     </OTPField>
   )
-}
+})
 
-export const Separator: Story = {
+export const Separator = meta.story({
   parameters: {
     docs: {
       source: {
@@ -279,9 +275,9 @@ export const Separator: Story = {
       </OTPFieldGroup>
     </OTPField>
   )
-}
+})
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   args: { length: 6, 'aria-label': 'Verification code' },
   render: () => {
     const [value, setValue] = React.useState('')
@@ -313,10 +309,10 @@ export const Controlled: Story = {
     await userEvent.type(first, '924')
     await expect(canvas.getByText('Vault code: 924')).toBeInTheDocument()
   }
-}
+})
 
 /** An `aria-label` on the root names the first slot too. */
-export const NamedByAriaLabel: Story = {
+export const NamedByAriaLabel = meta.story({
   name: 'Named by aria-label',
   args: { length: 4, 'aria-label': 'Verification code' },
   render: (args) => (
@@ -333,9 +329,9 @@ export const NamedByAriaLabel: Story = {
     await expect(slots[0]).toHaveAccessibleName('Verification code')
     await expect(slots[3]).toHaveAccessibleName('Character 4 of 4')
   }
-}
+})
 
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   args: { length: 4, 'aria-label': 'Verification code' },
   render: (args) => (
     <OTPField {...args}>
@@ -385,10 +381,10 @@ export const Keyboard: Story = {
     await expect(slots.map(valueOf)).toEqual(['', '', '', ''])
     await expect(slots[0]).toHaveFocus()
   }
-}
+})
 
 /** The slots shrink to the row instead of overflowing a screen narrower than the code. */
-export const NarrowRow: Story = {
+export const NarrowRow = meta.story({
   args: { length: 6, 'aria-label': 'Verification code' },
   render: (args) => (
     <div style={{ width: 220 }} data-testid='narrow'>
@@ -411,4 +407,4 @@ export const NarrowRow: Story = {
     await expect(slots.length).toBe(6)
     for (const slot of slots) await expect(slot.getBoundingClientRect().width).toBeGreaterThan(20)
   }
-}
+})
