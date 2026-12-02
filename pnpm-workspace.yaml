@@ -31,13 +31,13 @@ peerDependencyRules:
 catalogMode: prefer
 
 catalog:
-  "@types/node": ^26.6.6
-  "@types/react": ^19.3.0
+  "@types/node": ^26.6.11
+  "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
-  "@vitejs/plugin-react": ^6.3.0
-  "@vitest/browser-playwright": ^5.1.1
-  "@vitest/coverage-v8": ^5.1.1
-  "@vitest/ui": ^5.1.1
+  "@vitejs/plugin-react": ^6.3.1
+  "@vitest/browser-playwright": ^5.1.2
+  "@vitest/coverage-v8": ^5.1.2
+  "@vitest/ui": ^5.1.2
   '@codemirror/commands': ^6.11.2
   '@codemirror/lang-markdown': ^6.5.3
   '@codemirror/language': ^6.13.1
@@ -46,15 +46,15 @@ catalog:
   '@codemirror/view': ^6.44.2
   '@formisch/react': ^1.2.0
   '@inlang/paraglide-js': ^3.2.2
-  '@inlang/plugin-message-format': ^4.6.0
+  '@inlang/plugin-message-format': ^4.6.2
   '@jsx-email/plugin-clean': ^1.0.0
   '@jsx-email/plugin-inline': ^2.0.0
   '@jsx-email/plugin-minify': ^2.0.0
   '@jsx-email/plugin-pretty': ^2.0.0
   '@jsx-email/plugin-url': ^1.0.0
-  '@keyline-icons/react': ^2.9.0
+  '@keyline-icons/react': ^3.3.0
   '@lezer/highlight': ^1.2.5
-  '@playwright/test': ^1.65.1
+  '@playwright/test': ^1.65.2
   '@portabletext/html': ^2.0.4
   '@portabletext/markdown': ^2.9.7
   '@portabletext/react': ^8.0.2
@@ -63,34 +63,33 @@ catalog:
   '@portabletext/toolkit': ^6.1.1
   '@portabletext/types': ^4.0.3
   '@prosemirror-adapter/react': ^0.5.5
-  '@storybook/addon-a11y': 10.6.8
-  '@storybook/addon-docs': 10.6.8
-  '@storybook/addon-mcp': ^10.6.8
-  '@storybook/addon-vitest': 10.6.8
-  '@storybook/tanstack-react': 10.6.8
+  '@storybook/addon-a11y': 11.0.1
+  '@storybook/addon-docs': 11.0.1
+  '@storybook/addon-vitest': 11.0.1
+  '@storybook/tanstack-react': 11.0.1
   '@stylexjs/atoms': ^0.19.2
   '@stylexjs/stylex': ^0.19.2
   '@stylexjs/unplugin': ^0.19.2
   '@tanstack/charts': ^1.5.0
   '@tanstack/devtools-vite': ^0.8.7
   '@tanstack/react-devtools': ^0.10.15
-  '@tanstack/react-hotkeys': ^0.27.1
-  '@tanstack/react-query': ^5.108.2
-  '@tanstack/react-query-devtools': ^5.108.2
+  '@tanstack/react-hotkeys': ^0.29.6
+  '@tanstack/react-query': ^5.108.4
+  '@tanstack/react-query-devtools': ^5.108.4
   '@tanstack/react-router': ^1.170.46
   '@tanstack/react-router-devtools': ^1.167.4
-  '@tanstack/react-store': ^0.11.2
+  '@tanstack/react-store': ^0.11.4
   '@tanstack/react-table': ^9.3.1
-  '@tanstack/react-virtual': ^3.14.26
-  '@tanstack/router-cli': ^1.168.0
-  '@tanstack/router-plugin': ^1.169.0
-  '@tanstack/store': ^0.11.2
+  '@tanstack/react-virtual': ^3.14.31
+  '@tanstack/router-cli': ^1.168.1
+  '@tanstack/router-plugin': ^1.170.0
+  '@tanstack/store': ^0.11.3
   allo-font: ^1.2.2
   axe-core: ^4.14.1
   date-fns: ^4.4.0
   jsx-email: ^3.2.1
-  oxc-transform-react: ^0.158.0
-  playwright: ^1.65.1
+  oxc-transform-react: ^0.156.0
+  playwright: ^1.65.2
   prosemirror-commands: ^1.7.2
   prosemirror-dropcursor: ^1.8.4
   prosemirror-gapcursor: ^1.4.1
@@ -103,15 +102,18 @@ catalog:
   prosemirror-transform: ^1.12.7
   prosemirror-view: ^1.44.0
   react-dom: ^19.3.1
-  react-resizable-panels: ^4.24.1
+  react-resizable-panels: ^4.27.0
   react: ^19.3.1
-  storybook: 10.6.8
-  tsrs: 7.1.0-beta.tsrs4
+  storybook: 11.0.1
+  tsrs: 7.1.0-beta.tsrs8
+  typescript: npm:@typescript/typescript6@^6.0.2
   valibot: ^1.5.0
   vite-plugin-devtools-json: ^1.1.2
-  vite: ^8.3.8
+  vite: ^8.4.1
   vitest-browser-react: ^2.3.0
-  vitest: ^5.1.1
+  vitest: ^5.1.2
+  oxfmt: ^0.81.0
+  oxlint: ^1.96.0
 
 permissions:
   '@tanstack/charts':

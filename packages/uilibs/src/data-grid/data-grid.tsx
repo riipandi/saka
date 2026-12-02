@@ -193,6 +193,7 @@ export type DataGridFeatures = typeof dataGridFeatures
  * this with those values keeps the re-key machine-checkable and documents it.
  */
 export function rekey(...keys: unknown[]) {
+  // oxlint-disable-next-line typescript/no-meaningless-void-operator
   void keys
 }
 /**

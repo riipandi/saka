@@ -37,7 +37,7 @@ Start a profile with `docker compose -f container/compose.yaml --profile <name> 
 - Formatting: `rustfmt.toml` (edition 2024, `max_width = 120`). A Claude Code `PostToolUse` hook (`.claude/hooks/format.sh`) formats every edited file inside the repository: `.rs` with `rustfmt`, `.md` with `rumdl fmt` (default rules, no line wrapping), and `.ts`/`.tsx`/`.js`/`.jsx`/`.json`/`.css` under `packages/` with the workspace-root `oxfmt`. Frontend style lives in `.oxfmtrc.json` (2 spaces, single quotes, no semicolons, sorted imports) and lint rules in `.oxlintrc.json` (type-aware through `tsrs-lint`, which oxlint picks up from the installed `tsrs`); both are installed at the pnpm workspace root. It needs `jq`; a missing formatter is skipped silently.
 - Workspace lints (`Cargo.toml:17-20`): `missing_docs = "warn"`, `unreachable_pub = "deny"`, `private_interfaces = "deny"`. Each crate opts in with `[lints] workspace = true`.
 - Build flags (`.cargo/config.toml`): `target-cpu=native`; `lld` on the musl and aarch64-gnu targets.
-- Frontend: pnpm `12.21.0` (`package.json`).
+- Frontend: pnpm `12.25.1` (`package.json`).
 - Developer tools: `just`, `cargo-nextest`, `rumdl`, `hurl`; optional: `kache` (compiler cache), `cargo-hack` (feature combinations), `cargo-deny`, `sqlx-cli`. Check that a tool is installed before relying on it; do not install one unasked.
 
 ## Commands

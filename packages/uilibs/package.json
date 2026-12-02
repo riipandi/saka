@@ -76,7 +76,6 @@
     "devDependencies": {
         "@storybook/addon-a11y": "catalog:",
         "@storybook/addon-docs": "catalog:",
-        "@storybook/addon-mcp": "catalog:",
         "@storybook/addon-vitest": "catalog:",
         "@storybook/tanstack-react": "catalog:",
         "@tanstack/react-hotkeys": "catalog:",
@@ -93,6 +92,7 @@
         "remark-gfm": "^4.0.1",
         "storybook": "catalog:",
         "tsrs": "catalog:",
+        "typescript": "catalog:",
         "vite": "catalog:",
         "vitest": "catalog:"
     }

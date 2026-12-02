@@ -416,6 +416,7 @@ function PortextEditorBody({
   const slashActive = slash.activeId ?? mention.activeId
   const slashControls = slash.open ? slash.listId : mention.activeId ? mention.listId : undefined
   React.useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
     setSlashAria((previous) =>
       previous.active === slashActive && previous.controls === slashControls
         ? previous
@@ -447,6 +448,7 @@ function PortextEditorBody({
   React.useEffect(() => {
     if (handoff === 'rich' && current === 'rich') {
       view?.focus()
+      // oxlint-disable-next-line react/set-state-in-effect
       setHandoff(null)
     }
   }, [handoff, current, view])
