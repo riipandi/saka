@@ -83,7 +83,7 @@ export function DashboardHeader() {
         />
         <Link to='/' {...stylex.props(layout.brand, styles.brand)}>
           <Logo />
-          Rusttp
+          Saka
         </Link>
         <nav aria-label={m.app_nav_landmark()} {...stylex.props(styles.nav)}>
           {items.map((item) => (

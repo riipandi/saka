@@ -5,8 +5,5 @@
     "where": "lower(SeverityText) IN ('warn', 'warning') AND ServiceName NOT LIKE 'hdx-oss-%'",
     "whereLanguage": "sql",
     "orderBy": "Timestamp DESC",
-    "tags": [
-        "rusttp",
-        "logs"
-    ]
+    "tags": ["saka", "logs"]
 }

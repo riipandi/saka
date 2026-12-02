@@ -1,6 +1,6 @@
 {
     "name": "Application SLI",
-    "tags": ["rusttp", "application"],
+    "tags": ["saka", "application"],
     "tiles": [
         {
             "name": "Requests per second",

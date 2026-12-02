@@ -5,7 +5,7 @@ default-members = ["apps/server"]
 exclude = []
 
 [workspace.package]
-repository = "https://github.com/riipandi/rusttp"
+repository = "https://github.com/riipandi/saka"
 license = "MIT OR Apache-2.0"
 rust-version = "1.100"
 version = "0.0.0"

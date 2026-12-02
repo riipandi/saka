@@ -1,9 +1,9 @@
 {
     "lang": "en",
     "dir": "ltr",
-    "name": "Rusttp",
-    "short_name": "Rusttp",
-    "description": "Rusttp web application",
+    "name": "Saka",
+    "short_name": "Saka",
+    "description": "Saka web application",
     "theme_color": "#0f172a",
     "background_color": "#0f172a",
     "start_url": "/?source=pwa",

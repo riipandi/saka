@@ -161,7 +161,7 @@ export function Sidebar() {
             aria-hidden={collapsed || undefined}
             {...stylex.props(styles.wordmark, collapsed && styles.faded)}
           >
-            Rusttp
+            Saka
           </span>
         </span>
         <Tooltip>

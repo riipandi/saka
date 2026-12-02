@@ -1,6 +1,6 @@
 # apps/
 
-The composition root (`apps/server`, `rusttp-server`): CLI, module registration, lifecycle, transport, migrations. Rules: `.agents/docs/backend.md`; decisions: `.agents/docs/architecture.md`.
+The composition root (`apps/server`, `saka-server`): CLI, module registration, lifecycle, transport, migrations. Rules: `.agents/docs/backend.md`; decisions: `.agents/docs/architecture.md`.
 
 - Modules are passed their dependencies here, explicitly; no DI container and no shared `AppState`. A module is an optional dependency behind a Cargo feature, registered under `#[cfg(feature = "...")]` only.
 - Transport prefixes are fixed: Connect on `/rpc`, REST on `/api`, the SPA everywhere else; errors under `/api` are `application/problem+json`, never JSON elsewhere (`backend.md`, "Errors and transport").

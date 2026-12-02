@@ -35,7 +35,7 @@ Ledger moves: plan 00005 archived; handovers 00003 to 00006 (done) archived; `is
 Traps:
 
 - Sum the entry chunk and its static imports (`just size`), not the chunk alone; a root provider or a barrel import can add tens of KB elsewhere.
-- Rebuild the server (`cargo build -p rusttp-server`) after `pnpm --filter webapp build` and before an E2E run with `E2E_BASE_URL`: an older binary served a document naming asset hashes that no longer existed, so every spec timed out on a missing `main`.
+- Rebuild the server (`cargo build -p saka-server`) after `pnpm --filter webapp build` and before an E2E run with `E2E_BASE_URL`: an older binary served a document naming asset hashes that no longer existed, so every spec timed out on a missing `main`.
 - Do not run Storybook and the uilibs Vitest run together: Storybook's dev server shares the StyleX plugin and one run reported "Invalid empty selector" that the solo run did not.
 - A word-match import picker keeps names that appear only in comments (`Pin`, `memo`); lint finds them, check the imports of a split file by hand.
 - An assumption in a plan is a hypothesis until measured: D8 assumed about 30 KB per language, the build said 6 KB gzip.

@@ -5,8 +5,5 @@
     "where": "StatusCode = 'Error' AND ServiceName NOT LIKE 'hdx-oss-%'",
     "whereLanguage": "sql",
     "orderBy": "Timestamp DESC",
-    "tags": [
-        "rusttp",
-        "traces"
-    ]
+    "tags": ["saka", "traces"]
 }

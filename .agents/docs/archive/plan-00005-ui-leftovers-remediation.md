@@ -124,7 +124,7 @@ phases:
 | Move fidelity (phases 6, 7) | Non-import line multiset, old file against new files; `index.ts` export list | Identical |
 | Contrast | Scratch OKLCH-to-sRGB script over the tokens, light and dark | Series 3:1 or better on the page; `borderControl` 3:1 or better on page, `backgroundNeutral`, and its highlighted surface |
 | Visual | Screenshots: chart story, Input, Checkbox, Select on a neutral surface, `/admin` at 1440 and 390px, light and dark | Inspected; no clipping, shift, or missing chrome |
-| E2E (relevant: phases 2, 3, 4) | `pnpm exec playwright test --project Chromium` against a rebuilt server (`pnpm --filter webapp build`, then `target/debug/rusttp-server serve`) | 183 plus the new admin-chrome spec, all passed; the a11y sweep has 0 findings |
+| E2E (relevant: phases 2, 3, 4) | `pnpm exec playwright test --project Chromium` against a rebuilt server (`pnpm --filter webapp build`, then `target/debug/saka-server serve`) | 183 plus the new admin-chrome spec, all passed; the a11y sweep has 0 findings |
 | Dependency policy | `git diff --stat -- '**/package.json' pnpm-lock.yaml pnpm-workspace.yaml` | Only the `size` script line in `packages/webapp/package.json` |
 | Rust | n/a, no Rust file is touched | — |
 | API specs, composition root | n/a, no server behavior changes (the server only serves the rebuilt assets) | — |

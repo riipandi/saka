@@ -29,7 +29,7 @@ function Boundary({
   // and the page would fall back to light. A parent provider, when there is one, wins.
   return (
     <ThemeProvider attribute='data-theme' defaultTheme='system'>
-      <title>{`${title} - Rusttp`}</title>
+      <title>{`${title} - Saka`}</title>
       <div {...stylex.props(styles.root)}>
         <Container render={<main />} size={layoutSize.reading} style={styles.center}>
           <Icon svg={icon} size={32} color='neutral-faded' />

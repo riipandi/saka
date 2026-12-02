@@ -275,7 +275,7 @@ mod tests {
         let assets = Router::new().route("/routes.json", get(|| async { "[]" }));
         let app = Vixum::embedded(Shell::new("en"), MANIFEST, "null", assets)
             .unwrap()
-            .into_router(|_: Parts, _: Route| async { Page::new("Rusttp") });
+            .into_router(|_: Parts, _: Route| async { Page::new("Saka") });
         let (status, _) = get_body(app, "/routes.json", "*/*").await;
         assert_eq!(status, StatusCode::NOT_FOUND);
     }

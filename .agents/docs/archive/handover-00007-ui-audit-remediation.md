@@ -42,4 +42,4 @@ Traps:
 - Base UI renders Checkbox, Switch, and Radio roots as `span` or `div` and focuses a hidden input inside a Slider thumb: `:disabled` and `:focus-visible` never match there (`[data-disabled]` and `:has(:focus-visible)` do).
 - axe's label-in-name rule reads the visible keycaps: the sidebar search button's name is `Search ⌘ K`.
 - A bare `1fr` grid column is `minmax(auto, 1fr)`: a wide child (the six-slot code) stretches the page; use `minmax(0, 1fr)`.
-- The sweep needs a built server: `pnpm --filter webapp build`, restart `cargo run -p rusttp-server -- serve`, then `E2E_BASE_URL=http://127.0.0.1:3000`; a stale build tests the old UI.
+- The sweep needs a built server: `pnpm --filter webapp build`, restart `cargo run -p saka-server -- serve`, then `E2E_BASE_URL=http://127.0.0.1:3000`; a stale build tests the old UI.

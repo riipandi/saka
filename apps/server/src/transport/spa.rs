@@ -47,9 +47,9 @@ pub(super) fn router() -> Result<Router, vixum::Error> {
 async fn page(_parts: Parts, route: Route) -> Page {
     let title = route
         .title()
-        .map_or_else(|| "Rusttp".to_owned(), |title| format!("{title} - Rusttp"));
+        .map_or_else(|| "Saka".to_owned(), |title| format!("{title} - Saka"));
     let page = Page::new(title)
-        .description(route.description().unwrap_or("Rusttp web application"))
+        .description(route.description().unwrap_or("Saka web application"))
         .noindex(true);
     match route {
         Route::NotFound => page.status(StatusCode::NOT_FOUND),
@@ -94,8 +94,8 @@ mod tests {
         );
         let html = to_bytes(res.into_body(), usize::MAX).await.unwrap();
         let html = String::from_utf8_lossy(&html);
-        // "Home - Rusttp" from the SPA's route table, or "Rusttp" from a stub build without one.
-        assert!(html.contains("<title>Home - Rusttp</title>") || html.contains("<title>Rusttp</title>"));
+        // "Home - Saka" from the SPA's route table, or "Saka" from a stub build without one.
+        assert!(html.contains("<title>Home - Saka</title>") || html.contains("<title>Saka</title>"));
         assert!(html.contains("s-loader"));
         assert!(html.contains("<script type=\"module\""));
     }

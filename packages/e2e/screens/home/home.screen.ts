@@ -7,6 +7,6 @@ export class HomeScreen extends AppScreen {
   }
 
   heading() {
-    return this.page.getByRole('heading', { name: 'Rusttp', level: 1 })
+    return this.page.getByRole('heading', { name: 'Saka', level: 1 })
   }
 }

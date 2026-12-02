@@ -1,4 +1,4 @@
-//! Rusttp server binary.
+//! Saka server binary.
 
 mod cmd;
 
@@ -58,7 +58,7 @@ mod tests {
         assert_eq!(log_filter(None).max_level_hint(), Some(LevelFilter::INFO));
         assert_eq!(log_filter(Some("warn")).max_level_hint(), Some(LevelFilter::WARN));
         assert_eq!(
-            log_filter(Some("info,rusttp_server=debug")).max_level_hint(),
+            log_filter(Some("info,saka_server=debug")).max_level_hint(),
             Some(LevelFilter::DEBUG)
         );
         assert_eq!(log_filter(Some("not a level!")).max_level_hint(), Some(LevelFilter::INFO));

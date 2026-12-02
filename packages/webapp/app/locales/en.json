@@ -122,7 +122,7 @@
     "home_server": "Server",
     "home_server_details": "axum, with Connect RPC on /rpc and REST on /api.",
     "home_sign_in": "Sign in",
-    "home_title": "Rusttp serves its own React app from one Rust binary.",
+    "home_title": "Saka serves its own React app from one Rust binary.",
     "home_tooling": "Tooling",
     "home_tooling_details": "jsx-email templates, Playwright end-to-end tests, and Hurl API specs.",
     "home_web": "Web",

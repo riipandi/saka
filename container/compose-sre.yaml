@@ -6,9 +6,9 @@
 #   -> email    : admin@example.com
 #   -> password : @Password123!
 #
-# The collector accepts the ingestion key `rusttp-dev-ingestion-key`:
+# The collector accepts the ingestion key `saka-dev-ingestion-key`:
 #   OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
-#   OTEL_EXPORTER_OTLP_HEADERS=authorization=rusttp-dev-ingestion-key
+#   OTEL_EXPORTER_OTLP_HEADERS=authorization=saka-dev-ingestion-key
 #
 # Everything here sits behind the `sre` profile:
 #   docker compose -f container/compose.yaml --profile sre up -d
@@ -69,10 +69,10 @@ services:
       DEFAULT_CONNECTIONS: *clickstack-connection
       DEFAULT_SOURCES: *clickstack-sources
       FRONTEND_URL: http://localhost:${CLICKSTACK_UI_PORT:-8080}
-      HYPERDX_API_KEY: ${CLICKSTACK_INGESTION_KEY:-rusttp-dev-ingestion-key}
+      HYPERDX_API_KEY: ${CLICKSTACK_INGESTION_KEY:-saka-dev-ingestion-key}
       HYPERDX_LOG_LEVEL: ${HYPERDX_LOG_LEVEL:-debug}
-      INGESTION_API_KEY: ${CLICKSTACK_INGESTION_KEY:-rusttp-dev-ingestion-key}
-      OTLP_AUTH_TOKEN: ${CLICKSTACK_INGESTION_KEY:-rusttp-dev-ingestion-key}
+      INGESTION_API_KEY: ${CLICKSTACK_INGESTION_KEY:-saka-dev-ingestion-key}
+      OTLP_AUTH_TOKEN: ${CLICKSTACK_INGESTION_KEY:-saka-dev-ingestion-key}
       USAGE_STATS_ENABLED: false
       # Webhooks to private addresses are blocked unless the host is allowlisted.
       WEBHOOK_HOSTNAME_ALLOWLIST: mailpit
@@ -136,7 +136,7 @@ services:
     hostname: postgres-exporter
     expose: ["9187"]
     environment:
-      DATA_SOURCE_URI: pgsql:5432/rusttp?sslmode=disable
+      DATA_SOURCE_URI: pgsql:5432/saka?sslmode=disable
       DATA_SOURCE_USER: postgres
       DATA_SOURCE_PASS: securedb
     cpus: 0.5

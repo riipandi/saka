@@ -1,6 +1,6 @@
 /** Sample values the preview server renders with. */
 export const sharedPreviewProps = {
-  appName: 'Rusttp',
+  appName: 'Saka',
   supportUrl: 'https://example.com/the-leaky-cauldron'
 }
 
