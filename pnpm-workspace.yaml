@@ -28,6 +28,13 @@ peerDependencyRules:
     "@types/react-dom": "19"
     vite: "*"
 
+packageExtensions:
+  # `dist/index.js` imports `NodeType` from prosemirror-model without declaring it; pnpm's strict
+  # layout then leaves the import unresolved and the Storybook and webapp builds fail.
+  prosemirror-inputrules@1:
+    dependencies:
+      prosemirror-model: ^1.0.0
+
 catalogMode: prefer
 
 catalog:

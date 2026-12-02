@@ -437,6 +437,8 @@ overrides:
   glob: ^14.0.6
   vite@*: ^8.4.1
 
+packageExtensionsChecksum: sha256-4gunp7RDWu4DjgcVxSMa5UGq2sN2Z/yvmbbvqOFmZmY=
+
 importers:
 
   .:
@@ -10913,6 +10915,7 @@ snapshots:
 
   prosemirror-inputrules@1.7.0:
     dependencies:
+      prosemirror-model: 1.25.13
       prosemirror-state: 1.4.4
       prosemirror-transform: 1.12.7
 
