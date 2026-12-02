@@ -24,9 +24,14 @@ concurrency:
 
 jobs:
   stories:
-    name: Stories (webkit)
+    name: Stories (webkit, ${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # One runner per project halves the wall time; the two ran back to back in about five minutes.
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [storybook, storybook-dark]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,16 +61,16 @@ jobs:
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: pnpm --filter uilibs exec playwright install-deps webkit
 
-      # Both story projects, light and dark. `webkit` skips the stories tagged `skip-webkit`
-      # (the Menubar `Playground`, F-12), see `vite.config.ts`.
-      - run: pnpm --filter uilibs exec vitest run --project storybook --project storybook-dark
+      # `webkit` skips the stories tagged `skip-webkit` (the Menubar `Playground`, F-12), see
+      # `vite.config.ts`.
+      - run: pnpm --filter uilibs exec vitest run --project ${{ matrix.project }}
         env:
           STORYBOOK_TEST_BROWSER: webkit
       # `.vitest` is a hidden directory, so the action needs `include-hidden-files`; without it the upload is empty.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: uilibs-failure-screenshots-webkit
+          name: uilibs-failure-screenshots-webkit-${{ matrix.project }}
           path: packages/uilibs/.vitest/attachments
           include-hidden-files: true
           if-no-files-found: ignore

@@ -6,8 +6,10 @@
 name: rust
 
 on:
+  # A branch push is covered by its pull request run; only `main` runs on push.
   push:
-    paths:
+    branches: [main]
+    paths: &paths
       - 'apps/**'
       - 'crates/**'
       - 'Cargo.toml'
@@ -16,14 +18,7 @@ on:
       - '.cargo/**'
       - '.github/workflows/rust.yml'
   pull_request:
-    paths:
-      - 'apps/**'
-      - 'crates/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'rust-toolchain.toml'
-      - '.cargo/**'
-      - '.github/workflows/rust.yml'
+    paths: *paths
   workflow_dispatch:
 
 permissions:

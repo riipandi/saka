@@ -8,20 +8,19 @@
 name: uilibs
 
 on:
+  # A branch push is covered by its pull request run; only `main` runs on push.
   push:
-    paths:
+    branches: [main]
+    paths: &paths
       - 'packages/uilibs/**'
+      - '!packages/uilibs/**/*.md'
       - 'packages/plugins/**'
+      - '!packages/plugins/**/*.md'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - '.github/workflows/uilibs.yml'
   pull_request:
-    paths:
-      - 'packages/uilibs/**'
-      - 'packages/plugins/**'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/uilibs.yml'
+    paths: *paths
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
@@ -62,7 +61,8 @@ jobs:
 
       # The docs render guard opens every docs page of the build in Chromium and toggles the theme
       # (the story gate never opens a docs page). The browser download is cached by the Playwright
-      # version; the system libraries are not part of the cache, so a hit still installs them.
+      # version. Chromium's system libraries ship with the runner image (it has Google Chrome), so
+      # no `--with-deps`: that apt step took up to two minutes a job.
       - id: playwright
         run: echo "version=$(pnpm --filter uilibs exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
       - id: browsers
@@ -71,9 +71,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
       - if: steps.browsers.outputs.cache-hit != 'true'
-        run: pnpm --filter uilibs exec playwright install --with-deps chromium
-      - if: steps.browsers.outputs.cache-hit == 'true'
-        run: pnpm --filter uilibs exec playwright install-deps chromium
+        run: pnpm --filter uilibs exec playwright install chromium
       # Its own test: a stale story index in a copy of the build must fail it.
       - run: pnpm --filter uilibs check:docs:render:test
       - run: pnpm --filter uilibs check:docs:render
@@ -102,8 +100,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # The browser download is cached by the Playwright version; the system libraries are not
-      # part of the cache, so a hit still installs them.
+      # The browser download is cached by the Playwright version; Chromium's system libraries ship
+      # with the runner image, as in `checks`.
       - id: playwright
         run: echo "version=$(pnpm --filter uilibs exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
       - id: browsers
@@ -112,9 +110,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
       - if: steps.browsers.outputs.cache-hit != 'true'
-        run: pnpm --filter uilibs exec playwright install --with-deps chromium
-      - if: steps.browsers.outputs.cache-hit == 'true'
-        run: pnpm --filter uilibs exec playwright install-deps chromium
+        run: pnpm --filter uilibs exec playwright install chromium
 
       - run: pnpm --filter uilibs exec vitest run --project ${{ matrix.project }}
       # `.vitest` is a hidden directory, so the action needs `include-hidden-files`; without it the upload is empty.
