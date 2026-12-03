@@ -363,7 +363,7 @@ const article: PortextValue = (() => {
   ]
 })()
 
-// Widths on two of three columns, the middle one takes its share (D28).
+// Widths on two of three columns, the middle one takes its share.
 const tableWidths: PortextValue = [
   table({
     headerRows: 1,

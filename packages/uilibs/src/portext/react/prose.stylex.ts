@@ -82,46 +82,17 @@ export const prose = stylex.create({
   // The box of a block a node view draws (code, image, embed, snippet): only its place in the flow.
   nodeBlock: { marginBlockEnd: unit.x3, position: 'relative' },
   normal: {},
-  h1: {
-    fontSize: fontSize.featured3,
-    fontWeight: fontWeight.semibold,
-    lineHeight: fontLineHeight.featured3,
-    marginBlockEnd: unit.x2,
-    marginBlockStart: unit.x4
-  },
-  h2: {
-    fontSize: fontSize.featured4,
-    fontWeight: fontWeight.semibold,
-    lineHeight: fontLineHeight.featured4,
-    marginBlockEnd: unit.x2,
-    marginBlockStart: unit.x4
-  },
-  h3: {
-    fontSize: fontSize.featured5,
-    fontWeight: fontWeight.semibold,
-    lineHeight: fontLineHeight.featured5,
-    marginBlockEnd: unit.x2,
-    marginBlockStart: unit.x4
-  },
-  h4: {
-    fontSize: fontSize.featured6,
-    fontWeight: fontWeight.semibold,
-    lineHeight: fontLineHeight.featured6,
-    marginBlockEnd: unit.x2,
-    marginBlockStart: unit.x4
-  },
-  h5: {
-    fontSize: fontSize.body1,
-    fontWeight: fontWeight.semibold,
-    lineHeight: fontLineHeight.body1,
-    marginBlockEnd: unit.x2,
-    marginBlockStart: unit.x4
-  },
+  // The size, line height, family, and tracking of a heading come from the typography role of its
+  // level (`headingRoles` in `prose-maps.ts`), composed before these: a theme that retunes a role
+  // retunes the headings. What is left here is the rhythm and the weight of the two body-sized levels.
+  h1: { marginBlockEnd: unit.x2, marginBlockStart: unit.x4 },
+  h2: { marginBlockEnd: unit.x2, marginBlockStart: unit.x4 },
+  h3: { marginBlockEnd: unit.x2, marginBlockStart: unit.x4 },
+  h4: { marginBlockEnd: unit.x2, marginBlockStart: unit.x4 },
+  h5: { fontWeight: fontWeight.semibold, marginBlockEnd: unit.x2, marginBlockStart: unit.x4 },
   h6: {
     color: colors.foregroundNeutralFaded,
-    fontSize: fontSize.body2,
     fontWeight: fontWeight.semibold,
-    lineHeight: fontLineHeight.body2,
     marginBlockEnd: unit.x2,
     marginBlockStart: unit.x4
   },
@@ -223,7 +194,7 @@ export const prose = stylex.create({
     marginBlockStart: unit.x4
   },
   // A labelled box: what the editor draws for an image, an embed, or a type the schema does not
-  // know until phase 9, and what the viewer draws for a type it has no component for.
+  // know, and what the viewer draws for a type it has no component for.
   box: {
     borderColor: colors.borderNeutral,
     borderRadius: radius.medium,
@@ -264,7 +235,7 @@ export const prose = stylex.create({
   },
 
   // ── Table ────────────────────────────────────────────────────────────────────────────────
-  // Columns share the width equally until one is dragged (D28). `prosemirror-tables` draws a wrapper
+  // Columns share the width equally until one is dragged. `prosemirror-tables` draws a wrapper
   // (the box that scrolls) around the `<table>` (`ProseTableView` in `prose-dom.ts` hands each its
   // class) and writes the widths into a `<colgroup>`.
   // A wide table is scrolled by the writing area, which is a keyboard stop: a scroller of its own
@@ -289,11 +260,22 @@ export const prose = stylex.create({
   cellStart: { textAlign: 'start' },
   cellCenter: { textAlign: 'center' },
   cellEnd: { textAlign: 'end' },
-  selectedCell: { backgroundColor: colors.backgroundPrimaryFaded },
+  // Forced colors drop the fill, so the selected cell is outlined in the system highlight.
+  selectedCell: {
+    backgroundColor: colors.backgroundPrimaryFaded,
+    outline: {
+      default: 'none',
+      '@media (forced-colors: active)': `${stroke.ring2} solid Highlight`
+    },
+    outlineOffset: { default: 0, '@media (forced-colors: active)': `calc(-1 * ${stroke.ring2})` }
+  },
   // The grip `columnResizing` draws on the border of a column while the pointer is on it or drags
   // it; the cell it sits in is `position: relative`.
   resizeHandle: {
-    backgroundColor: colors.foregroundPrimary,
+    backgroundColor: {
+      default: colors.foregroundPrimary,
+      '@media (forced-colors: active)': 'Highlight'
+    },
     insetBlock: 0,
     insetInlineEnd: `calc(-1 * ${unit.x0_5})`,
     pointerEvents: 'none',
@@ -304,7 +286,7 @@ export const prose = stylex.create({
   resizeCursor: { cursor: 'col-resize' },
 
   // ── Mentions ─────────────────────────────────────────────────────────────────────────────
-  // One atomic `@name` token (D25), in the editor and in the viewer.
+  // One atomic `@name` token, in the editor and in the viewer.
   mention: {
     backgroundColor: colors.backgroundPrimaryFaded,
     borderRadius: radius.small,
@@ -354,7 +336,13 @@ export const prose = stylex.create({
   // ── Cursors ──────────────────────────────────────────────────────────────────────────────
   // The drop cursor is the element the view appends beside the editor (`position` is set by the
   // library; the line is ours).
-  dropCursor: { backgroundColor: colors.foregroundPrimary, pointerEvents: 'none' },
+  dropCursor: {
+    backgroundColor: {
+      default: colors.foregroundPrimary,
+      '@media (forced-colors: active)': 'Highlight'
+    },
+    pointerEvents: 'none'
+  },
   // The gap cursor: a short caret-colored line where a block can be typed before or after. It
   // shows only while the editor has focus.
   gap: { pointerEvents: 'none', position: 'absolute' },

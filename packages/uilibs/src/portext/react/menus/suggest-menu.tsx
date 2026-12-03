@@ -14,6 +14,7 @@ import {
 } from '../../../extra/command'
 import { glyphSize } from '../../../styles/glyph'
 import type { Glyph } from '../../../styles/types'
+import { popupCollisionPadding } from '../popup'
 import type { PortextEditorSize } from '../portext-editor.component'
 import {
   portextMenuStyles as s,
@@ -148,7 +149,7 @@ export function PortextSuggestMenu({
         side='bottom'
         align='start'
         sideOffset={4}
-        collisionPadding={8}
+        collisionPadding={popupCollisionPadding}
         padding={0}
         borderRadius='large'
         aria-label={menuLabel}

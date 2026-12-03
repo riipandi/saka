@@ -3,7 +3,7 @@ import { CellSelection } from 'prosemirror-tables'
 import type { EditorView } from 'prosemirror-view'
 import type { EditorProps } from 'prosemirror-view'
 import type { PortextKeyOptions } from '../core/keys'
-import { pasteToSlice } from '../core/paste'
+import { pasteToSlice, plainPasteToSlice } from '../core/paste'
 
 // How the editor takes what the clipboard and a drop hand it.
 //
@@ -21,6 +21,8 @@ import { pasteToSlice } from '../core/paste'
 //   and whose text is that text pastes the remembered slice. The remembered slice is the user's own
 //   selection, never something the clipboard carried, so a page that forges the markers can at most
 //   make the user paste what they copied from the editor. It is shared by every editor on the page.
+// - Mod+Shift+V pastes the text of the clipboard as plain text. `handlePaste` cannot tell that key
+//   from Mod+V (the event is the same), so the keydown is remembered until the paste or the key up.
 
 let lastCopy: { slice: Slice; text: string } | null = null
 
@@ -49,17 +51,19 @@ const remember = (view: EditorView) => {
  * (it keeps atom blocks), otherwise `pasteToSlice`. `null` when the clipboard holds nothing the
  * schema keeps.
  */
-export function sliceFor(
+function sliceFor(
   view: EditorView,
   { html, text }: { html: string; text: string },
-  keys: PortextKeyOptions
+  keys: PortextKeyOptions,
+  plain = false
 ): Slice | null {
+  if (plain) return plainPasteToSlice(text, view.state.schema, keys)
   const own = lastCopy !== null && html.includes('data-pm-slice') && text === lastCopy.text
   return own ? lastCopy!.slice : pasteToSlice({ html, text }, view.state.schema, keys)
 }
 
 /** Replaces the selection with `slice`, as a paste does. */
-export function insertSlice(view: EditorView, slice: Slice) {
+function insertSlice(view: EditorView, slice: Slice) {
   view.dispatch(
     view.state.tr
       .replaceSelection(slice)
@@ -71,13 +75,16 @@ export function insertSlice(view: EditorView, slice: Slice) {
 
 /**
  * Paste from the context menu: reads the clipboard through the Clipboard API (which can be refused)
- * and pastes through the same path as the keyboard. Returns false when the browser refused.
+ * and pastes through the same path as the keyboard; `plain` pastes its text as plain text. Returns
+ * false when the browser refused.
  */
-export async function pasteFromClipboard(view: EditorView, keys: PortextKeyOptions) {
+export async function pasteFromClipboard(view: EditorView, keys: PortextKeyOptions, plain = false) {
   try {
     let html = ''
     let text = ''
-    if (typeof navigator.clipboard.read === 'function') {
+    if (plain) {
+      text = await navigator.clipboard.readText()
+    } else if (typeof navigator.clipboard.read === 'function') {
       for (const item of await navigator.clipboard.read()) {
         if (item.types.includes('text/html')) html = await (await item.getType('text/html')).text()
         if (item.types.includes('text/plain'))
@@ -87,7 +94,7 @@ export async function pasteFromClipboard(view: EditorView, keys: PortextKeyOptio
       text = await navigator.clipboard.readText()
     }
     view.focus()
-    const slice = sliceFor(view, { html, text }, keys)
+    const slice = sliceFor(view, { html, text }, keys, plain)
     if (slice) insertSlice(view, slice)
     return true
   } catch {
@@ -97,8 +104,24 @@ export async function pasteFromClipboard(view: EditorView, keys: PortextKeyOptio
 
 /** The props that route paste and drop through `pasteToSlice`; give them to the `EditorView`. */
 export function pasteProps({ keys, onFiles }: PasteOptions): EditorProps {
+  let plainKey = false
   return {
-    handleDOMEvents: { copy: remember, cut: remember },
+    handleDOMEvents: {
+      copy: remember,
+      cut: remember,
+      keydown(_view, event) {
+        plainKey =
+          event.shiftKey &&
+          (event.metaKey || event.ctrlKey) &&
+          !event.altKey &&
+          event.key.toLowerCase() === 'v'
+        return false
+      },
+      keyup() {
+        plainKey = false
+        return false
+      }
+    },
     handlePaste(view, event) {
       const data = event.clipboardData
       if (!data) return false
@@ -106,10 +129,13 @@ export function pasteProps({ keys, onFiles }: PasteOptions): EditorProps {
       event.preventDefault()
       const files = [...data.files]
       if (files.length > 0 && onFiles?.(files)) return true
+      const plain = plainKey
+      plainKey = false
       const slice = sliceFor(
         view,
         { html: data.getData('text/html'), text: data.getData('text/plain') },
-        keys
+        keys,
+        plain
       )
       if (slice) insertSlice(view, slice)
       return true

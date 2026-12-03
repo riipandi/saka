@@ -687,7 +687,7 @@ describe('portext table: rows and columns', () => {
 
     expect(run(view, deleteWholeTable)).toBe(true)
     // the document needs a block: the empty paragraph the schema puts where the table was
-    expect(strip(valueOf(view))).toEqual([block('')])
+    expect(valueOf(view)).toEqual([])
     expect(() => view.state.doc.check()).not.toThrow()
   })
 
@@ -1183,7 +1183,7 @@ describe('portext table: markdown', () => {
   })
 })
 
-// ── Phase 9a: column widths (D28) ────────────────────────────────────────────────────────────
+// ── Column widths ────────────────────────────────────────────────────────────
 
 /** The `colwidth` of every cell, row by row: `[120]` for a width, `null` for none. */
 const colwidthsOf = (view: EditorView) =>

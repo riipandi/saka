@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
-import { colors } from '../../../styles/colors.stylex'
+import { colors, fixedColors } from '../../../styles/colors.stylex'
 import {
   container,
   duration,
@@ -26,9 +26,9 @@ const slide = stylex.keyframes({
 // ── Code ─────────────────────────────────────────────────────────────────────────────────────
 
 export const codeStyles = stylex.create({
-  // The frame of a code block, of a snippet's code tab, and of the Output view: a neutral box with
-  // a strip on top for its controls and the code under it. The strip reserves its own height, so
-  // the controls never cover the first line.
+  // The frame of a code block, of the viewer's code block, and of the Output view: a neutral box
+  // with a strip on top and the code under it. The strip reserves its own height, so the controls
+  // never cover the first line.
   frame: {
     backgroundColor: colors.backgroundNeutral,
     borderRadius: radius.medium,
@@ -43,17 +43,20 @@ export const codeStyles = stylex.create({
     overflow: 'hidden',
     position: 'relative'
   },
+  // The label sits at the start and the copy button at the end. The text of the label and the code
+  // start on one edge: the code is set in `unit.x3`, the label has `unit.x2` of its own padding, so
+  // the strip adds the `unit.x1` that is left.
   strip: {
     alignItems: 'center',
     display: 'flex',
     flexShrink: 0,
     gap: unit.x1,
-    justifyContent: 'flex-end',
-    minHeight: unit.x9,
-    paddingBlockStart: unit.x1,
-    paddingInline: unit.x2
+    justifyContent: 'space-between',
+    minHeight: unit.x8,
+    paddingInline: unit.x1
   },
-  // The language shown as a label where it cannot be changed (read only, and the viewer).
+  // The text at the start of a strip where nothing can be chosen: the language of a read only
+  // block and of the viewer's, and what the Output view shows.
   label: {
     color: colors.foregroundNeutralFaded,
     fontSize: fontSize.caption1,
@@ -61,13 +64,13 @@ export const codeStyles = stylex.create({
     lineHeight: fontLineHeight.caption1,
     paddingInline: unit.x2
   },
-  // CodeMirror's host: the code, set in from the frame's edge.
+  // CodeMirror's host: the code, set in from the frame's edge, with a little room under the strip.
   host: {
     minWidth: 0,
     paddingBlockEnd: unit.x3,
+    paddingBlockStart: unit.x1,
     paddingInline: unit.x3
   },
-  hostFlush: { paddingBlockEnd: 0, paddingInline: 0 },
   // The classes CodeMirror's own elements take (`useCodeMirror`'s `contentClass` and `editorClass`).
   content: {
     color: colors.foregroundNeutral,
@@ -77,19 +80,23 @@ export const codeStyles = stylex.create({
     lineHeight: fontLineHeight.body2
   },
   editor: { fontFamily: fontFamily.monospace, minWidth: 0 },
-  // The viewer's `<pre>` sits in the frame, which owns the fill, the corners, and the spacing.
+  // The viewer's `<pre>` sits in the frame, which owns the fill, the corners, the spacing, and the
+  // focus ring: the `<pre>` takes the focus to scroll a long line, and the frame shows it.
   viewerPre: {
     backgroundColor: 'transparent',
     borderRadius: 0,
     marginBlockEnd: 0,
-    paddingBlockStart: 0
+    outline: 'none',
+    paddingBlockStart: unit.x1
   },
+  // The reset sets `code` in the system monospace stack, which would win over the `<pre>`'s own
+  // font: the viewer's code takes the token's, as the editor's does.
+  viewerCode: { fontFamily: fontFamily.monospace },
   // The Output view's editor is as tall as its text up to a cap, then it scrolls.
   outputEditor: { maxHeight: `calc(${unit.x20} * 6)` }
 })
 
 export const pickerStyles = stylex.create({
-  popup: { maxWidth: 'var(--available-width)', width: container.small },
   // The trigger: the name of the language and a chevron.
   trigger: { maxWidth: container.xsmall, minWidth: 0 },
   name: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
@@ -102,7 +109,6 @@ export const pickerStyles = stylex.create({
 export const imageStyles = stylex.create({
   // The picture, and the box that stands in for one that cannot be shown.
   figure: { display: 'block', margin: 0, position: 'relative' },
-  picture: { borderRadius: radius.medium, display: 'block', height: 'auto', maxWidth: '100%' },
   missing: {
     alignItems: 'center',
     borderColor: colors.borderNeutral,
@@ -229,34 +235,32 @@ export const snippetStyles = stylex.create({
   empty: { color: colors.foregroundNeutralFaded },
   // The frame's height is what the frame asked for, clamped; until it asks it is one line.
   iframe: (height: number) => ({
-    backgroundColor: 'transparent',
+    // The author's HTML names no colors, and the frame cannot read this page's theme: a light
+    // canvas keeps its default black text readable on a dark page.
+    backgroundColor: fixedColors.white,
     borderWidth: 0,
-    colorScheme: 'normal',
+    colorScheme: 'light',
     display: 'block',
     height: `${height}px`,
     width: '100%'
-  }),
-  menuPopup: { minWidth: container.xsmall, width: 'max-content' }
+  })
 })
 
 // ── Output ───────────────────────────────────────────────────────────────────────────────────
 
 export const outputStyles = stylex.create({
-  frame: { minHeight: `calc(${unit.x20} * 2)` },
-  surface: { boxSizing: 'border-box', overflow: 'auto' },
-  strip: {
-    alignItems: 'center',
+  // The panel the Output view fills edge to edge: it rounds the corners the frame inside has not.
+  panel: {
+    borderEndEndRadius: `calc(${radius.medium} - ${stroke.ring1})`,
+    borderEndStartRadius: `calc(${radius.medium} - ${stroke.ring1})`,
     display: 'flex',
-    justifyContent: 'flex-end',
-    paddingBlockStart: unit.x1,
-    paddingInline: unit.x2
-  }
-})
-
-// ── A notice above the writing area ──────────────────────────────────────────────────────────
-
-export const noticeStyles = stylex.create({
-  root: { flexShrink: 0, padding: unit.x2 }
+    flexDirection: 'column',
+    overflow: 'hidden'
+  },
+  // The frame has no corners or ring of its own here: the editor's frame draws the corners, and the
+  // focus ring is drawn inside the panel.
+  frame: { borderRadius: 0, flexGrow: 1, outlineOffset: `calc(-1 * ${stroke.ring2})` },
+  surface: { boxSizing: 'border-box', overflow: 'auto' }
 })
 
 // ── Dialogs ──────────────────────────────────────────────────────────────────────────────────
@@ -269,22 +273,12 @@ export const dialogStyles = stylex.create({
 // ── Tables ───────────────────────────────────────────────────────────────────────────────────
 
 export const tableMenuStyles = stylex.create({
-  popup: { maxWidth: 'var(--available-width)', width: 'fit-content' },
-  bar: { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: unit.x1 },
-  headerSwitch: {
-    alignItems: 'center',
-    display: 'flex',
-    fontSize: fontSize.caption1,
-    gap: unit.x2,
-    paddingInline: unit.x2
-  },
-  menu: { minWidth: container.xsmall, width: 'max-content' }
+  bar: { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: unit.x1 }
 })
 
 // The size grid: one `role='grid'` of rows of cells, 10 by 10 (6 by 6 under the `medium` breakpoint,
 // which the component reads with `useMediaQuery`, so a cell that is not shown is not in the page).
 export const gridStyles = stylex.create({
-  popup: { maxWidth: 'var(--available-width)', width: 'fit-content' },
   title: { fontSize: fontSize.body2, fontWeight: fontWeight.medium, marginBlockEnd: unit.x2 },
   grid: { display: 'flex', flexDirection: 'column', gap: unit.x0_5 },
   row: { display: 'flex', gap: unit.x0_5 },
@@ -306,6 +300,10 @@ export const gridStyles = stylex.create({
     height: unit.x6,
     outline: {
       default: 'none',
+      '[data-active]': {
+        default: 'none',
+        '@media (forced-colors: active)': `${stroke.ring2} solid Highlight`
+      },
       ':focus-visible': `${stroke.ring2} solid ${colors.foregroundPrimary}`
     },
     outlineOffset: stroke.ring1,
@@ -319,7 +317,7 @@ export const gridStyles = stylex.create({
   footer: { alignItems: 'center', display: 'flex', gap: unit.x2, marginBlockStart: unit.x3 }
 })
 
-// The viewer's table (D28): the widths a table stores, as a `<colgroup>`.
+// The viewer's table: the widths a table stores, as a `<colgroup>`.
 export const tableStyles = stylex.create({
   fixed: (total: number) => ({ minWidth: `${total}px`, width: `${total}px` }),
   floor: (width: number) => ({ minWidth: `${width}px` }),

@@ -1,7 +1,9 @@
 import {
   Bin,
   Bold,
+  ClipboardCode,
   ClipboardPaste,
+  ClipboardType,
   Code,
   Copy,
   CopyPlus,
@@ -11,12 +13,17 @@ import {
   MoveDown,
   MoveUp,
   Pen,
+  Plus,
+  Replace,
   Scissors,
   SquareArrowOutUpRight,
   Strikethrough,
+  Table,
+  Type,
   Underline,
   Unlink
 } from '@keyline-icons/react'
+import * as stylex from '@stylexjs/stylex'
 import { TextSelection, type Command, type EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import * as React from 'react'
@@ -34,6 +41,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger
 } from '../../../base/context-menu'
+import { glyphSize } from '../../../styles/glyph'
 import type { Glyph } from '../../../styles/types'
 import {
   clearFormatting,
@@ -47,9 +55,11 @@ import {
   unsetLink
 } from '../../core/commands'
 import type { PortextKeyOptions } from '../../core/keys'
+import { selectionToMarkdown } from '../../core/markdown'
 import type { PortextFeatures, PortextPreset } from '../../core/presets'
 import { isSafeLinkHref } from '../../core/safe-url'
 import { portextStyles, type PortextDecorator, type PortextStyle } from '../../core/schema'
+import { slashItemsFor, type PortextSlashItemId } from '../../core/slash-items'
 import { headerRowCount } from '../../core/table-shape'
 import {
   activeLink,
@@ -61,9 +71,10 @@ import {
 } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
 import { pasteFromClipboard } from '../paste-handler'
+import { popupCollisionPadding } from '../popup'
 import type { PortextEditorSize } from '../portext-editor.component'
 import { contextItemSizes, portextMenuStyles as s } from '../portext-menus.stylex'
-import { SubscriptGlyph, SuperscriptGlyph } from '../toolbar/glyphs'
+import { SubscriptGlyph, SuperscriptGlyph, slashIcons } from '../toolbar/glyphs'
 import { keyCaps, type Shortcut } from '../toolbar/shortcuts'
 import { tableActions, tableAround, type MenuAction } from './table-actions'
 
@@ -89,8 +100,10 @@ export interface PortextContextMenuProps {
   anchor: ContextAnchor | undefined
   /** Opens the host's link editor (toolbar popover or bubble). */
   onLink: () => void
-  /** The browser refused to let the menu read the clipboard. */
-  onPasteDenied: () => void
+  /** An insert item that needs a dialog (an image, an embed) was chosen: the host opens it. */
+  onDialog: (dialog: 'image' | 'embed') => void
+  /** The browser refused the clipboard to the menu: the host shows the message. */
+  onNotice: (message: string) => void
   /** The writing area: the menu is its right click and its Shift+F10. */
   trigger: Omit<React.ComponentProps<typeof ContextMenuTrigger>, 'children'>
 }
@@ -121,11 +134,29 @@ const decorators: ReadonlyArray<
 
 const caps = (shortcut: Shortcut) => keyCaps(shortcut).join(' ')
 
+// Headings, lists, and the quote are Turn into; the toolbar's insert menu is the other list of
+// blocks that make something new.
+const insertIds: readonly PortextSlashItemId[] = [
+  'code',
+  'divider',
+  'image',
+  'embed',
+  'table',
+  'callout',
+  'snippet'
+]
+
+/** The icon of a row, set as `DropdownMenuItem` sets its own (a submenu trigger takes no `icon`). */
+function MenuGlyph({ icon: Icon }: { icon: Glyph }) {
+  return <Icon size={glyphSize.medium} aria-hidden {...stylex.props(s.menuIcon)} />
+}
+
 /**
- * What the menu holds, read from the state each time it is open (so it follows the selection):
- * clipboard; format and link for text; turn into; the table actions inside a table; block actions.
- * An item is shown when the preset's features allow it and is disabled when its command would not
- * apply (`canRun`), so the same commands the toolbar and the keys run are the ones here.
+ * What the menu holds, read from the state each time it is open (so it follows the selection), in
+ * this order: clipboard; link; Format and Turn into for text; Insert; Table inside a table; block
+ * actions. An item is shown when the preset's features allow it and is disabled when its command
+ * would not apply (`canRun`), so the same commands the toolbar and the keys run are the ones here.
+ * Every row of the root has an icon; a shortcut shows only where a key is bound.
  */
 function ContextItems({
   view,
@@ -136,7 +167,8 @@ function ContextItems({
   size,
   keys,
   onLink,
-  onPasteDenied
+  onDialog,
+  onNotice
 }: ItemsProps) {
   const item = contextItemSizes[size]
   const run = (command: Command) => command(view.state, view.dispatch, view)
@@ -147,10 +179,22 @@ function ContextItems({
   const link = activeLink(state)
   const withinText = selectedTextblocks(state).length > 0
   const table = tableAround(state)
-  const compact = preset !== 'minimal'
+  const showUnderline = preset !== 'minimal'
   const clipboard = (command: 'cut' | 'copy') => {
     view.focus()
     document.execCommand(command)
+  }
+  const paste = (plain: boolean) => {
+    void pasteFromClipboard(view, keys, plain).then((done) => {
+      if (!done) onNotice(labels.pasteDenied)
+    })
+  }
+  const copyMarkdown = async () => {
+    try {
+      await navigator.clipboard.writeText(selectionToMarkdown(view.state))
+    } catch {
+      onNotice(labels.copyFailed)
+    }
   }
 
   const groups: React.ReactNode[][] = []
@@ -164,7 +208,7 @@ function ContextItems({
       onClick={() => clipboard('cut')}
     >
       {labels.cut}
-      <ContextMenuShortcut>{caps(['Mod', 'X'])}</ContextMenuShortcut>
+      <ContextMenuShortcut style={s.menuShortcut}>{caps(['Mod', 'X'])}</ContextMenuShortcut>
     </ContextMenuItem>,
     <ContextMenuItem
       key='copy'
@@ -174,56 +218,33 @@ function ContextItems({
       onClick={() => clipboard('copy')}
     >
       {labels.copy}
-      <ContextMenuShortcut>{caps(['Mod', 'C'])}</ContextMenuShortcut>
+      <ContextMenuShortcut style={s.menuShortcut}>{caps(['Mod', 'C'])}</ContextMenuShortcut>
+    </ContextMenuItem>,
+    <ContextMenuItem key='paste' icon={ClipboardPaste} style={item} onClick={() => paste(false)}>
+      {labels.paste}
+      <ContextMenuShortcut style={s.menuShortcut}>{caps(['Mod', 'V'])}</ContextMenuShortcut>
     </ContextMenuItem>,
     <ContextMenuItem
-      key='paste'
-      icon={ClipboardPaste}
+      key='paste-plain'
+      icon={ClipboardType}
       style={item}
-      onClick={() => {
-        void pasteFromClipboard(view, keys).then((done) => {
-          if (!done) onPasteDenied()
-        })
-      }}
+      onClick={() => paste(true)}
     >
-      {labels.paste}
-      <ContextMenuShortcut>{caps(['Mod', 'V'])}</ContextMenuShortcut>
+      {labels.pastePlain}
+      <ContextMenuShortcut style={s.menuShortcut}>
+        {caps(['Mod', 'Shift', 'V'])}
+      </ContextMenuShortcut>
+    </ContextMenuItem>,
+    <ContextMenuItem
+      key='copy-markdown'
+      icon={ClipboardCode}
+      style={item}
+      disabled={!copyable}
+      onClick={() => void copyMarkdown()}
+    >
+      {labels.copyMarkdown}
     </ContextMenuItem>
   ])
-
-  if (textSelected) {
-    groups.push([
-      ...decorators
-        .filter(([decorator]) =>
-          decorator === 'underline'
-            ? compact
-            : decorator === 'sub' || decorator === 'sup'
-              ? preset === 'full' && features.subSuperscript
-              : true
-        )
-        .map(([decorator, , name, shortcut]) => (
-          <ContextMenuCheckboxItem
-            key={decorator}
-            style={item}
-            checked={isMarkActive(state, decorator)}
-            disabled={off(toggleDecorator(decorator))}
-            onCheckedChange={() => run(toggleDecorator(decorator))}
-          >
-            {labels[name]}
-            {shortcut ? <ContextMenuShortcut>{caps(shortcut)}</ContextMenuShortcut> : null}
-          </ContextMenuCheckboxItem>
-        )),
-      <ContextMenuItem
-        key='clear'
-        icon={Eraser}
-        style={item}
-        disabled={off(clearFormatting)}
-        onClick={() => run(clearFormatting)}
-      >
-        {labels.clearFormatting}
-      </ContextMenuItem>
-    ])
-  }
 
   if (link) {
     const href = String(link.mark.attrs.href ?? '')
@@ -255,8 +276,53 @@ function ContextItems({
     groups.push([
       <ContextMenuItem key='add' icon={Link} style={item} onClick={onLink}>
         {labels.linkAdd}
-        <ContextMenuShortcut>{caps(['Mod', 'K'])}</ContextMenuShortcut>
+        <ContextMenuShortcut style={s.menuShortcut}>{caps(['Mod', 'K'])}</ContextMenuShortcut>
       </ContextMenuItem>
+    ])
+  }
+
+  if (textSelected) {
+    groups.push([
+      <ContextMenuSub key='format'>
+        <ContextMenuSubTrigger style={item}>
+          <MenuGlyph icon={Type} />
+          {labels.format}
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent collisionPadding={popupCollisionPadding}>
+          {decorators
+            .filter(([decorator]) =>
+              decorator === 'underline'
+                ? showUnderline
+                : decorator === 'sub' || decorator === 'sup'
+                  ? preset === 'full' && features.subSuperscript
+                  : true
+            )
+            .map(([decorator, icon, name, shortcut]) => (
+              <ContextMenuCheckboxItem
+                key={decorator}
+                style={item}
+                checked={isMarkActive(state, decorator)}
+                disabled={off(toggleDecorator(decorator))}
+                onCheckedChange={() => run(toggleDecorator(decorator))}
+              >
+                <MenuGlyph icon={icon} />
+                {labels[name]}
+                {shortcut ? (
+                  <ContextMenuShortcut style={s.menuShortcut}>{caps(shortcut)}</ContextMenuShortcut>
+                ) : null}
+              </ContextMenuCheckboxItem>
+            ))}
+          <ContextMenuSeparator />
+          <ContextMenuItem
+            icon={Eraser}
+            style={item}
+            disabled={off(clearFormatting)}
+            onClick={() => run(clearFormatting)}
+          >
+            {labels.clearFormatting}
+          </ContextMenuItem>
+        </ContextMenuSubContent>
+      </ContextMenuSub>
     ])
   }
 
@@ -268,8 +334,11 @@ function ContextItems({
     ] as const
     groups.push([
       <ContextMenuSub key='turn'>
-        <ContextMenuSubTrigger style={item}>{labels.turnInto}</ContextMenuSubTrigger>
-        <ContextMenuSubContent collisionPadding={8}>
+        <ContextMenuSubTrigger style={item}>
+          <MenuGlyph icon={Replace} />
+          {labels.turnInto}
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent collisionPadding={popupCollisionPadding}>
           <ContextMenuRadioGroup
             value={activeStyle(state)}
             onValueChange={(next: PortextStyle) => run(setStyle(next))}
@@ -296,6 +365,31 @@ function ContextItems({
     ])
   }
 
+  const inserts = slashItemsFor(features, keys).filter(({ id }) => insertIds.includes(id))
+  if (inserts.length > 0) {
+    groups.push([
+      <ContextMenuSub key='insert'>
+        <ContextMenuSubTrigger style={item}>
+          <MenuGlyph icon={Plus} />
+          {labels.insert}
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent collisionPadding={popupCollisionPadding}>
+          {inserts.map(({ id, command, opens }) => (
+            <ContextMenuItem
+              key={id}
+              icon={slashIcons[id]}
+              style={item}
+              disabled={off(command)}
+              onClick={() => (opens ? onDialog(opens) : run(command))}
+            >
+              {labels.slashTitle(id)}
+            </ContextMenuItem>
+          ))}
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+    ])
+  }
+
   if (table) {
     const actions = tableActions(labels, keys)
     const entry = (action: MenuAction) => (
@@ -312,26 +406,27 @@ function ContextItems({
     )
     const { header, reset, remove } = actions.table
     groups.push([
-      <ContextMenuSub key='row'>
-        <ContextMenuSubTrigger style={item}>{labels.tableRow}</ContextMenuSubTrigger>
-        <ContextMenuSubContent collisionPadding={8}>{actions.row.map(entry)}</ContextMenuSubContent>
-      </ContextMenuSub>,
-      <ContextMenuSub key='column'>
-        <ContextMenuSubTrigger style={item}>{labels.tableColumn}</ContextMenuSubTrigger>
-        <ContextMenuSubContent collisionPadding={8}>
+      <ContextMenuSub key='table'>
+        <ContextMenuSubTrigger style={item}>
+          <MenuGlyph icon={Table} />
+          {labels.slashTitle('table')}
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent collisionPadding={popupCollisionPadding}>
+          {actions.row.map(entry)}
+          <ContextMenuSeparator />
           {actions.column.map(entry)}
+          <ContextMenuSeparator />
+          <ContextMenuCheckboxItem
+            style={item}
+            checked={headerRowCount(table.node) > 0}
+            onCheckedChange={() => run(header.command)}
+          >
+            {header.label}
+          </ContextMenuCheckboxItem>
+          {entry(reset)}
+          {entry(remove)}
         </ContextMenuSubContent>
-      </ContextMenuSub>,
-      <ContextMenuCheckboxItem
-        key='header'
-        style={item}
-        checked={headerRowCount(table.node) > 0}
-        onCheckedChange={() => run(header.command)}
-      >
-        {header.label}
-      </ContextMenuCheckboxItem>,
-      entry(reset),
-      entry(remove)
+      </ContextMenuSub>
     ])
   }
 
@@ -354,7 +449,9 @@ function ContextItems({
         onClick={() => run(moveBlockUp)}
       >
         {labels.moveUp}
-        <ContextMenuShortcut>{caps(['Alt', 'Shift', '↑'])}</ContextMenuShortcut>
+        <ContextMenuShortcut style={s.menuShortcut}>
+          {caps(['Alt', 'Shift', '↑'])}
+        </ContextMenuShortcut>
       </ContextMenuItem>
     ) : null,
     features.dragHandle ? (
@@ -366,7 +463,9 @@ function ContextItems({
         onClick={() => run(moveBlockDown)}
       >
         {labels.moveDown}
-        <ContextMenuShortcut>{caps(['Alt', 'Shift', '↓'])}</ContextMenuShortcut>
+        <ContextMenuShortcut style={s.menuShortcut}>
+          {caps(['Alt', 'Shift', '↓'])}
+        </ContextMenuShortcut>
       </ContextMenuItem>
     ) : null,
     <ContextMenuItem
@@ -397,7 +496,7 @@ function ContextItems({
 }
 
 /**
- * The context menu of the writing area (D23): right click or long press, and Shift+F10 or the
+ * The context menu of the writing area: right click or long press, and Shift+F10 or the
  * ContextMenu key at the caret. Its contents follow the selection and the preset's features. In a
  * read only or disabled editor, and inside a code editor, the browser's own menu stays.
  */
@@ -427,7 +526,7 @@ export function PortextContextMenu({
         <ContextMenuContent
           anchor={anchor}
           side={anchor ? 'bottom' : 'right'}
-          collisionPadding={8}
+          collisionPadding={popupCollisionPadding}
           aria-label={labels.contextMenu}
           finalFocus={() => view.dom}
           style={s.contextPopup}

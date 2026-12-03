@@ -4,7 +4,7 @@ import { createKey, type PortextKeyOptions } from '../keys'
 
 // Keeps an empty paragraph after the last block when that block is not a text block (a code block,
 // an image, a divider, an embed, a snippet, a table, a callout, or an unknown block), so the caret
-// can always reach the end of the document (D21; the idea of `prosemirror-trailing-node`).
+// can always reach the end of the document (the idea of `prosemirror-trailing-node`).
 //
 // - It runs after a transaction that changed the document, as the emitted value does: the document
 //   and the value `onChange` hands out never differ by a paragraph that only the view holds.
@@ -21,6 +21,7 @@ import { createKey, type PortextKeyOptions } from '../keys'
 // names its meta `history$`). A test undoes and redoes through this plugin, so a rename fails there.
 const historyMeta = 'history$'
 
+/** Since v0.3.0. */
 export const trailingNodePlugin = (options: PortextKeyOptions = {}): Plugin =>
   new Plugin({
     appendTransaction(transactions, _oldState, newState) {

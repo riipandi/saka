@@ -61,7 +61,7 @@ describe('portext input rules: blocks', () => {
     expect(shape(view)).toEqual(['normal:```rust '])
   })
 
-  it('resolves the language name or alias to its canonical identifier (D29)', () => {
+  it('resolves the language name or alias to its canonical identifier', () => {
     expect(shape(typed('```js '))).toEqual(['code(javascript):', 'normal:'])
     expect(shape(typed('```Bash '))).toEqual(['code(shell):', 'normal:'])
     expect(shape(typed('```c++ '))).toEqual(['code(c++):', 'normal:'])
@@ -75,7 +75,7 @@ describe('portext input rules: blocks', () => {
 
   it('"> [!WARNING] " turns the quote into a callout of that tone, and Backspace undoes it', () => {
     const view = typed('> [!WARNING] ')
-    // The callout ends the document, so the rule leaves a paragraph after it (D21).
+    // The callout ends the document, so the rule leaves a paragraph after it.
     expect(shape(view)).toEqual(['callout(warning)[normal:]', 'normal:'])
     press(view, 'Backspace')
     expect(shape(view)).toEqual(['blockquote:[!WARNING] '])

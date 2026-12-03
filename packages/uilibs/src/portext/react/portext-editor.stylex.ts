@@ -8,9 +8,13 @@ import {
   fontSize,
   fontWeight,
   stroke,
-  unit
+  unit,
+  zIndex
 } from '../../styles/tokens.stylex'
 import { editableMarker } from './portext-marker.stylex'
+
+// The writing column of full page mode: 44rem, about 70 characters at the body1 size.
+const fullPageMeasure = `calc(${container.xxlarge} * 1.375)`
 
 // The frame is a text-entry box (`controlBase.root` gives it the surface, the edge, the radius, and
 // the invalid and disabled states from the Field). The focus ring follows the writing area, not a
@@ -119,8 +123,71 @@ export const portextEditorStyles = stylex.create({
   sourceEditor: { minHeight: '100%' },
   // The notice above the source text, set in from the frame's edge like the tabs.
   notice: { flexShrink: 0, padding: unit.x2 },
+  // ── Full page ──────────────────────────────────────────────────────────────────────────────
+  // The editor restyled in place: the frame covers the viewport (a popup is above it, at
+  // `zIndex.popover`), its panels and the writing area stack so only the surface scrolls, and the
+  // text is a centered column about 70 characters wide at the body1 size.
+  fullPageFrame: {
+    borderRadius: 0,
+    borderWidth: 0,
+    boxSizing: 'border-box',
+    insetBlock: 0,
+    insetInline: 0,
+    outline: 'none',
+    position: 'fixed',
+    zIndex: zIndex.modal
+  },
+  // The panel in front; the Write panel is kept mounted behind another view, so it takes this only
+  // while it shows, or it would draw over the view in front.
+  fullPagePanel: {
+    display: 'flex',
+    flexDirection: 'column',
+    flexGrow: 1,
+    minHeight: 0
+  },
+  fullPageWrite: { display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 },
+  fullPageSurface: { maxHeight: 'none', minHeight: 0, resize: 'none' },
+  fullPageFill: { flexGrow: 1, minHeight: 0, overflowY: 'auto' },
+  fullPageColumn: {
+    boxSizing: 'border-box',
+    marginInline: 'auto',
+    maxWidth: fullPageMeasure,
+    paddingBlock: unit.x12,
+    paddingInline: unit.x6,
+    width: '100%'
+  },
+  // The bar is as wide as the page and its contents are centered in it, so on a desktop window the
+  // toolbar is one row; it wraps only when the window is too narrow. The sides reserve room for the
+  // exit button, which stands at the end of the bar and never wraps under the rest.
+  fullPageBar: {
+    flexShrink: 0,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    overflowX: 'visible',
+    paddingInline: unit.x12,
+    position: 'relative'
+  },
+  fullPageEnd: {
+    backgroundColor: 'transparent',
+    insetBlockStart: unit.x1,
+    insetInlineEnd: unit.x1,
+    marginInlineStart: 0,
+    paddingInlineEnd: 0,
+    position: 'absolute'
+  },
+  // The button that enters and leaves full page stays in view when the toolbar scrolls sideways.
+  // A sticky child stays inside the toolbar's content box, so the padding past it would show the
+  // scrolled icons: the toolbar gives that padding to the button instead.
+  toolbarHasEnd: { paddingInlineEnd: 0 },
+  toolbarEnd: {
+    backgroundColor: colors.backgroundPage,
+    flexShrink: 0,
+    insetInlineEnd: 0,
+    marginInlineStart: 'auto',
+    paddingInlineEnd: unit.x1,
+    position: 'sticky'
+  },
   linkForm: { display: 'flex', flexDirection: 'column', gap: unit.x3 },
-  linkPopup: { maxWidth: 'var(--available-width)', width: container.small },
   linkActions: {
     display: 'flex',
     gap: unit.x2,
@@ -144,9 +211,9 @@ export const portextSurfaceSizes = stylex.create({
 })
 
 /**
- * Each style in the picker is drawn as it will look, at a reduced scale: the headings step down
- * from the heading size of the editor (28 px for a heading 1) to the picker's own text, so the
- * list stays compact.
+ * Each style in the picker is drawn as it will look: the weight, color, and style of the prose
+ * (`prose.stylex.ts`), at a smaller scale. The headings step down from the heading size of the
+ * editor to the picker's own text, so the list stays compact.
  */
 export const stylePreviews = stylex.create({
   normal: {},
@@ -161,16 +228,12 @@ export const stylePreviews = stylex.create({
     lineHeight: fontLineHeight.body1
   },
   h3: { fontSize: fontSize.body2, fontWeight: fontWeight.semibold },
-  h4: { fontSize: fontSize.body2, fontWeight: fontWeight.medium },
-  h5: {
-    color: colors.foregroundNeutralFaded,
-    fontSize: fontSize.body2,
-    fontWeight: fontWeight.medium
-  },
+  h4: { fontSize: fontSize.body2, fontWeight: fontWeight.semibold },
+  h5: { fontSize: fontSize.body2, fontWeight: fontWeight.semibold },
   h6: {
     color: colors.foregroundNeutralFaded,
-    fontSize: fontSize.caption1,
+    fontSize: fontSize.body2,
     fontWeight: fontWeight.semibold
   },
-  blockquote: { color: colors.foregroundNeutralFaded, fontStyle: 'italic' }
+  blockquote: { color: colors.foregroundNeutralFaded }
 })

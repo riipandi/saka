@@ -98,9 +98,27 @@ export const portextMenuStyles = stylex.create({
   },
   // The trigger is the writing area: its text must stay selectable (the trigger part sets `none`).
   contextTrigger: { userSelect: 'text' },
+  // The glyph of a submenu trigger or a checkbox item, drawn as an item's own `icon` is.
+  menuIcon: { flexShrink: 0 },
+  // A key hint keeps a gap from the longest label beside it.
+  menuShortcut: { paddingInlineStart: unit.x4 },
+
+  // ── Shared popups ────────────────────────────────────────────────────────────────────────
+  // Each is never wider than the room beside the viewport's edge. `fitPopup` is as wide as its
+  // content (the link bubble, the table bar, the size grid), `menuPopup` as wide as its longest
+  // item, and `formPopup` a form's width (the link form, the language picker).
+  fitPopup: { maxWidth: 'var(--available-width)', width: 'fit-content' },
+  menuPopup: { minWidth: container.xsmall, width: 'max-content' },
+  formPopup: { maxWidth: 'var(--available-width)', width: container.small },
+
+  // ── Floating toolbar ─────────────────────────────────────────────────────────────────────
+  // The popup supplies the edge and the padding, so the toolbar inside draws neither. It never
+  // wraps or scrolls (a scroll box would clip the focus ring of its buttons): its seven buttons fit
+  // the narrowest viewport.
+  floatingBar: { borderRadius: 0, borderWidth: 0, flexWrap: 'nowrap', padding: 0 },
+  floatingGroup: { flexShrink: 0 },
 
   // ── Link bubble ──────────────────────────────────────────────────────────────────────────
-  bubblePopup: { maxWidth: 'var(--available-width)', width: 'fit-content' },
   bubble: { alignItems: 'center', display: 'flex', gap: unit.x1, minWidth: 0 },
   bubbleHref: {
     maxWidth: container.xsmall,
@@ -123,7 +141,10 @@ export const portextMenuStyles = stylex.create({
     insetInlineStart: unit.x1,
     justifyContent: 'center',
     position: 'absolute',
-    transitionDuration: duration.fast,
+    transitionDuration: {
+      default: duration.fast,
+      '@media (prefers-reduced-motion: reduce)': '0s'
+    },
     transitionProperty: 'background-color, color',
     width: unit.x6
   },
@@ -263,7 +284,7 @@ export const slashGroupSizes = stylex.create({
 })
 
 /**
- * The items of the context menu, by the editor's `size` (D24): text one step under the editor's own
+ * The items of the context menu, by the editor's `size`: text one step under the editor's own
  * (12, 12, 14 px), and a row height, padding, and gap that grow with the size.
  */
 export const contextItemSizes = stylex.create({

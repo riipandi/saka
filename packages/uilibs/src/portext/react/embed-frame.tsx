@@ -19,7 +19,7 @@ export interface PortextEmbedProps {
 }
 
 /**
- * An embed block (D11), in the editor and in the viewer: a provider on the allowlist is an iframe
+ * An embed block, in the editor and in the viewer: a provider on the allowlist is an iframe
  * whose `src`, sandbox, and referrer policy come from `embedFrame` (never from the URL the author
  * typed), loaded lazily and titled from `labels`; any other `http(s)` URL is a link card. Anything
  * else draws nothing.

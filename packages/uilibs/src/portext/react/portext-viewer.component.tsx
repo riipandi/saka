@@ -27,17 +27,16 @@ import { LIST_NEST_MODE_HTML, nestLists, uriLooksSafe } from '@portabletext/tool
 import type { PortableTextListItemBlock } from '@portabletext/types'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { ButtonGroup, ButtonGroupText } from '../../extra/button-group'
-import type { StyleProp } from '../../styles/types'
+import type { PartProps } from '../../styles/types'
 import { focusRing } from '../../styles/utils.stylex'
 import { highlightCode } from '../core/highlight'
 import { findLanguage } from '../core/languages'
 import { isSafeImageSrc } from '../core/safe-url'
 import type { PortextValue } from '../core/types'
-import { CopyStatus, PortextCopyButton, useCopy } from './copy-button'
+import { LiveStatus, PortextCopyButton, useCopy } from './copy-button'
 import { PortextEmbed } from './embed-frame'
 import { PortextInlineHtml } from './inline-html'
-import { defaultPortextViewerLabels, type PortextViewerLabels } from './labels'
+import { defaultPortextViewerLabels, mergeLabels, type PortextViewerLabels } from './labels'
 import { codeStyles, tableStyles } from './node-views/node-views.stylex'
 import {
   alignStyles,
@@ -46,15 +45,22 @@ import {
   isAlign,
   isCellAlign,
   isTone,
+  styleRoles,
   styleStyles
 } from './prose-maps'
 import { prose, proseSizes, proseTokens } from './prose.stylex'
 import { PortextSnippetFrame } from './snippet-frame'
 import { useLanguage } from './use-language'
 
+/** Since v0.3.0. */
 export type PortextViewerSize = 'small' | 'medium' | 'large'
 
-export interface PortextViewerProps extends StyleProp {
+/**
+ * The viewer's props, and the attributes of a `div` on its root (`id`, `ref`, `aria-*`, `data-*`),
+ * which were added in v0.6.0.
+ * Since v0.3.0.
+ */
+export interface PortextViewerProps extends PartProps<React.ComponentProps<'div'>, 'children'> {
   /** The Portable Text to draw. A block of a type the viewer does not know is drawn as a labelled box. */
   value?: PortextValue
   /** The type of the text: the same `size` the editor takes. Default `medium`. */
@@ -67,6 +73,24 @@ export interface PortextViewerProps extends StyleProp {
    */
   renderMention?: (mention: { id: string; label: string; kind?: string }) => React.ReactNode
 }
+
+// ── What the blocks read ─────────────────────────────────────────────────────────────────────
+// The component map below lives at module level, so its components keep their identity from one
+// render to the next. A host that writes `labels` or `renderMention` inline gets new objects each
+// render; reading them from this context changes what the blocks show and never what they are, so
+// React keeps their elements (an embed keeps its frame) instead of mounting the tree again.
+
+interface ViewerEnv {
+  labels: PortextViewerLabels
+  renderMention: PortextViewerProps['renderMention']
+}
+
+const ViewerEnvContext = React.createContext<ViewerEnv>({
+  labels: defaultPortextViewerLabels,
+  renderMention: undefined
+})
+
+const useViewerLabels = () => React.useContext(ViewerEnvContext).labels
 
 // ── Where a block sits ───────────────────────────────────────────────────────────────────────
 // The first block of a container drops its top margin and the last its bottom margin, as the
@@ -88,7 +112,7 @@ function useEdges(index: number) {
   return { first: inList || index === 0, last: inList || index === count - 1 }
 }
 
-function Blocks({ value, components }: { value: unknown; components: PortableTextComponents }) {
+function Blocks({ value }: { value: unknown }) {
   const blocks = Array.isArray(value) ? value : []
   const count = React.useMemo(
     () => nestLists(blocks, LIST_NEST_MODE_HTML).length,
@@ -139,6 +163,7 @@ function textBlock(style: keyof typeof tags) {
       <Tag
         {...stylex.props(
           prose.block,
+          styleRoles[style],
           styleStyles[style],
           alignOf(value),
           first && prose.first,
@@ -178,15 +203,19 @@ function LinkMarkView({ children, value }: PortableTextMarkComponentProps<LinkMa
   )
 }
 
+// `@portabletext/react` 8 no longer gives the map literals a contextual parameter type, so each
+// entry names its props.
 const marks: NonNullable<PortableTextComponents['marks']> = {
   // The default underline writes an inline `style`.
-  underline: ({ children }) => <u>{children}</u>,
-  code: ({ children }) => <code {...stylex.props(prose.inlineCode)}>{children}</code>,
-  sub: ({ children }) => <sub>{children}</sub>,
-  sup: ({ children }) => <sup>{children}</sup>,
+  underline: ({ children }: PortableTextMarkComponentProps) => <u>{children}</u>,
+  code: ({ children }: PortableTextMarkComponentProps) => (
+    <code {...stylex.props(prose.inlineCode)}>{children}</code>
+  ),
+  sub: ({ children }: PortableTextMarkComponentProps) => <sub>{children}</sub>,
+  sup: ({ children }: PortableTextMarkComponentProps) => <sup>{children}</sup>,
   link: LinkMarkView,
   // The default draws a `span` with a class of its own; the text of a mark nobody knows stays.
-  unknownMark: ({ children }) => <>{children}</>
+  unknownMark: ({ children }: PortableTextMarkComponentProps) => <>{children}</>
 }
 
 // ── Lists ────────────────────────────────────────────────────────────────────────────────────
@@ -217,9 +246,9 @@ const bullets = [prose.bullet1, prose.bullet2, prose.bullet3] as const
 function ListItemView({
   children,
   value,
-  index,
-  labels
-}: PortableTextComponentProps<PortableTextListItemBlock> & { labels: PortextViewerLabels }) {
+  index
+}: PortableTextComponentProps<PortableTextListItemBlock>) {
+  const labels = useViewerLabels()
   // `ListDepth` is one more than the list this item is in, which is one for a first-level item.
   const depth = React.useContext(ListDepth)
   const kind = value.listItem
@@ -258,11 +287,9 @@ function ListItemView({
 
 function CodeBlockView({
   value,
-  index,
-  labels
-}: PortableTextTypeComponentProps<{ code?: unknown; language?: unknown }> & {
-  labels: PortextViewerLabels
-}) {
+  index
+}: PortableTextTypeComponentProps<{ code?: unknown; language?: unknown }>) {
+  const labels = useViewerLabels()
   const { first, last } = useEdges(index)
   const code = typeof value.code === 'string' ? value.code : ''
   const language =
@@ -277,25 +304,23 @@ function CodeBlockView({
       {...stylex.props(codeStyles.frame, prose.nodeBlock, first && prose.first, last && prose.last)}
     >
       <div {...stylex.props(codeStyles.strip)}>
-        <ButtonGroup size='small'>
-          <ButtonGroupText style={codeStyles.label}>{name}</ButtonGroupText>
-          <PortextCopyButton
-            label={labels.copyCode}
-            variant='faded'
-            copied={copy.copied}
-            onCopy={() => void copy.copy(code)}
-          />
-        </ButtonGroup>
-        <CopyStatus status={copy.status} />
+        <span {...stylex.props(codeStyles.label)}>{name}</span>
+        <PortextCopyButton
+          label={labels.copyCode}
+          variant='faded'
+          copied={copy.copied}
+          onCopy={() => void copy.copy(code)}
+        />
+        <LiveStatus status={copy.status} />
       </div>
       <pre
         // A long line scrolls inside the block, so the block takes the keyboard to be read.
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         data-language={language}
-        {...stylex.props(focusRing.root, prose.codeBlock, codeStyles.viewerPre)}
+        {...stylex.props(prose.codeBlock, codeStyles.viewerPre)}
       >
-        <code>
+        <code {...stylex.props(codeStyles.viewerCode)}>
           {tokens.map((token, position) =>
             token.kinds.length === 0 ? (
               token.text
@@ -341,11 +366,9 @@ function ImageView({
 }
 
 function MentionView({
-  value,
-  render
-}: PortableTextTypeComponentProps<{ id?: unknown; label?: unknown; kind?: unknown }> & {
-  render?: PortextViewerProps['renderMention']
-}) {
+  value
+}: PortableTextTypeComponentProps<{ id?: unknown; label?: unknown; kind?: unknown }>) {
+  const { renderMention: render } = React.useContext(ViewerEnvContext)
   const id = typeof value.id === 'string' ? value.id : ''
   const label = typeof value.label === 'string' ? value.label : ''
   if (label === '') return null
@@ -365,11 +388,8 @@ function DividerView({ index }: PortableTextTypeComponentProps<unknown>) {
   return <hr {...stylex.props(prose.divider, last && prose.last)} />
 }
 
-function EmbedView({
-  value,
-  index,
-  labels
-}: PortableTextTypeComponentProps<{ url?: unknown }> & { labels: PortextViewerLabels }) {
+function EmbedView({ value, index }: PortableTextTypeComponentProps<{ url?: unknown }>) {
+  const labels = useViewerLabels()
   const { last } = useEdges(index)
   const url = typeof value.url === 'string' ? value.url : ''
   return (
@@ -381,16 +401,14 @@ function EmbedView({
 
 function SnippetView({
   value,
-  index,
-  labels
+  index
 }: PortableTextTypeComponentProps<{
   html?: unknown
   css?: unknown
   js?: unknown
   mode?: unknown
-}> & {
-  labels: PortextViewerLabels
-}) {
+}>) {
+  const labels = useViewerLabels()
   const { last } = useEdges(index)
   const html = typeof value.html === 'string' ? value.html : ''
   const css = typeof value.css === 'string' ? value.css : ''
@@ -414,13 +432,9 @@ function SnippetView({
 
 function CalloutView({
   value,
-  index,
-  labels,
-  components
-}: PortableTextTypeComponentProps<{ tone?: unknown; content?: unknown }> & {
-  labels: PortextViewerLabels
-  components: PortableTextComponents
-}) {
+  index
+}: PortableTextTypeComponentProps<{ tone?: unknown; content?: unknown }>) {
+  const labels = useViewerLabels()
   const { first, last } = useEdges(index)
   const tone = isTone(value.tone) ? value.tone : 'note'
   return (
@@ -434,7 +448,7 @@ function CalloutView({
       )}
     >
       <div {...stylex.props(prose.calloutTitle)}>{labels.calloutTone(tone)}</div>
-      <Blocks value={value.content} components={components} />
+      <Blocks value={value.content} />
     </div>
   )
 }
@@ -456,15 +470,8 @@ interface TableValue {
   rows?: unknown
 }
 
-function TableView({
-  value,
-  index,
-  components,
-  labels
-}: PortableTextTypeComponentProps<TableValue> & {
-  components: PortableTextComponents
-  labels: PortextViewerLabels
-}) {
+function TableView({ value, index }: PortableTextTypeComponentProps<TableValue>) {
+  const labels = useViewerLabels()
   const { last } = useEdges(index)
   const rows: TableRowValue[] = Array.isArray(value.rows) ? value.rows : []
   const headerRows = typeof value.headerRows === 'number' ? value.headerRows : 0
@@ -490,7 +497,7 @@ function TableView({
             scope={header ? 'col' : undefined}
             {...stylex.props(prose.cell, header && prose.headerCell, align)}
           >
-            <Blocks value={cell.value} components={components} />
+            <Blocks value={cell.value} />
           </Cell>
         )
       })}
@@ -532,12 +539,8 @@ function TableView({
   )
 }
 
-function UnknownBlock({
-  value,
-  index,
-  isInline,
-  labels
-}: PortableTextComponentProps<{ _type: string }> & { labels: PortextViewerLabels }) {
+function UnknownBlock({ value, index, isInline }: PortableTextComponentProps<{ _type: string }>) {
+  const labels = useViewerLabels()
   const { last } = useEdges(index)
   const text = labels.unsupportedBlock(value._type)
   if (isInline) return <span {...stylex.props(prose.empty)}>{text}</span>
@@ -550,66 +553,62 @@ function UnknownBlock({
 
 // ── The component map ────────────────────────────────────────────────────────────────────────
 
-function createComponents(
-  labels: PortextViewerLabels,
-  renderMention: PortextViewerProps['renderMention']
-): PortableTextComponents {
-  // The objects that hold blocks (a callout, a table cell) draw them with this same map.
-  const components: PortableTextComponents = {
-    block: {
-      normal: textBlock('normal'),
-      h1: textBlock('h1'),
-      h2: textBlock('h2'),
-      h3: textBlock('h3'),
-      h4: textBlock('h4'),
-      h5: textBlock('h5'),
-      h6: textBlock('h6'),
-      blockquote: textBlock('blockquote')
-    },
-    // A style this viewer does not know is a paragraph, the library's own fallback.
-    unknownBlockStyle: textBlock('normal'),
-    list: { bullet: listOf('ul'), number: listOf('ol'), task: listOf('ul') },
-    unknownList: listOf('ul'),
-    listItem: (props) => <ListItemView {...props} labels={labels} />,
-    unknownListItem: (props) => <ListItemView {...props} labels={labels} />,
-    marks,
-    unknownType: (props) => <UnknownBlock {...props} labels={labels} />,
-    types: {
-      code: (props) => <CodeBlockView {...props} labels={labels} />,
-      mention: (props) => <MentionView {...props} render={renderMention} />,
-      snippet: (props) => <SnippetView {...props} labels={labels} />,
-      image: ImageView,
-      'horizontal-rule': DividerView,
-      embed: (props) => <EmbedView {...props} labels={labels} />,
-      callout: (props) => <CalloutView {...props} labels={labels} components={components} />,
-      table: (props) => <TableView {...props} components={components} labels={labels} />
-    }
+// The objects that hold blocks (a callout, a table cell) draw them with this same map.
+const components: PortableTextComponents = {
+  block: {
+    normal: textBlock('normal'),
+    h1: textBlock('h1'),
+    h2: textBlock('h2'),
+    h3: textBlock('h3'),
+    h4: textBlock('h4'),
+    h5: textBlock('h5'),
+    h6: textBlock('h6'),
+    blockquote: textBlock('blockquote')
+  },
+  // A style this viewer does not know is a paragraph, the library's own fallback.
+  unknownBlockStyle: textBlock('normal'),
+  list: { bullet: listOf('ul'), number: listOf('ol'), task: listOf('ul') },
+  unknownList: listOf('ul'),
+  listItem: ListItemView,
+  unknownListItem: ListItemView,
+  marks,
+  unknownType: UnknownBlock,
+  types: {
+    code: CodeBlockView,
+    mention: MentionView,
+    snippet: SnippetView,
+    image: ImageView,
+    'horizontal-rule': DividerView,
+    embed: EmbedView,
+    callout: CalloutView,
+    table: TableView
   }
-  return components
 }
 
 /**
- * Renders as a `div`. A block with a type this viewer does not know is drawn as a box that names
- * the type, and a link or image with an address that is not safe is drawn without the address.
+ * Renders as a `div` and takes its attributes (`id`, `role`, `aria-*`, `data-*`, `ref`, handlers)
+ * except `className`, `style`, and `children`. A block with a type this viewer does not know is
+ * drawn as a box that names the type, and a link or image with an address that is not safe is
+ * drawn without the address. Since v0.3.0.
  */
 export function PortextViewer({
   value = [],
   size = 'medium',
   labels: labelOverrides,
   renderMention,
-  style
+  style,
+  ...rest
 }: PortextViewerProps) {
   const labels = React.useMemo(
-    () => ({ ...defaultPortextViewerLabels, ...labelOverrides }),
+    () => mergeLabels(defaultPortextViewerLabels, labelOverrides),
     [labelOverrides]
   )
-  const components = React.useMemo(
-    () => createComponents(labels, renderMention),
-    [labels, renderMention]
-  )
+  const env = React.useMemo(() => ({ labels, renderMention }), [labels, renderMention])
   return (
-    <div {...stylex.props(prose.viewer, proseSizes[size], style)}>
-      <Blocks value={value} components={components} />
+    <div {...rest} {...stylex.props(prose.viewer, proseSizes[size], style)}>
+      <ViewerEnvContext value={env}>
+        <Blocks value={value} />
+      </ViewerEnvContext>
     </div>
   )
 }

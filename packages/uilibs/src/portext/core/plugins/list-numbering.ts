@@ -6,7 +6,7 @@ import { Decoration, DecorationSet } from 'prosemirror-view'
  * The number of every number-list item, by the position of its block. Each level counts apart: a
  * deeper level starts again at 1 after each shallower item, and a block that is not a number item
  * of that level (a bullet, a paragraph) ends the run at its level and deeper. A callout and each
- * table cell number their own children from 1.
+ * table cell number their own children from 1. Since v0.3.0.
  */
 export function numberListItems(doc: Node): Map<number, number> {
   const numbers = new Map<number, number>()
@@ -53,7 +53,7 @@ const decorate = (doc: Node) =>
 
 const numberingKey = new PluginKey<DecorationSet>('portextListNumbering')
 
-/** `data-number` on each number-list item, for the stylesheet to draw its marker. */
+/** `data-number` on each number-list item, for the stylesheet to draw its marker. Since v0.3.0. */
 export const listNumberingPlugin = (): Plugin<DecorationSet> =>
   new Plugin({
     key: numberingKey,

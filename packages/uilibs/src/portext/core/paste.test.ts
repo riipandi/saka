@@ -1,7 +1,7 @@
 import { DOMSerializer, type Node } from 'prosemirror-model'
 import { describe, expect, it } from 'vitest'
 import { ptToDoc } from './convert'
-import { looksLikeMarkdown, pasteToSlice } from './paste'
+import { looksLikeMarkdown, pasteToSlice, plainPasteToSlice } from './paste'
 import { portextPmSchema } from './pm-schema'
 
 // A flat view of a slice's top-level nodes, read from the ProseMirror nodes (not from `docToPt`),
@@ -201,6 +201,23 @@ describe('pasteToSlice: plain text', () => {
   })
 })
 
+describe('plainPasteToSlice', () => {
+  it('keeps markdown syntax as the text it is: one paragraph per line, no marks', () => {
+    const slice = plainPasteToSlice('**Langdon** and `Neveu`\n# Not a heading')!
+    const nodes: Node[] = []
+    slice.content.forEach((node) => nodes.push(node))
+    expect(nodes.map(seen)).toEqual([
+      { node: 'textblock', style: 'normal', text: '**Langdon** and `Neveu`' },
+      { node: 'textblock', style: 'normal', text: '# Not a heading' }
+    ])
+    expect(nodes.flatMap((node) => marksIn(node))).toEqual([])
+  })
+
+  it('returns null for a blank text', () => {
+    expect(plainPasteToSlice('  \n ')).toBeNull()
+  })
+})
+
 describe('looksLikeMarkdown', () => {
   it('knows block syntax and complete inline syntax', () => {
     for (const text of [
@@ -240,7 +257,7 @@ describe('looksLikeMarkdown', () => {
   })
 })
 
-// ── Phase 9a: mentions, column widths, the key generator ─────────────────────────────────────
+// ── Mentions, column widths, the key generator ─────────────────────────────────────
 
 const mentionsIn = (slice: ReturnType<typeof pasteToSlice>) => {
   const found: Array<Record<string, unknown>> = []

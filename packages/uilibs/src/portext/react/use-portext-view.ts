@@ -40,7 +40,7 @@ export interface UsePortextViewOptions {
    * Return true to handle the key.
    */
   onKeyDown?: (view: EditorView, event: KeyboardEvent) => boolean
-  /** The key generator every node the editor creates is keyed with (D33); read through a ref. */
+  /** The key generator every node the editor creates is keyed with; read through a ref. */
   keys: PortextKeyOptions
   /** The node views the adapter built (`@prosemirror-adapter/react`), by node type name. */
   nodeViews: Record<string, NodeViewConstructor>
@@ -116,7 +116,7 @@ export function usePortextView({
   const onFilesRef = useLatest(onFiles)
   const nodeViewsRef = useLatest(nodeViews)
   const generator = keys.keyGenerator !== undefined
-  // One stable wrapper: a new function each render does not rebuild the plugins (D33).
+  // One stable wrapper: a new function each render does not rebuild the plugins.
   const stableKeys = React.useMemo<PortextKeyOptions>(
     () => (generator ? { keyGenerator: () => keysRef.current.keyGenerator!() } : {}),
     [generator, keysRef]

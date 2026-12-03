@@ -5,10 +5,10 @@ import { isSafeImageSrc, isSafeLinkHref } from '../core/safe-url'
 import { sanitizeInlineHtml } from '../core/sanitize'
 import { PortextEmbed } from './embed-frame'
 import type { PortextViewerLabels } from './labels'
-import { isStyle, styleStyles } from './prose-maps'
+import { isStyle, styleRoles, styleStyles } from './prose-maps'
 import { prose } from './prose.stylex'
 
-// The `inline` mode of a snippet (D31): the author's HTML, sanitized by `core/sanitize.ts`, drawn in
+// The `inline` mode of a snippet: the author's HTML, sanitized by `core/sanitize.ts`, drawn in
 // the page with the prose styles. A StyleX sheet cannot select a tag, so the sanitized markup is
 // not set as `innerHTML`: it is read into elements and each tag takes the class of its prose
 // style, as the viewer's own components do. The sanitizer already kept only an allowlist; the
@@ -23,6 +23,8 @@ interface Context {
   depth: number
   /** The list the node's parent is, for an item's marker. */
   list: 'ul' | 'ol' | null
+  /** Whether the node is inside a `pre`: its `code` is the block's own text, not inline code. */
+  inPre: boolean
   labels: Pick<PortextViewerLabels, 'embedProvider' | 'embedTitle'>
 }
 
@@ -70,9 +72,10 @@ function attributesOf(element: Element, tag: string) {
   return props
 }
 
-function styleOf(tag: string, { depth, list }: Context, index: number) {
+function styleOf(tag: string, { depth, list, inPre }: Context, index: number) {
   if (tag === 'p') return stylex.props(prose.block)
-  if (headings.has(tag) && isStyle(tag)) return stylex.props(prose.block, styleStyles[tag])
+  if (headings.has(tag) && isStyle(tag))
+    return stylex.props(prose.block, styleRoles[tag], styleStyles[tag])
   switch (tag) {
     case 'blockquote':
       return stylex.props(prose.block, prose.blockquote)
@@ -88,7 +91,7 @@ function styleOf(tag: string, { depth, list }: Context, index: number) {
         list === 'ol' && prose.number
       )
     case 'code':
-      return stylex.props(prose.inlineCode)
+      return inPre ? {} : stylex.props(prose.inlineCode)
     case 'pre':
       return stylex.props(prose.codeBlock)
     case 'a':
@@ -128,7 +131,8 @@ function renderNode(node: Node, key: number, context: Context, index: number): R
   const nested: Context = {
     ...context,
     depth: tag === 'ul' || tag === 'ol' ? context.depth + 1 : context.depth,
-    list: tag === 'ul' || tag === 'ol' ? tag : context.list
+    list: tag === 'ul' || tag === 'ol' ? tag : context.list,
+    inPre: context.inPre || tag === 'pre'
   }
   const props = {
     key,
@@ -162,5 +166,5 @@ export function PortextInlineHtml({ html, labels }: PortextInlineHtmlProps) {
     return new DOMParser().parseFromString(clean, 'text/html').body
   }, [html])
   if (!body) return null
-  return <>{renderChildren(body, { depth: 0, list: null, labels })}</>
+  return <>{renderChildren(body, { depth: 0, list: null, inPre: false, labels })}</>
 }

@@ -23,8 +23,8 @@ const emptyLine = (schema: Schema, options: PortextKeyOptions) =>
  *   when the node is not allowed inside it (a callout holds only text blocks).
  * - A node at the end of the document gets an empty paragraph after it, so a cursor can follow.
  * - The selection goes into a callout, onto a code block or a snippet (their editors take the
- *   focus, phase 9b), and after any other node.
- * The empty paragraphs are keyed by `options.keyGenerator`.
+ *   focus), and after any other node.
+ * The empty paragraphs are keyed by `options.keyGenerator`. Since v0.3.0.
  */
 export function placeBlock(
   tr: Transaction,
@@ -80,6 +80,7 @@ const insertNode =
     return true
   }
 
+/** Since v0.3.0. */
 export const insertCodeBlock = (
   { language, code = '' }: { language?: string; code?: string } = {},
   options: PortextKeyOptions = {}
@@ -94,12 +95,14 @@ export const insertCodeBlock = (
     options
   )
 
+/** Since v0.3.0. */
 export const insertDivider = (options: PortextKeyOptions = {}): Command =>
   insertNode(
     (state) => state.schema.nodes.horizontal_rule!.create({ key: createKey(options) }),
     options
   )
 
+/** Since v0.3.0. */
 export interface PortextImageAttrs {
   src: string
   alt?: string | null
@@ -108,7 +111,10 @@ export interface PortextImageAttrs {
   height?: number | null
 }
 
-/** An image block; the `src` must be `http`, `https`, or relative, or the command is false. */
+/**
+ * An image block; the `src` must be `http`, `https`, or relative, or the command is false.
+ * Since v0.3.0.
+ */
 export const insertImage = (
   { src, alt, title, width, height }: PortextImageAttrs,
   options: PortextKeyOptions = {}
@@ -128,7 +134,7 @@ export const insertImage = (
 
 /**
  * An embed block for an `http` or `https` URL. The provider comes from the allowlist (`matchEmbed`);
- * any other URL is still an embed, with no provider, and renders as a link card (D11).
+ * any other URL is still an embed, with no provider, and renders as a link card. Since v0.3.0.
  */
 export const insertEmbed = (url: string, options: PortextKeyOptions = {}): Command =>
   insertNode((state) => {
@@ -141,7 +147,7 @@ export const insertEmbed = (url: string, options: PortextKeyOptions = {}): Comma
     })
   }, options)
 
-/** A callout with one empty paragraph, the cursor in it. */
+/** A callout with one empty paragraph, the cursor in it. Since v0.3.0. */
 export const insertCallout = (
   tone: PortextCalloutTone = 'note',
   options: PortextKeyOptions = {}
@@ -152,6 +158,7 @@ export const insertCallout = (
     options
   )
 
+/** Since v0.3.0. */
 export interface PortextSnippetAttrs {
   html?: string
   css?: string
@@ -160,7 +167,7 @@ export interface PortextSnippetAttrs {
   mode?: PortextSnippetMode
 }
 
-/** An empty snippet block, or one with the code given (D31); its editor takes the focus (9b). */
+/** An empty snippet block, or one with the code given; its editor takes the focus. Since v0.3.0. */
 export const insertSnippet = (
   { html = '', css = '', js = '', mode = 'isolated' }: PortextSnippetAttrs = {},
   options: PortextKeyOptions = {}

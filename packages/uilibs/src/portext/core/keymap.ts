@@ -22,9 +22,10 @@ import { isDocEmpty } from './toolbar-state'
 // last cell Tab, and in the first Shift-Tab, is not handled and the focus leaves the editor.
 //
 // One map of keys per preset: `minimal` and `full` share one (Enter is a new line or block);
-// `compact` sends on Enter (D19). Bindings are `Command`s over the state, so a button can run the
+// `compact` sends on Enter. Bindings are `Command`s over the state, so a button can run the
 // same command a key does.
 
+/** Since v0.3.0. */
 export interface PortextKeymapOptions {
   preset: PortextPreset
   features: PortextFeatures
@@ -39,6 +40,7 @@ const { Enter: baseEnter, Backspace: baseBackspace } = baseKeymap
 /** An empty document in a compact editor has nothing to send, and Enter must not add a line. */
 const holdWhenEmpty: Command = (state) => isDocEmpty(state.doc)
 
+/** Since v0.3.0. */
 export function portextBindings({
   preset,
   features,
@@ -90,5 +92,6 @@ export function portextBindings({
   return bindings
 }
 
+/** Since v0.3.0. */
 export const portextKeymap = (options: PortextKeymapOptions): Plugin =>
   keymap(portextBindings(options))

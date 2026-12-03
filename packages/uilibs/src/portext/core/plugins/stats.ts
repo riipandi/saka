@@ -1,8 +1,10 @@
 import type { Node } from 'prosemirror-model'
 import { Plugin, PluginKey, type EditorState } from 'prosemirror-state'
 
+/** Since v0.3.0. */
 export const wordsPerMinute = 200
 
+/** Since v0.3.0. */
 export interface PortextStats {
   /** Graphemes of text, spaces included, line breaks not. */
   characters: number
@@ -34,38 +36,51 @@ function countCharacters(text: string) {
   return [...graphemeSegmenter.segment(text.replaceAll(/[\r\n]/g, ''))].length
 }
 
-/** The text of each block that holds text: a line break reads as a space, a block object as none. */
-function blockTexts(doc: Node): string[] {
-  const texts: string[] = []
-  doc.descendants((node) => {
-    if (node.isTextblock) {
-      // A line break reads as a space; a mention as the `@label` it shows.
-      texts.push(
-        node.textBetween(0, node.content.size, undefined, (leaf) =>
-          leaf.type.name === 'mention' ? `@${leaf.attrs.label}` : ' '
-        )
-      )
-      return false
-    }
-    if (node.type.name === 'code_block') texts.push(node.attrs.code)
-    return true
-  })
-  return texts
+/** The text of a block that holds text: a line break reads as a space, a mention as the `@label` it shows. */
+function textOf(node: Node): string {
+  if (node.type.name === 'code_block') return node.attrs.code
+  return node.textBetween(0, node.content.size, undefined, (leaf) =>
+    leaf.type.name === 'mention' ? `@${leaf.attrs.label}` : ' '
+  )
 }
 
+// A ProseMirror node never changes, and an edit keeps every block it did not touch as the same
+// object, so a block is counted once however many edits follow. Without this, each keystroke would
+// count the whole document again.
+const counted = new WeakMap<Node, { characters: number; words: number }>()
+
+function countsOf(node: Node) {
+  let counts = counted.get(node)
+  if (!counts) {
+    const text = textOf(node)
+    counts = { characters: countCharacters(text), words: countWords(text) }
+    counted.set(node, counts)
+  }
+  return counts
+}
+
+/** Since v0.3.0. */
 export function computeStats(doc: Node): PortextStats {
-  const texts = blockTexts(doc)
-  const words = texts.reduce((sum, text) => sum + countWords(text), 0)
+  let characters = 0
+  let words = 0
+  doc.descendants((node) => {
+    if (!node.isTextblock && node.type.name !== 'code_block') return true
+    const counts = countsOf(node)
+    characters += counts.characters
+    words += counts.words
+    return !node.isTextblock
+  })
   return {
-    characters: texts.reduce((sum, text) => sum + countCharacters(text), 0),
+    characters,
     words,
     readingTimeMinutes: words === 0 ? 0 : Math.max(1, Math.ceil(words / wordsPerMinute))
   }
 }
 
+/** Since v0.3.0. */
 export const statsKey = new PluginKey<PortextStats>('portextStats')
 
-/** Keeps the stats of the document current; read them with `getStats`. */
+/** Keeps the stats of the document current; read them with `getStats`. Since v0.3.0. */
 export const statsPlugin = (): Plugin<PortextStats> =>
   new Plugin({
     key: statsKey,
@@ -75,5 +90,6 @@ export const statsPlugin = (): Plugin<PortextStats> =>
     }
   })
 
+/** Since v0.3.0. */
 export const getStats = (state: EditorState): PortextStats =>
   statsKey.getState(state) ?? computeStats(state.doc)

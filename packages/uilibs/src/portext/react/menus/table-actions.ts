@@ -46,7 +46,7 @@ export function tableAround(state: EditorState): { node: Node; pos: number } | n
 
 /**
  * The actions that edit the table the selection is in, in the groups both the floating table menu
- * and the context menu draw (D28, D30). Every one is a core command, so a `canRun` dry run says
+ * and the context menu draw. Every one is a core command, so a `canRun` dry run says
  * whether it applies (the last row and the last column cannot be deleted; the table can).
  */
 export function tableActions(labels: PortextEditorLabels, keys: PortextKeyOptions) {

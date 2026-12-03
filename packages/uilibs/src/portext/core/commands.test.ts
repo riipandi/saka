@@ -39,6 +39,7 @@ import {
   valueOf
 } from './test-editor'
 import { activeLink, activeList, activeStyle, canRun, isMarkActive } from './toolbar-state'
+import type { PortextTextBlock } from './types'
 
 afterEach(destroyEditors)
 
@@ -377,6 +378,23 @@ describe('portext submit and canRun', () => {
     expect(submit(vi.fn())(view.state)).toBe(true)
   })
 
+  it('a mention alone is something to send, and a hard break alone is not', () => {
+    const message: PortextTextBlock = {
+      _type: 'block',
+      _key: 'bbbbbbbbbbbb',
+      style: 'normal',
+      markDefs: [],
+      children: [{ _type: 'mention', _key: 'mmmmmmmmmmmm', id: 'rl', label: 'Robert Langdon' }]
+    }
+    const mention = createEditor({ value: [message] })
+    expect(submit(vi.fn())(mention.state)).toBe(true)
+    const lineBreak = createEditor({ value: [paragraph('')] })
+    lineBreak.dispatch(
+      lineBreak.state.tr.insert(1, lineBreak.state.schema.nodes.hard_break!.create())
+    )
+    expect(submit(vi.fn())(lineBreak.state)).toBe(false)
+  })
+
   it('canRun is a dry run: it answers and changes nothing', () => {
     const view = createEditor({ value: [paragraph('Ron')] })
     const before = view.state.doc
@@ -542,7 +560,7 @@ describe('portext DOM round trip: ptToDoc → render → parseDOM', () => {
   })
 })
 
-// ── Phase 9a: the DOM of mentions and snippets ───────────────────────────────────────────────
+// ── The DOM of mentions and snippets ───────────────────────────────────────────────
 
 const mentionBlock = (fields: object = {}) => ({
   _type: 'block',
@@ -663,7 +681,7 @@ describe('portext DOM: mentions and snippets', () => {
   })
 })
 
-describe('portext context menu commands (phase 9b)', () => {
+describe('portext context menu commands', () => {
   it('duplicates the block under the caret after itself and moves the caret to the copy', () => {
     const view = createEditor({ value: [paragraph('Sophie'), paragraph('Robert')] })
     select(view, 3)
@@ -689,7 +707,8 @@ describe('portext context menu commands (phase 9b)', () => {
     expect(shape(view)).toEqual(['normal:Robert'])
     run(view, deleteBlock({ keyGenerator: () => 'fresh-key' }))
     expect(shape(view)).toEqual(['normal:'])
-    expect(valueOf(view)[0]!._key).toBe('fresh-key')
+    // The keyed empty paragraph is the empty value.
+    expect(valueOf(view)).toEqual([])
   })
 
   it('clears every decorator and link of the selected text, and is false when there is nothing to clear', () => {

@@ -71,7 +71,7 @@ function EmbedForm({
   )
 }
 
-/** The embed dialog (D11): an address; the editor decides whether it is a frame or a link card. */
+/** The embed dialog: an address; the editor decides whether it is a frame or a link card. */
 export function PortextEmbedDialog({
   open,
   onOpenChange,

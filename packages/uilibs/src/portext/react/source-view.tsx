@@ -128,6 +128,7 @@ export function PortextSourceView({
   return (
     <div
       ref={hostRef}
+      data-portext='source'
       // A click in the padding, or below the last line, still lands in the text.
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && editable) {

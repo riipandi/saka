@@ -10,6 +10,7 @@ import { portextTableAligns, type PortextTableAlign } from './schema'
 
 const tableAligns = new Set<string>(portextTableAligns)
 
+/** Since v0.3.0. */
 export const isTableAlign = (value: unknown): value is PortextTableAlign =>
   typeof value === 'string' && tableAligns.has(value)
 
@@ -18,7 +19,7 @@ const isHeaderCell = (cell: Node) => cell.type.spec.tableRole === 'header_cell'
 /**
  * The number of header rows: the rows at the top whose cells are all header cells. A header cell in
  * any other place (a header column, a header row below a body row) is not one: the PT table cannot
- * say so, and `docToPt` writes it as a plain cell.
+ * say so, and `docToPt` writes it as a plain cell. Since v0.3.0.
  */
 export function headerRowCount(table: Node): number {
   let count = 0
@@ -33,7 +34,7 @@ export function headerRowCount(table: Node): number {
   return count
 }
 
-/** The width of the widest row; rows are all this wide unless the table is broken. */
+/** The width of the widest row; rows are all this wide unless the table is broken. Since v0.3.0. */
 export function tableWidth(table: Node): number {
   let width = 0
   table.forEach((row) => {
@@ -45,7 +46,7 @@ export function tableWidth(table: Node): number {
 /**
  * The alignment of each column. A column's cells all carry it (`ptToDoc` and the commands keep
  * them equal), and the first row's cell is the one that is read, so a cell of another row that
- * disagrees (pasted HTML can) is not part of the value.
+ * disagrees (pasted HTML can) is not part of the value. Since v0.3.0.
  */
 export function columnAlignments(table: Node): Array<PortextTableAlign | null> {
   const first = table.firstChild
@@ -56,7 +57,7 @@ export function columnAlignments(table: Node): Array<PortextTableAlign | null> {
 }
 
 /** A width `columnResizing` wrote, as the whole CSS pixels PT stores; `null` for none or nonsense. */
-export function pixelWidth(width: unknown): number | null {
+function pixelWidth(width: unknown): number | null {
   if (typeof width !== 'number' || !Number.isFinite(width)) return null
   const rounded = Math.round(width)
   return rounded >= 1 ? rounded : null
@@ -66,6 +67,7 @@ export function pixelWidth(width: unknown): number | null {
  * The width of each column in CSS pixels, `null` for a column that takes its share of the rest. A
  * column's cells all carry it, and the first row's cell is the one that is read, as for alignment.
  * `columnResizing` writes a fractional width when the page is zoomed; PT keeps whole pixels.
+ * Since v0.3.0.
  */
 export function columnWidths(table: Node): Array<number | null> {
   const first = table.firstChild

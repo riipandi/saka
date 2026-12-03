@@ -5,6 +5,7 @@ import { updateTextblocks } from './blocks'
 /**
  * Shift+Enter: a `hard_break` at the selection. It takes the marks at the cursor, the span mark
  * among them, so the line break stays in the span it was typed in (one PT span, `\n` in its text).
+ * Since v0.3.0.
  */
 export const insertHardBreak: Command = (state, dispatch) => {
   const { $from } = state.selection
@@ -20,12 +21,12 @@ export const insertHardBreak: Command = (state, dispatch) => {
   return true
 }
 
-/** Shift+Enter: a line break in a text block, a split anywhere else. */
+/** Shift+Enter: a line break in a text block, a split anywhere else. Since v0.3.0. */
 export const softBreak: Command = chainCommands(insertHardBreak, splitBlock)
 
 /**
  * Enter in an empty heading or quote: the block becomes a plain paragraph instead of leaving an
- * empty heading behind. False for any other block, so the next Enter command goes on.
+ * empty heading behind. False for any other block, so the next Enter command goes on. Since v0.3.0.
  */
 export const resetEmptyStyle: Command = (state, dispatch) => {
   const { $cursor } = state.selection instanceof TextSelection ? state.selection : { $cursor: null }

@@ -5,6 +5,7 @@ import { markTypeOf } from '../pm-schema'
  * Types a `/` at the selection, which opens the slash menu (`plugins/slash.ts`). A `/` only opens
  * it at the start of a block or after a space, so one is put in front when the text before the
  * selection ends in anything else. This is what the compact preset's slash button runs.
+ * Since v0.3.0.
  */
 export const insertSlash: Command = (state, dispatch) => {
   const { selection } = state

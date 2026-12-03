@@ -3,9 +3,7 @@ import * as React from 'react'
 import { findLanguage } from '../core/languages'
 
 /** The language `name` names (a stored identifier, a name, an alias), loaded; `null` when there is none. */
-export async function loadLanguage(
-  name: string | null | undefined
-): Promise<LanguageSupport | null> {
+async function loadLanguage(name: string | null | undefined): Promise<LanguageSupport | null> {
   const found = name ? findLanguage(name) : null
   if (!found) return null
   try {

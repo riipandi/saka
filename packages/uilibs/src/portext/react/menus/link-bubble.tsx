@@ -11,7 +11,7 @@ import type { PortextKeyOptions } from '../../core/keys'
 import { isSafeLinkHref } from '../../core/safe-url'
 import { activeLink } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
-import { portextEditorStyles as e } from '../portext-editor.stylex'
+import { popupCollisionPadding } from '../popup'
 import { portextMenuStyles as s } from '../portext-menus.stylex'
 import { LinkForm } from '../toolbar/link-popover'
 import { keepEditorFocus } from '../toolbar/portext-toolbar'
@@ -26,6 +26,8 @@ export interface PortextLinkBubbleProps {
   focused: boolean
   /** True while the toolbar's own link popover is open, so two popovers never show at once. */
   toolbarOpen: boolean
+  /** The floating toolbar is over the selection: the bubble leaves the link under it to the toolbar. */
+  selectionToolbar: boolean
   /** The host opened the editor (Mod-K) and the toolbar has no link button to hold it. */
   formOpen: boolean
   onFormOpenChange: (open: boolean) => void
@@ -45,13 +47,15 @@ export function PortextLinkBubble({
   keys,
   focused,
   toolbarOpen,
+  selectionToolbar,
   formOpen,
   onFormOpenChange
 }: PortextLinkBubbleProps) {
   const link = activeLink(state)
   const [editing, setEditing] = React.useState(false)
   const showForm = editing || formOpen
-  const open = view !== null && !toolbarOpen && (showForm || (focused && link !== null))
+  const open =
+    view !== null && !toolbarOpen && (showForm || (focused && link !== null && !selectionToolbar))
 
   // The box of the link, or of the selection when the form opens on text that is not a link yet.
   const range = React.useRef({ from: 0, to: 0 })
@@ -86,12 +90,12 @@ export function PortextLinkBubble({
         side='bottom'
         align='start'
         sideOffset={4}
-        collisionPadding={8}
+        collisionPadding={popupCollisionPadding}
         padding={showForm ? 4 : 1}
         aria-label={labels.linkBubble}
         initialFocus={showForm}
         finalFocus={() => view?.dom ?? true}
-        style={showForm ? e.linkPopup : s.bubblePopup}
+        style={showForm ? s.formPopup : s.fitPopup}
       >
         {view && showForm ? (
           <LinkForm view={view} initialHref={href} labels={labels} keys={keys} onDone={close} />

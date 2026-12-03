@@ -3,8 +3,11 @@ import { compileSchema, defineSchema } from '@portabletext/schema'
 // Names and field shapes follow the defaults of `@portabletext/markdown` and
 // `@portabletext/plugin-table`, so markdown conversion needs a custom matcher only for `embed`.
 
+/** Since v0.3.0. */
 export const portextStyles = ['normal', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'] as const
+/** Since v0.3.0. */
 export const portextLists = ['bullet', 'number', 'task'] as const
+/** Since v0.3.0. */
 export const portextDecorators = [
   'strong',
   'em',
@@ -14,21 +17,33 @@ export const portextDecorators = [
   'sub',
   'sup'
 ] as const
+/** Since v0.3.0. */
 export const portextCalloutTones = ['note', 'tip', 'important', 'warning', 'caution'] as const
+/** Since v0.3.0. */
 export const portextTextAligns = ['start', 'center', 'end', 'justify'] as const
+/** Since v0.3.0. */
 export const portextTableAligns = ['left', 'center', 'right'] as const
+/** Since v0.3.0. */
 export const portextSnippetModes = ['isolated', 'inline'] as const
 
+/** Since v0.3.0. */
 export type PortextStyle = (typeof portextStyles)[number]
+/** Since v0.3.0. */
 export type PortextList = (typeof portextLists)[number]
+/** Since v0.3.0. */
 export type PortextDecorator = (typeof portextDecorators)[number]
+/** Since v0.3.0. */
 export type PortextCalloutTone = (typeof portextCalloutTones)[number]
+/** Since v0.3.0. */
 export type PortextTextAlign = (typeof portextTextAligns)[number]
+/** Since v0.3.0. */
 export type PortextTableAlign = (typeof portextTableAligns)[number]
+/** Since v0.3.0. */
 export type PortextSnippetMode = (typeof portextSnippetModes)[number]
 
 const names = (list: readonly string[]) => list.map((name) => ({ name }))
 
+/** Since v0.3.0. */
 export const portextSchemaDefinition = defineSchema({
   block: {
     fields: [
@@ -50,7 +65,7 @@ export const portextSchemaDefinition = defineSchema({
     }
   ],
   // An inline object, not an annotation: a mention is one atomic token that keeps its `id` when
-  // its label is renamed (D25).
+  // its label is renamed.
   inlineObjects: [
     {
       name: 'mention',
@@ -125,7 +140,7 @@ export const portextSchemaDefinition = defineSchema({
         { name: 'provider', type: 'string' }
       ]
     },
-    // HTML, CSS, and JavaScript the author wrote (D31); `mode` says how it is shown.
+    // HTML, CSS, and JavaScript the author wrote; `mode` says how it is shown.
     {
       name: 'snippet',
       fields: [
@@ -138,4 +153,5 @@ export const portextSchemaDefinition = defineSchema({
   ]
 })
 
+/** Since v0.3.0. */
 export const portextSchema = compileSchema(portextSchemaDefinition)

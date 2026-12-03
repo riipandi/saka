@@ -14,7 +14,7 @@ export interface PortextMentionMenuProps {
 }
 
 /**
- * The mention menu (D25): the slash menu's popup over the people the consumer's search returned,
+ * The mention menu: the slash menu's popup over the people the consumer's search returned,
  * with a loading and an empty state. A row is the label, its description, and an `@` glyph.
  */
 export function PortextMentionMenu({ view, menu, labels, size }: PortextMentionMenuProps) {

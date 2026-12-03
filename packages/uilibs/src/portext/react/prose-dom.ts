@@ -19,6 +19,7 @@ import {
   isCellAlign,
   isStyle,
   isTone,
+  styleRoles,
   styleStyles
 } from './prose-maps'
 import { prose } from './prose.stylex'
@@ -59,6 +60,7 @@ function textblockClass(node: Node, { first, last, endsList }: Position): string
   return classOf(
     key,
     prose.block,
+    styleRoles[style],
     styleStyles[style],
     kind && prose.item,
     kind && prose.marker,
@@ -310,7 +312,7 @@ export const proseMarkViews = () => ({
 
 /**
  * The table of the editor: `prosemirror-tables`' own view (a wrapper that scrolls, a `<table>`, and
- * the `<colgroup>` that holds the widths, D28), with the prose classes on the wrapper and the table.
+ * the `<colgroup>` that holds the widths), with the prose classes on the wrapper and the table.
  * `portextPlugins` hands it to `columnResizing`.
  */
 export class ProseTableView extends TableView {
@@ -363,6 +365,13 @@ const arrows = new WeakMap<EditorView, 'up' | 'down'>()
  * the user came in from: the start after a move down, the end after a move up.
  */
 export const lastArrow = (view: EditorView) => arrows.get(view) ?? 'down'
+
+/**
+ * Records the direction a node view hands the cursor on, for a key that CodeMirror handled and
+ * ProseMirror therefore never saw: the block the cursor arrives in reads it with `lastArrow`.
+ */
+export const rememberArrow = (view: EditorView, direction: 'up' | 'down') =>
+  void arrows.set(view, direction)
 
 function arrowPlugin() {
   return new Plugin({

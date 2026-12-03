@@ -66,6 +66,7 @@ import {
   isMarkActive
 } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
+import { popupCollisionPadding } from '../popup'
 import { portextEditorStyles as s, stylePreviews } from '../portext-editor.stylex'
 import { SubscriptGlyph, SuperscriptGlyph, slashIcons } from './glyphs'
 import { keepEditorFocus } from './keep-focus'
@@ -202,10 +203,14 @@ export interface PortextToolbarProps extends StyleProp {
   disabled: boolean
   /** The link control: the popover that Mod-K also opens. */
   link: React.ReactNode
-  /** The key options every node the toolbar inserts is keyed with (D33). */
+  /** The key options every node the toolbar inserts is keyed with. */
   keys: PortextKeyOptions
   /** An insert item that needs a dialog (an image, an embed) was chosen: the host opens it. */
   onDialog: (dialog: 'image' | 'embed') => void
+  /** A control at the end of the toolbar, kept in view when the toolbar scrolls: full page. */
+  end?: React.ReactNode
+  /** Styles for the group that holds `end`. */
+  endStyle?: StyleProp['style']
 }
 
 const styleItems = portextStyles.map((value) => ({ value }))
@@ -242,6 +247,8 @@ export function PortextToolbar({
   link,
   keys,
   onDialog,
+  end,
+  endStyle,
   style
 }: PortextToolbarProps) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -297,7 +304,20 @@ export function PortextToolbar({
   const insertItems = slashItemsFor(features, keys).filter(({ id }) => insertIds.includes(id))
 
   return (
-    <Toolbar ref={ref} aria-label={labels.toolbar} disabled={disabled} style={[s.toolbar, style]}>
+    <Toolbar
+      ref={ref}
+      aria-label={labels.toolbar}
+      disabled={disabled}
+      style={[s.toolbar, end ? s.toolbarHasEnd : null, style]}
+      onKeyDown={(event) => {
+        // Escape from a stop of the toolbar gives the focus back to the text; a key from a popup
+        // that portals out of the toolbar is not the toolbar's to answer.
+        if (event.key !== 'Escape') return
+        if (!(event.target instanceof Node && event.currentTarget.contains(event.target))) return
+        event.preventDefault()
+        view?.focus()
+      }}
+    >
       <ToolbarGroup style={s.toolbarGroup}>
         <Field invalid={false} disabled={disabled} style={s.pickerField}>
           <Select
@@ -318,7 +338,7 @@ export function PortextToolbar({
             >
               <SelectValue placeholder={labels.styleSelect} />
             </SelectTrigger>
-            <SelectContent collisionPadding={8} style={s.stylePopup}>
+            <SelectContent collisionPadding={popupCollisionPadding} style={s.stylePopup}>
               {styleItems.map(({ value }) => (
                 <SelectItem key={value} value={value} style={s.styleItem}>
                   <span {...stylex.props(stylePreviews[value])}>{labels.styleName(value)}</span>
@@ -420,7 +440,7 @@ export function PortextToolbar({
             />
             <DropdownMenuContent
               align='start'
-              collisionPadding={8}
+              collisionPadding={popupCollisionPadding}
               finalFocus={() => view?.dom ?? true}
             >
               {insertItems.map(({ id, command, opens }) => (
@@ -468,6 +488,9 @@ export function PortextToolbar({
             />
           </ToolbarGroup>
         </>
+      ) : null}
+      {end ? (
+        <ToolbarGroup style={[s.toolbarGroup, s.toolbarEnd, endStyle]}>{end}</ToolbarGroup>
       ) : null}
     </Toolbar>
   )

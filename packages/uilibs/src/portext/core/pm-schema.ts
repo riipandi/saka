@@ -22,12 +22,12 @@ import {
 import { isTableAlign } from './table-shape'
 
 // The ProseMirror mirror of the Portable Text schema (`./schema`). One PT block is one top-level
-// node (`./convert`); lists are flat (D5), so a list item is a `textblock` with `listItem` and
+// node (`./convert`); lists are flat, so a list item is a `textblock` with `listItem` and
 // `level` attributes, and there is no list node.
 
 /**
  * The ProseMirror mark name of each PT decorator, in one place: a mark name is an identifier
- * (`strike-through` is not a valid one), so it is mapped explicitly.
+ * (`strike-through` is not a valid one), so it is mapped explicitly. Since v0.3.0.
  */
 export const decoratorMarkNames = {
   strong: 'strong',
@@ -45,8 +45,8 @@ export const decoratorMarkNames = {
 // and no inline style but one custom property, `--portext-level` (the indent of a list item, a
 // hook for `react/prose.stylex.ts`). A `key` is identity, not content, so it is never rendered: a
 // block, row, cell, span, link, or mention parsed back from the DOM (a paste, a drop) arrives
-// without one and `./plugins/keys` stamps it. Atom nodes render a placeholder that phase 9b
-// replaces with a node view.
+// without one and `./plugins/keys` stamps it. Atom nodes render a placeholder that the
+// editor's node views replace.
 
 const styleTags = {
   normal: 'p',
@@ -134,7 +134,7 @@ const keyAttr = { key: { default: null } }
 // - a cell holds text blocks, so a list can live in a cell, as in a callout;
 // - PT has no merged cells: `colspan` and `rowspan` stay because the library reads them
 //   everywhere, but they are fixed at 1;
-// - a column's width (D28) is the `colwidth` of its cells, `[pixels]` as `columnResizing` writes it
+// - a column's width is the `colwidth` of its cells, `[pixels]` as `columnResizing` writes it
 //   or `null` for a column that takes its share; `ptToDoc` sets it on every cell of the column and
 //   `docToPt` reads it off the first row. A pasted cell never brings one (see `cellSpec`).
 
@@ -188,7 +188,7 @@ const nodes: Record<string, NodeSpec> = {
     parseDOM: textblockParseRules
   },
   text: { group: 'inline' },
-  // An inline atom (D25); the React layer draws it as a chip. `leafText` is what a text range of
+  // An inline atom; the React layer draws it as a chip. `leafText` is what a text range of
   // the document reads (stats, the trigger scan): `@label`, as markdown writes it.
   mention: {
     group: 'inline',
@@ -225,7 +225,7 @@ const nodes: Record<string, NodeSpec> = {
     toDOM: () => ['br'],
     parseDOM: [{ tag: 'br' }]
   },
-  // The code is an attribute string, as in PT; the CodeMirror node view (phase 9) edits it.
+  // The code is an attribute string, as in PT; the CodeMirror node view edits it.
   code_block: {
     group: 'block',
     atom: true,
@@ -314,9 +314,9 @@ const nodes: Record<string, NodeSpec> = {
       }
     ]
   },
-  // HTML, CSS, and JavaScript as attribute strings, as PT has them (D31). The DOM holds them as
-  // `data-*` text only, never as markup, so nothing in it can run; phase 9b replaces it with a
-  // node view that shows the preview in a sandboxed frame or through `./sanitize`.
+  // HTML, CSS, and JavaScript as attribute strings, as PT has them. The DOM holds them as
+  // `data-*` text only, never as markup, so nothing in it can run; the snippet node view replaces it with one
+  // that shows the preview in a sandboxed frame or through `./sanitize`.
   snippet: {
     group: 'block',
     atom: true,
@@ -484,9 +484,10 @@ const marks: Record<string, MarkSpec> = {
   span: { attrs: { key: { default: null } }, toDOM: () => ['span', 0] }
 }
 
+/** Since v0.3.0. */
 export const portextPmSchema = new Schema({ nodes, marks })
 
-/** The mark type of a PT decorator, or of the `link` annotation. */
+/** The mark type of a PT decorator, or of the `link` annotation. Since v0.3.0. */
 export function markTypeOf(schema: Schema, name: PortextDecorator | 'link'): MarkType {
   const type = schema.marks[name === 'link' ? 'link' : decoratorMarkNames[name]]
   if (!type) throw new Error(`portext: the schema has no mark for ${name}`)

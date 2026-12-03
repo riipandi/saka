@@ -63,6 +63,12 @@ A mention is a chip by default, because the library knows no routes. `renderMent
 
 <Canvas of={Stories.Mentions} />
 
+### Naming the root
+
+The root takes the attributes of a `div`: give it a `role` (`note`, for one) and a name when the content stands alone on the page.
+
+<Canvas of={Stories.Named} />
+
 ### Sizes
 
 `size` sets the type, the same scale the editor's writing area uses.
@@ -101,12 +107,13 @@ An `isolated` snippet runs the author's JavaScript, so it runs where it cannot r
 
 ### PortextViewer
 
-| Prop            | Description                                                                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `value`         | `PortextValue`<br />The Portable Text to draw. A block of a type the viewer does not know is a labelled box.                               |
-| `size`          | `small`, `medium`, `large`<br />The type of the text, the same as the editor's. Default `medium`.                                          |
-| `labels`        | `Partial<PortextViewerLabels>`<br />Every string the viewer renders or names, in English by default.                                       |
-| `renderMention` | `(mention: { id: string; label: string; kind?: string }) => ReactNode`<br />Draws a mention in place of the chip, to link it to a profile. |
+| Prop                                              | Description                                                                                                                                                                                           |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                                           | `PortextValue`<br />The Portable Text to draw. A block of a type the viewer does not know is a labelled box.                                                                                          |
+| `size`                                            | `small`, `medium`, `large`<br />The type of the text, the same as the editor's. Default `medium`.                                                                                                     |
+| `labels`                                          | `Partial<PortextViewerLabels>`<br />Every string the viewer renders or names, in English by default.                                                                                                  |
+| `renderMention`                                   | `(mention: { id: string; label: string; kind?: string }) => ReactNode`<br />Draws a mention in place of the chip, to link it to a profile.                                                            |
+| `id`, `role`, `aria-*`, `data-*`, `ref`, handlers | `React.ComponentProps<'div'>`<br />The root takes the attributes of a `div`, so a host can name, anchor, and measure it, except `className`, `style` (use `style` for StyleX styles), and `children`. |
 
 | Data attribute    | Description                                                         |
 | ----------------- | ------------------------------------------------------------------- |
@@ -121,3 +128,7 @@ An `isolated` snippet runs the author's JavaScript, so it runs where it cannot r
 - `renderMention` replaces the chip and its `data-mention-id`.
 - An embed provider must be on the editor's allowlist to be a frame; any other address is a link card, never a frame.
 - A callout, a table cell, and a list item draw the blocks inside them with the same components as the top level.
+- `labels` and `renderMention` can be written inline: a new object on every render changes what the blocks say, not the elements, so an embed does not reload its frame.
+- An `isolated` snippet is drawn on a light canvas whatever the theme: the frame cannot read the page's tokens, so HTML that names no colors stays readable on a dark page. An `inline` snippet follows the page.
+- A heading takes the size, family, and tracking of its typography role (`featured3` to `featured6`, then `body1` and `body2`), so a theme that retunes a role retunes the headings.
+- A long line of code scrolls inside its block; the block's frame draws the focus ring, and the code inside draws none.

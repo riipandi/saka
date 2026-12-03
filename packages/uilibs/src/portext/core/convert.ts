@@ -134,14 +134,35 @@ function applySet(root: unknown, path: readonly unknown[], value: unknown) {
   })
 }
 
+/** Nothing for the duplicate-key check to scan: the repair skips it when it sees at most one sibling. */
+const noSiblings: Json[] = []
+
+/**
+ * Whether no two of `items` hold the same `_key` (an absent key is not a key). The repair's own
+ * duplicate check scans every sibling for every node, which is quadratic over a long document, so
+ * a level that is known to be free of duplicates is handed over with no siblings to scan. A level
+ * with a duplicate gets the real siblings and the repair's own check.
+ */
+function isDuplicateFree(items: readonly Json[]) {
+  const seen = new Set<unknown>()
+  for (const { _key: key } of items) {
+    if (key === undefined) continue
+    if (seen.has(key)) return false
+    seen.add(key)
+  }
+  return true
+}
+
 function repairNode(
   repairContext: RepairContext,
   root: unknown[],
   node: Json,
   path: PathSegment[],
   parent: { node: unknown; path: PathSegment[] },
-  siblings: Json[]
+  siblings: Json[],
+  duplicateFree: boolean
 ) {
+  const scanned = duplicateFree ? noSiblings : siblings
   // Each correction fixes one flaw ("apply the patches in order, then ask again"); a run of equal
   // keys takes one pass per extra copy.
   for (let pass = 0; pass <= siblings.length + 5; pass++) {
@@ -149,7 +170,7 @@ function repairNode(
       node,
       path,
       parent,
-      siblings: () => siblings
+      siblings: () => scanned
     })
     if (!correction) return
     for (const patch of correction.patches) {
@@ -190,15 +211,18 @@ function repairTable(
     parent: Json,
     parentPath: PathSegment[]
   ) => {
+    // A missing `_type` is filled first, as it is not a key; the keys are read once per level.
+    for (const item of items) item._type ??= type
+    const duplicateFree = isDuplicateFree(items)
     items.forEach((item, index) => {
-      item._type ??= type
       repairNode(
         repairContext,
         root,
         item,
         [...arrayPath, index],
         { node: parent, path: parentPath },
-        items
+        items,
+        duplicateFree
       )
     })
   }
@@ -232,10 +256,11 @@ function repairBlocks(
   arrayPath: PathSegment[],
   parent: { node: unknown; path: PathSegment[] }
 ) {
+  const duplicateFree = isDuplicateFree(blocks)
   for (let index = 0; index < blocks.length; index++) {
     const block = blocks[index]!
     const path = [...arrayPath, index]
-    repairNode(repairContext, root, block, path, parent, blocks)
+    repairNode(repairContext, root, block, path, parent, blocks, duplicateFree)
     if (block._type === 'table') {
       repairTable(repairContext, root, block, path)
       continue
@@ -508,6 +533,7 @@ function blockToNode(schema: Schema, block: Json): Node {
  * The parameter is `readonly unknown[]` because the repair accepts any shape: the output of
  * `@portabletext/markdown` and `@portabletext/html` goes in as it comes. A key the value holds is
  * never changed except to end a duplicate; the others come from `options.keyGenerator`.
+ * Since v0.3.0.
  */
 export function ptToDoc(
   value: readonly unknown[],
@@ -744,23 +770,32 @@ function blockToPt(ctx: WriteContext, node: Node, takenKeys: Set<string>): Porte
         mode: isSnippetMode(attrs.mode) ? attrs.mode : portextSnippetModes[0]
       }
     default: {
-      // `unknown`: the raw PT object, with its own key (a later sibling cannot take it).
+      // `unknown`: the raw PT object. Its key is claimed like any block's, so a copy of it (a
+      // duplicate, an own-slice paste) does not repeat the key.
       const value: PortextBlock = structuredClone(attrs.value)
-      if (typeof value._key === 'string') takenKeys.add(value._key)
+      value._key = claim(ctx, takenKeys, value._key)
       return value
     }
   }
+}
+
+// The key a node holds does not make it content: a cleared editor keeps the key it stamped.
+function isEmptyDoc(doc: Node): boolean {
+  const block = doc.firstChild
+  if (doc.childCount !== 1 || !block || block.type.name !== 'textblock') return false
+  if (block.childCount > 0) return false
+  const blank = block.type.create()
+  return block.type.create({ ...block.attrs, key: null }).eq(blank)
 }
 
 /**
  * The PT value of a document, in canonical form. A node whose `key` is `null`, or one that
  * repeats a sibling's (ProseMirror copies attributes when it splits a node), gets a new key from
  * `options.keyGenerator` on every call; a plugin that stamps keys into the document keeps them
- * stable. A key the document holds is never changed except to end a duplicate.
+ * stable. A key the document holds is never changed except to end a duplicate. Since v0.3.0.
  */
 export function docToPt(doc: Node, options: PortextKeyOptions = {}): PortextValue {
-  const { schema } = doc.type
-  if (doc.childCount === 1 && doc.firstChild!.eq(schema.nodes.textblock!.create())) return []
+  if (isEmptyDoc(doc)) return []
   const ctx: WriteContext = { options, reserved: storedKeys(doc) }
   const takenKeys = new Set<string>()
   const value: PortextValue = []

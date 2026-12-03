@@ -5,7 +5,7 @@ import type { PortextSlashCategory, PortextSlashItemId } from '../core/slash-ite
 
 /**
  * Every string `PortextViewer` renders or names (`uilibs` imports no i18n): pass the ones to
- * change as `labels`. A name that depends on its item is a function.
+ * change as `labels`. A name that depends on its item is a function. Since v0.3.0.
  */
 export interface PortextViewerLabels {
   /** The name of the checkbox of a task item that is done. */
@@ -68,17 +68,37 @@ export const defaultPortextViewerLabels: PortextViewerLabels = {
   tableRegion: 'Table'
 }
 
+/**
+ * The defaults with the labels the host passed laid over them. A label the host set to
+ * `undefined` keeps its default, so `labels={{ bold: maybeUndefined }}` never erases a name.
+ */
+export function mergeLabels<T extends object>(defaults: T, overrides: Partial<T> | undefined): T {
+  const merged: T = { ...defaults }
+  for (const [name, value] of Object.entries(overrides ?? {})) {
+    if (value !== undefined) Object.assign(merged, { [name]: value })
+  }
+  return merged
+}
+
 /** What markdown could not hold, by the `type` of a degradation, as a phrase for a sentence. */
 export type PortextDegradationType = PortextMarkdownDegradation['type']
 
 /**
  * Every string the editor renders or names (`uilibs` imports no i18n): pass the ones to change as
  * `labels`. A name that depends on its item is a function. The labels of `PortextViewer` are here
- * too, because the Preview tab draws one.
+ * too, because the Preview tab draws one. Since v0.3.0.
  */
 export interface PortextEditorLabels extends PortextViewerLabels {
   /** The name of the formatting toolbar. */
   toolbar: string
+  /** The name of the small toolbar that floats above a text selection. Since v0.6.0. */
+  floatingToolbar: string
+  /** The name of the button that makes the editor cover the page. Since v0.6.0. */
+  fullPageEnter: string
+  /** The name of the button that leaves full page mode. Since v0.6.0. */
+  fullPageExit: string
+  /** The name of the region the editor is while it covers the page. Since v0.6.0. */
+  fullPageRegion: string
   /** The name of the text style picker. */
   styleSelect: string
   /** The name of a text style in the picker. */
@@ -150,8 +170,17 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   /** The name of the link that opens the address in a new tab. */
   linkOpen: (href: string) => string
   linkEdit: string
-  /** The name of the grip that drags a block. */
-  dragHandle: string
+  /**
+   * Said, politely, after a keyboard move of a block: the direction and the place the block
+   * now holds, `position` of `total`. Since v0.6.0.
+   */
+  blockMoved: (direction: 'up' | 'down', position: number, total: number) => string
+  /** Said, politely, when the slash menu opens or its query narrows it: how many blocks it offers. Since v0.6.0. */
+  slashResults: (count: number) => string
+  /** Said, politely, when the mention menu has an answer for what was typed after the `@`. Since v0.6.0. */
+  mentionResults: (count: number) => string
+  /** Said, politely, when an arrow moves the highlight in the slash or mention menu. Since v0.6.0. */
+  menuOption: (name: string, position: number, total: number) => string
   /** The footer: the characters of the text, spaces included. */
   statsCharacters: (count: number) => string
   /** The footer: the words of the text. */
@@ -201,6 +230,8 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   imageChosen: (name: string) => string
   /** The label of the alt text field. */
   imageAlt: string
+  /** The example in the empty alt text field. Since v0.6.0. */
+  imageAltPlaceholder: string
   imageAltHelp: string
   imageAltRequired: string
   imageSourceRequired: string
@@ -234,9 +265,7 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   snippetMenu: string
   snippetOnThisPage: string
   snippetIsolated: string
-  snippetIsolatedHelp: string
   snippetInline: string
-  snippetInlineHelp: string
   snippetInlineNote: string
   snippetDelete: string
   /** The placeholder of the HTML, CSS, and JavaScript editors. */
@@ -281,6 +310,10 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   cut: string
   copy: string
   paste: string
+  /** The context menu item that pastes the clipboard's text with no formatting. Since v0.6.0. */
+  pastePlain: string
+  /** The context menu item that copies the selection as markdown text. Since v0.6.0. */
+  copyMarkdown: string
   format: string
   clearFormatting: string
   linkAdd: string
@@ -297,6 +330,8 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   output: string
   /** The name of the read-only JSON of the Output view. */
   outputName: string
+  /** What the strip above the Output view says it shows, at its start. Since v0.6.0. */
+  outputTitle: string
   /** The name of the button that copies the JSON of the Output view. */
   copyOutput: string
 }
@@ -384,11 +419,21 @@ const snippetPlaceholders = {
   js: '// Write JavaScript here…'
 } as const
 
+/** The paste chord of this platform, for the notice that says the menu could not read the clipboard. */
+const pasteKeys =
+  typeof navigator !== 'undefined' && /Mac|iP(hone|[oa]d)/.test(navigator.platform)
+    ? '⌘V'
+    : 'Ctrl+V'
+
 const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
 
 export const defaultPortextEditorLabels: PortextEditorLabels = {
   ...defaultPortextViewerLabels,
   toolbar: 'Formatting',
+  floatingToolbar: 'Format selection',
+  fullPageEnter: 'Full page',
+  fullPageExit: 'Exit full page',
+  fullPageRegion: 'Full page writing',
   styleSelect: 'Text style',
   styleName: (style) => styleNames[style],
   bold: 'Bold',
@@ -434,7 +479,12 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   linkBubble: 'Link',
   linkOpen: (href) => href,
   linkEdit: 'Edit link',
-  dragHandle: 'Drag to move the block',
+  blockMoved: (direction, position, total) => `Moved ${direction}, ${position} of ${total}`,
+  slashResults: (count) =>
+    count === 0 ? 'No block matches.' : `${count} ${count === 1 ? 'block' : 'blocks'} available`,
+  mentionResults: (count) =>
+    count === 0 ? 'No one matches.' : `${count} ${count === 1 ? 'person' : 'people'} available`,
+  menuOption: (name, position, total) => `${name}, ${position} of ${total}`,
   statsCharacters: (count) => plural(count, 'character', 'characters'),
   statsWords: (count) => plural(count, 'word', 'words'),
   statsReadingTime: (minutes) => (minutes === 0 ? '0 min read' : `${minutes} min read`),
@@ -463,6 +513,7 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   imageDrop: 'Choose a file or drop it here',
   imageChosen: (name) => `Chosen: ${name}`,
   imageAlt: 'Alt text',
+  imageAltPlaceholder: 'Robert Langdon in the Louvre',
   imageAltHelp: 'Say what the picture shows, as you would to someone on the phone.',
   imageAltRequired: 'Alt text is required.',
   imageSourceRequired: 'Choose a file or give an address.',
@@ -489,9 +540,7 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   snippetMenu: 'Snippet options',
   snippetOnThisPage: 'On this page',
   snippetIsolated: 'Isolated frame',
-  snippetIsolatedHelp: 'Runs HTML, CSS, and JavaScript in a sandbox.',
   snippetInline: 'Inline',
-  snippetInlineHelp: 'HTML only, sanitized, with the page’s styles.',
   snippetInlineNote:
     'Inline blocks use the page’s styles. Scripts, style tags, style attributes, and iframes other than YouTube and Vimeo are removed.',
   snippetDelete: 'Delete block',
@@ -527,6 +576,8 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   cut: 'Cut',
   copy: 'Copy',
   paste: 'Paste',
+  pastePlain: 'Paste as plain text',
+  copyMarkdown: 'Copy as Markdown',
   format: 'Format',
   clearFormatting: 'Clear formatting',
   linkAdd: 'Add link…',
@@ -536,9 +587,10 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   moveUp: 'Move up',
   moveDown: 'Move down',
   deleteBlock: 'Delete',
-  pasteDenied: 'Your browser did not let the menu read the clipboard. Press Ctrl+V or ⌘V instead.',
+  pasteDenied: `Your browser did not let the menu read the clipboard. Press ${pasteKeys} instead.`,
 
   output: 'Output',
   outputName: 'Portable Text output',
+  outputTitle: 'Portable Text',
   copyOutput: 'Copy output'
 }

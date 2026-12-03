@@ -188,12 +188,8 @@ describe('portext convert: the empty value', () => {
     expect(docToPt(doc)).toStrictEqual([])
   })
 
-  it('is not the empty value once the block has a key, a style, or a list', () => {
-    for (const attrs of [
-      { key: 'dddddddddddd' },
-      { style: 'h1' },
-      { listItem: 'bullet', level: 1 }
-    ]) {
+  it('is not the empty value once the block has a style or a list', () => {
+    for (const attrs of [{ style: 'h1' }, { listItem: 'bullet', level: 1 }]) {
       const doc = schema.topNodeType.create(null, [schema.nodes.textblock!.create(attrs)])
       const value = docToPt(doc)
       expect(value).toHaveLength(1)
@@ -202,7 +198,9 @@ describe('portext convert: the empty value', () => {
   })
 
   it('gives an empty block one empty span', () => {
-    const [out] = loose(convert([blockOf([spanOf('', 'eeeeeeeeeeee')], {}, 'ffffffffffff')]))
+    const [out] = loose(
+      convert([blockOf([spanOf('', 'eeeeeeeeeeee')], { style: 'h1' }, 'ffffffffffff')])
+    )
     expect(out).toMatchObject({
       _key: 'ffffffffffff',
       children: [{ _type: 'span', text: '', marks: [] }]
@@ -496,7 +494,7 @@ describe('portext convert: a document built by hand', () => {
   })
 })
 
-// ── Phase 9a: mentions, snippets, column widths, key generators ──────────────────────────────
+// ── Mentions, snippets, column widths, key generators ──────────────────────────────
 
 const counter = () => {
   let count = 0
@@ -778,5 +776,59 @@ describe('portext convert: the key generator', () => {
     expect(docToPt(doc)).toStrictEqual(first)
     expect(docToPt(ptToDoc(asValue(first)))).toStrictEqual(first)
     expect(loose(first)[1]!.children).toHaveLength(1)
+  })
+})
+
+describe('portext convert: an unknown block', () => {
+  it('gets a new key when a sibling holds the same one, as every other block does', () => {
+    const unknown = { _type: 'cryptex', _key: 'uuuuuuuuuuuu', code: 'ORCHID' }
+    const node = ptToDoc(asValue([unknown])).child(0)
+    expect(node.type.name).toBe('unknown')
+    const doc = schema.topNodeType.create(null, [node, node])
+    const keys = keysOf(docToPt(doc))
+    expect(keys[0]).toBe('uuuuuuuuuuuu')
+    expect(new Set(keys).size).toBe(2)
+  })
+})
+
+describe('portext convert: a cleared document', () => {
+  it('is the empty value although the empty block holds a key', () => {
+    const doc = schema.topNodeType.create(null, [
+      schema.nodes.textblock!.create({ key: 'dddddddddddd' })
+    ])
+    expect(docToPt(doc)).toStrictEqual([])
+  })
+})
+
+const longValue = (count: number): PortextValue =>
+  Array.from({ length: count }, (_, index) => ({
+    _type: 'block',
+    _key: `k${index}`,
+    style: 'normal',
+    markDefs: [],
+    children: [
+      { _type: 'span', _key: `s${index}`, text: `Sophie Neveu, riddle ${index}`, marks: [] }
+    ]
+  }))
+
+describe('portext convert: a long document', () => {
+  it('converts 9,000 blocks in well under the quadratic time the key check once took', () => {
+    const value = longValue(9000)
+    const start = performance.now()
+    const doc = ptToDoc(value)
+    // The scan of every sibling for every block took close to three seconds here.
+    expect(performance.now() - start).toBeLessThan(1000)
+    expect(doc.childCount).toBe(9000)
+  })
+
+  it('still ends a duplicate and fills a missing key inside a long level', () => {
+    const value = longValue(3000)
+    value[2500] = { ...value[2500]!, _key: 'k10' }
+    Reflect.deleteProperty(value[700]!, '_key')
+    const keys = docToPt(ptToDoc(value)).map((block) => block._key)
+    expect(new Set(keys).size).toBe(3000)
+    expect(keys[10]).toBe('k10')
+    expect(keys[2500]).not.toBe('k10')
+    expect(keys[700]).toMatch(hex12)
   })
 })

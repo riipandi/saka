@@ -314,6 +314,13 @@ describe('buildSnippetSrcdoc', () => {
     expect(at(code.html)).toBeLessThan(at(code.js))
   })
 
+  it('pins the frame to a light color scheme before the author css, which can still change it', () => {
+    const doc = buildSnippetSrcdoc(code)
+    const scheme = '<meta name="color-scheme" content="light">'
+    expect(doc).toContain(scheme)
+    expect(doc.indexOf(scheme)).toBeLessThan(doc.indexOf(code.css))
+  })
+
   it('holds the html as written, the css in a style, and the js in the last script', () => {
     const doc = buildSnippetSrcdoc(code)
     expect(doc).toContain(`<style>${code.css}</style>`)

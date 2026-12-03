@@ -15,6 +15,7 @@
  *     <ActionBar />            Aa, the `actions` slot, the slash button, Send (compact)
  *     <SlashMenu />            a `Command` list in a `Popover` on the `/` (compact, full)
  *     <LinkBubble />           a popover over the link under the cursor (compact, full)
+ *     <FloatingToolbar />      the format bar over a text selection (`features.floatingToolbar`)
  *     <MentionMenu />          the `@` menu over `onMentionSearch` (`features.mentions`)
  *     <TableMenu />            row, column, and header actions while the cursor is in a table (full)
  *     <PortextContextMenu />   the right click and Shift+F10 menu of the writing area
@@ -26,39 +27,46 @@
  */
 
 import { Field as BaseField } from '@base-ui/react/field'
-import { FileText, Info } from '@keyline-icons/react'
+import { FileText, Info, Maximize2, Minimize2 } from '@keyline-icons/react'
 import { ProsemirrorAdapterProvider } from '@prosemirror-adapter/react'
 import * as stylex from '@stylexjs/stylex'
+import { TextSelection } from 'prosemirror-state'
 import * as React from 'react'
 import { Button } from '../../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../base/tabs'
+import { Toolbar } from '../../base/toolbar'
 import { Alert, AlertAction, AlertDescription } from '../../extra/alert'
 import { useMediaQuery } from '../../hooks/use-media-query'
 import { controlBase } from '../../styles/control.stylex'
 import type { StyleProp } from '../../styles/types'
-import { insertEmbed, insertSlash } from '../core/commands'
+import { insertEmbed, insertSlash, moveBlockDown, moveBlockUp, submit } from '../core/commands'
 import { docToPt } from '../core/convert'
 import type { PortextKeyOptions } from '../core/keys'
 import type { PortextMarkdownDegradation } from '../core/markdown'
 import { resolveFeatures, type PortextFeatures, type PortextPreset } from '../core/presets'
 import { isDocEmpty } from '../core/toolbar-state'
 import type { PortextValue } from '../core/types'
+import { LiveStatus } from './copy-button'
 import { PortextEmbedDialog } from './dialogs/embed-dialog'
 import { PortextImageDialog, type PortextImageChoice } from './dialogs/image-dialog'
 import { insertImageByUrl, uploadImage, type PortextUploadImage } from './dialogs/image-flow'
-import { defaultPortextEditorLabels, type PortextEditorLabels } from './labels'
+import { defaultPortextEditorLabels, mergeLabels, type PortextEditorLabels } from './labels'
 import { PortextActionBar } from './menus/action-bar'
 import { textAnchor } from './menus/caret-anchor'
 import { PortextContextMenu, type ContextAnchor } from './menus/context-menu'
 import { PortextDragHandle } from './menus/drag-handle'
+import { PortextFloatingToolbar } from './menus/floating-toolbar'
 import { PortextLinkBubble } from './menus/link-bubble'
 import { PortextMentionMenu } from './menus/mention-menu'
 import { PortextSlashMenu } from './menus/slash-menu'
 import { PortextStatsFooter } from './menus/stats-footer'
 import { PortextTableMenu } from './menus/table-menu'
+import { focusToolbar, useFloatingToolbar } from './menus/use-floating-toolbar'
 import { useMentionMenu, type PortextMentionSearch } from './menus/use-mention-menu'
+import { useMenuAnnouncement } from './menus/use-menu-announcement'
 import { useEditorFocus, useSlashMenu, type PortextKeyHandler } from './menus/use-slash-menu'
 import { EnvContext, createEnvStore, type PortextEnvStore } from './node-views/env'
+import { outputStyles } from './node-views/node-views.stylex'
 import { useNodeViews } from './node-views/use-node-views'
 import { PortextOutputView } from './output-view'
 import {
@@ -72,33 +80,66 @@ import { PortextViewer } from './portext-viewer.component'
 import { prose, proseSizes } from './prose.stylex'
 import { PortextSourceView } from './source-view'
 import { PortextLinkControl } from './toolbar/link-popover'
-import { PortextToolbar } from './toolbar/portext-toolbar'
+import { PortextToolbar, PortextToolbarAction } from './toolbar/portext-toolbar'
 import { PortextTips, Tip } from './toolbar/tips'
-import { usePortextView } from './use-portext-view'
+import { useLatest, usePortextView } from './use-portext-view'
 import { useSourceSession } from './use-source-session'
 
-/** The editor is always named: one of `aria-label` or `aria-labelledby` is required by type. */
+let scrollLocks = 0
+let scrollBefore = ''
+/** Stops the page behind a full page editor from scrolling; the returned function gives it back. */
+function lockPageScroll() {
+  if (scrollLocks === 0) {
+    scrollBefore = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+  }
+  scrollLocks += 1
+  return () => {
+    scrollLocks -= 1
+    if (scrollLocks === 0) document.body.style.overflow = scrollBefore
+  }
+}
+
+/**
+ * The editor is always named: one of `aria-label` or `aria-labelledby` is required by type.
+ * Since v0.3.0.
+ */
 export type PortextEditorName =
   | { 'aria-label': string; 'aria-labelledby'?: string }
   | { 'aria-label'?: string; 'aria-labelledby': string }
 
+/** Since v0.3.0. */
 export type PortextEditorSize = 'small' | 'medium' | 'large'
 
 /**
  * What the editor shows: `rich` the formatted text, `source` its markdown, `preview` the content as
  * `PortextViewer` draws it, `output` the generated Portable Text as JSON (`features.outputView`).
+ * Since v0.3.0.
  */
 export type PortextView = 'rich' | 'source' | 'preview' | 'output'
 
+/**
+ * What `ref` gives a host: `focus()` puts the cursor in the writing area that is in front (the
+ * rich text, or the markdown in the source view). It does nothing in the Preview and Output views,
+ * which have no text to type in, or while the editor is disabled. Since v0.6.0.
+ */
+export interface PortextEditorHandle {
+  focus: () => void
+}
+
+/** Since v0.3.0. */
 export type PortextEditorProps = PortextEditorName &
   StyleProp & {
+    /** A handle for the host: `focus()` returns the cursor to the writing area. Since v0.6.0. */
+    ref?: React.Ref<PortextEditorHandle>
     /** The Portable Text, when the parent owns it. Pair it with `onChange`. */
     value?: PortextValue
     /** The Portable Text the editor starts from, when it owns it. */
     defaultValue?: PortextValue
     /**
      * Called once per edit with the Portable Text of the result, every block and span keyed. In
-     * the source view an edit is converted from the markdown at once, so it is reported there too.
+     * the source view the markdown is converted and reported 150 ms after the last keystroke, and at
+     * once when the view switches or the editor unmounts.
      */
     onChange?: (value: PortextValue) => void
     /** The view in front, when the parent owns it. Pair it with `onViewChange`. */
@@ -150,6 +191,16 @@ export type PortextEditorProps = PortextEditorName &
     defaultFormattingVisible?: boolean
     /** Compact only: called when the Aa toggle shows or hides the formatting toolbar. */
     onFormattingVisibleChange?: (visible: boolean) => void
+    /**
+     * Whether the editor covers the page for focused writing, when the parent owns it. Pair it with
+     * `onFullPageChange`. Needs `features.fullPage` (the `full` preset has it); ignored without it.
+     * Since v0.6.0.
+     */
+    fullPage?: boolean
+    /** Whether the editor starts covering the page, when the editor owns it. Default `false`. Since v0.6.0. */
+    defaultFullPage?: boolean
+    /** Called when the user enters or leaves full page mode, by the toolbar button or `Escape`. Since v0.6.0. */
+    onFullPageChange?: (fullPage: boolean) => void
     /** Shown in the empty first paragraph. */
     placeholder?: string
     /** Shows the content and hides the toolbar; the text can still be selected and copied. */
@@ -188,6 +239,7 @@ function PortextEditorBody({
   fieldProps,
   fieldState,
   envStore,
+  ref,
   keyGenerator,
   onUploadImage,
   onMentionSearch,
@@ -205,6 +257,9 @@ function PortextEditorBody({
   formattingVisible: formattingProp,
   defaultFormattingVisible = true,
   onFormattingVisibleChange,
+  fullPage: fullPageProp,
+  defaultFullPage = false,
+  onFullPageChange,
   placeholder,
   readOnly = false,
   size = 'medium',
@@ -213,9 +268,9 @@ function PortextEditorBody({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby
 }: BodyProps) {
-  const labels = { ...defaultPortextEditorLabels, ...labelOverrides }
+  const labels = mergeLabels(defaultPortextEditorLabels, labelOverrides)
   const resolvedFeatures = resolveFeatures(preset, featureOverrides)
-  // Mentions need a source (D25): without `onMentionSearch` the feature is off.
+  // Mentions need a source: without `onMentionSearch` the feature is off.
   const features = {
     ...resolvedFeatures,
     mentions: resolvedFeatures.mentions && onMentionSearch !== undefined
@@ -235,13 +290,23 @@ function PortextEditorBody({
     onFormattingVisibleChange?.(next)
   }
 
+  // Full page: the editor restyled in place (no remount, so the selection, the history, and the
+  // focus stay), a column of body1 text, and the page behind it does not scroll.
+  const [ownFullPage, setOwnFullPage] = React.useState(defaultFullPage)
+  const fullPage = features.fullPage && !disabled && (fullPageProp ?? ownFullPage)
+  const changeFullPage = (next: boolean) => {
+    if (fullPageProp === undefined) setOwnFullPage(next)
+    onFullPageChange?.(next)
+  }
+  React.useEffect(() => (fullPage ? lockPageScroll() : undefined), [fullPage])
+
   const className = stylex.props(
     editableMarker,
     prose.root,
     s.editable,
-    proseSizes[size],
-    portextEditorSizes[size],
-    features.dragHandle && s.gutter
+    fullPage ? proseSizes.large : proseSizes[size],
+    fullPage ? s.fullPageColumn : portextEditorSizes[size],
+    features.dragHandle && !fullPage && s.gutter
   ).className
 
   // The slash menu keeps the focus in the writing area, so it names its highlighted option on the
@@ -369,8 +434,28 @@ function PortextEditorBody({
     onFiles
   })
 
+  const viewRef = useLatest(view)
+  const onSubmitRef = useLatest(onSubmit)
+  // The command of the Enter key, so an empty document is never sent.
+  const submitFromNode = React.useCallback(
+    () =>
+      viewRef.current
+        ? submit((submitted) => onSubmitRef.current?.(docToPt(submitted.doc)))(
+            viewRef.current.state,
+            viewRef.current.dispatch
+          )
+        : false,
+    [viewRef, onSubmitRef]
+  )
+  const hasSubmit = compact && onSubmit !== undefined
   React.useLayoutEffect(() => {
-    envStore.set({ labels, size, editable, disabled, keys })
+    envStore.set({
+      labels,
+      editable,
+      disabled,
+      keys,
+      submit: hasSubmit ? submitFromNode : null
+    })
   })
 
   const focused = useEditorFocus(view)
@@ -393,13 +478,87 @@ function PortextEditorBody({
     keys
   })
 
+  // What a keyboard move of a block said last, for the polite live region.
+  const [moved, setMoved] = React.useState('')
+  const menuAnnouncement = useMenuAnnouncement(
+    slash.open || mention.open,
+    slash.open
+      ? labels.slashResults(slash.items.length)
+      : mention.status === 'loading'
+        ? ''
+        : mention.status === 'failed'
+          ? labels.mentionFailed
+          : labels.mentionResults(mention.items.length),
+    slash.open
+      ? slash.items.length > 0
+        ? labels.menuOption(
+            labels.slashTitle(slash.items[slash.index]!.id),
+            slash.index + 1,
+            slash.items.length
+          )
+        : ''
+      : mention.items.length > 0
+        ? labels.menuOption(
+            mention.items[mention.index]!.label,
+            mention.index + 1,
+            mention.items.length
+          )
+        : ''
+  )
+
   // Shift+F10 and the ContextMenu key open the context menu at the caret.
   const [context, setContext] = React.useState<{ open: boolean; anchor?: ContextAnchor }>({
     open: false
   })
+  const floatingBar = React.useRef<HTMLDivElement>(null)
+  // A menu, a dialog, or the link form is open: they answer Escape themselves.
+  const overlayOpen =
+    context.open || slash.open || mention.open || linkOpen || imageDialog.open || embedOpen
+  const floating = useFloatingToolbar({
+    view,
+    state,
+    enabled: features.floatingToolbar && editable,
+    focused,
+    blocked: overlayOpen || current !== 'rich'
+  })
   React.useLayoutEffect(() => {
     menuKeys.current = (target, event) => {
       if (slash.handleKeyDown(target, event) || mention.handleKeyDown(target, event)) return true
+      const bare = !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.isComposing
+      if (event.key === 'F10' && event.altKey && bare) {
+        const bar = floating.shown
+          ? floatingBar.current
+          : writeArea.current?.querySelector('[role="toolbar"]')
+        if (!focusToolbar(bar)) return false
+        event.preventDefault()
+        return true
+      }
+      if (event.key === 'Escape' && !event.altKey && bare && floating.shown) {
+        // The first Escape puts the bar away for this selection; the text keeps the focus.
+        floating.dismiss()
+        event.preventDefault()
+        return true
+      }
+      const up = event.key === 'ArrowUp'
+      if (
+        features.dragHandle &&
+        editable &&
+        !event.isComposing &&
+        event.altKey &&
+        event.shiftKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        (up || event.key === 'ArrowDown')
+      ) {
+        // The keymap binds the same keys; running the move here is what lets the move be said.
+        if (!(up ? moveBlockUp : moveBlockDown)(target.state, target.dispatch, target)) return false
+        event.preventDefault()
+        const { doc, selection } = target.state
+        setMoved(
+          labels.blockMoved(up ? 'up' : 'down', selection.$from.index(0) + 1, doc.childCount)
+        )
+        return true
+      }
       const key = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
       if (!key || !editable || event.isComposing) return false
       event.preventDefault()
@@ -489,6 +648,23 @@ function PortextEditorBody({
     }
   }
 
+  const frameRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => {
+        if (disabled) return
+        if (current === 'rich') view?.focus()
+        else if (current === 'source') {
+          frameRef.current
+            ?.querySelector<HTMLElement>('[data-portext="source"] .cm-content')
+            ?.focus()
+        }
+      }
+    }),
+    [disabled, current, view]
+  )
+
   const dataAttributes = Object.fromEntries(
     Object.entries(fieldProps).filter(([name]) => name.startsWith('data-'))
   )
@@ -524,9 +700,31 @@ function PortextEditorBody({
       </>
     ) : null
 
+  // The link form opens on the selected text when the floating toolbar is over it, and where the
+  // top toolbar is hidden; otherwise it opens from the top toolbar's Link button.
+  const textSelected = state.selection instanceof TextSelection && !state.selection.empty
+  const linkOnText =
+    !toolbarShown || (features.bubbleMenu && features.floatingToolbar && textSelected)
+
+  const fullPageButton = features.fullPage ? (
+    <PortextToolbarAction
+      icon={fullPage ? Minimize2 : Maximize2}
+      label={fullPage ? labels.fullPageExit : labels.fullPageEnter}
+      disabled={disabled}
+      onPress={() => changeFullPage(!fullPage)}
+    />
+  ) : null
+
   const write = (
     <>
-      <div ref={writeArea} {...stylex.props(s.writeArea, current !== 'rich' && s.offscreen)}>
+      <div
+        ref={writeArea}
+        {...stylex.props(
+          s.writeArea,
+          fullPage && s.fullPageWrite,
+          current !== 'rich' && s.offscreen
+        )}
+      >
         {toolbarShown ? (
           <PortextToolbar
             view={view}
@@ -542,13 +740,21 @@ function PortextEditorBody({
                 labels={labels}
                 disabled={disabled}
                 keys={keys}
-                open={linkOpen}
+                open={linkOpen && !linkOnText}
                 onOpenChange={setLinkOpen}
               />
             }
             keys={keys}
             onDialog={openDialog}
+            end={fullPageButton}
+            endStyle={fullPage ? s.fullPageEnd : undefined}
+            style={fullPage ? s.fullPageBar : undefined}
           />
+        ) : fullPage ? (
+          // A read only editor has no toolbar; leaving full page by pointer or touch still needs a button.
+          <Toolbar aria-label={labels.toolbar} style={[s.toolbar, s.fullPageBar]}>
+            <div {...stylex.props(s.toolbarEnd, s.fullPageEnd)}>{fullPageButton}</div>
+          </Toolbar>
         ) : null}
         {notice ? (
           <div {...stylex.props(s.notice)}>
@@ -577,7 +783,8 @@ function PortextEditorBody({
           }
           anchor={context.anchor}
           onLink={() => setLinkOpen(true)}
-          onPasteDenied={() => setNotice(labels.pasteDenied)}
+          onDialog={openDialog}
+          onNotice={setNotice}
           trigger={{
             ref: hostRef,
             // A click below the last line, or in the padding, still lands in the writing area.
@@ -592,12 +799,13 @@ function PortextEditorBody({
               s.surface,
               surfaceProps.resizable ? s.resizable : null,
               compact ? portextCompactSizes[size] : portextSurfaceSizes[size],
+              fullPage ? s.fullPageSurface : null,
               portextMenuStyles.contextTrigger
             ]
           }}
         />
-        {features.dragHandle && editable ? (
-          <PortextDragHandle view={view} state={state} labels={labels} area={writeArea} />
+        {features.dragHandle && editable && !fullPage ? (
+          <PortextDragHandle view={view} state={state} area={writeArea} />
         ) : null}
         {features.stats ? <PortextStatsFooter state={state} labels={labels} /> : null}
         {compact && !readOnly ? (
@@ -619,6 +827,8 @@ function PortextEditorBody({
 
   const menus = (
     <>
+      <LiveStatus status={menuAnnouncement} announce='menu' />
+      <LiveStatus status={moved} announce='move' />
       {features.slashMenu ? (
         <PortextSlashMenu view={view} menu={slash} labels={labels} size={size} />
       ) : null}
@@ -657,9 +867,22 @@ function PortextEditorBody({
           labels={labels}
           keys={keys}
           focused={focused}
-          toolbarOpen={linkOpen && toolbarShown}
-          formOpen={linkOpen && !toolbarShown}
+          // The context menu is already about the link under the caret, so the bubble steps aside.
+          toolbarOpen={context.open || (linkOpen && !linkOnText)}
+          formOpen={linkOpen && linkOnText}
+          selectionToolbar={floating.shown}
           onFormOpenChange={setLinkOpen}
+        />
+      ) : null}
+      {features.floatingToolbar && editable ? (
+        <PortextFloatingToolbar
+          view={view}
+          state={state}
+          preset={preset}
+          labels={labels}
+          floating={floating}
+          toolbarRef={floatingBar}
+          onLink={() => setLinkOpen(true)}
         />
       ) : null}
     </>
@@ -667,7 +890,14 @@ function PortextEditorBody({
 
   const previewPanel =
     preview === null ? null : (
-      <div {...stylex.props(s.previewSurface, portextSurfaceSizes[size], portextEditorSizes[size])}>
+      <div
+        {...stylex.props(
+          s.previewSurface,
+          portextSurfaceSizes[size],
+          portextEditorSizes[size],
+          fullPage && s.fullPageFill
+        )}
+      >
         {preview.length === 0 ? (
           <div {...stylex.props(prose.empty, proseSizes[size])}>{labels.previewEmpty}</div>
         ) : (
@@ -678,7 +908,9 @@ function PortextEditorBody({
 
   const outputPanel =
     output === null ? null : (
-      <div {...stylex.props(s.previewSurface, portextSurfaceSizes[size], portextEditorSizes[size])}>
+      <div
+        {...stylex.props(outputStyles.panel, portextSurfaceSizes[size], fullPage && s.fullPageFill)}
+      >
         <PortextOutputView value={output} labels={labels} />
       </div>
     )
@@ -713,9 +945,31 @@ function PortextEditorBody({
   const frameProps = {
     ...dataAttributes,
     'data-portext': 'editor',
+    ref: frameRef,
     onFocus: fieldProps.onFocus as React.FocusEventHandler<HTMLDivElement> | undefined,
     onBlur: fieldProps.onBlur as React.FocusEventHandler<HTMLDivElement> | undefined,
-    ...stylex.props(controlBase.root, s.frame, style)
+    onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+      // Escape leaves full page unless something else has just answered it: a menu, a dialog, the
+      // floating toolbar (its Escape puts it away first), or the editor's own key handling.
+      if (
+        !fullPage ||
+        event.key !== 'Escape' ||
+        event.defaultPrevented ||
+        event.nativeEvent.isComposing
+      ) {
+        return
+      }
+      if (
+        !(event.target instanceof Node && event.currentTarget.contains(event.target)) ||
+        overlayOpen ||
+        floating.shown
+      )
+        return
+      event.preventDefault()
+      changeFullPage(false)
+    },
+    ...(fullPage ? { role: 'region', 'aria-label': labels.fullPageRegion } : null),
+    ...stylex.props(controlBase.root, s.frame, style, fullPage && s.fullPageFrame)
   }
 
   if (!tabbed) {
@@ -768,22 +1022,39 @@ function PortextEditorBody({
         </TabsList>
         {plainTextButton}
       </div>
-      <TabsContent value='write' keepMounted tabIndex={-1} style={s.panel}>
+      <TabsContent
+        value='write'
+        keepMounted
+        tabIndex={-1}
+        style={[s.panel, fullPage && tab === 'write' ? s.fullPagePanel : null]}
+      >
         {write}
         {menus}
       </TabsContent>
       {hasPreview ? (
-        <TabsContent value='preview' tabIndex={-1} style={s.panel}>
+        <TabsContent
+          value='preview'
+          tabIndex={-1}
+          style={[s.panel, fullPage ? s.fullPagePanel : null]}
+        >
           {previewPanel}
         </TabsContent>
       ) : null}
       {sourceTab ? (
-        <TabsContent value='source' tabIndex={-1} style={s.panel}>
+        <TabsContent
+          value='source'
+          tabIndex={-1}
+          style={[s.panel, fullPage ? s.fullPagePanel : null]}
+        >
           {source}
         </TabsContent>
       ) : null}
       {hasOutput ? (
-        <TabsContent value='output' tabIndex={-1} style={s.panel}>
+        <TabsContent
+          value='output'
+          tabIndex={-1}
+          style={[s.panel, fullPage ? s.fullPagePanel : null]}
+        >
           {outputPanel}
         </TabsContent>
       ) : null}
@@ -794,6 +1065,7 @@ function PortextEditorBody({
 /**
  * Renders as a `Field` control: inside a `Field` the label names the textbox, the description and
  * error describe it, and `invalid` and `disabled` draw the frame as they do for an `Input`.
+ * Since v0.3.0.
  */
 export function PortextEditor({
   disabled,

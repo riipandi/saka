@@ -2,7 +2,7 @@ import type { Node } from 'prosemirror-model'
 import { NodeSelection, Selection, TextSelection, type Command } from 'prosemirror-state'
 import { createKey, type PortextKeyOptions } from '../keys'
 
-// The block actions of the context menu (D23): duplicate and delete. A block is a child of the
+// The block actions of the context menu: duplicate and delete. A block is a child of the
 // document, as for moving (`./move-block`): a caret or selection anywhere inside one acts on that
 // block (a caret in a table cell acts on the whole table), and a selection across several blocks
 // acts on all of them.
@@ -35,7 +35,7 @@ function blockRange(selection: Selection) {
  * Puts a copy of the block (or blocks) holding the selection right after it, and moves the
  * selection to the copy. The copy keeps every `_key` until `keyStampingPlugin` runs on the same
  * transaction, which gives the copy fresh keys where a sibling already holds one. False when the
- * selection is in no block.
+ * selection is in no block. Since v0.3.0.
  */
 export const duplicateBlock: Command = (state, dispatch) => {
   const range = blockRange(state.selection)
@@ -59,7 +59,7 @@ export const duplicateBlock: Command = (state, dispatch) => {
  * Deletes the block (or blocks) holding the selection and puts the cursor in the block that
  * follows, or the one before when it was the last. A document cannot be empty, so deleting every
  * block leaves one empty paragraph, keyed by `options.keyGenerator`. False when the selection is
- * in no block.
+ * in no block. Since v0.3.0.
  */
 export const deleteBlock =
   (options: PortextKeyOptions = {}): Command =>

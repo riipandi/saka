@@ -30,7 +30,7 @@ export interface PortextActionBarProps {
 const sendShortcut = ['Enter'] as const
 
 /**
- * The row under the writing area of the compact preset (D18, D20): the Aa toggle that shows and
+ * The row under the writing area of the compact preset: the Aa toggle that shows and
  * hides the formatting toolbar, the consumer's `actions`, the slash button, and Send. The editor
  * owns only these three; every other button is the consumer's. A pointer press on any of them
  * keeps the focus in the writing area.

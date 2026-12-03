@@ -4,11 +4,11 @@ import type { PortextList } from '../schema'
 import { selectedTextblocks, type SelectedTextblock } from '../toolbar-state'
 import { noListAttrs, setTextblockAttrs, updateTextblocks } from './blocks'
 
-// Flat lists (D5): a list item is a text block with `listItem` and `level`, as in PT, so there is no
+// Flat lists: a list item is a text block with `listItem` and `level`, as in PT, so there is no
 // list node to wrap, join, or lift. These five commands (toggle, indent, dedent, Enter, Backspace)
 // do what `prosemirror-flat-list` does for a nested list, by changing attributes.
 
-/** The deepest level Tab can reach; PT has no limit, a screen does. */
+/** The deepest level Tab can reach; PT has no limit, a screen does. Since v0.3.0. */
 export const maxListLevel = 8
 
 const isListItem = (node: Node) => typeof node.attrs.listItem === 'string'
@@ -22,6 +22,7 @@ const dedentAttrs = (node: Node) =>
 /**
  * Makes the selected blocks items of `kind`, or plain paragraphs when they all are one already.
  * An item that changes kind keeps its level; a heading or quote becomes a normal item.
+ * Since v0.3.0.
  */
 export const toggleList =
   (kind: PortextList): Command =>
@@ -39,10 +40,14 @@ export const toggleList =
     )(state, dispatch)
   }
 
-/** One level deeper for each selected list item; false when the selection holds none. */
+/**
+ * One level deeper for each selected list item; false when the selection holds none or every one
+ * is at the deepest level, so Tab leaves the editor there instead of being trapped in the item.
+ * Since v0.3.0.
+ */
 export const indentList: Command = (state, dispatch) => {
   const items = listItems(selectedTextblocks(state))
-  if (items.length === 0) return false
+  if (items.every(({ node }) => node.attrs.level >= maxListLevel)) return false
   if (dispatch) {
     const tr = updateTextblocks(state.tr, items, (node) => ({
       level: Math.min(node.attrs.level + 1, maxListLevel)
@@ -52,7 +57,10 @@ export const indentList: Command = (state, dispatch) => {
   return true
 }
 
-/** One level out for each selected list item (a level 1 item leaves the list); false for none. */
+/**
+ * One level out for each selected list item (a level 1 item leaves the list); false for none.
+ * Since v0.3.0.
+ */
 export const dedentList: Command = (state, dispatch) => {
   const items = listItems(selectedTextblocks(state))
   if (items.length === 0) return false
@@ -65,7 +73,7 @@ export const dedentList: Command = (state, dispatch) => {
  * - on an empty item it takes the item one level out, and a level 1 item becomes a paragraph;
  * - at the start of a text it opens an empty item above, so the text keeps its block (and key);
  * - elsewhere it splits the item in two, the second one unchecked when it is a task.
- * False outside a list item, so the next command (the base Enter) handles it.
+ * False outside a list item, so the next command (the base Enter) handles it. Since v0.3.0.
  */
 export const enterInList: Command = (state, dispatch) => {
   const { selection } = state
@@ -94,7 +102,10 @@ export const enterInList: Command = (state, dispatch) => {
   return true
 }
 
-/** Backspace at the start of a list item takes it one level out, as Shift-Tab would. */
+/**
+ * Backspace at the start of a list item takes it one level out, as Shift-Tab would.
+ * Since v0.3.0.
+ */
 export const backspaceInList: Command = (state, dispatch) => {
   const { selection } = state
   if (!(selection instanceof TextSelection) || !selection.$cursor) return false
@@ -112,7 +123,7 @@ export const backspaceInList: Command = (state, dispatch) => {
 
 /**
  * Checks or unchecks a task item: the one at `pos` (a click on its box), or each selected one,
- * all set to the opposite of the first. False when there is no task item to toggle.
+ * all set to the opposite of the first. False when there is no task item to toggle. Since v0.3.0.
  */
 export const toggleTaskChecked =
   (pos?: number): Command =>

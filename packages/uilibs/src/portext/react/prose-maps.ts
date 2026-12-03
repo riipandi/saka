@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
+import { type } from '../../styles/type.stylex'
 import type { PortextCalloutTone, PortextStyle } from '../core/schema'
 import { prose } from './prose.stylex'
 
@@ -33,6 +34,23 @@ export const styleStyles = {
   h6: prose.h6,
   blockquote: prose.blockquote
 } as const satisfies Record<PortextStyle, stylex.CompiledStyles>
+
+/**
+ * The typography role of each style, composed before `styleStyles[style]`: a heading takes the
+ * size, line height, family, and tracking of its level from the role, so a theme that retunes a
+ * role retunes the headings. The levels step down the same scale as before: `featured3` to
+ * `featured6`, then `body1` and `body2`.
+ */
+export const styleRoles = {
+  normal: null,
+  h1: type.featured3,
+  h2: type.featured4,
+  h3: type.featured5,
+  h4: type.featured6,
+  h5: type.body1,
+  h6: type.body2,
+  blockquote: null
+} as const satisfies Record<PortextStyle, stylex.CompiledStyles | null>
 
 export const alignStyles = {
   start: prose.alignStart,

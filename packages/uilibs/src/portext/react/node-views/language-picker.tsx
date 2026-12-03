@@ -15,6 +15,7 @@ import { glyphSize } from '../../../styles/glyph'
 import { visuallyHidden } from '../../../styles/utils.stylex'
 import { findLanguage, languageId, listLanguages, type PortextLanguage } from '../../core/languages'
 import type { PortextEditorLabels } from '../labels'
+import { popupCollisionPadding } from '../popup'
 import { portextMenuStyles as menus } from '../portext-menus.stylex'
 import { pickerStyles as s } from './node-views.stylex'
 
@@ -103,7 +104,7 @@ export function PortextLanguagePicker({
       <PopoverContent
         ref={popup}
         align='end'
-        collisionPadding={8}
+        collisionPadding={popupCollisionPadding}
         padding={0}
         borderRadius='large'
         finalFocus={() => {
@@ -111,7 +112,7 @@ export function PortextLanguagePicker({
           onClose()
           return false
         }}
-        style={[menus.slashPopup, s.popup]}
+        style={[menus.slashPopup, menus.formPopup]}
       >
         <PopoverTitle style={visuallyHidden.root}>{labels.language}</PopoverTitle>
         <Command

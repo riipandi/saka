@@ -17,12 +17,15 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../base/tabs'
 import type { PortextSnippetMode } from '../../core/schema'
 import { PortextInlineHtml } from '../inline-html'
+import { popupCollisionPadding } from '../popup'
+import { portextMenuStyles as menus } from '../portext-menus.stylex'
 import { lastArrow } from '../prose-dom'
 import { prose } from '../prose.stylex'
 import { PortextSnippetFrame } from '../snippet-frame'
 import { Tip } from '../toolbar/tips'
 import { useLanguage } from '../use-language'
-import { codeKeymap, removeBlock } from './code-keys'
+import { useLatest } from '../use-portext-view'
+import { codeKeymap, isNodeSelected, removeBlock } from './code-keys'
 import { useCodeMirror } from './codemirror'
 import { useNodeEnv } from './env'
 import { FieldReset } from './field-reset'
@@ -49,11 +52,19 @@ interface SnippetCodeProps {
 /** One CodeMirror editor of a snippet: the HTML, CSS, or JavaScript text. */
 function SnippetCode({ tab, value, onChange, autofocus, edge }: SnippetCodeProps) {
   const { view, getPos } = useNodeViewContext()
-  const { labels, editable, disabled, keys } = useNodeEnv()
+  const { labels, editable, disabled, keys, submit } = useNodeEnv()
+  const submitRef = useLatest(submit)
   const support = useLanguage(languageOf[tab])
   const extensions = React.useMemo(
-    () => codeKeymap({ view, getPos, keys, removeWhenEmpty: false }),
-    [view, getPos, keys]
+    () =>
+      codeKeymap({
+        view,
+        getPos,
+        keys,
+        removeWhenEmpty: false,
+        submit: () => submitRef.current?.() ?? false
+      }),
+    [view, getPos, keys, submitRef]
   )
   const attributes = React.useMemo(
     () => ({ 'aria-label': labels.snippetEditor(tab) }),
@@ -73,15 +84,16 @@ function SnippetCode({ tab, value, onChange, autofocus, edge }: SnippetCodeProps
   })
   React.useEffect(() => {
     const code = viewRef.current
-    if (!autofocus || !code || !editable) return
+    if (!autofocus || !code || !editable || code.hasFocus || !isNodeSelected({ view, getPos }))
+      return
     code.focus()
     code.dispatch({ selection: { anchor: edge === 'up' ? code.state.doc.length : 0 } })
-  }, [autofocus, edge, editable, viewRef])
+  }, [autofocus, edge, editable, view, getPos, viewRef])
   return <div ref={hostRef} {...stylex.props(s.code, s.codeEditor)} />
 }
 
 /**
- * The snippet block (D31): tabs HTML, CSS, JS, and Preview, a CodeMirror editor in each code tab,
+ * The snippet block: tabs HTML, CSS, JS, and Preview, a CodeMirror editor in each code tab,
  * and a menu with the two render modes and Delete. `inline` hides the CSS and JavaScript tabs (their
  * text stays in the node) and previews the sanitized HTML in the page; `isolated` previews all
  * three in a sandboxed frame (`PortextSnippetFrame`). The tab list scrolls sideways when it does not
@@ -153,7 +165,11 @@ export function SnippetView() {
                     />
                   }
                 />
-                <DropdownMenuContent align='end' collisionPadding={8} style={s.menuPopup}>
+                <DropdownMenuContent
+                  align='end'
+                  collisionPadding={popupCollisionPadding}
+                  style={menus.menuPopup}
+                >
                   <DropdownMenuGroup>
                     <DropdownMenuLabel>{labels.snippetOnThisPage}</DropdownMenuLabel>
                     <DropdownMenuRadioGroup

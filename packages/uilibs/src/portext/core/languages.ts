@@ -1,9 +1,9 @@
 import { LanguageDescription } from '@codemirror/language'
 import { languages } from '@codemirror/language-data'
 
-// Code block languages (D29). `@codemirror/language-data` is the one list: each entry carries a
+// Code block languages. `@codemirror/language-data` is the one list: each entry carries a
 // name, aliases, and a lazy `load()`. Importing it loads no parser: every `load()` is a dynamic
-// `import()` that runs only when a language is asked for (9b), so this module costs the list of
+// `import()` that runs only when a language is asked for, so this module costs the list of
 // names and the `LanguageDescription` class.
 //
 // `code.language` stores a canonical identifier: the language's name lowercased with its spaces
@@ -14,11 +14,11 @@ import { languages } from '@codemirror/language-data'
 // A fence name is also read as a file extension when no name or alias matches (`rs` is Rust's
 // extension, not an alias), as `LanguageDescription.matchFilename` reads it.
 
-/** The identifier stored for `description`. */
+/** The identifier stored for `description`. Since v0.3.0. */
 export const languageId = ({ name }: LanguageDescription): string =>
   name.toLowerCase().replaceAll(' ', '-')
 
-/** The language a fence name, an alias, or a stored identifier names, or `null`. */
+/** The language a fence name, an alias, or a stored identifier names, or `null`. Since v0.3.0. */
 export function findLanguage(name: string): LanguageDescription | null {
   const wanted = name.trim()
   if (wanted === '') return null
@@ -32,12 +32,16 @@ export function findLanguage(name: string): LanguageDescription | null {
   )
 }
 
-/** The canonical identifier of `name`, or `name` as written when no language matches. */
+/**
+ * The canonical identifier of `name`, or `name` as written when no language matches.
+ * Since v0.3.0.
+ */
 export function canonicalLanguage(name: string): string {
   const found = findLanguage(name)
   return found ? languageId(found) : name
 }
 
+/** Since v0.3.0. */
 export interface PortextLanguage {
   /** What `code.language` stores; `''` is plain text. */
   id: string
@@ -47,7 +51,7 @@ export interface PortextLanguage {
   aliases: readonly string[]
 }
 
-/** Every language of the picker, alphabetically by name, with `Plain text` first. */
+/** Every language of the picker, alphabetically by name, with `Plain text` first. Since v0.3.0. */
 export function listLanguages(plainText = 'Plain text'): PortextLanguage[] {
   const entries = languages
     .map((description) => ({

@@ -61,8 +61,14 @@ function moveBlocks(direction: -1 | 1): Command {
   }
 }
 
-/** Moves the block (or blocks) holding the selection one place up; false at the top. */
+/**
+ * Moves the block (or blocks) holding the selection one place up; false at the top.
+ * Since v0.3.0.
+ */
 export const moveBlockUp: Command = moveBlocks(-1)
 
-/** Moves the block (or blocks) holding the selection one place down; false at the bottom. */
+/**
+ * Moves the block (or blocks) holding the selection one place down; false at the bottom.
+ * Since v0.3.0.
+ */
 export const moveBlockDown: Command = moveBlocks(1)

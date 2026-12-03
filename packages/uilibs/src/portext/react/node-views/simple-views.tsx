@@ -7,7 +7,9 @@ import { glyphSize } from '../../../styles/glyph'
 import { isSafeImageSrc } from '../../core/safe-url'
 import { portextCalloutTones, type PortextCalloutTone } from '../../core/schema'
 import { PortextEmbed } from '../embed-frame'
+import { popupCollisionPadding } from '../popup'
 import { isTone } from '../prose-maps'
+import { prose } from '../prose.stylex'
 import { useNodeEnv } from './env'
 import { FieldReset } from './field-reset'
 import { calloutStyles, imageStyles } from './node-views.stylex'
@@ -37,7 +39,7 @@ export function ImageView() {
           width={typeof node.attrs.width === 'number' ? node.attrs.width : undefined}
           height={typeof node.attrs.height === 'number' ? node.attrs.height : undefined}
           onError={() => setFailed(src)}
-          {...stylex.props(imageStyles.picture)}
+          {...stylex.props(prose.image)}
         />
       )}
     </figure>
@@ -76,7 +78,7 @@ export function CalloutView() {
             <SelectTrigger size='small' variant='ghost' aria-label={labels.calloutToneSelect}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent collisionPadding={8}>
+            <SelectContent collisionPadding={popupCollisionPadding}>
               {portextCalloutTones.map((value) => (
                 <SelectItem key={value} value={value}>
                   {labels.calloutTone(value)}

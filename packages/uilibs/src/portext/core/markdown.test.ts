@@ -1,12 +1,15 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
+import { TextSelection } from 'prosemirror-state'
 import { describe, expect, it } from 'vitest'
 import { docToPt, ptToDoc } from './convert'
 import {
   applyMarkdownEdit,
   fromMarkdown,
+  selectionToMarkdown,
   toMarkdown,
   type PortextMarkdownDegradation
 } from './markdown'
+import { createEditor } from './test-editor'
 import type { PortextBlock, PortextTextBlock, PortextValue } from './types'
 
 const hex12 = /^[0-9a-f]{12}$/
@@ -139,7 +142,7 @@ describe('GFM → PT → markdown', () => {
       ['h1', 'The Da Vinci Code'],
       ['h2', 'The Louvre']
     ])
-    // Flat lists (D5): the kind and the level are attributes of each item.
+    // Flat lists: the kind and the level are attributes of each item.
     expect(
       blocks.slice(4, 11).map((block) => [plain(block), block.listItem, block.level, block.checked])
     ).toEqual([
@@ -414,7 +417,7 @@ describe('applyMarkdownEdit', () => {
   })
 })
 
-// ── Phase 9a: mentions, snippets, column widths, languages, key generators ───────────────────
+// ── Mentions, snippets, column widths, languages, key generators ───────────────────
 
 const counterKeys = () => {
   let count = 0
@@ -618,3 +621,87 @@ describe('the key generator in markdown', () => {
     expect(() => fromMarkdown('One', { keyGenerator: () => '' })).toThrow(/keyGenerator/)
   })
 })
+
+describe('whitespace at the edge of a marked span', () => {
+  const trailing: PortextValue = [
+    paragraph('p1', [span('Robert '), span('Langdon ', ['strong']), span('ran')])
+  ]
+
+  it('is written outside the marker, so the text reads back with the mark on the word', () => {
+    expect(toMarkdown(trailing)).toBe('Robert **Langdon** ran')
+    const [block] = loose(fromMarkdown(toMarkdown(trailing)))
+    expect(block!.children!.map(({ text, marks }) => [text, marks])).toEqual([
+      ['Robert ', []],
+      ['Langdon', ['strong']],
+      [' ran', []]
+    ])
+  })
+
+  it('moves a leading space and a span of only spaces out of the mark as well', () => {
+    const value: PortextValue = [
+      paragraph('p1', [
+        span('Sophie'),
+        span(' Neveu', ['em']),
+        span('  ', ['strong']),
+        span('fled')
+      ])
+    ]
+    expect(toMarkdown(value)).toBe('Sophie _Neveu_  fled')
+  })
+
+  it('leaves a block the edit did not touch exactly as stored', () => {
+    const base: PortextValue = [...trailing, paragraph('p2', [span('Silas')])]
+    const edited = applyMarkdownEdit(base, toMarkdown(base))
+    expect(edited).toEqual(base)
+    const changed = applyMarkdownEdit(base, toMarkdown(base).replace('Silas', 'Remy'))
+    expect(keysOf(changed)).toEqual(['p1', 'p2'])
+    expect(changed[0]).toEqual(base[0])
+  })
+})
+
+const stateOf = (value: PortextValue, from: number, to: number) => {
+  const state = createEditor({ value }).state
+  return state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to)))
+}
+
+describe('selectionToMarkdown', () => {
+  const value: PortextValue = [
+    {
+      _type: 'block',
+      _key: 'b1',
+      style: 'normal',
+      markDefs: [],
+      children: [
+        { _type: 'span', _key: 's1', text: 'Robert ', marks: [] },
+        { _type: 'span', _key: 's2', text: 'Langdon', marks: ['strong'] },
+        { _type: 'span', _key: 's3', text: ' decoded it.', marks: [] }
+      ]
+    }
+  ]
+
+  it('writes the marks of the selected text', () => {
+    // Inside the paragraph, "Langdon" spans offsets 8 to 15.
+    expect(selectionToMarkdown(stateOf(value, 8, 15))).toBe('**Langdon**')
+  })
+
+  it('writes the blocks a selection spans', () => {
+    const two: PortextValue = [
+      ...value,
+      {
+        _type: 'block',
+        _key: 'b2',
+        style: 'h2',
+        markDefs: [],
+        children: [{ _type: 'span', _key: 's4', text: 'Sophie', marks: [] }]
+      }
+    ]
+    const state = stateOf(two, 8, state2End(two))
+    expect(selectionToMarkdown(state)).toContain('## Sophie')
+  })
+
+  it('is empty for a caret', () => {
+    expect(selectionToMarkdown(stateOf(value, 3, 3))).toBe('')
+  })
+})
+
+const state2End = (value: PortextValue) => createEditor({ value }).state.doc.content.size - 1

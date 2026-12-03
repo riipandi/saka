@@ -37,7 +37,7 @@ export interface UseSlashMenuOptions {
   editable: boolean
   /** Whether the editor holds the focus (`useEditorFocus`): the menu belongs to a focused editor. */
   focused: boolean
-  /** The key options the items that create nodes are keyed with (D33). */
+  /** The key options the items that create nodes are keyed with. */
   keys?: PortextKeyOptions
   /** Called after an item that needs a dialog (an image, an embed) has cleared the `/` and its query. */
   onOpen?: (dialog: 'image' | 'embed') => void

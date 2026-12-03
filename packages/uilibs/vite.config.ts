@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
 import { stylexPlugin, stylexVitestCleanup } from 'plugins/stylex'
 import { browserProject } from 'plugins/vitest'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type Plugin } from 'vitest/config'
 
 // `STORYBOOK_TEST_BROWSER=firefox|webkit` runs the same stories and unit tests in another engine: CI
 // does it nightly, and it is the local check too (the default run is Chromium, and so is the CI push gate).
@@ -20,8 +20,18 @@ const browser: 'chromium' | 'firefox' | 'webkit' =
 // Upstream behavior; every other story runs in all three engines.
 const configDir = resolve(import.meta.dirname, '.storybook')
 const tags = { skip: browser === 'webkit' ? ['skip-webkit'] : [] }
+// Under the Storybook CLI (`VITEST_STORYBOOK`) the plugin names every project it builds
+// `storybook:<configDir>`, and the CLI runs the project with that name; Vitest refuses two with one
+// name. The dark project takes a later plugin's own name, so the CLI runs the light project
+// and `vitest run` runs both.
 const storybookLight = await storybookTest({ configDir, tags })
-const storybookDark = await storybookTest({ configDir, tags })
+const storybookDark = [
+  ...(await storybookTest({ configDir, tags })),
+  {
+    name: 'storybook:dark-project-name',
+    config: { order: 'post', handler: () => ({ test: { name: 'storybook-dark' } }) }
+  } satisfies Plugin
+]
 
 // The decorator's theme global defaults to `system`, which follows `prefers-color-scheme`:
 // the browser context's `colorScheme` is what puts a project in light or dark, so each

@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Adds a floating format toolbar and a full page writing mode to Portext, reshapes its context menu, and fixes the keyboard, focus, markdown, and performance problems an audit found.
+
+### Added
+
+- Portext: a floating format toolbar over a text selection (`features.floatingToolbar`, on in `full`). It takes no focus when it appears; `Alt + F10` moves the focus into it and `Escape` gives it back to the text.
+- Portext: a full page writing mode (`features.fullPage`, with the props `fullPage`, `defaultFullPage`, and `onFullPageChange`). The editor covers the page where it stands, with the toolbar centered on top and a text column about 70 characters wide. The selection and the undo history stay, because nothing remounts.
+- Portext's context menu gains Insert, a Format submenu, Copy as Markdown, and Paste as plain text (also `Mod + Shift + V`), and every row has an icon.
+- `PortextEditor` takes a `ref` with `focus()`, so a host can put the cursor back after a send. `PortextViewer` takes the attributes of a `div` (`id`, `ref`, `aria-*`, `data-*`).
+- Screen readers hear the slash and mention menus (how many options, and the highlighted one) and keyboard block moves (`Alt + Shift + ArrowUp` and `ArrowDown`).
+
+### Changed
+
+- Portext's code block, the viewer's code block, and the Output view share one frame: the language (or "Portable Text") at the start, the copy button at the end, and the code on the same edge. The Output view fills its panel.
+- `uilibs/portext` no longer exports `slashPlugin`, and the label keys `dragHandle`, `snippetIsolatedHelp`, and `snippetInlineHelp` are gone. New labels name the new menus, the full page region, and the announcements.
+- A snippet that runs in isolation is drawn on a light canvas in both themes, so HTML that sets no colors stays readable on a dark page.
+- Headings follow the theme's type roles, and the style picker shows each style as it will look.
+
+### Fixed
+
+- A read-only editor can no longer be changed through the keys of an empty code block.
+- Code in the viewer uses the same monospace font as the editor, so both line up.
+- Moving between code blocks with the arrow keys keeps the focus, one press on a wrapped line no longer leaves the block, and clicking into a code block makes the toolbar follow it.
+- In a compact editor, `Mod + Enter` sends from inside a code block, as the docs said.
+- Duplicating a block of an unknown type no longer repeats its key; bold text with a space at its edge exports clean markdown; `Tab` at the deepest list level moves the focus out of the editor; a message that holds only a mention can be sent; a cleared editor reports `[]`.
+- `PortextViewer` no longer reloads embeds when `labels` or `renderMention` is written inline.
+- Long documents are fast: converting 9,000 blocks takes 38 ms (was 2.8 s), the footer counts a 3,000-block document in 0.12 ms per change (was 28 ms), and the source view converts after a short pause instead of on every key.
+- Code inside a preformatted block no longer gets the inline code box; the drop cursor, the column resize handle, selected cells, and the table size grid stay visible in forced colors; the drag handle no longer fades under reduced motion.
+- A label set to `undefined` keeps its default, and the paste hint names the key of the platform.
+
 ## [0.5.0] - 2026-12-03
 
 Sets code in Reddit Mono, reorganizes the Storybook sidebar, centers the stories of compact components, and adds `just storybook-start`.

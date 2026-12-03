@@ -1,7 +1,7 @@
 import { embedFrame } from './embed'
 import { isSafeImageSrc, isSafeLinkHref } from './safe-url'
 
-// HTML an author wrote, made safe to show, in two ways (D31). Both are pure: no DOM of the page is
+// HTML an author wrote, made safe to show, in two ways. Both are pure: no DOM of the page is
 // touched, and the results are strings.
 //
 // 1. `sanitizeInlineHtml` is the `inline` mode: the HTML goes into the page itself, so everything
@@ -204,6 +204,7 @@ const escapeText = (text: string) =>
  * Mutation XSS is closed two ways: the tags whose parsing differs between an inert document and a
  * live one (`noscript`, `style`, `template`, SVG, MathML, `form`) never reach the output, and the
  * output must survive being parsed and written again unchanged, or it is replaced by its text.
+ * Since v0.3.0.
  */
 export function sanitizeInlineHtml(html: string): string {
   if (typeof DOMParser === 'undefined' || typeof document === 'undefined') return ''
@@ -217,22 +218,26 @@ export function sanitizeInlineHtml(html: string): string {
 
 /**
  * What the frame may load: no network, inline code and style, and images and fonts over
- * `https`. D31 lists the first five; `base-uri` and `form-action` are added because
- * `default-src` does not cover them (found in the security review), so a `<base>` or a `<form>`
- * of the author's cannot redirect what the frame resolves or submits.
+ * `https`. The first five directives are the rule; `base-uri` and `form-action` are added because
+ * `default-src` does not cover them, so a `<base>` or a `<form>`
+ * of the author's cannot redirect what the frame resolves or submits. Since v0.3.0.
  */
 export const snippetContentSecurityPolicy =
   "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: data:; font-src https: data:; base-uri 'none'; form-action 'none'"
 
-/** The tallest a frame is made, in CSS pixels: the host never trusts the number the frame sends. */
+/**
+ * The tallest a frame is made, in CSS pixels: the host never trusts the number the frame sends.
+ * Since v0.3.0.
+ */
 export const snippetMaxHeight = 2000
 
+/** Since v0.3.0. */
 export const snippetHeightMessage = 'portext-snippet-height'
 
 /**
  * The height a `message` from a snippet frame asks for, whole CSS pixels from 0 to
  * `snippetMaxHeight`, or `null` when it is not that message. The host also has to check that
- * `event.source` is the frame's own `contentWindow`: the frame can send anything.
+ * `event.source` is the frame's own `contentWindow`: the frame can send anything. Since v0.3.0.
  */
 export function readSnippetHeight(data: unknown): number | null {
   if (typeof data !== 'object' || data === null) return null
@@ -251,6 +256,7 @@ const heightScript = `(function(){var send=function(){parent.postMessage({type:$
 const inElement = (text: string, closing: 'script' | 'style') =>
   text.replaceAll(new RegExp(`</(${closing})`, 'gi'), '<\\/$1')
 
+/** Since v0.3.0. */
 export interface PortextSnippetCode {
   html: string
   css: string
@@ -259,10 +265,11 @@ export interface PortextSnippetCode {
 
 /**
  * The `srcdoc` of the sandboxed frame of an `isolated` snippet: the content security policy first
- * (a policy applies to what comes after it), then the height reporter, the author's CSS and HTML,
+ * (a policy applies to what comes after it), then the height reporter, a light color scheme, the
+ * author's CSS and HTML,
  * and the author's JavaScript last. The frame must be `sandbox='allow-scripts'` and never
  * `allow-same-origin`, so the code has an opaque origin and cannot reach the page, its cookies, or
- * its storage.
+ * its storage. Since v0.3.0.
  */
 export function buildSnippetSrcdoc({ html, css, js }: PortextSnippetCode): string {
   return [
@@ -270,6 +277,9 @@ export function buildSnippetSrcdoc({ html, css, js }: PortextSnippetCode): strin
     '<html><head><meta charset="utf-8">',
     `<meta http-equiv="Content-Security-Policy" content="${snippetContentSecurityPolicy}">`,
     `<script>${heightScript}</script>`,
+    // A light canvas whatever the page's theme, so HTML that names no colors stays readable; the
+    // author's CSS comes after and can still choose otherwise.
+    '<meta name="color-scheme" content="light">',
     `<style>${inElement(css, 'style')}</style>`,
     '</head><body>',
     html,
