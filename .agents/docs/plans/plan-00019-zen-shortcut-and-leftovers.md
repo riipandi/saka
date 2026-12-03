@@ -1,12 +1,12 @@
 ---
 status: in-progress
 created: 2026-12-03T17:28:31+07:00
-updated: 2026-12-03T17:28:31+07:00
+updated: 2026-12-03T17:37:41+07:00
 phases:
     - id: 1
       title: Configurable zen mode shortcut
-      status: pending
-      note: —
+      status: done
+      note: "`zenShortcut` is a native keydown listener on the frame (React never bubbles a portaled CodeMirror key to it, and ProseMirror prevents every Enter, so `defaultPrevented` is no guard); live-checked in Chromium with Meta on macOS and Control under a Win32 platform, text and code block, light and dark; unit 1049, stories 929 green."
     - id: 2
       title: uilibs typecheck back to green
       status: pending
