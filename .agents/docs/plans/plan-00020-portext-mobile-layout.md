@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T19:37:40+07:00
-updated: 2026-12-03T20:30:39+07:00
+updated: 2026-12-03T20:47:24+07:00
 phases:
     - id: 1
       title: Frame containment gate and a tablet viewport
@@ -33,8 +33,8 @@ phases:
       note: "Commit 80dc3d5c. Failing first: `ContentWidthsPhone` asserting its frame within 16 px of the window failed with `expected 279.15625 to be greater than or equal to 374`. After: the frame fills the 390 px window and the three editors still agree. `just test-ui` over the whole library: 272 files, 2625 tests, all pass (light, dark, unit). Captures in /tmp/portext-mobile/after/. Review polish after this phase (D18 to D20), commit `7cb38500` `fix(uilibs): polish the portext scrolling toolbar on phones` (then D21, `fix(uilibs): keep the portext frame edge solid under the toolbar fade`): `NarrowBox` failed with `the last button ends at 363 when scrolled to the end, past 356`; the end group now fades in instead of drawing a hairline, and a row with no end group masks its last button. 214 Portext story runs pass in light and dark."
     - id: 8
       title: Docs sync, ledger close, handover
-      status: pending
-      note: —
+      status: done
+      note: "This commit. `portext.mdx`, `frontend.md`, and `architecture.md` finished; `CHANGELOG.md` `[Unreleased]`; `issue-00014-portext-touch-device-checks.md` (3 considering); `audit-00005` completed (13 fixed, 2 deferred) and archived; `handover-00023` written and `handover-00022` archived; index rows updated."
     - id: 9
       title: Final validation and ship
       status: pending

@@ -121,7 +121,7 @@ The layout follows the width of the editor, not the window: a card or a sidebar 
 
 <Canvas of={Stories.Wrapping} />
 
-Under 660 px the toolbar is one row that scrolls sideways, so there is no row end to put a separator on. The tabs and the plain text button also share one row there: the button shrinks to its icon and keeps its name as the `aria-label` and the tooltip, and the tabs scroll sideways when they do not fit. Menus and popovers stay inside the viewport, and the slash menu scrolls past a height cap.
+Under 660 px the toolbar is one row that scrolls sideways, so there is no row end to put a separator on. The tabs and the plain text button also share one row there: the button shrinks to its icon and keeps its name as the `aria-label` and the tooltip, and the tabs scroll sideways when they do not fit. The end of the row fades instead of cutting a button in half, and the buttons you scroll to are whole when you reach the end. Menus and popovers stay inside the viewport, and the slash menu scrolls past a height cap.
 
 <Canvas of={Stories.Scrolling} />
 
@@ -446,6 +446,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The context menu is a `menu` named by `labels.contextMenu`. In a read only or disabled editor, in the source view, and inside a code editor the browser's own menu stays.
 - In forced colors the drop cursor, the column resize handle, a selected table cell, and the highlighted cell of the table size grid are drawn in the system `Highlight` color, because forced colors drop fills.
 - The drag handle's hover fade has no transition under reduced motion.
+- A table wider than the column scrolls in its own box, which is a tab stop so the keyboard can pan it; `Tab` from the text reaches it and `Shift + Tab` returns to the text.
 - The size grid is a `grid` named by `labels.tableGrid`; its cells are named by `labels.tableGridCell` (`N rows by M columns`), and the title (`labels.tableSize`) says the size.
 
 ## API reference

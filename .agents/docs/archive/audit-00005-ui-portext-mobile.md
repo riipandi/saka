@@ -1,9 +1,9 @@
 ---
 title: "Audit: Portext on phones and tablets (responsive layout and touch)"
-status: awaiting-approval
+status: completed
 created_at: 2026-12-03T19:27:30+07:00
-updated_at: 2026-12-03T19:34:45+07:00
-completed_at: null
+updated_at: 2026-12-03T20:45:16+07:00
+completed_at: 2026-12-03T20:45:16+07:00
 scope:
     type: feature
     feature: "Portext responsive layout and touch (PortextEditor, PortextViewer, toolbar, tab bar, menus, dialogs, node views, full page, zen)"
@@ -31,13 +31,13 @@ findings:
     total: 15
     by_severity: { critical: 0, high: 2, medium: 6, low: 6, info: 1 }
     by_status:
-        { open: 15, fixed: 0, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 0, fixed: 13, deferred: 2, wont_fix: 0, false_positive: 0 }
     verified: 11
     unverified: 4
 cleanup_candidates: 0
 optimization_opportunities: 0
-open_questions: 3
-tests_added: 0
+open_questions: 0
+tests_added: 9
 standards: [WCAG 2.2 AA (1.4.10, 2.5.8), Apple HIG 44 pt touch target]
 generated_by: ui-audit
 ---
@@ -71,21 +71,21 @@ generated_by: ui-audit
 
 | ID | Severity | Category | Location | Title | Evidence | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| M-01 | high | layout | `react/portext-editor.stylex.ts:199`, `react/toolbar/portext-toolbar.tsx:311` | Full page toolbar buttons sit under the zen and exit buttons from 660 to ~1100 px | verified | open |
-| M-02 | high | layout | `react/portext-editor.component.tsx:1041-1064`, `react/portext-editor.stylex.ts:44-55` | The layout follows the window, not the editor: button past the frame, toolbar in 3+ rows | verified | open |
-| M-03 | medium | layout | `react/portext-editor.stylex.ts:112-127`, `react/portext-editor.component.tsx:1130-1151` | The tab list never shrinks or scrolls; a fourth tab crosses the frame and the page | verified | open |
-| M-04 | medium | layout | `react/portext-editor.stylex.ts:56-57`, `react/toolbar/portext-toolbar.tsx:352-368` | A toolbar group wider than the frame overflows it when the toolbar wraps | verified | open |
-| M-05 | medium | layout | `react/portext-editor.stylex.ts:180-187` | Full page toolbar is four rows (133 px) on a phone | verified | open |
-| M-06 | medium | layout | `react/prose.stylex.ts:238-243`, `react/prose-dom.ts:318-324` | A wide table scrolls the whole writing area sideways, cut flush at the frame | verified | open |
-| M-07 | medium | touch | `react/prose.stylex.ts:41-44`, `react/portext-editor.component.tsx:310` | Editable text and the dialog and popover fields are 14 px: iOS zooms on focus | unverified (measured 14 px; iOS behaviour not run) | open |
-| M-14 | medium | tooling | `.storybook/preview.tsx:137-160,225-231` | The overflow gate cannot see an element that crosses its frame, or tablet widths | verified | open |
-| M-08 | low | touch | `react/portext-editor.component.tsx:379`, `react/portext-editor.stylex.ts:103` | The drag handle gutter takes 32 px on touch screens, where the handle cannot be used | verified | open |
-| M-09 | low | layout | `react/portext-editor.stylex.ts:197-207` | The sticky end group covers scrolled buttons with no edge; one leaves half a glyph | verified | open |
-| M-10 | low | touch | `react/portext-editor.stylex.ts:150-159` | Full page under the iOS keyboard: fixed `inset: 0` keeps the footer and text under it | unverified | open |
-| M-11 | low | touch | `react/menus/drag-handle.tsx:54-60`, `react/menus/context-menu.tsx` | No touch path to move a block on iOS; the context menu shows key hints on touch | unverified | open |
-| M-12 | low | touch | `react/portext-editor.stylex.ts:80-86`, base `Toolbar`/`Tabs` `xsmall`/`small` | Touch targets: toolbar, tabs, and bubbles are 28 px; the task checkbox is 16 px | verified | open |
-| M-13 | low | stories | `src/contracts/story-axes.tsx:15,16,24`, `react/stories/portext-editor.stories.tsx:535-559` | The phone story is narrower than a phone (label column plus a 360 px cap) | verified | open |
-| M-15 | info | design | `react/portext-editor.stylex.ts:171-176,264-268` | With `full` as the default, full page and zen have no line length cap on tablets | verified (by reading; no capture of `full` in full page) | open |
+| M-01 | high | layout | `react/portext-editor.stylex.ts:199`, `react/toolbar/portext-toolbar.tsx:311` | Full page toolbar buttons sit under the zen and exit buttons from 660 to ~1100 px | verified | fixed (4a0fc653) |
+| M-02 | high | layout | `react/portext-editor.component.tsx:1041-1064`, `react/portext-editor.stylex.ts:44-55` | The layout follows the window, not the editor: button past the frame, toolbar in 3+ rows | verified | fixed (0af8efc2) |
+| M-03 | medium | layout | `react/portext-editor.stylex.ts:112-127`, `react/portext-editor.component.tsx:1130-1151` | The tab list never shrinks or scrolls; a fourth tab crosses the frame and the page | verified | fixed (0af8efc2) |
+| M-04 | medium | layout | `react/portext-editor.stylex.ts:56-57`, `react/toolbar/portext-toolbar.tsx:352-368` | A toolbar group wider than the frame overflows it when the toolbar wraps | verified | fixed (0af8efc2) |
+| M-05 | medium | layout | `react/portext-editor.stylex.ts:180-187` | Full page toolbar is four rows (133 px) on a phone | verified | fixed (4a0fc653) |
+| M-06 | medium | layout | `react/prose.stylex.ts:238-243`, `react/prose-dom.ts:318-324` | A wide table scrolls the whole writing area sideways, cut flush at the frame | verified | fixed (21a74761) |
+| M-07 | medium | touch | `react/prose.stylex.ts:41-44`, `react/portext-editor.component.tsx:310` | Editable text and the dialog and popover fields are 14 px: iOS zooms on focus | unverified (measured 14 px; iOS behaviour not run) | fixed (014f17a4; device check in issue-00014) |
+| M-14 | medium | tooling | `.storybook/preview.tsx:137-160,225-231` | The overflow gate cannot see an element that crosses its frame, or tablet widths | verified | fixed (d631740b, 0af8efc2, 7cb38500) |
+| M-08 | low | touch | `react/portext-editor.component.tsx:379`, `react/portext-editor.stylex.ts:103` | The drag handle gutter takes 32 px on touch screens, where the handle cannot be used | verified | fixed (21a74761) |
+| M-09 | low | layout | `react/portext-editor.stylex.ts:197-207` | The sticky end group covers scrolled buttons with no edge; one leaves half a glyph | verified | fixed (21a74761, then 7cb38500 and 21af6e1b) |
+| M-10 | low | touch | `react/portext-editor.stylex.ts:150-159` | Full page under the iOS keyboard: fixed `inset: 0` keeps the footer and text under it | unverified | deferred (issue-00014) |
+| M-11 | low | touch | `react/menus/drag-handle.tsx:54-60`, `react/menus/context-menu.tsx` | No touch path to move a block on iOS; the context menu shows key hints on touch | unverified | deferred (issue-00014) |
+| M-12 | low | touch | `react/portext-editor.stylex.ts:80-86`, base `Toolbar`/`Tabs` `xsmall`/`small` | Touch targets: toolbar, tabs, and bubbles are 28 px; the task checkbox is 16 px | verified | fixed (014f17a4) |
+| M-13 | low | stories | `src/contracts/story-axes.tsx:15,16,24`, `react/stories/portext-editor.stories.tsx:535-559` | The phone story is narrower than a phone (label column plus a 360 px cap) | verified | fixed (80dc3d5c) |
+| M-15 | info | design | `react/portext-editor.stylex.ts:171-176,264-268` | With `full` as the default, full page and zen have no line length cap on tablets | verified (by reading; no capture of `full` in full page) | fixed (90d40dda, owner decision: no cap) |
 
 ### M-01 Full page toolbar buttons sit under the zen and exit buttons from 660 to ~1100 px
 
@@ -269,7 +269,27 @@ generated_by: ui-audit
 - The full page story sets `defaultFullPage` with `narrow`. `full` in full page was assessed from the styles (M-15).
 - No test was added to the repository (brief: report only). The proofs are the scratch scripts in `/tmp/portext-mobile/`.
 
+## Resolution
+
+Fixed by `plan-00020-portext-mobile-layout.md` on `fix/portext-mobile-layout`. 13 findings are fixed and 2 are deferred to `issue-00014-portext-touch-device-checks.md`:
+
+| Finding | Commit | What landed |
+| --- | --- | --- |
+| M-14 | `d631740b` | `tablet` viewport and `expectInsideFrame`; later `expectToolbarReachable` (`7cb38500`). |
+| M-15 | `90d40dda` | `contentWidth` defaults to `full` in inline, full page, and zen (owner decision); no line cap. |
+| M-02, M-03, M-04 | `0af8efc2` | The frame is an inline-size container; the toolbar wrap and the plain text label are `@container` rules; the tab list scrolls. |
+| M-01, M-05 | `4a0fc653` | Longhand side paddings reserve room for the end buttons; one scrolling row on a phone. |
+| M-06, M-08, M-09 | `21a74761` | The table wrapper scrolls (and is a tab stop, for axe); the gutter and handle go away without hover; the sticky end group is distinguished (reworked in `7cb38500` and `21af6e1b` into a fade, because a hairline sliced a covered glyph). |
+| M-07, M-12 | `014f17a4` | 16 px text and fields and 36 px controls on a coarse pointer; a 24 px press square for the task box. |
+| M-13 | `80dc3d5c` | `Axis` stacks its label above the cells under `medium`. |
+| M-10 | none | Nothing used `vh`, so there is no `dvh` change; the keyboard behaviour waits for a device (issue-00014). |
+| M-11 | none | Waits for a device (issue-00014). |
+
+Evidence: the full `just test-ui` run passes (272 files, 2625 tests, light, dark, unit), and a sweep of every Rich Editor story at 360, 390, 768, and 1024 px (428 runs) finds no document overflow and no part drawn outside its frame. The three open questions were answered by the owner as decisions D6 (16 px), D5 (the table scrolls in place), and D7 (36 px).
+
 ## Open questions
+
+Answered (see Resolution): the owner chose the recommended option of each.
 
 1. **M-07 editable text size on touch.** A wrong pick means either iOS zoom on every focus, or a type scale that drifts between touch and desktop.
    1. 16 px editable text and fields under `(pointer: coarse)`, editor and base `Input` alike: no zoom, and the desktop scale is unchanged [recommended: fixes the zoom library-wide with one condition].
@@ -298,3 +318,4 @@ Docs to update with the fixes: `portext.mdx` ("Content width", full page and too
 ## Change log
 
 - 2026-12-03T19:34:45+07:00: created, status awaiting-approval (15 findings; sweep, captures, and probes in `/tmp/portext-mobile/`).
+- 2026-12-03T20:45:16+07:00: status awaiting-approval -> completed. Plan-00020 phases 1 to 7 fixed M-01 to M-09 and M-12 to M-15 (M-07 in CSS, its device check moved to issue-00014); M-10 and M-11 are deferred to `issue-00014-portext-touch-device-checks.md`. `tests_added` counts 6 unit tests (`_helpers.test.tsx`, `breakpoints.test.ts`) and 3 new stories (`NarrowBox`, `FullPageBarWidths`, `TouchScreen`).
