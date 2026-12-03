@@ -21,3 +21,13 @@
 /table-state
 /update-and-animate-charts
 # pnpm end
+
+# Storybook: installed and updated by `storybook upgrade` (or `storybook automigrate skills`),
+# pinned by `skills-lock.json` at the repository root.
+/component-docs
+/storybook-init
+/storybook-setup
+/storybook-upgrade
+/test-stories
+/ui-review
+/write-stories
