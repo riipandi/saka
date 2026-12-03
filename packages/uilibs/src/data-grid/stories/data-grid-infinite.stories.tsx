@@ -24,7 +24,7 @@ import { unit } from '../../styles/tokens.stylex'
 import { stackStyles as s } from './_mocks.stylex'
 
 const meta = preview.meta({
-  title: 'Table Data Grid/Infinite',
+  title: 'Data Components/Data Grid/Infinite',
   parameters: { layout: 'fullscreen' },
   decorators: [
     (Story) => (

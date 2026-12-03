@@ -26,7 +26,7 @@ import {
 } from './table'
 
 const meta = preview.meta({
-  title: 'Extra Components/Table',
+  title: 'Data Components/Table',
   component: Table
 })
 

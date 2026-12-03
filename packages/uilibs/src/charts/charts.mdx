@@ -46,7 +46,7 @@ A chart does not give a screen reader its values. Put a Table of the same rows n
 
 - **Name:** `ariaLabel` is required. Name the subject and the period: "Monthly checkouts", not "Chart".
 - **Description:** set `description` on the container, or `ariaDescription` on one chart (it wins). Give the trend, the range, and the outlier in a sentence or two. It becomes the `<desc>` of the svg.
-- **Values:** a screen reader gets no data from the drawing. Show the same rows in a [Table](?path=/docs/extra-components-table--docs) with a `TableCaption`, beside the chart or behind a toggle you own.
+- **Values:** a screen reader gets no data from the drawing. Show the same rows in a [Table](?path=/docs/data-components-table--docs) with a `TableCaption`, beside the chart or behind a toggle you own.
 - **Color:** a series takes a palette name (`chart1` to `chart8`), and each holds 3:1 against the page in both themes. A series that carries meaning also needs a second cue: a label, a pattern, or a legend entry.
 - **Keyboard:** a chart with a tooltip is one Tab stop. The arrow keys move between points and the tooltip follows. Without a tooltip, or with `focus: false` or `keyboard: false` in the definition, the chart has no Tab stop. An explicit `tabIndex` overrides this.
 
