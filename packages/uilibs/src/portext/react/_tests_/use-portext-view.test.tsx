@@ -2,7 +2,7 @@ import * as React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PortextValue } from '../../core/types'
-import { PortextEditor } from '../portext-editor.component'
+import { PortextEditor } from '../portext-editor'
 import { block } from '../stories/_fixtures'
 
 // React's StrictMode mounts, unmounts, and mounts every effect again in development. The view must

@@ -8,7 +8,7 @@ import {
   progressColors as meterColors,
   progressSizes as meterSizes
 } from '../progress/progress.stylex'
-import { Meter, MeterLabel, MeterValue } from './meter.component'
+import { Meter, MeterLabel, MeterValue } from './meter'
 
 const meta = preview.meta({
   title: 'Base Components/Meter',

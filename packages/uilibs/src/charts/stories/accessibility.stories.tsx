@@ -16,7 +16,7 @@ import {
   TableRow
 } from '../../extra/table'
 import { unit } from '../../styles/tokens.stylex'
-import { Chart, ChartContainer, ChartLegend } from '../chart.component'
+import { Chart, ChartContainer, ChartLegend } from '../chart'
 import {
   canvasDecorator,
   chartTheme,

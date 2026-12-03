@@ -6,12 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fromMarkdown } from '../../core/markdown'
 import { spansOf } from '../../core/test-editor'
 import type { PortextBlock, PortextTextBlock, PortextValue } from '../../core/types'
-import {
-  PortextEditor,
-  type PortextEditorProps,
-  type PortextView
-} from '../portext-editor.component'
-import { PortextViewer } from '../portext-viewer.component'
+import { PortextEditor, type PortextEditorProps, type PortextView } from '../portext-editor'
+import { PortextViewer } from '../portext-viewer'
 import { block, span, unknownBlock } from '../stories/_fixtures'
 import { sourceSyncDelay } from '../use-source-session'
 

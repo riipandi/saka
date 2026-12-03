@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `uilibs`: component files drop the `.component` suffix (`button.component.tsx` is now `button.tsx`), and unit tests live in a `_tests_` folder next to the code they cover. Imports of `uilibs/<name>` are unchanged.
 - Portext: the key hints in the context menu are hidden on a screen with no hover, where there is usually no keyboard.
 
 ### Fixed

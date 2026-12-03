@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { OTPField, OTPFieldGroup, OTPFieldSlot } from './otp-field.component'
+import { OTPField, OTPFieldGroup, OTPFieldSlot } from './otp-field'
 
 // A server render runs no layout effect, so a slot has to take its place from Base UI's own index.
 describe('OTPField on the server', () => {

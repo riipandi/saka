@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PortextImageDialog } from '../dialogs/image-dialog'
 import { defaultPortextEditorLabels, defaultPortextViewerLabels, mergeLabels } from '../labels'
-import { PortextEditor } from '../portext-editor.component'
+import { PortextEditor } from '../portext-editor'
 
 const roots: Array<{ root: Root; host: HTMLElement }> = []
 

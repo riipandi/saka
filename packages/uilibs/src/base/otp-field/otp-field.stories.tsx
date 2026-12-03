@@ -15,7 +15,7 @@ import { colors } from '../../styles/colors.stylex'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { fontSize, radius } from '../../styles/tokens.stylex'
 import { Field, FieldError, FieldLabel } from '../field'
-import { OTPField, OTPFieldGroup, OTPFieldSeparator, OTPFieldSlot } from './otp-field.component'
+import { OTPField, OTPFieldGroup, OTPFieldSeparator, OTPFieldSlot } from './otp-field'
 
 const meta = preview.meta({
   title: 'Base Components/OTPField',

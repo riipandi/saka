@@ -7,7 +7,7 @@ import { mediaRules, pose } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { Label } from '../../extra/label'
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from '../field'
-import { Checkbox, CheckboxGroup } from './checkbox.component'
+import { Checkbox, CheckboxGroup } from './checkbox'
 import { checkboxSizes } from './checkbox.stylex'
 
 const meta = preview.meta({

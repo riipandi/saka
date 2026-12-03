@@ -6,7 +6,7 @@ import { Button } from '../../base/button'
 import { Axis } from '../../contracts/story-axes'
 import { container, radius } from '../../styles/tokens.stylex'
 import { visuallyHidden } from '../../styles/utils.stylex'
-import { Skeleton } from './skeleton.component'
+import { Skeleton } from './skeleton'
 import { skeletonRadius } from './skeleton.stylex'
 
 const meta = preview.meta({

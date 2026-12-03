@@ -13,7 +13,7 @@ import {
 import { Axis } from '../../contracts/story-axes'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { container } from '../../styles/tokens.stylex'
-import { InputPhone } from './input-phone.component'
+import { InputPhone } from './input-phone'
 
 const meta = preview.meta({
   title: 'Extra Components/InputPhone',

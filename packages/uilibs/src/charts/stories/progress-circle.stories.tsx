@@ -4,7 +4,7 @@ import { polar, radialArc } from '@tanstack/charts/polar'
 import { expect } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { fontSize, fontWeight, unit } from '../../styles/tokens.stylex'
-import { Chart, ChartContainer } from '../chart.component'
+import { Chart, ChartContainer } from '../chart'
 import { canvasDecorator, seriesColors, seriesNames } from './chart.samples'
 
 const meta = preview.meta({

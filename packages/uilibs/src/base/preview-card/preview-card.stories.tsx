@@ -9,7 +9,7 @@ import { colors } from '../../styles/colors.stylex'
 import { fontSize, fontWeight } from '../../styles/tokens.stylex'
 import { Avatar, AvatarFallback, AvatarImage } from '../avatar'
 import { Button } from '../button'
-import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './preview-card.component'
+import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './preview-card'
 
 const meta = preview.meta({
   title: 'Base Components/PreviewCard',

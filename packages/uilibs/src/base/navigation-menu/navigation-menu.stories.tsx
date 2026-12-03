@@ -11,7 +11,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger
-} from './navigation-menu.component'
+} from './navigation-menu'
 
 const meta = preview.meta({
   title: 'Base Components/NavigationMenu',

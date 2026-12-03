@@ -9,7 +9,7 @@ import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
-import { Chart, ChartContainer, ChartLegend } from '../chart.component'
+import { Chart, ChartContainer, ChartLegend } from '../chart'
 import {
   barHoverStates,
   barMotion,

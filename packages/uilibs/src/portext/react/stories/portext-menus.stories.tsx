@@ -4,7 +4,7 @@ import { expectMediaValue } from '../../../contracts/media-values'
 import { untilGone } from '../../../contracts/overlay'
 import { colors } from '../../../styles/colors.stylex'
 import type { PortextLinkMarkDef, PortextValue } from '../../core/types'
-import { PortextEditor } from '../portext-editor.component'
+import { PortextEditor } from '../portext-editor'
 import { block, cryptex, findPeople, mention, people, resizedTable, span } from './_fixtures'
 import {
   blockTexts,

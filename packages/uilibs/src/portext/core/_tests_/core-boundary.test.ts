@@ -45,7 +45,7 @@ describe('portext core boundary', () => {
       '@stylexjs/stylex',
       '@stylexjs/atoms',
       '../react',
-      '../react/portext-editor.component'
+      '../react/portext-editor'
     ]
     const allowed = ['@portabletext/schema', './schema', 'react-resizable-panels', '../reactive']
     expect(forbidden.filter((specifier) => !isForbidden(specifier))).toEqual([])

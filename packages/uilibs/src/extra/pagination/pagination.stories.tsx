@@ -13,7 +13,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious
-} from './pagination.component'
+} from './pagination'
 
 const meta = preview.meta({
   title: 'Extra Components/Pagination',

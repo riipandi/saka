@@ -25,7 +25,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue
-} from './select.component'
+} from './select'
 
 const meta = preview.meta({
   title: 'Base Components/Select',

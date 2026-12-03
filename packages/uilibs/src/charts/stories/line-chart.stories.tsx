@@ -7,7 +7,7 @@ import preview from '../../../.storybook/preview'
 import { UIProvider } from '../../base/provider'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
-import { Chart, ChartContainer, ChartLegend } from '../chart.component'
+import { Chart, ChartContainer, ChartLegend } from '../chart'
 import {
   canvasDecorator,
   chartMotion,

@@ -14,8 +14,8 @@ import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { colors } from '../../styles/colors.stylex'
 import { breakpoints, container, unit } from '../../styles/tokens.stylex'
+import type { ChartConfig } from '../chart'
 import { type ChartColorName, chartColors } from '../chart-colors'
-import type { ChartConfig } from '../chart.component'
 
 // ---------------------------------------------------------------------------
 // Series palettes

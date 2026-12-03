@@ -2,7 +2,7 @@ import * as React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { PortextEditor, type PortextEditorProps } from '../portext-editor.component'
+import { PortextEditor, type PortextEditorProps } from '../portext-editor'
 import { block } from '../stories/_fixtures'
 
 // Full page mode: the page scroll lock and its cleanup, and that switching restyles the editor in

@@ -4,7 +4,7 @@ import preview from '../../../.storybook/preview'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, radius } from '../../styles/tokens.stylex'
-import { AspectRatio } from './aspect-ratio.component'
+import { AspectRatio } from './aspect-ratio'
 
 const meta = preview.meta({
   title: 'Extra Components/AspectRatio',

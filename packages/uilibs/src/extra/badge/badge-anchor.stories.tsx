@@ -8,12 +8,8 @@ import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { unit } from '../../styles/tokens.stylex'
 import { visuallyHidden } from '../../styles/utils.stylex'
-import {
-  BadgeAnchor,
-  type BadgeAnchorCorner,
-  type BadgeAnchorOverlap
-} from './badge-anchor.component'
-import { Badge } from './badge.component'
+import { Badge } from './badge'
+import { BadgeAnchor, type BadgeAnchorCorner, type BadgeAnchorOverlap } from './badge-anchor'
 
 const meta = preview.meta({
   title: 'Extra Components/BadgeAnchor',

@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex'
 import { mapResponsive, type Responsive } from '../../hooks/use-responsive-value'
 import type { PartProps } from '../../styles/types'
 import type { UnitStep } from '../../styles/utils.stylex'
-import { resolveResponsive, type ResponsiveSpec } from '../text/text.component'
+import { resolveResponsive, type ResponsiveSpec } from '../text/text'
 import {
   stackAlign,
   stackDirection,

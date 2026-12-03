@@ -7,14 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../../base/avatar'
 import { Button } from '../../base/button'
 import { Axis } from '../../contracts/story-axes'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../input-group'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle
-} from './empty.component'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from './empty'
 
 const meta = preview.meta({
   title: 'Extra Components/Empty',

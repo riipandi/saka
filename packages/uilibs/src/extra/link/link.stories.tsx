@@ -14,7 +14,7 @@ import { expect, fn, userEvent, waitFor } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
-import { Link } from './link.component'
+import { Link } from './link'
 import { linkColors, linkVariants } from './link.stylex'
 
 const meta = preview.meta({

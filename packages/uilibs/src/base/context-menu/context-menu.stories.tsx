@@ -22,7 +22,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuTrigger
-} from './context-menu.component'
+} from './context-menu'
 
 const meta = preview.meta({
   title: 'Base Components/ContextMenu',

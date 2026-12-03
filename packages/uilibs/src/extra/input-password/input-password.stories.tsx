@@ -16,7 +16,7 @@ import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
 import { controlSizes } from '../../styles/control.stylex'
 import { container } from '../../styles/tokens.stylex'
-import { InputPassword } from './input-password.component'
+import { InputPassword } from './input-password'
 
 const meta = preview.meta({
   title: 'Extra Components/InputPassword',

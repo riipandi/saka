@@ -5,8 +5,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import type { PortextBlock, PortextMentionItem, PortextValue } from '../../core/types'
-import { PortextEditor, type PortextEditorProps } from '../portext-editor.component'
-import { PortextViewer } from '../portext-viewer.component'
+import { PortextEditor, type PortextEditorProps } from '../portext-editor'
+import { PortextViewer } from '../portext-viewer'
 import { block, callout, table } from '../stories/_fixtures'
 
 // The node views and menus of the React layer, driven the way a person drives it: real keys, real clicks,

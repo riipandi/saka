@@ -11,7 +11,7 @@ import {
 } from '../../contracts/control-sizes'
 import { expectPressSink, mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
-import { Toggle } from './toggle.component'
+import { Toggle } from './toggle'
 import { toggleSizes, toggleVariants } from './toggle.stylex'
 
 const meta = preview.meta({

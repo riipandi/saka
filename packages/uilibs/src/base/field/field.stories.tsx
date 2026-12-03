@@ -15,7 +15,7 @@ import {
   FieldLegend,
   FieldSeparator,
   FieldSet
-} from './field.component'
+} from './field'
 
 const meta = preview.meta({
   title: 'Base Components/Field',

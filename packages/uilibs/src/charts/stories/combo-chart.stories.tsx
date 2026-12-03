@@ -4,7 +4,7 @@ import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { colors } from '../../styles/colors.stylex'
-import { Chart, ChartContainer, ChartLegend } from '../chart.component'
+import { Chart, ChartContainer, ChartLegend } from '../chart'
 import {
   barHoverStates,
   barMotion,

@@ -5,7 +5,7 @@ import { prose } from './prose.stylex'
 
 // The prose styles by the names Portable Text uses, for the places that draw prose: the editor's
 // decorations (`prose-dom.ts`, which needs ProseMirror), the source view's token marks, and the
-// viewer's components (`portext-viewer.component.tsx`, which must not pull ProseMirror in).
+// viewer's components (`portext-viewer.tsx`, which must not pull ProseMirror in).
 
 type Style = stylex.CompiledStyles | null | undefined | false
 

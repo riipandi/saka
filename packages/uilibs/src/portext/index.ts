@@ -89,7 +89,7 @@ export {
 export type { ActiveLink, SelectedTextblock } from './core/toolbar-state'
 export { highlightCode, portextTokenKinds } from './core/highlight'
 export type { PortextCodeParser, PortextCodeToken, PortextTokenKind } from './core/highlight'
-export { PortextEditor } from './react/portext-editor.component'
+export { PortextEditor } from './react/portext-editor'
 export type {
   PortextContentWidth,
   PortextEditorHandle,
@@ -97,9 +97,9 @@ export type {
   PortextEditorProps,
   PortextEditorSize,
   PortextView
-} from './react/portext-editor.component'
-export { PortextViewer } from './react/portext-viewer.component'
-export type { PortextViewerProps, PortextViewerSize } from './react/portext-viewer.component'
+} from './react/portext-editor'
+export { PortextViewer } from './react/portext-viewer'
+export type { PortextViewerProps, PortextViewerSize } from './react/portext-viewer'
 export type { PortextEditorLabels, PortextViewerLabels } from './react/labels'
 export type { PortextUploadedImage, PortextUploadImage } from './react/dialogs/image-flow'
 export type { PortextMentionSearch } from './react/menus/use-mention-menu'

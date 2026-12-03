@@ -16,7 +16,7 @@ import { expectPressSink, mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { colors, fixedColors } from '../../styles/colors.stylex'
 import { radius, unit } from '../../styles/tokens.stylex'
-import { Button } from './button.component'
+import { Button } from './button'
 import { buttonFills, buttonSizes, buttonSquare } from './button.stylex'
 
 const meta = preview.meta({

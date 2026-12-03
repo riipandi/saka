@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import type { PortextBlock, PortextValue } from '../../core/types'
-import { PortextEditor, type PortextEditorProps } from '../portext-editor.component'
+import { PortextEditor, type PortextEditorProps } from '../portext-editor'
 import { block } from '../stories/_fixtures'
 
 // The keys and the focus of a CodeMirror editor inside a code block, driven with real keys and

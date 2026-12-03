@@ -54,7 +54,7 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut
-} from '../extra/command/command.component'
+} from '../extra/command/command'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '../extra/input-group'
 import { Label } from '../extra/label'
 import {

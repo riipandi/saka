@@ -14,7 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../../base/tooltip'
 import { cellOf } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
-import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-group.component'
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-group'
 
 const meta = preview.meta({
   title: 'Extra Components/ButtonGroup',

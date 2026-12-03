@@ -41,7 +41,7 @@ ${rows.join('\n')}
 `
 
 const consistent = {
-  'extra/widget/widget.component.tsx': `export interface WidgetProps {
+  'extra/widget/widget.tsx': `export interface WidgetProps {
   tone?: 'calm' | 'loud'
 }
 
@@ -69,7 +69,7 @@ await it('passes a folder whose page and Playground match the code', () => {
 await it('reports each way the page and the Playground drift from the code', () => {
   const { status, output } = check({
     // `dense` and `compact` are props of the code; `Gadget` is an exported part.
-    'extra/widget/widget.component.tsx': `export interface WidgetProps {
+    'extra/widget/widget.tsx': `export interface WidgetProps {
 tone?: 'calm' | 'loud'
 dense?: boolean
 compact?: boolean

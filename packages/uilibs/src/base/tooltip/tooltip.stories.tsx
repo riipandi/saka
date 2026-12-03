@@ -7,7 +7,7 @@ import { pressUntil } from '../../contracts/keyboard'
 import { Axis, PlacementStage, expectPlacedOn } from '../../contracts/story-axes'
 import { fixedColors } from '../../styles/colors.stylex'
 import { Button } from '../button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip.component'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'
 
 const meta = preview.meta({
   title: 'Base Components/Tooltip',

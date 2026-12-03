@@ -79,7 +79,7 @@ import {
 } from './portext-editor.stylex'
 import { editableMarker } from './portext-marker.stylex'
 import { portextCompactSizes, portextMenuStyles } from './portext-menus.stylex'
-import { PortextViewer } from './portext-viewer.component'
+import { PortextViewer } from './portext-viewer'
 import { prose, proseSizes } from './prose.stylex'
 import { PortextSourceView } from './source-view'
 import { PortextLinkControl } from './toolbar/link-popover'

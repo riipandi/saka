@@ -22,7 +22,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
-} from './dropdown-menu.component'
+} from './dropdown-menu'
 
 const meta = preview.meta({
   title: 'Base Components/DropdownMenu',

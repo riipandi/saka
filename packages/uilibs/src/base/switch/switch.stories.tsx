@@ -5,7 +5,7 @@ import { cellOf, expectBoxSizes, expectDisabledLook } from '../../contracts/cont
 import { Axis } from '../../contracts/story-axes'
 import { Label } from '../../extra/label'
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from '../field'
-import { Switch } from './switch.component'
+import { Switch } from './switch'
 import { switchRootSizes } from './switch.stylex'
 
 const meta = preview.meta({

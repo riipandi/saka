@@ -15,7 +15,7 @@ import {
 import { glyphSize } from '../../../styles/glyph'
 import type { Glyph } from '../../../styles/types'
 import { popupCollisionPadding } from '../popup'
-import type { PortextEditorSize } from '../portext-editor.component'
+import type { PortextEditorSize } from '../portext-editor'
 import {
   portextMenuStyles as s,
   searchHeaderSizes,

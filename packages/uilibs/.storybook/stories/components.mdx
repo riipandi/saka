@@ -12,7 +12,7 @@ The catalog of `packages/uilibs/src`. Check it before you write a component, and
 ## Conventions
 
 - **Imports.** `uilibs/<path under src>`: `uilibs/base/button`, `uilibs/extra/card`, `uilibs/styles/tokens.stylex`, `uilibs/theme`. Inside the package use a relative path; there is no `#/` alias (lint rejects it).
-- **Layout.** A component is a folder: `<name>.component.tsx`, `<name>.stylex.ts`, `<name>.stories.tsx`, `<name>.mdx`, `index.ts`. A few differ: Meter reuses `progress.stylex`, Input Password and Label have no `.stylex.ts`, and ThemeScope and ThemeSwitcher live in `src/theme/` as `theme-*.tsx` files. A new, renamed, or removed component updates this page in the same change.
+- **Layout.** A component is a folder: `<name>.tsx`, `<name>.stylex.ts`, `<name>.stories.tsx`, `<name>.mdx`, `index.ts`. A few differ: Meter reuses `progress.stylex`, Input Password and Label have no `.stylex.ts`, and ThemeScope and ThemeSwitcher live in `src/theme/` as `theme-*.tsx` files. A new, renamed, or removed component updates this page in the same change.
 - **Styling.** StyleX only, with tokens from `uilibs/styles/`. A component takes `style` and never `className`. See [Styling](?path=/docs/styling--docs) and [Theming](?path=/docs/theming--docs).
 - **Color and fill.** `color` is the role: `primary`, `neutral`, `positive`, `warning`, `critical`. `variant` is the fill: `solid`, `faded`, `outline`, `ghost`. Text-entry controls use `variant` for the box: `outline`, `faded`, `ghost`, `headless`.
 - **Size.** Form controls take `size`: `small` 32px, `medium` 36px (default), `large` 40px, and `xsmall` 28px on Button, Toggle, Tabs, Item, and the Input Group button. A row of mixed controls shares one height.

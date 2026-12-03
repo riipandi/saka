@@ -19,7 +19,7 @@ import {
   type ItemMediaKind,
   ItemSeparator,
   ItemTitle
-} from './item.component'
+} from './item'
 import { itemMediaKinds, itemSizes, itemVariants } from './item.stylex'
 
 const meta = preview.meta({

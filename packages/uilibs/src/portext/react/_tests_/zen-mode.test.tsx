@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PortextEditor, type PortextEditorProps } from '../portext-editor.component'
+import { PortextEditor, type PortextEditorProps } from '../portext-editor'
 import { block } from '../stories/_fixtures'
 
 // Zen mode: it takes the page scroll lock full page takes, gives it back on every way out

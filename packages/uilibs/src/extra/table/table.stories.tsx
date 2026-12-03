@@ -23,7 +23,7 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from './table.component'
+} from './table'
 
 const meta = preview.meta({
   title: 'Extra Components/Table',

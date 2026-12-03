@@ -5,7 +5,7 @@ import { Button } from '../../base/button'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { Badge } from '../badge'
-import { Spinner } from './spinner.component'
+import { Spinner } from './spinner'
 import { spinnerColors } from './spinner.stylex'
 
 const meta = preview.meta({

@@ -16,7 +16,7 @@ import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { container, fontFamily, fontSize, fontWeight } from '../../styles/tokens.stylex'
 import { Button } from '../button'
 import { Field, FieldError, FieldLabel } from '../field'
-import { Input } from './input.component'
+import { Input } from './input'
 
 const meta = preview.meta({
   title: 'Base Components/Input',

@@ -23,7 +23,7 @@ import {
   InputGroupText,
   InputGroupTextarea,
   type InputGroupAddonAlign
-} from './input-group.component'
+} from './input-group'
 
 const meta = preview.meta({
   title: 'Extra Components/InputGroup',

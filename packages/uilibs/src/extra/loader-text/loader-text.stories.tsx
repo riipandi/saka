@@ -8,7 +8,7 @@ import { Button } from '../../base/button'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { textColorStyles, textVariantStyles, textWeightStyles } from '../text/text.stylex'
-import { LoaderText } from './loader-text.component'
+import { LoaderText } from './loader-text'
 
 const meta = preview.meta({
   title: 'Extra Components/LoaderText',

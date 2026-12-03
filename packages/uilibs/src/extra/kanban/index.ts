@@ -6,7 +6,7 @@ export {
   KanbanItem,
   KanbanColumnContent,
   KanbanOverlay
-} from './kanban.component'
+} from './kanban'
 export type {
   KanbanBoardProps,
   KanbanColumnContentProps,
@@ -17,4 +17,4 @@ export type {
   KanbanMoveEvent,
   KanbanOverlayProps,
   KanbanRootProps
-} from './kanban.component'
+} from './kanban'

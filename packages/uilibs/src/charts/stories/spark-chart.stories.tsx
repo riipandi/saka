@@ -7,7 +7,7 @@ import preview from '../../../.storybook/preview'
 import { useIsMobile } from '../../hooks/use-media-query'
 import { colors } from '../../styles/colors.stylex'
 import { breakpoints, fontSize, fontWeight, radius, unit } from '../../styles/tokens.stylex'
-import { Chart } from '../chart.component'
+import { Chart } from '../chart'
 import { canvasDecorator, checkouts, seriesColors } from './chart.samples'
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({

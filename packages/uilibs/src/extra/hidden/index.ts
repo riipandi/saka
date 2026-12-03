@@ -1,1 +1,1 @@
-export * from './hidden.component'
+export * from './hidden'

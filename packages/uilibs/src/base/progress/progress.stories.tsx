@@ -5,7 +5,7 @@ import preview from '../../../.storybook/preview'
 import { Axis } from '../../contracts/story-axes'
 import { container } from '../../styles/tokens.stylex'
 import { Button } from '../button'
-import { Progress, ProgressLabel, ProgressValue } from './progress.component'
+import { Progress, ProgressLabel, ProgressValue } from './progress'
 import { progressColors, progressSizes } from './progress.stylex'
 const meta = preview.meta({
   title: 'Base Components/Progress',

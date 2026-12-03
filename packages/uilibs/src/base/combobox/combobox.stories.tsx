@@ -33,7 +33,7 @@ import {
   ComboboxSeparator,
   ComboboxTrigger,
   ComboboxValue
-} from './combobox.component'
+} from './combobox'
 
 const meta = preview.meta({
   title: 'Base Components/Combobox',

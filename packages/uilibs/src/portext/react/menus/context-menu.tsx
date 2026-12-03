@@ -72,7 +72,7 @@ import {
 import type { PortextEditorLabels } from '../labels'
 import { pasteFromClipboard } from '../paste-handler'
 import { popupCollisionPadding } from '../popup'
-import type { PortextEditorSize } from '../portext-editor.component'
+import type { PortextEditorSize } from '../portext-editor'
 import { contextItemSizes, portextMenuStyles as s } from '../portext-menus.stylex'
 import { SubscriptGlyph, SuperscriptGlyph, slashIcons } from '../toolbar/glyphs'
 import { keyCaps, type Shortcut } from '../toolbar/shortcuts'

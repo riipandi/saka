@@ -17,7 +17,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator
-} from './breadcrumb.component'
+} from './breadcrumb'
 
 const meta = preview.meta({
   title: 'Extra Components/Breadcrumb',

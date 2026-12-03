@@ -17,7 +17,7 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger
-} from './popover.component'
+} from './popover'
 import { popoverPadding, popoverRadii } from './popover.stylex'
 
 const meta = preview.meta({

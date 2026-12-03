@@ -21,11 +21,7 @@ import {
   unit
 } from '../../../styles/tokens.stylex'
 import type { PortextValue } from '../../core/types'
-import {
-  PortextEditor,
-  type PortextEditorHandle,
-  type PortextEditorProps
-} from '../portext-editor.component'
+import { PortextEditor, type PortextEditorHandle, type PortextEditorProps } from '../portext-editor'
 import {
   acceptanceLetter,
   alignedValue,

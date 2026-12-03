@@ -3,7 +3,7 @@ import { useRender } from '@base-ui/react/use-render'
 import * as stylex from '@stylexjs/stylex'
 import { mapResponsive, type Responsive } from '../../hooks/use-responsive-value'
 import type { PartProps } from '../../styles/types'
-import { resolveResponsive, type ResponsiveSpec } from '../text/text.component'
+import { resolveResponsive, type ResponsiveSpec } from '../text/text'
 import { hiddenLarge, hiddenMedium, hiddenRoot, hiddenSmall, hiddenXLarge } from './hidden.stylex'
 
 export interface HiddenProps extends PartProps<useRender.ComponentProps<'div'>> {

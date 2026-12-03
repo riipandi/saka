@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
-import { Chart, ChartContainer, ChartLegend } from '../chart.component'
+import { Chart, ChartContainer, ChartLegend } from '../chart'
 import {
   canvasDecorator,
   chartMotion,

@@ -3,7 +3,7 @@ import { expect, screen, userEvent, waitFor } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../base/tooltip'
-import { Kbd, KbdGroup } from './kbd.component'
+import { Kbd, KbdGroup } from './kbd'
 
 const meta = preview.meta({
   title: 'Extra Components/Kbd',

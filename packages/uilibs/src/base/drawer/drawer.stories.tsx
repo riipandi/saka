@@ -6,7 +6,7 @@ import { backdropOf, cellOf, expectDockedTo, expectTypeRole } from '../../contra
 import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
 import { Button } from '../button'
-import { Drawer, type DrawerSwipeDirection } from './drawer.component'
+import { Drawer, type DrawerSwipeDirection } from './drawer'
 import {
   DrawerClose,
   DrawerContent,
@@ -15,7 +15,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger
-} from './drawer.component'
+} from './drawer'
 import { drawerDirections } from './drawer.stylex'
 
 const meta = preview.meta({

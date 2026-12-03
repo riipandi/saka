@@ -8,7 +8,7 @@ import { cellOf } from '../../contracts/control-sizes'
 import { mediaRules, watchTransitions } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { container } from '../../styles/tokens.stylex'
-import { Image, type ImageBorderRadius, type ImageDisplayMode } from './image.component'
+import { Image, type ImageBorderRadius, type ImageDisplayMode } from './image'
 
 const meta = preview.meta({
   title: 'Extra Components/Image',

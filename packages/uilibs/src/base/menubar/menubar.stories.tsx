@@ -24,7 +24,7 @@ import {
   MenubarSubContent,
   MenubarSubTrigger,
   MenubarTrigger
-} from './menubar.component'
+} from './menubar'
 
 const meta = preview.meta({
   title: 'Base Components/Menubar',
