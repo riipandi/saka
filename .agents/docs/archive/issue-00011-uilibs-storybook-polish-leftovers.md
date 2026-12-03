@@ -1,8 +1,8 @@
 ---
-status: considering
+status: resolved
 created: 2026-11-28T22:33:15+07:00
-updated: 2026-12-03T17:54:37+07:00
-summary: "Leftovers of plan 00015: the SPA's unhashed public files were cached a week (resolved 2026-11-29), the reduced-motion stylesheet walk had four copies (resolved by plan 00019), the CI edits were unproven on GitHub (resolved: the `Checks` job is green on PRs #30 to #32), three position stories skip the 390 px overflow gate, and the Kanban Keyboard story flaked once in WebKit. 5 items: 3 resolved, 2 considering."
+updated: 2026-12-04T00:31:00+07:00
+summary: "Leftovers of plan 00015: the SPA's unhashed public files were cached a week (resolved 2026-11-29), the reduced-motion stylesheet walk had four copies (resolved by plan 00019), the CI edits were unproven on GitHub (resolved: the `Checks` job is green on PRs #30 to #32), three position stories skipped the 390 px overflow gate (resolved by plan 00021), and the Kanban Keyboard story flaked once in WebKit (resolved as not reproducible). 5 items: 5 resolved."
 count: 5
 ---
 
@@ -34,15 +34,16 @@ count: 5
 
 ## Three position stories skip the 390 px overflow gate
 
-- status: considering (trigger: a way to size the popup collision boundary to a stage)
+- status: resolved (2026-12-04, plan-00021 phase 4, `80cf2712`)
   area: frontend/uilibs
-  summary: Tooltip `Sides`, Popover `Placement`, and PreviewCard `Sides` set the `desktop` viewport global, because a 288 px popup flips at 390 px (Base UI measures collision against the viewport, not the stage). The phone-width overflow gate does not cover them; Sheet `Sides` still runs at 390 px.
-  trigger: Base UI or the stories can bound collision to the stage, or a phone-width story of the same popups is added beside them.
+  summary: Tooltip `Sides`, Popover `Placement`, and PreviewCard `Sides` set the `desktop` viewport global, because a 288 px popup flips at 390 px (Base UI measures collision against the viewport, not the stage). The phone-width overflow gate did not cover them; Sheet `Sides` still ran at 390 px.
+  resolution: `PlacementStage` (`src/contracts/story-axes.tsx`) is a column (`paddingBlock` 160 px, `rowGap` 80 px) with the `right` cell at the start edge and the `left` cell at the end edge (`:dir(rtl)` swaps them) and `top` and `bottom` centred, so each popup has its room and no Base UI prop changes. The three `desktop` globals are gone. Before the stage change, with the global dropped, Popover `Placement` and PreviewCard `Sides` failed with `the popup is not on the right of its trigger: expected false to be true`; after it Tooltip `Sides`, Popover `Placement`, PreviewCard `Sides`, Sheet `Sides`, and `src/contracts` pass at 390 px in Chromium, WebKit, and Firefox, light and dark (110 tests per engine, the overflow gate included). The decision is in `architecture.md` ("Popup position stories run at phone width").
+  trigger: None, closed.
 
 ## The Kanban Keyboard story flaked once in WebKit
 
-- status: considering (trigger: a second WebKit failure of the same step)
+- status: resolved (2026-12-04, plan-00021 phase 5: not reproducible in 66 WebKit runs)
   area: frontend/uilibs
   summary: In the `uilibs-webkit` run of PR #15 (run 46890605052, `storybook-dark` project), `Extra Components/Kanban › Keyboard` failed at the column step (`packages/uilibs/src/extra/kanban/kanban.stories.tsx:1503`): after `ArrowRight` on the lifted To Do handle, the live region still read `Picked up To Do.` instead of a `moved` announcement. The PR changed no Kanban code; the failed job passed on rerun, and the same job passed on PR #12.
-  plan: none yet
-  trigger: the same step fails again in WebKit; then reproduce it locally under WebKit and check whether `pressUntil` sends `ArrowRight` before the column drag is ready.
+  resolution: the story ran 66 times in WebKit, 33 in light and 33 in dark, with no failure: 30 loops of `vitest run --project storybook --project storybook-dark -t Keyboard` on an idle machine, and 3 runs of the whole `src/extra` and `src/base` story set under load (`Keyboard` 523 to 1345 ms). The WebKit history since PR #15 is clean. No code changed.
+  trigger: reopen on a second WebKit failure of the `Keyboard` step; then log the live region text and the lifted state at the `ArrowRight` step and check whether `pressUntil` sends the key before the column drag is ready.
