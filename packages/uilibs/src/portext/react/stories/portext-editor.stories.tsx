@@ -696,8 +696,24 @@ export const FullPageOpen = meta.story({
     const editor = await editorIn(canvasElement, 'Chapter')
     const region = await screen.findByRole('region', { name: regionName })
     await waitFor(() => expect(coversViewport(region)).toBe(true))
-    await expect(within(region).getByRole('button', { name: 'Exit full page' })).toBeVisible()
+    const exit = within(region).getByRole('button', { name: 'Exit full page' })
+    await expect(exit).toBeVisible()
     await expect(editor.closest('[data-portext="editor"]')).toBe(region)
+    // The toolbar wraps at every width: nothing in it is clipped or scrolled out, and the exit
+    // button is inside the viewport (the story gate runs this at 390 px).
+    const bar = within(region).getByRole('toolbar', { name: 'Formatting' })
+    await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth)
+    const edge = bar.getBoundingClientRect()
+    const viewport = document.documentElement.clientWidth
+    for (const button of [
+      ...within(bar).getAllByRole('button'),
+      ...within(bar).queryAllByRole('combobox')
+    ]) {
+      const { left, right } = button.getBoundingClientRect()
+      await expect(left).toBeGreaterThanOrEqual(Math.max(edge.left, 0))
+      await expect(right).toBeLessThanOrEqual(Math.min(edge.right, viewport))
+    }
+    await expect(within(bar).getByRole('button', { name: 'Exit full page' })).toBe(exit)
   }
 })
 

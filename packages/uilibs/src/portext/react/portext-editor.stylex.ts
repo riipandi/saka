@@ -13,6 +13,9 @@ import {
 } from '../../styles/tokens.stylex'
 import { editableMarker } from './portext-marker.stylex'
 
+// The writing column of full page mode: 44rem, about 70 characters at the body1 size.
+const fullPageMeasure = `calc(${container.xxlarge} * 1.375)`
+
 // The frame is a text-entry box (`controlBase.root` gives it the surface, the edge, the radius, and
 // the invalid and disabled states from the Field). The focus ring follows the writing area, not a
 // toolbar button, so `borderColor` and `outline` are restated with the marker; the two state
@@ -148,12 +151,21 @@ export const portextEditorStyles = stylex.create({
   fullPageColumn: {
     boxSizing: 'border-box',
     marginInline: 'auto',
-    maxWidth: `calc(${container.xxlarge} * 1.375)`,
+    maxWidth: fullPageMeasure,
     paddingBlock: unit.x12,
     paddingInline: unit.x6,
     width: '100%'
   },
-  fullPageBar: { flexShrink: 0 },
+  // The bar is as wide as the page and its contents are as wide as the text column, so the first
+  // button stands over the first letter and the exit button over the end of the line. It wraps at
+  // every width (the exit button must never scroll out of view).
+  fullPageBar: {
+    flexShrink: 0,
+    flexWrap: 'wrap',
+    overflowX: 'visible',
+    paddingInlineEnd: `max(${unit.x2}, calc((100% - ${fullPageMeasure}) / 2 + ${unit.x6}))`,
+    paddingInlineStart: `max(${unit.x2}, calc((100% - ${fullPageMeasure}) / 2 + ${unit.x6}))`
+  },
   // The button that enters and leaves full page stays in view when the toolbar scrolls sideways.
   // A sticky child stays inside the toolbar's content box, so the padding past it would show the
   // scrolled icons: the toolbar gives that padding to the button instead.
