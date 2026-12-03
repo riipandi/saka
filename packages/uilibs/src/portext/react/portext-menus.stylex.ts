@@ -180,8 +180,12 @@ export const portextMenuStyles = stylex.create({
     width: unit.x6
   },
   handleHidden: { visibility: 'hidden' },
-  // The block the pointer is over sets where the grip sits.
-  handleAt: (top: number) => ({ insetBlockStart: `${top}px` }),
+  // The block the pointer is over sets where the grip sits, and the text column's start sets how
+  // far in from the area's edge.
+  handleAt: (top: number, inline: number) => ({
+    insetBlockStart: `${top}px`,
+    marginInlineStart: `${inline}px`
+  }),
 
   // ── Footer and action bar ────────────────────────────────────────────────────────────────
   footer: {

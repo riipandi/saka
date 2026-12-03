@@ -14,8 +14,9 @@ import {
 } from '../../styles/tokens.stylex'
 import { editableMarker } from './portext-marker.stylex'
 
-// The writing column of full page mode: 44rem, about 70 characters at the body1 size.
-const fullPageMeasure = `calc(${container.xxlarge} * 1.375)`
+// The narrow column: 44rem, about 70 characters at the body1 size. The wide one is 64rem.
+const narrowMeasure = `calc(${container.xxlarge} * 1.375)`
+const wideMeasure = `calc(${container.xxlarge} * 2)`
 
 // The frame is a text-entry box (`controlBase.root` gives it the surface, the edge, the radius, and
 // the invalid and disabled states from the Field). The focus ring follows the writing area, not a
@@ -168,8 +169,6 @@ export const portextEditorStyles = stylex.create({
   fullPageFill: { flexGrow: 1, minHeight: 0, overflowY: 'auto' },
   fullPageColumn: {
     boxSizing: 'border-box',
-    marginInline: 'auto',
-    maxWidth: fullPageMeasure,
     paddingBlock: unit.x12,
     paddingInline: unit.x6,
     width: '100%'
@@ -212,6 +211,17 @@ export const portextEditorStyles = stylex.create({
     justifyContent: 'flex-end',
     marginBlockStart: unit.x3
   }
+})
+
+/**
+ * The column the Write and Preview text sit in, centered in the frame; a box wider than the cap
+ * leaves the rest as margin, which still takes a click (it lands on the surface, which focuses the
+ * text). The cap includes the padding, so `narrow` is 44rem of box, not of text.
+ */
+export const portextContentWidths = stylex.create({
+  narrow: { boxSizing: 'border-box', marginInline: 'auto', maxWidth: narrowMeasure },
+  wide: { boxSizing: 'border-box', marginInline: 'auto', maxWidth: wideMeasure },
+  full: { boxSizing: 'border-box', maxWidth: 'none' }
 })
 
 /** The padding of the writing area at each size; the type is `proseSizes`, shared with the viewer. */

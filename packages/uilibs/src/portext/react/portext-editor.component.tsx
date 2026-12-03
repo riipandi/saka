@@ -70,6 +70,7 @@ import { outputStyles } from './node-views/node-views.stylex'
 import { useNodeViews } from './node-views/use-node-views'
 import { PortextOutputView } from './output-view'
 import {
+  portextContentWidths,
   portextEditorSizes,
   portextEditorStyles as s,
   portextSurfaceSizes
@@ -110,6 +111,12 @@ export type PortextEditorName =
 
 /** Since v0.3.0. */
 export type PortextEditorSize = 'small' | 'medium' | 'large'
+
+/**
+ * How wide the text column of the Write and Preview views is: `narrow` (44rem, about 70 characters
+ * at the body size), `wide` (64rem), or `full`, which fills the editor. Since v0.7.0.
+ */
+export type PortextContentWidth = 'narrow' | 'wide' | 'full'
 
 /**
  * What the editor shows: `rich` the formatted text, `source` its markdown, `preview` the content as
@@ -209,6 +216,12 @@ export type PortextEditorProps = PortextEditorName &
     disabled?: boolean
     /** The type and padding of the writing area; the toolbar stays dense. */
     size?: PortextEditorSize
+    /**
+     * The width of the text column in the Write and Preview views, and in full page mode: `narrow`
+     * (default, 44rem), `wide` (64rem), or `full`. The column is centered; the Source and Output
+     * views always fill the editor. Since v0.7.0.
+     */
+    contentWidth?: PortextContentWidth
     /** Every string the editor renders or names, in English by default. */
     labels?: Partial<PortextEditorLabels>
     /**
@@ -263,6 +276,7 @@ function PortextEditorBody({
   placeholder,
   readOnly = false,
   size = 'medium',
+  contentWidth = 'narrow',
   labels: labelOverrides,
   style,
   'aria-label': ariaLabel,
@@ -306,6 +320,7 @@ function PortextEditorBody({
     s.editable,
     fullPage ? proseSizes.large : proseSizes[size],
     fullPage ? s.fullPageColumn : portextEditorSizes[size],
+    portextContentWidths[contentWidth],
     features.dragHandle && !fullPage && s.gutter
   ).className
 
@@ -891,18 +906,15 @@ function PortextEditorBody({
   const previewPanel =
     preview === null ? null : (
       <div
-        {...stylex.props(
-          s.previewSurface,
-          portextSurfaceSizes[size],
-          portextEditorSizes[size],
-          fullPage && s.fullPageFill
-        )}
+        {...stylex.props(s.previewSurface, portextSurfaceSizes[size], fullPage && s.fullPageFill)}
       >
-        {preview.length === 0 ? (
-          <div {...stylex.props(prose.empty, proseSizes[size])}>{labels.previewEmpty}</div>
-        ) : (
-          <PortextViewer value={preview} size={size} labels={labels} />
-        )}
+        <div {...stylex.props(portextEditorSizes[size], portextContentWidths[contentWidth])}>
+          {preview.length === 0 ? (
+            <div {...stylex.props(prose.empty, proseSizes[size])}>{labels.previewEmpty}</div>
+          ) : (
+            <PortextViewer value={preview} size={size} labels={labels} />
+          )}
+        </div>
       </div>
     )
 

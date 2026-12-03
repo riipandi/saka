@@ -83,6 +83,7 @@ type PlaygroundArgs = Pick<
   | 'readOnly'
   | 'disabled'
   | 'size'
+  | 'contentWidth'
   | 'preset'
   | 'defaultView'
   | 'formattingVisible'
@@ -103,6 +104,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
         'preset',
         'defaultView',
         'size',
+        'contentWidth',
         'readOnly',
         'disabled',
         'formattingVisible',
@@ -129,6 +131,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
     preset: { control: 'radio', options: ['minimal', 'compact', 'full'] },
     defaultView: { control: 'radio', options: ['rich', 'preview', 'source'] },
     size: { control: 'radio', options: [...controlSizeNames] },
+    contentWidth: { control: 'radio', options: ['narrow', 'wide', 'full'] },
     readOnly: { control: 'boolean' },
     disabled: { control: 'boolean' },
     formattingVisible: { control: 'boolean' },
@@ -144,6 +147,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
     preset: 'minimal',
     defaultView: 'rich',
     size: 'medium',
+    contentWidth: 'narrow',
     readOnly: false,
     disabled: false,
     tooltips: true,
@@ -416,6 +420,130 @@ export const Sizes = meta.story({
       const bold = within(cellOf(canvasElement, 'size', size)).getByRole('button', { name: 'Bold' })
       await expect(bold.getBoundingClientRect().height).toBe(28)
     }
+  }
+})
+
+// ── Content widths ────────────────────────────────────────────────────────────────────────────
+
+const contentWidths = ['narrow', 'wide', 'full'] as const
+
+/** The text column of each width, in pixels at the 16 px root: 44rem, 64rem, and the whole box. */
+const columnWidth = { narrow: 704, wide: 1024 } as const
+
+/**
+ * `contentWidth` sets how wide the text column of Write and Preview is: `narrow` (the default,
+ * 44rem, about 70 characters a line), `wide` (64rem), or `full`, which fills the editor. The column
+ * is centered; Source and Output, being code, always fill the editor.
+ */
+export const ContentWidths = meta.story({
+  globals: tablet,
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Narrow' contentWidth='narrow' defaultValue={letter} />
+<PortextEditor aria-label='Wide' contentWidth='wide' defaultValue={letter} />
+<PortextEditor aria-label='Full' contentWidth='full' defaultValue={letter} />`
+      }
+    }
+  },
+  render: () => (
+    <Axis axis='width' rows={contentWidths} wide>
+      {(width) => (
+        <PortextEditor
+          aria-label={`Letter ${width}`}
+          preset='full'
+          features={{ outputView: true }}
+          contentWidth={width}
+          defaultValue={shortLetter}
+        />
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const width of contentWidths) {
+      const cell = cellOf(canvasElement, 'width', width)
+      const editor = await editorIn(cell, `Letter ${width}`)
+      const box = editor.getBoundingClientRect()
+      const frameEl = frameOf(editor)
+      const frame = frameEl.getBoundingClientRect()
+      if (width === 'full') {
+        // The frame's own edge is a border, so the box inside it is `clientWidth` wide.
+        await expect(Math.round(box.width)).toBe(frameEl.clientWidth)
+      } else {
+        await expect(Math.round(box.width)).toBe(columnWidth[width])
+        // Centered: the same room on both sides.
+        await expect(Math.abs(box.left - frame.left - (frame.right - box.right))).toBeLessThan(2)
+      }
+    }
+    // Source and Output fill the editor whatever the width, here under the narrowest column.
+    const narrow = within(cellOf(canvasElement, 'width', 'narrow'))
+    const narrowEditor = await narrow.findByRole('textbox', { name: 'Letter narrow' })
+    const frame = frameOf(narrowEditor)
+    // The drag handle stands in the column's own gutter, not at the frame's edge.
+    await userEvent.hover(narrowEditor.querySelector('p')!)
+    const handle = await waitFor(() => {
+      const found = frame.querySelector<HTMLElement>('[data-portext-handle]')
+      if (!found || getComputedStyle(found).visibility === 'hidden') throw new Error('No handle')
+      return found
+    })
+    const column = narrowEditor.getBoundingClientRect()
+    await expect(handle.getBoundingClientRect().left).toBeGreaterThanOrEqual(column.left)
+    await expect(handle.getBoundingClientRect().right).toBeLessThanOrEqual(column.left + 32)
+    await userEvent.click(narrow.getByRole('tab', { name: 'Source' }))
+    const source = await waitFor(() => {
+      const found = frame.querySelector<HTMLElement>('[data-portext="source"]')
+      if (!found) throw new Error('The source view is not open')
+      return found
+    })
+    await expect(Math.round(source.getBoundingClientRect().width)).toBe(frame.clientWidth)
+    await userEvent.click(narrow.getByRole('tab', { name: 'Output' }))
+    const output = await waitFor(() => {
+      const found = frame.querySelector<HTMLElement>('[data-portext="output"]')
+      if (!found) throw new Error('The output view is not open')
+      return found
+    })
+    await expect(Math.round(output.getBoundingClientRect().width)).toBe(frame.clientWidth)
+    // The Preview takes the same centered column as the writing area.
+    await userEvent.click(narrow.getByRole('tab', { name: 'Preview' }))
+    const paragraph = await waitFor(() => {
+      // The Write panel stays mounted behind the preview: skip its text.
+      const found = [...frame.querySelectorAll<HTMLElement>('[role="tabpanel"] p')].find(
+        (item) => !item.closest('[contenteditable]') && item.checkVisibility()
+      )
+      if (!found) throw new Error('The preview is not open')
+      return found
+    })
+    const text = paragraph.getBoundingClientRect()
+    const edge = frame.getBoundingClientRect()
+    await expect(text.width).toBeLessThanOrEqual(columnWidth.narrow)
+    await expect(Math.abs(text.left - edge.left - (edge.right - text.right))).toBeLessThan(24)
+  }
+})
+
+/** On a phone every width is the box: nothing is wider than the viewport and the text never scrolls sideways. */
+export const ContentWidthsPhone = meta.story({
+  render: () => (
+    <Axis axis='width' rows={contentWidths}>
+      {(width) => (
+        <PortextEditor
+          aria-label={`Letter ${width}`}
+          contentWidth={width}
+          defaultValue={shortLetter}
+        />
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    const sizes = new Set<number>()
+    for (const width of contentWidths) {
+      const editor = await editorIn(cellOf(canvasElement, 'width', width), `Letter ${width}`)
+      await expect(editor.scrollWidth).toBeLessThanOrEqual(editor.clientWidth)
+      const { right } = editor.getBoundingClientRect()
+      await expect(right).toBeLessThanOrEqual(window.innerWidth)
+      sizes.add(Math.round(editor.getBoundingClientRect().width))
+    }
+    // The box is narrower than 44rem, so the three widths come out the same.
+    await expect(sizes.size).toBe(1)
   }
 })
 

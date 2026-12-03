@@ -1,12 +1,12 @@
 ---
 status: in-progress
 created: 2026-12-03T15:05:00+07:00
-updated: 2026-12-03T15:05:00+07:00
+updated: 2026-12-03T15:40:00+07:00
 phases:
     - id: 1
       title: Content width option
-      status: pending
-      note: —
+      status: committed
+      note: "`contentWidth` (`PortextContentWidth`) caps the editable and a column inside the Preview at 44rem, 64rem, or none, centered; the cap includes the padding so Write and Preview text line up. Full page keeps 704 px by default, since its column now reads the same prop. The drag handle reads the column's inline start (`handleAt(top, inline)`), so it stays on the text, not the frame edge (not in the plan; a centered column would have left it far away). `compact` takes the column too (no special case). Stories `ContentWidths` (1200 px desktop) and `ContentWidthsPhone`; captures in /tmp/portext-writing/p1-*."
     - id: 2
       title: Code block line numbers option
       status: pending
