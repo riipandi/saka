@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-03T23:10:01+07:00
-updated: 2026-12-04T00:33:00+07:00
+updated: 2026-12-04T01:12:42+07:00
 phases:
     - id: 1
       title: A tap opens the context menu on touch, and long press is the platform's
@@ -35,16 +35,16 @@ phases:
 
     - id: 7
       title: Device check
-      status: pending
-      note: "Owner device run outstanding; affected issue-00014 items stay considering (the iOS focus zoom and full page under the keyboard; the long press line and the More actions line are confirmations of code already verified in emulation)."
+      status: partially-done
+      note: "Owner device run outstanding; affected issue-00014 items stay considering (the iOS focus zoom and full page under the keyboard; the long press line and the More actions line are confirmations of code already verified in emulation). The owner confirmed the cause on an iPhone 16 with iOS 27 before phase 1 (the native callout over the menu); the remaining lines live on as the triggers of issue-00014."
     - id: 8
       title: Docs sync, ledger close, handover
       status: done
       note: "Commit `docs: close the touch menu and ui leftovers`. Synced `portext.mdx`, `frontend.md`, `packages/uilibs/AGENTS.md`, `architecture.md` (three records: the touch menu and visual viewport, toolbar separators, popup position stories; the D17 line of an older record now points to the last), and `CHANGELOG.md` `[Unreleased]`. Ledger: issue-00011 and issue-00012 resolved and archived; issue-00014 stays live (items 1 and the iOS callout resolved, 2 and 3 considering on the phase 7 lines); handover-00024 written, handover-00023 archived. This plan stays live until phase 9 archives it."
     - id: 9
       title: Final validation and ship
-      status: pending
-      note: ""
+      status: done
+      note: "Gates after the reorganization (owner-added in this branch: tests in `_tests_`, no `.component` suffix, Data Components and Documentation groups, the nightly React Compiler job removed): `just test-ui` 274 files and 2631 tests, `just typecheck`, `pnpm lint`, `just format-check`, `just check-ui-docs`, `storybook:build`, `check:docs:render` 85 of 85. PR #48 merged as b570a05c after CI passed (Static checks, Stories in Chromium, Firefox, and WebKit by light and dark, Unit tests, Markdown). Released as v0.10.0 through `release/v0.10.0`; this plan archives in that release commit."
 ---
 
 # Close the open UI issues: the touch context menu, toolbar separators, test timeouts, position stories, the Kanban flake, and full page on iOS
