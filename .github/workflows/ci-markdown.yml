@@ -39,12 +39,12 @@ jobs:
       - name: Lint Markdown and MDX (rumdl check)
         uses: rvben/rumdl@v0
         with:
-          version: '0.2.60'
+          version: '0.3.10'
           command: check
           report-type: annotations
 
       - name: Check Markdown and MDX formatting (rumdl fmt --check)
         uses: rvben/rumdl@v0
         with:
-          version: '0.2.60'
+          version: '0.3.10'
           command: fmt-check

@@ -56,7 +56,9 @@ Leave secrets alone: a `.env` that is untracked stays untracked and is not part 
 Run `git rebase origin/<default>`.
 
 - **Conflicts.** Resolve them as `.agents/skills/ship/references/conflicts.md` says: keep both sides of a mechanical conflict (changelog entries, table rows, lists); stop and ask for a conflict in behaviour. After each resolution: `git add <file>`, `git status --short` shows no `UU`, then `GIT_EDITOR=true git rebase --continue`.
+
 - **A conflict inside the WIP commit** is a conflict in the owner's uncommitted work. Resolve it only if it is mechanical; otherwise stop and show it.
+
 - **An add/add flood.** Many `AA` conflicts in files this branch never changed (check against `git diff --name-only $(git merge-base HEAD origin/<default>)..HEAD`) usually mean a shallow clone with no common history. If `git rev-parse --is-shallow-repository` prints `true`:
 
   ```sh
@@ -66,6 +68,7 @@ Run `git rebase origin/<default>`.
   ```
 
   If the clone is not shallow, abort and stop: the flood has another cause, and the owner decides.
+
 - **Abort means restore.** On any `git rebase --abort`, the branch returns to its pre-rebase state, WIP commit included; go to step 5 to restore the work.
 
 ## 5. Restore uncommitted work
