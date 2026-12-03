@@ -16,7 +16,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle
-} from './card.component'
+} from './card'
 import { cardSizes } from './card.stylex'
 
 const meta = preview.meta({

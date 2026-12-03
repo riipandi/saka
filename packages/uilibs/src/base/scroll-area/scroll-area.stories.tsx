@@ -14,7 +14,7 @@ import {
   stroke
 } from '../../styles/tokens.stylex'
 import { Separator } from '../separator'
-import { ScrollArea } from './scroll-area.component'
+import { ScrollArea } from './scroll-area'
 
 const meta = preview.meta({
   title: 'Base Components/ScrollArea',

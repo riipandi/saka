@@ -7,7 +7,7 @@ import { pressUntil } from '../../contracts/keyboard'
 import { Axis, PlacementStage, expectPlacedOn } from '../../contracts/story-axes'
 import { fixedColors } from '../../styles/colors.stylex'
 import { Button } from '../button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip.component'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'
 
 const meta = preview.meta({
   title: 'Base Components/Tooltip',
@@ -123,9 +123,8 @@ export const Open = meta.story({
   }
 })
 
-/** Each trigger sits in the middle of a stage, so every tooltip opens on the side it names. */
+/** Each trigger stands where its popup has room, so every tooltip opens on the side it names, on a phone too. */
 export const Sides = meta.story({
-  globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
     docs: {
       source: {

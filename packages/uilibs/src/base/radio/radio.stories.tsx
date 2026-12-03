@@ -9,7 +9,7 @@ import { colors } from '../../styles/colors.stylex'
 import { fontFamily, fontSize, radius, stroke } from '../../styles/tokens.stylex'
 import { Button } from '../button'
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from '../field'
-import { RadioGroup, RadioGroupItem } from './radio.component'
+import { RadioGroup, RadioGroupItem } from './radio'
 import { radioSizes } from './radio.stylex'
 
 const meta = preview.meta({

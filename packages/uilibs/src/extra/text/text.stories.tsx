@@ -4,7 +4,7 @@ import preview from '../../../.storybook/preview'
 import { cellOf, expectTypeRole } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { type } from '../../styles/type.stylex'
-import { Text } from './text.component'
+import { Text } from './text'
 import {
   textAlignStyles,
   textColorStyles,

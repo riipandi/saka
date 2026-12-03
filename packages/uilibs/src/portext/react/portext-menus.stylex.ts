@@ -131,8 +131,12 @@ export const portextMenuStyles = stylex.create({
   contextTrigger: { userSelect: 'text' },
   // The glyph of a submenu trigger or a checkbox item, drawn as an item's own `icon` is.
   menuIcon: { flexShrink: 0 },
-  // A key hint keeps a gap from the longest label beside it.
-  menuShortcut: { paddingInlineStart: unit.x4 },
+  // A key hint keeps a gap from the longest label beside it. Where there is no hover there is
+  // usually no keyboard, and the hints would only crowd the labels.
+  menuShortcut: {
+    display: { default: null, '@media (hover: none)': 'none' },
+    paddingInlineStart: unit.x4
+  },
 
   // ── Shared popups ────────────────────────────────────────────────────────────────────────
   // Each is never wider than the room beside the viewport's edge. `fitPopup` is as wide as its

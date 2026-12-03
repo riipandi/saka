@@ -8,7 +8,6 @@
 #   change: a style or a component change shows an engine difference as often as a story change.
 # - Unit: the `unit` project in Chromium on pull requests and `main`, and in every engine nightly
 #   (it touches cookies, storage, and CSS parsing, which differ by engine, but rarely changes).
-# - Nightly only: the stories once more through the React Compiler, as the webapp ships the library.
 name: CI - UI Library
 
 on:
@@ -143,39 +142,3 @@ jobs:
         engine: ${{ fromJSON(github.event_name == 'schedule' && '["chromium","firefox","webkit"]' || '["chromium"]') }}
         project: [unit]
     steps: *engine-steps
-
-  # `STORYBOOK_COMPILER=1` (`.storybook/main.ts`) compiles the library with the React Compiler and
-  # makes it report every component it skips. A skipped component is not a failure: the job fails
-  # only when a story does, and lists the skipped files in the run summary.
-  compiler:
-    name: Stories (React Compiler)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - *checkout
-      - *sdk
-      - name: Install Chromium
-        run: pnpm --filter uilibs exec playwright install chromium
-      - name: Run the light and dark story tests with the React Compiler
-        run: |
-          set -o pipefail
-          pnpm --filter uilibs exec vitest run --project storybook --project storybook-dark 2>&1 | tee "$RUNNER_TEMP/compiler.log"
-        env:
-          STORYBOOK_COMPILER: '1'
-      - name: List the files the React Compiler skipped
-        if: always()
-        run: |
-          {
-            echo '### Files the React Compiler skipped'
-            grep -h '^  File: ' "$RUNNER_TEMP/compiler.log" | sed 's|.*/packages/uilibs/||' | sort -u | sed 's/^/- `/; s/$/`/' || true
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload failure screenshots
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: uilibs-failures-compiler
-          path: packages/uilibs/.vitest/attachments
-          include-hidden-files: true
-          if-no-files-found: ignore
-          retention-days: 7

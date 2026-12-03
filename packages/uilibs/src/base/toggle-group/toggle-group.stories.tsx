@@ -12,7 +12,7 @@ import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
 import { Button } from '../button'
 import { toggleSizes } from '../toggle/toggle.stylex'
-import { ToggleGroup, ToggleGroupItem } from './toggle-group.component'
+import { ToggleGroup, ToggleGroupItem } from './toggle-group'
 
 const meta = preview.meta({
   title: 'Base Components/ToggleGroup',

@@ -6,7 +6,7 @@ import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, fontFamily, fontSize } from '../../styles/tokens.stylex'
-import { Slider } from './slider.component'
+import { Slider } from './slider'
 
 const meta = preview.meta({
   title: 'Base Components/Slider',

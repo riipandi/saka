@@ -6,7 +6,7 @@ import { Checkbox } from '../../base/checkbox'
 import { Field, FieldLabel } from '../../base/field'
 import { Input } from '../../base/input'
 import { colors } from '../../styles/colors.stylex'
-import { Label } from './label.component'
+import { Label } from './label'
 
 const meta = preview.meta({
   title: 'Extra Components/Label',

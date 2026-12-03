@@ -28,7 +28,7 @@ import {
   SheetTitle,
   SheetTrigger,
   type SheetSide
-} from './sheet.component'
+} from './sheet'
 
 const meta = preview.meta({
   title: 'Extra Components/Sheet',

@@ -6,7 +6,7 @@ import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
-import { Icon } from './icon.component'
+import { Icon } from './icon'
 import { iconColors } from './icon.stylex'
 
 const meta = preview.meta({

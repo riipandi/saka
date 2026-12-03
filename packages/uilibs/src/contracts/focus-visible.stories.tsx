@@ -9,7 +9,7 @@ import { expect, userEvent, waitFor } from 'storybook/test'
 import preview from '../../.storybook/preview'
 import { Button } from '../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../base/tabs'
-import { Chart, ChartContainer } from '../charts/chart.component'
+import { Chart, ChartContainer } from '../charts/chart'
 import {
   canvasDecorator,
   chartTheme,

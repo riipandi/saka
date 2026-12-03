@@ -5,7 +5,7 @@ import { container } from '../../styles/tokens.stylex'
 import { Button } from '../button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '../field'
 import { Input } from '../input'
-import { Form } from './form.component'
+import { Form } from './form'
 
 const meta = preview.meta({
   title: 'Base Components/Form',

@@ -4,7 +4,7 @@ import preview from '../../../.storybook/preview'
 import { frameOf, ViewportFrame } from '../../contracts/viewport-frame'
 import { colors } from '../../styles/colors.stylex'
 import { fontFamily, fontSize, radius, unit } from '../../styles/tokens.stylex'
-import { Stack } from './stack.component'
+import { Stack } from './stack'
 
 const meta = preview.meta({
   title: 'Extra Components/Stack',

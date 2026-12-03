@@ -9,7 +9,7 @@ import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { fontFamily, radius, unit } from '../../styles/tokens.stylex'
 import { type } from '../../styles/type.stylex'
-import { Carousel } from './carousel.component'
+import { Carousel } from './carousel'
 
 const meta = preview.meta({
   title: 'Extra Components/Carousel',

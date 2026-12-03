@@ -1,7 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 
 <Meta
-  title='Components'
+  title='Documentation/Components'
   parameters={{ viewMode: 'docs', previewTabs: { canvas: { hidden: true } } }}
 />
 
@@ -12,8 +12,8 @@ The catalog of `packages/uilibs/src`. Check it before you write a component, and
 ## Conventions
 
 - **Imports.** `uilibs/<path under src>`: `uilibs/base/button`, `uilibs/extra/card`, `uilibs/styles/tokens.stylex`, `uilibs/theme`. Inside the package use a relative path; there is no `#/` alias (lint rejects it).
-- **Layout.** A component is a folder: `<name>.component.tsx`, `<name>.stylex.ts`, `<name>.stories.tsx`, `<name>.mdx`, `index.ts`. A few differ: Meter reuses `progress.stylex`, Input Password and Label have no `.stylex.ts`, and ThemeScope and ThemeSwitcher live in `src/theme/` as `theme-*.tsx` files. A new, renamed, or removed component updates this page in the same change.
-- **Styling.** StyleX only, with tokens from `uilibs/styles/`. A component takes `style` and never `className`. See [Styling](?path=/docs/styling--docs) and [Theming](?path=/docs/theming--docs).
+- **Layout.** A component is a folder: `<name>.tsx`, `<name>.stylex.ts`, `<name>.stories.tsx`, `<name>.mdx`, `index.ts`. A few differ: Meter reuses `progress.stylex`, Input Password and Label have no `.stylex.ts`, and ThemeScope and ThemeSwitcher live in `src/theme/` as `theme-*.tsx` files. A new, renamed, or removed component updates this page in the same change.
+- **Styling.** StyleX only, with tokens from `uilibs/styles/`. A component takes `style` and never `className`. See [Styling](?path=/docs/documentation-styling--docs) and [Theming](?path=/docs/documentation-theming--docs).
 - **Color and fill.** `color` is the role: `primary`, `neutral`, `positive`, `warning`, `critical`. `variant` is the fill: `solid`, `faded`, `outline`, `ghost`. Text-entry controls use `variant` for the box: `outline`, `faded`, `ghost`, `headless`.
 - **Size.** Form controls take `size`: `small` 32px, `medium` 36px (default), `large` 40px, and `xsmall` 28px on Button, Toggle, Tabs, Item, and the Input Group button. A row of mixed controls shares one height.
 - **Text.** Built-in strings are one `labels` object per component, with English defaults. There are no `text`, `label`, or `title` props. Wrappers take `ref` as a prop.
@@ -124,7 +124,7 @@ Compositions, and components Base UI does not provide. Import from `uilibs/extra
 | [Spinner](?path=/docs/extra-components-spinner--docs)                  | A busy indicator.                                                                                     |
 | [Stack](?path=/docs/extra-components-stack--docs)                      | A flex row or column with a gap; responsive direction, gap, and alignment.                            |
 | [Step Dots](?path=/docs/extra-components-stepdots--docs)               | A row of dots that shows the position in a sequence.                                                  |
-| [Table](?path=/docs/extra-components-table--docs)                      | A styled HTML table.                                                                                  |
+| [Table](?path=/docs/data-components-table--docs)                       | A styled HTML table.                                                                                  |
 | [Text](?path=/docs/extra-components-text--docs)                        | Typography: variants, colors, weights, responsive values.                                             |
 | [Textarea](?path=/docs/extra-components-textarea--docs)                | A multiline input; `autoResize`.                                                                      |
 | [Theme Scope](?path=/docs/extra-components-themescope--docs)           | Makes a subtree dark, light, or inverted; popups opened inside follow it. Import from `uilibs/theme`. |
@@ -132,7 +132,7 @@ Compositions, and components Base UI does not provide. Import from `uilibs/extra
 
 ## Data Grid
 
-[Data Grid](?path=/docs/table-data-grid-docs--docs) is for large or interactive data; a few static rows are a Table. It is a virtualized TanStack Table grid: column pinning and reordering, inline editing, drag-and-drop rows, infinite loading, footers, and a pager. A table needs a name (`aria-label` or `aria-labelledby`), a row's controls are named through `getRowLabel`, and with `onRowClick` the rows are keyboard targets; each resizable column has a keyboard separator. In a Card use `CardContent flush` and `dataGridCardEdge`. Import from `uilibs/data-grid`.
+[Data Grid](?path=/docs/data-components-data-grid--docs) is for large or interactive data; a few static rows are a Table. It is a virtualized TanStack Table grid: column pinning and reordering, inline editing, drag-and-drop rows, infinite loading, footers, and a pager. A table needs a name (`aria-label` or `aria-labelledby`), a row's controls are named through `getRowLabel`, and with `onRowClick` the rows are keyboard targets; each resizable column has a keyboard separator. In a Card use `CardContent flush` and `dataGridCardEdge`. Import from `uilibs/data-grid`.
 
 ## Rich Editor
 
@@ -150,5 +150,5 @@ Primitives on TanStack Charts: `ChartContainer` (takes `config` and an optional 
 
 - **Icons.** General icons come from `@keyline-icons/react`; wrap them in `Icon` to size and color them. `uilibs/icons` has the brand marks (see the [Icon page](?path=/docs/extra-components-icon--docs)): `FacebookIcon`, `GitHubIcon`, `GoogleIcon`, `InstagramIcon`, `LinkedInIcon`, `TelegramIcon`, `WhatsAppIcon`, `XIcon`, and `ViteIcon`. They are not built on `Icon`: each takes `size` in px, and each except `ViteIcon` is a named image (`role='img'` with an `aria-label`), so pass `aria-hidden` when the mark sits beside visible text that already says the name. `ViteIcon` has no name; give it an `aria-label` or `aria-hidden`.
 - **Hooks.** `uilibs/hooks/use-media-query` exports `useMediaQuery` and `useIsMobile`. `uilibs/hooks/use-responsive-value` exports `useResponsiveValue` and the `Responsive<T>` type: one value, or `{ small, medium, large, xlarge }`.
-- **Styles.** `uilibs/styles/*`, listed on [Design System](?path=/docs/design-system--docs): `colors.stylex`, `tokens.stylex`, `type.stylex` (`type`, `descriptionText`), `control.stylex` (`controlSizes`, `controlBase`, `controlVariants`, `controlPress`, and the `Within` forms), `popup.stylex` (`popupFx`, `highlightedItem`, `popupList`), `utils.stylex` (`ring`, `focusRing`, `mirrorInRtl`, `visuallyHidden`, `unitLength`), `glyph` (`glyphSize`, `markSize`), `types` (`ColorRole`, `ControlSize`, `PartProps`, and the other shared prop types), and `themes` (`darkColors`, `darkShadows`, `lightColors`, `lightShadows`, `darkThemeClass`, `lightThemeClass`).
+- **Styles.** `uilibs/styles/*`, listed on [Design System](?path=/docs/documentation-design-system--docs): `colors.stylex`, `tokens.stylex`, `type.stylex` (`type`, `descriptionText`), `control.stylex` (`controlSizes`, `controlBase`, `controlVariants`, `controlPress`, and the `Within` forms), `popup.stylex` (`popupFx`, `highlightedItem`, `popupList`), `utils.stylex` (`ring`, `focusRing`, `mirrorInRtl`, `visuallyHidden`, `unitLength`), `glyph` (`glyphSize`, `markSize`), `types` (`ColorRole`, `ControlSize`, `PartProps`, and the other shared prop types), and `themes` (`darkColors`, `darkShadows`, `lightColors`, `lightShadows`, `darkThemeClass`, `lightThemeClass`).
 - **Assets.** `uilibs/assets/*.css`: `reset.css`, `fontface.css`, `globals.css`.

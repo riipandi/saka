@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Portext: a More actions button opens the context menu at the caret on a touch screen. It is the last group of the toolbar (full and minimal presets) and sits in the action bar of `compact`, so Move up, Move down, Duplicate, and Delete are one tap away. It is drawn only where there is no hover and is named by `labels.moreActions`.
+
+### Changed
+
+- `uilibs`: component files drop the `.component` suffix (`button.component.tsx` is now `button.tsx`), and unit tests live in a `_tests_` folder next to the code they cover. An import through a component folder's `index.ts` is unchanged; a deep import of a `*.component` file now names the new file.
+- Storybook: the guide pages (Introduction, Components, Design System, and the rest) sit in a Documentation group that starts open, while every other group starts closed; the data grid and Table stories move to a Data Components group.
+- Portext: the key hints in the context menu are hidden on a screen with no hover, where there is usually no keyboard.
+
+### Fixed
+
+- Portext: a long press in the text on iOS no longer shows the context menu over the native Copy and Paste callout, and the menu opens once on Android. The long press in the writing area belongs to the platform; the More actions button is the way in on touch.
+- Portext: a wrapped toolbar line starts flush with the edge instead of a little indented.
+- Portext: full page and zen stay above the on-screen keyboard where the browser reports a visual viewport (Safari on iOS, Chrome on Android), so the toolbar and the end of the text are not covered.
+
 ## [0.9.0] - 2026-12-03
 
 Makes the Portext editor work on phones and tablets: its layout follows the width of the editor instead of the window, full page fits a small screen, and text and controls are sized for a finger.

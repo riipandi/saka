@@ -2,7 +2,7 @@ import { At } from '@keyline-icons/react'
 import type { EditorView } from 'prosemirror-view'
 import { dismissSuggestion } from '../../core/plugins/suggest'
 import type { PortextEditorLabels } from '../labels'
-import type { PortextEditorSize } from '../portext-editor.component'
+import type { PortextEditorSize } from '../portext-editor'
 import { PortextSuggestMenu } from './suggest-menu'
 import type { PortextMentionMenu } from './use-mention-menu'
 

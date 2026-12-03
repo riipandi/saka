@@ -5,7 +5,7 @@ import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
 import { expect } from 'storybook/test'
 import preview from '../../../.storybook/preview'
-import { Chart, ChartContainer, ChartLegend } from '../chart.component'
+import { Chart, ChartContainer, ChartLegend } from '../chart'
 import { canvasDecorator, chartTheme, mulberry32, seriesColors, seriesNames } from './chart.samples'
 
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({

@@ -1,2 +1,2 @@
-export * from './button.component'
+export * from './button'
 export { buttonSquare } from './button.stylex'

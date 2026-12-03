@@ -6,7 +6,7 @@ import { Button } from '../../../base/button'
 import { cellOf, controlSizeNames } from '../../../contracts/control-sizes'
 import { Axis } from '../../../contracts/story-axes'
 import { fontFamily, fontFamilyVar } from '../../../styles/tokens.stylex'
-import { PortextViewer, type PortextViewerProps } from '../portext-viewer.component'
+import { PortextViewer, type PortextViewerProps } from '../portext-viewer'
 import { block, cryptex, snippet } from './_fixtures'
 import { embeds, everyBlock, manuscript, shortLetter, unknownValue, unsafeValue } from './_fixtures'
 

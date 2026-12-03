@@ -7,7 +7,7 @@ import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { mediaRules, watchTransitions } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
-import { Button } from '../button/button.component'
+import { Button } from '../button/button'
 import {
   Avatar,
   AvatarBadge,
@@ -15,7 +15,7 @@ import {
   AvatarGroup,
   AvatarGroupCount,
   AvatarImage
-} from './avatar.component'
+} from './avatar'
 import { avatarFills, avatarSizes } from './avatar.stylex'
 
 const meta = preview.meta({

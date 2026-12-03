@@ -9,7 +9,7 @@ import { colors } from '../../styles/colors.stylex'
 import { fontFamily, fontSize, stroke, unit, container } from '../../styles/tokens.stylex'
 import { fontWeight, radius } from '../../styles/tokens.stylex'
 import { Button } from '../button'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible.component'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible'
 
 const meta = preview.meta({
   title: 'Base Components/Collapsible',

@@ -12,7 +12,7 @@ import {
   useToast,
   type ToastColor,
   type ToasterPosition
-} from './toast.component'
+} from './toast'
 
 const meta = preview.meta({
   title: 'Base Components/Toast',

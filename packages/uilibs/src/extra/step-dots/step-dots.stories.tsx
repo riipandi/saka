@@ -8,7 +8,7 @@ import { Axis } from '../../contracts/story-axes'
 import { colors, fixedColors } from '../../styles/colors.stylex'
 import { radius, unit } from '../../styles/tokens.stylex'
 import { Carousel } from '../carousel'
-import { StepDots } from './step-dots.component'
+import { StepDots } from './step-dots'
 
 const meta = preview.meta({
   title: 'Extra Components/StepDots',

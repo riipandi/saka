@@ -1,11 +1,11 @@
 import * as React from 'react'
 import type { ControlSize } from '../../styles/types'
+import type { ButtonVariant } from './button'
 import {
   buttonGroupDividerEdges,
   buttonGroupJoined,
   buttonGroupSharedEdges
 } from './button-group.stylex'
-import type { ButtonVariant } from './button.component'
 
 /** Where a member sits in its group; `null` for the only member, which has nothing to join. */
 export type ButtonGroupPosition = 'first' | 'middle' | 'last'

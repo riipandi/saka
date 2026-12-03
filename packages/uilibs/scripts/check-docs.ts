@@ -25,7 +25,7 @@
  * fails the run, so the list cannot rot.
  */
 import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 interface Known {
@@ -417,8 +417,26 @@ for (const page of pages) {
     }
   }
 
+  // A component file is one no sibling component imports, or one a page of the folder is named for
+  // (`portext-viewer.tsx` has `portext-viewer.mdx`, though the editor imports it); what is left is an
+  // internal part (`dialog.tsx` imports `close-button.tsx`) that the page need not name.
+  const pageNames = new Set(
+    pages.filter((other) => dirname(other) === folder).map((other) => basename(other, '.mdx'))
+  )
+  const isInternal = (name: string) => {
+    const stem = name.replace(/\.tsx$/, '')
+    return (
+      !pageNames.has(stem) &&
+      sources.some(
+        (other) =>
+          other.name.endsWith('.tsx') &&
+          other.name !== name &&
+          other.text.includes(`from './${stem}'`)
+      )
+    )
+  }
   const exported = sources
-    .filter((source) => source.name.endsWith('.component.tsx'))
+    .filter((source) => source.name.endsWith('.tsx') && !isInternal(source.name))
     .flatMap((source) =>
       [
         ...source.text.matchAll(

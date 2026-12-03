@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { acceptsFile } from './file-upload.component'
+import { acceptsFile } from './file-upload'
 
 const file = (name: string, type: string) => new File(['x'], name, { type })
 

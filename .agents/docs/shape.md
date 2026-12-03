@@ -13,7 +13,7 @@ The repository's shape: the layout, the toolchain, and the commands. Read once; 
 | `modules/<name>/` | Domain modules, one crate each (planned; location in `issue-00001`). |
 | `api/connect/`, `api/specs/<area>/` | Protobuf contracts; Hurl HTTP specs per area. |
 | `packages/` | pnpm workspace: `webapp`, `uilibs`, `e2e`, `emails`, `plugins`. Detail: `frontend.md` ("Layout"). |
-| `packages/uilibs/src/portext/` | The rich text editor and viewer (`uilibs/portext`). `core/` is pure TypeScript (schema, converter, markdown, paste, commands, keymap, plugins; `core/core-boundary.test.ts` guards it); `react/` holds the components, `node-views/`, `menus/`, `toolbar/`, `dialogs/`, the source and output views, and `stories/`. Detail: `frontend.md` ("UI library"). |
+| `packages/uilibs/src/portext/` | The rich text editor and viewer (`uilibs/portext`). `core/` is pure TypeScript (schema, converter, markdown, paste, commands, keymap, plugins; `core/_tests_/core-boundary.test.ts` guards it); `react/` holds the components, `node-views/`, `menus/`, `toolbar/`, `dialogs/`, the source and output views, and `stories/`. Detail: `frontend.md` ("UI library"). |
 | `scripts/*.just` | Recipes imported by `justfile` (`task-development`, `task-quality`, `task-e2e`, `task-container`, `task-utilities`). |
 | `container/` | Compose stacks (below). |
 | `deploy/` | `Dockerfile` and deployment templates (`rules.md`, "Build and dev loop"). |

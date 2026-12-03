@@ -5,7 +5,7 @@ import preview from '../../../.storybook/preview'
 import { expectHitArea } from '../../contracts/hit-area'
 import { Axis } from '../../contracts/story-axes'
 import { Spinner } from '../spinner'
-import { Badge } from './badge.component'
+import { Badge } from './badge'
 import { badgeSizes, badgeSolidColors, badgeVariants } from './badge.stylex'
 
 const meta = preview.meta({

@@ -8,7 +8,7 @@ import { Field, FieldError, FieldLabel } from '../../base/field'
 import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
-import { FileUpload, FileUploadTrigger } from './file-upload.component'
+import { FileUpload, FileUploadTrigger } from './file-upload'
 
 const meta = preview.meta({
   title: 'Extra Components/FileUpload',

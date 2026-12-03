@@ -12,8 +12,8 @@ import { Axis } from '../../../contracts/story-axes'
 import { colors } from '../../../styles/colors.stylex'
 import { fontFamily, fontLineHeight, fontSize, unit } from '../../../styles/tokens.stylex'
 import type { PortextValue } from '../../core/types'
-import { PortextEditor } from '../portext-editor.component'
-import { PortextViewer } from '../portext-viewer.component'
+import { PortextEditor } from '../portext-editor'
+import { PortextViewer } from '../portext-viewer'
 import {
   camerlengoMessage,
   diagramNote,

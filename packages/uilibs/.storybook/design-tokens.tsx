@@ -10,7 +10,7 @@ import { fontCode } from './fonts'
 /**
  * The tables of the Design System page. A `defineVars` token compiles to a hashed `var(--x…)`, so
  * its value is only in the StyleX source; each table reads that source text (as
- * `src/styles/contrast.test.ts` does), so a value on the page is never typed twice and cannot drift
+ * `src/styles/_tests_/contrast.test.ts` does), so a value on the page is never typed twice and cannot drift
  * from the token it names.
  */
 

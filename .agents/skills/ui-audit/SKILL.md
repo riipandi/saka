@@ -53,7 +53,7 @@ Read `references/checklist.md` and walk each item over the scope. Record each fi
 
 ## Phase 4: Prove it
 
-- A behavior defect gets a failing test in the right place: a story `play` with an assertion (`uilibs`), a Vitest test beside the source (`webapp` logic), or a Playwright spec (flows, routes). Contrast gets the measured ratio and the two colors; a bundle claim gets `just size` numbers before and after.
+- A behavior defect gets a failing test in the right place: a story `play` with an assertion (`uilibs`), a Vitest test (`uilibs` logic in the `_tests_` folder of the code it covers, `webapp` logic beside the source), or a Playwright spec (flows, routes). Contrast gets the measured ratio and the two colors; a bundle claim gets `just size` numbers before and after.
 - An unproven finding is labelled "hypothesis".
 
 ## Rules

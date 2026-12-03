@@ -8,7 +8,7 @@ import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, radius, unit } from '../../styles/tokens.stylex'
-import { Alert, AlertAction, AlertDescription, AlertTitle } from './alert.component'
+import { Alert, AlertAction, AlertDescription, AlertTitle } from './alert'
 import { alertColors } from './alert.stylex'
 
 const meta = preview.meta({

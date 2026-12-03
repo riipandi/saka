@@ -10,7 +10,7 @@ import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, radius, stroke, unit } from '../../styles/tokens.stylex'
 import { fontLineHeight, fontSize, fontWeight } from '../../styles/tokens.stylex'
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './resizable.component'
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './resizable'
 
 const meta = preview.meta({
   title: 'Extra Components/Resizable',

@@ -15,7 +15,7 @@ import { Axis } from '../../contracts/story-axes'
 import { Label } from '../../extra/label'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { Field, FieldError, FieldLabel } from '../field'
-import { NumberField, NumberFieldGroup } from './number-field.component'
+import { NumberField, NumberFieldGroup } from './number-field'
 
 const meta = preview.meta({
   title: 'Base Components/NumberField',

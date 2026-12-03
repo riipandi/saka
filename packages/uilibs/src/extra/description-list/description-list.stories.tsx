@@ -6,7 +6,7 @@ import { colors } from '../../styles/colors.stylex'
 import { container, duration, stroke } from '../../styles/tokens.stylex'
 import { Badge } from '../badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../card'
-import { DescriptionDetails, DescriptionList, DescriptionTerm } from './description-list.component'
+import { DescriptionDetails, DescriptionList, DescriptionTerm } from './description-list'
 
 const meta = preview.meta({
   title: 'Extra Components/DescriptionList',

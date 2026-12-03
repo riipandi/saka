@@ -1,2 +1,2 @@
-export { Calendar } from './calendar.component'
+export { Calendar } from './calendar'
 export { calendarStyles } from './calendar.stylex'

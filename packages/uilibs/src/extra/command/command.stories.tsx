@@ -10,9 +10,9 @@ import { gone } from '../../contracts/overlay'
 import { shadow } from '../../styles/colors.stylex'
 import { container } from '../../styles/tokens.stylex'
 import { Kbd, KbdGroup } from '../kbd'
-import { Command, CommandDialog, CommandEmpty } from './command.component'
-import { CommandList, CommandSeparator, CommandShortcut } from './command.component'
-import { CommandGroup, CommandInput, CommandItem } from './command.component'
+import { Command, CommandDialog, CommandEmpty } from './command'
+import { CommandList, CommandSeparator, CommandShortcut } from './command'
+import { CommandGroup, CommandInput, CommandItem } from './command'
 
 const meta = preview.meta({
   title: 'Extra Components/Command',

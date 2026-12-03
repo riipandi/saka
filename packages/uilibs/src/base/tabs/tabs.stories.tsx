@@ -14,7 +14,7 @@ import { pressUntil } from '../../contracts/keyboard'
 import { mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { container } from '../../styles/tokens.stylex'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs.component'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs'
 import { tabsSizes } from './tabs.stylex'
 
 const meta = preview.meta({

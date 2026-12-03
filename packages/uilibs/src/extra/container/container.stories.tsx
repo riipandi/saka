@@ -3,7 +3,7 @@ import { expect } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { colors } from '../../styles/colors.stylex'
 import { fontFamily, fontSize, radius, unit } from '../../styles/tokens.stylex'
-import { Container } from './container.component'
+import { Container } from './container'
 import { containerSizes } from './container.stylex'
 
 const meta = preview.meta({

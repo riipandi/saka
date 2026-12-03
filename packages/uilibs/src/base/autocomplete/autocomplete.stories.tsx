@@ -20,7 +20,7 @@ import {
   AutocompleteInput,
   AutocompleteItem,
   AutocompleteList
-} from './autocomplete.component'
+} from './autocomplete'
 
 const meta = preview.meta({
   title: 'Base Components/Autocomplete',

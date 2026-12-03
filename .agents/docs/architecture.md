@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-03T22:40:47+07:00
+updated: 2026-12-04T00:29:59+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -478,7 +478,7 @@ Context (2026-11-27): wave 3 of `plan-00014` (phases 54 to 69, tracks H and I) c
 - The scroll area fade keeps an ltr and an rtl rule (four 4-stop layers) rather than one custom property, because StyleX emits a conditional custom property's default rule unlayered.
 - `PartProps` and `WithoutStyling` (`styles/types.ts`) replace 219 repeated `Omit` forms; `StyleProp` replaces every spelled-out `style?: StyleXStyles`; a guard test fails on either. Types are unchanged (mutual-assignability check on 386 exported props).
 - Stories use `screen`; the Storybook theme key is one file; the `#/` alias, the color matcher, two default settings, `addon-links`, the performance panel addon, and the static preview script are removed; one `browserProject` helper in `plugins/vitest` replaces four copies of the Playwright block (`plugins` lists `@vitest/browser-playwright` as a devDependency through the existing catalog entry).
-- The React Compiler leg is opt-in (`STORYBOOK_COMPILER=1`) and nightly only: it makes the compiler report what it skips, fails only on a failing story, and found one story bug (`TreeGrid`'s memo missed its table holder).
+- The React Compiler leg is opt-in (`STORYBOOK_COMPILER=1`) and nightly only: it makes the compiler report what it skips, fails only on a failing story, and found one story bug (`TreeGrid`'s memo missed its table holder). Superseded 2026-12-04 (owner): the nightly job is removed as no longer relevant; the opt-in stays for local runs.
 
 Consequences:
 
@@ -499,7 +499,7 @@ Decisions:
 - D10, D11: a text child splits a `ButtonGroup` into runs (a contract change); the library did not change for the mixed-size story, the demo did.
 - D12, D13: corners are concentric by token (Toolbar 12, Toggle 8); the Resizable rail is quiet at rest, but the `line` handle keeps `borderControl`, because `borderNeutral` measured 1.32:1 against the 3:1 floor (the D13 fallback fired).
 - D14, D15, D16: Calendar is `fit-content`; Arabic has a second `@font-face` of the same family (no token change); a grid in a Card is `CardContent flush` plus one exported edge style.
-- D17: position stories use `PlacementStage` and assert the side; the anchored ones run at the desktop viewport, because a 288 px popup flips at 390 px (rejected: a scrolling stage, since collision is measured against the viewport).
+- D17: position stories use `PlacementStage` and assert the side; the anchored ones first ran at the desktop viewport, because a 288 px popup flips at 390 px (rejected: a scrolling stage, since collision is measured against the viewport). Superseded: they run at 390 px now (see "Popup position stories run at phone width").
 - D18: motion only where a state change jumps, from tokens, with a reduced-motion branch, proved by reading the shipped CSS (`contracts/motion.ts`). Meter was listed and needed nothing (it shares Progress's transition).
 - D19: parallel tracks wrote their docs debt to scratch files and the shared agent docs changed once, in one commit.
 
@@ -539,7 +539,7 @@ Context (2026-11-29): a Solid app or the server may need the schema and converte
 
 Decision (plan-00016 D2, D9, 2026-11-29):
 
-- `src/portext/core/` holds the schema, converter, markdown, paste, commands, and plugins with no `react`, `react-dom`, or StyleX import. `core/core-boundary.test.ts` fails on one.
+- `src/portext/core/` holds the schema, converter, markdown, paste, commands, and plugins with no `react`, `react-dom`, or StyleX import. `core/_tests_/core-boundary.test.ts` fails on one.
 - Node views (code block, snippet, image, embed, callout, table) are React components rendered through `@prosemirror-adapter/react`, which renders through portals.
 
 Consequences:
@@ -754,7 +754,7 @@ Context (2026-12-03): the owner asked for a zen mode. Full page already restyles
 
 Decision (plan-00018 D4, D7 to D9, 2026-12-03):
 
-- `zen`, `defaultZen`, `onZenChange`, and `features.zenMode` (`full` on). In `portext-editor.component.tsx` the layout flag is `fullPage = fullPageOn || zen`, and zen writes neither the stored full page value nor the view state, so leaving returns to the state it came from (inline or full page). Zen hides the view tabs, the top toolbar, the stats footer, and the drag handle; the floating toolbar, the slash and mention menus, the context menu, and every key stay. The column follows `contentWidth`.
+- `zen`, `defaultZen`, `onZenChange`, and `features.zenMode` (`full` on). In `portext-editor.tsx` the layout flag is `fullPage = fullPageOn || zen`, and zen writes neither the stored full page value nor the view state, so leaving returns to the state it came from (inline or full page). Zen hides the view tabs, the top toolbar, the stats footer, and the drag handle; the floating toolbar, the slash and mention menus, the context menu, and every key stay. The column follows `contentWidth`.
 - The exit button is faded and comes up when the pointer is within `zenZone` (96 px) of the top and while it has the focus (`:focus`, not `:focus-visible`), and it is always drawn without hover (`@media (hover: none)`), so a touch screen can leave. `Escape` leaves zen (and only zen, when it was entered from full page) when no menu, dialog, or floating toolbar answers it; from a code block or snippet editor it works the same, except that CodeMirror collapses a selection with the first `Escape`.
 - Zen shows the Write view whatever view the editor is in; the view state is untouched, so leaving restores it and `onViewChange` is never called for it.
 - The key is a prop, `zenShortcut?: string | false`, in ProseMirror key notation, default `Mod-Shift-Enter` (plan-00019 D1, 2026-12-03). It toggles zen, works only where zen does (`features.zenMode`, not disabled), and `false` turns it off. It is a native `keydown` listener on the editor frame, matched with `prosemirror-keymap`'s `keydownHandler`, not an entry of the text keymap and not React's `onKeyDown`: a code block's CodeMirror editor is rendered in a portal outside the component's React tree, so React never bubbles its keys to the frame, while the DOM does. The zen toolbar button's tooltip and `aria-keyshortcuts` show the configured key. Why this chord: no browser binds it in page content (Chrome, Edge, Firefox, Safari; macOS, Windows, Linux), it uses neither `Ctrl+Alt` (AltGr) nor an `Option` letter (types a character) nor a function key (`F11` is browser full screen); `Mod-Enter` is the compact preset's send, and the compact preset has no zen.
@@ -779,7 +779,7 @@ Context (2026-12-03): the owner asked for `contentWidth` to default to `full` af
 Decision (plan-00020 D1 to D8, D10, D13, D18 to D21, 2026-12-03):
 
 - `contentWidth` is `full` unless set, and it means the same in inline, full page, and zen: no cap on the text column. A host that wants a reading column sets `narrow` (44rem) or `wide` (64rem), and gets it in all three modes. There is no separate default for full page or zen.
-- The layout switches follow the editor's width, not the window's (plan-00020 D2, D3). The frame has `containerType: 'inline-size'`; the toolbar's wrap-or-scroll mode and the plain text button's label are `@container (min-width: 660px)` rules (`containers.medium` in `react/portext-editor.stylex.ts`, the same step as `breakpoints.medium`, compared in `styles/breakpoints.test.ts`). The label is always rendered and hidden by the container rule; the button keeps its `aria-label`. The header's tab list has `minWidth: 0` and scrolls sideways; the button never shrinks.
+- The layout switches follow the editor's width, not the window's (plan-00020 D2, D3). The frame has `containerType: 'inline-size'`; the toolbar's wrap-or-scroll mode and the plain text button's label are `@container (min-width: 660px)` rules (`containers.medium` in `react/portext-editor.stylex.ts`, the same step as `breakpoints.medium`, compared in `styles/_tests_/breakpoints.test.ts`). The label is always rendered and hidden by the container rule; the button keeps its `aria-label`. The header's tab list has `minWidth: 0` and scrolls sideways; the button never shrinks.
 - Full page and zen: the bar's side paddings are longhands (`toolbarHasEnd` sets the end one, and a shorthand loses to a longhand whatever the order), reserving `unit.x16` each side from 660 px of frame width; under it the bar is the inline toolbar's single scrolling row with the end group sticky (`fullPageEnd` restates `toolbarEnd`).
 - A scrolling toolbar fades instead of cutting. The end group is an opaque fill with a `unit.x4` gap that fades in from the row (a gradient of `backgroundPage`, mirrored for RTL); a row with no end group masks its last `unit.x4` and keeps that much end padding (`toolbarFade`). The trap: a mask covers the border box, so a bare mask also faded the row's bottom divider; the mask has a second, solid layer over the border strip. A hairline edge on the end group was tried first and rejected: it was drawn through the half-covered glyph. Wrapped from 660 px both are `none`.
 - A table wider than the column scrolls in its own wrapper (`prose.tableWrapper`), with `tabIndex = 0` set in `ProseTableView`: axe's `scrollable-region-focusable` found no focusable content in it, because a cell's editable text does not count.
@@ -792,7 +792,7 @@ Consequences:
 - (positive) an editor in a card, a sidebar, or a dialog of a wide window gets the phone layout instead of a label and a wrapped toolbar sticking out of its frame; a phone gets a one-row bar in full page and sizes a finger can hit.
 - (negative) in full page and zen the line length follows the window, about 120 characters at 1024 px and 170 at 1440 px at the 16 px size, until the host sets a cap; the frame is an inline-size container, so its width cannot come from its contents (it is `width: 100%` already).
 - (negative) base `Input` and the shared prose sizes change on touch for every consumer; `PortextViewer` is 16 px on touch too.
-- (negative) the iOS zoom, the iOS keyboard over full page, and moving a block without a keyboard are not proved by Chromium emulation; `issue-00014-portext-touch-device-checks.md` holds them with a device as the trigger.
+- (negative) the iOS zoom and the iOS keyboard over full page are not proved by Chromium emulation; `issue-00014-portext-touch-device-checks.md` holds them with a device as the trigger (moving a block without a keyboard is the More actions button, see the touch menu record).
 
 Alternatives considered:
 
@@ -803,6 +803,61 @@ Alternatives considered:
 - A hairline edge on the sticky end group — rejected: it slices a half-covered glyph. A mask on the bordered toolbar alone — rejected: it fades the divider.
 - A native checkbox with padding for the 24 px target — rejected: a checkbox ignores padding, and `::after` on an input is not drawn in every engine; the editor wraps the box in a 24 px square instead.
 - Replacing `100vh` with `100dvh` for full page — nothing used `vh`; the frame is `position: fixed; inset: 0`.
+
+### On touch the menu opens by a button, the long press is the platform's, and full page follows the visual viewport
+
+Context (2026-12-03): on a real iPhone (iOS 27) a long press in the Portext writing area showed the native Copy and Paste callout together with the context menu, and no menu item could be chosen. Emulation did not reproduce it (iPhone 15 WebKit and Pixel 7 Chromium opened the menu on a 700 ms hold and ran its items), so the fault is in what emulation does not model: the iOS selection callout on editable text, and the Android `contextmenu` arriving after Base UI's own timer had already opened the menu. The same device run left the way to move a block without a keyboard and full page under the on-screen keyboard open (`issue-00014-portext-touch-device-checks.md`).
+
+Decision (plan-00021 D1, D2, D3, D8, 2026-12-03):
+
+- A More actions button (`MoreHorizontal`, `labels.moreActions`) opens the context menu at the caret through the `openContextAtCaret` that `Shift+F10` and `ContextMenu` also call. It is the last group of the full and minimal toolbars and sits in the compact action bar, shown by CSS only under `(hover: none)` (the server render matches, and desktop does not change), and it is not in zen, which has no toolbar. It works whatever the device's long press does, and it is the touch path to Move up, Move down, Duplicate, and Delete.
+- In the writing area the long press belongs to the platform. The trigger's `onTouchStart` calls `preventBaseUIHandler()` (confirmed against the locked `mergeProps`: the element's own handler runs first and Base UI's is skipped), so Base UI's 500 ms timer never runs there. iOS keeps the native selection and callout; Android's `contextmenu` opens the menu once. The base `ContextMenu` is unchanged: its trigger is `userSelect: 'none'`, there is no text callout to fight, and the same touch probe passed on it.
+- The key hints of the Portext menu are `display: none` under `(hover: none)`; base `DropdownMenuShortcut` is unchanged, because an iPad with a keyboard and no trackpad is `hover: none` and uses hints in other menus.
+- Full page and zen read `window.visualViewport`: `useVisualViewport` writes `--portext-viewport-height` and `--portext-viewport-top` on the frame on `resize` and `scroll`, and `fullPageFrame` uses them with `100%` and `0` as fallbacks. On desktop the two viewports are equal, so nothing moves; where the keyboard shrinks the visual viewport (iOS, Chrome on Android) the toolbar and the end of the text stay above it. It was built before a device run because the behaviour is the platform's documented one and the fallback is the old layout.
+
+Consequences:
+
+- (positive) a person on a phone can reach every block action with a tap, and the platform's own text selection works again.
+- (negative) the long press in the text opens the menu on Android only; on iOS the button is the only way in. `context-menu-touch.test.tsx` proves the hold opens nothing through Base UI, because a story cannot sleep and emulation cannot send the native events.
+- (negative) full page under the keyboard is proved on a stubbed `visualViewport` and on desktop, not on a device: `issue-00014` keeps it, and the iOS focus zoom, `considering` until the owner's device run.
+
+Alternatives considered:
+
+- Block moves in the slash menu — rejected: the slash menu inserts, and a second home for the same command drifts.
+- A floating block button beside the caret — rejected: another layer under the iOS callout.
+- Suppressing the native selection while the menu is open — rejected: it breaks text selection, the main job of the area. Keeping both paths and hoping the trace explains the clash — rejected.
+- A global rule hiding `DropdownMenuShortcut` hints on touch — rejected: it changes menus whose users have keyboards.
+- `dvh` for full page — rejected: it ignores the keyboard. Documenting `interactive-widget=resizes-content` alone — rejected: Chromium on Android only.
+
+### Toolbar separators take no room of their own
+
+Context (2026-11-30, closed 2026-12-04): a wrapped toolbar started a line a little in from the edge, because a separator at a line break was hidden but kept its room; giving the room back made React's layout loop (plan-00016 D34).
+
+Decision (plan-00021 D4, 2026-12-03): the separator is the first child of the group it precedes, `position: absolute` in the toolbar's `columnGap` (half of the room plus half the hairline from the group's start edge), and the group is `position: relative`. The `columnGap` is the room the separator and its margins used to take (`unit.x4` plus `stroke.ring1`, 17 px). A group that starts a line hides its separator (`opacity: 0`, `aria-hidden`); `useSeparatorEdges` measures whether the group shares a line with the one before it. That toggles paint only, so the measure cannot move a group and loop, and the scrolling row under 660 px looks the same.
+
+Consequences:
+
+- (positive) a wrapped line starts flush at every width the `Wrapping` story samples, including 670 and 800 px, where the separator and its group landed together at a line start and the old story boxes (600, 680, 760, 860) never broke there.
+- (negative) the toolbar's gap is one number for every pair of groups; a group that wants a different gap needs its own margin.
+
+Alternatives considered:
+
+- `display: none` at an edge — rejected: the layout loop above. A zero-width separator — rejected: the flex gap after it still indents the line by one gap. Group borders — rejected: they are drawn at a line start too.
+
+### Popup position stories run at phone width
+
+Context (2026-12-03): Tooltip `Sides`, Popover `Placement`, and PreviewCard `Sides` ran under the `desktop` viewport global, because Base UI 1.9.0 flips a popup that does not fit between its trigger and the viewport edge (`collisionBoundary` defaults to `'clipping-ancestors'`, `collisionAvoidance` to `{ fallbackAxisSide: 'end' }`; mui/base-ui#6167), and a 288 px Popover has no room on either side of a trigger at 390 px. The 390 px overflow gate did not cover them.
+
+Decision (plan-00021 D6, 2026-12-03): `PlacementStage` is a column with `paddingBlock` 160 px and `rowGap` 80 px; the `right` cell sits at the start edge and the `left` cell at the end edge, `:dir(rtl)` swapping them (the sides are physical, so a logical `alignSelf` alone would put an RTL trigger on the wrong edge), and `top` and `bottom` are centred. The three `desktop` globals are gone, and `expectPlacedOn` still fails on a flip. No Base UI prop changes. The four stories (those three and Sheet `Sides`) pass at 390 px in Chromium, WebKit, and Firefox, light and dark.
+
+Consequences:
+
+- (positive) every story of the library runs under the overflow gate; the gate's one exception class is gone.
+- (negative) the stage is tall (a column of four cells), and an RTL stage has no story of its own (a temporary `dir=rtl` run passed).
+
+Alternatives considered:
+
+- `collisionAvoidance` `side: 'none'` — rejected: the popup leaves the page. `side: 'shift'` — rejected: the popup lands on the trigger. A `collisionBoundary` — rejected: it only changes what flip measures, and there is no room to gain inside 390 px. Narrower popups — rejected: they shrink what the story shows. A separate phone story — rejected: it leaves the three skipped.
 
 ### Storybook 11 and the headless CLI replace the MCP addon
 
@@ -828,7 +883,7 @@ Context (2026-12-03): Firefox ran only nightly, so a Gecko difference reached `m
 
 Decisions:
 
-- D1: `.github/workflows/ci-ui-library.yml` (workflow `CI - UI Library`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Workflow and job names stay short (owner, 2026-12-03) and every step carries a descriptive name: jobs `Static checks`, `Stories (<engine>, <theme>)` (Chromium, Firefox, WebKit by light and dark, one runner each), `Unit tests (<engine>)`, and the nightly `Stories (React Compiler)`.
+- D1: `.github/workflows/ci-ui-library.yml` (workflow `CI - UI Library`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Workflow and job names stay short (owner, 2026-12-03) and every step carries a descriptive name: jobs `Static checks`, `Stories (<engine>, <theme>)` (Chromium, Firefox, WebKit by light and dark, one runner each), and `Unit tests (<engine>)` (the nightly `Stories (React Compiler)` job was removed 2026-12-04).
 - D2: every engine runs the stories on every uilibs change, pull request or `main`. Six runners in parallel keep the wall time at the slowest engine (Firefox about 5.5 minutes and WebKit about 4.5 on PR #38's first run), not the sum; Chromium jobs take two to three minutes. Chaining the stories behind the unit job was considered and rejected: it adds the unit job's 1.5 minutes to every green run to save free public-repo minutes on rare red ones.
 - D3: `unit` runs in Chromium on pull requests and `main` and in all three engines nightly, through a `fromJSON` matrix on the event (an `include` entry that matches no combination adds a job, so `include` cannot narrow it).
 - D4: browsers are cached per engine and Playwright version; Firefox and WebKit run `playwright install-deps` on a cache hit, because the cache holds the browser, not its system libraries. Setup steps are YAML anchors, so the engine steps are written once. Node.js and pnpm come from Vite+ (`voidzero-dev/setup-vp`) through the local composite action `.github/actions/setup-sdk-node` (Node.js 26, pnpm from `packageManager`, the pnpm store cached by the lockfile), replacing `actions/setup-node` and `pnpm/action-setup` (owner, 2026-12-03), as the sibling Go template does.

@@ -16,7 +16,7 @@ import { colors } from '../../styles/colors.stylex'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { container, unit } from '../../styles/tokens.stylex'
 import { fontFamily, fontSize, fontLineHeight, fontWeight } from '../../styles/tokens.stylex'
-import { Textarea } from './textarea.component'
+import { Textarea } from './textarea'
 
 const meta = preview.meta({
   title: 'Extra Components/Textarea',

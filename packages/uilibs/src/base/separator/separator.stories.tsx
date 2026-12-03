@@ -6,7 +6,7 @@ import { cellOf } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, fontFamily, fontSize, fontWeight } from '../../styles/tokens.stylex'
-import { Separator } from './separator.component'
+import { Separator } from './separator'
 
 const meta = preview.meta({
   title: 'Base Components/Separator',

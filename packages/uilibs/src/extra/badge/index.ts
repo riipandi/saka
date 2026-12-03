@@ -1,2 +1,2 @@
-export * from './badge.component'
-export * from './badge-anchor.component'
+export * from './badge'
+export * from './badge-anchor'

@@ -6,7 +6,7 @@ import { pressUntil } from '../../contracts/keyboard'
 import { Button } from '../button'
 import { Toggle } from '../toggle'
 import { ToggleGroup, ToggleGroupItem } from '../toggle-group'
-import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from './toolbar.component'
+import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from './toolbar'
 
 const meta = preview.meta({
   title: 'Base Components/Toolbar',

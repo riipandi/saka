@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Slider } from './slider.component'
+import { Slider } from './slider'
 
 // Base UI reads a thumb's place from `index` on the server, where no layout effect has run.
 describe('Slider on the server', () => {

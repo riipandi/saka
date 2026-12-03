@@ -23,6 +23,11 @@ const wideMeasure = `calc(${container.xxlarge} * 2)`
 // the phone layout. Needs the frame's `containerType`.
 export const containers = stylex.defineConsts({ medium: '@container (min-width: 660px)' })
 
+// The room between two toolbar groups: the gap, the separator's hairline, and the gap again, set
+// as the toolbar's column gap. A separator is drawn in this room (`toolbarSeparator`) instead of
+// holding room of its own, so a group that starts a wrapped line is flush with the toolbar.
+const groupGap = `calc(${unit.x4} + ${stroke.ring1})`
+
 // The frame is a text-entry box (`controlBase.root` gives it the surface, the edge, the radius, and
 // the invalid and disabled states from the Field). The focus ring follows the writing area, not a
 // toolbar button, so `borderColor` and `outline` are restated with the marker; the two state
@@ -54,17 +59,30 @@ export const portextEditorStyles = stylex.create({
     borderRadius: 0,
     borderWidth: 0,
     boxSizing: 'border-box',
+    columnGap: groupGap,
     flexWrap: { default: 'nowrap', [containers.medium]: 'wrap' },
     minWidth: 0,
     overflowX: { default: 'auto', [containers.medium]: 'visible' },
     scrollbarWidth: 'thin',
     width: '100%'
   },
-  // A group keeps its width in a row that scrolls.
-  toolbarGroup: { flexShrink: 0 },
-  // A separator that lands on a line break of the wrapped toolbar is not drawn (`useSeparatorEdges`).
-  // It keeps its room: taking it back could let a neighbour move up a line and put the separator
-  // inside a line again, and the toolbar would never settle.
+  // A group keeps its width in a row that scrolls, and is the box its separator is placed against.
+  toolbarGroup: { flexShrink: 0, position: 'relative' },
+  // The More actions button stands where there is no right click and no Shift+F10: a screen with
+  // no hover. The group goes with it, so a desktop toolbar has no empty item and no extra gap.
+  moreActions: { display: { default: 'none', '@media (hover: none)': 'flex' } },
+  // The separator is the first child of the group it precedes, out of the flow, centered in the
+  // room between the two groups. The toolbar's own gap holds that room.
+  toolbarSeparator: {
+    alignSelf: 'auto',
+    insetBlock: unit.x1,
+    insetInlineStart: `calc((${groupGap} + ${stroke.ring1}) / -2)`,
+    marginBlock: 0,
+    marginInline: 0,
+    position: 'absolute'
+  },
+  // A separator of a group that starts a wrapped line is not drawn (`useSeparatorEdges`): it would
+  // hang outside the toolbar. It takes no room, so hiding it moves nothing.
   toolbarSeparatorEdge: { opacity: 0 },
   // The style picker's list sizes to its longest item and never wraps, and is never narrower than
   // its trigger (`--anchor-width`). Its cap is the viewport: the popup scrolls past it.
@@ -187,7 +205,11 @@ export const portextEditorStyles = stylex.create({
     borderRadius: 0,
     borderWidth: 0,
     boxSizing: 'border-box',
-    insetBlock: 0,
+    // The two properties are the visual viewport's (`useVisualViewport`): above the on-screen
+    // keyboard, not under it. Without them the frame fills the layout viewport.
+    height: 'var(--portext-viewport-height, 100%)',
+    insetBlockEnd: 'auto',
+    insetBlockStart: 'var(--portext-viewport-top, 0)',
     insetInline: 0,
     outline: 'none',
     position: 'fixed',

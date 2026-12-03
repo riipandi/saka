@@ -18,7 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger
-} from './dialog.component'
+} from './dialog'
 
 const meta = preview.meta({
   title: 'Base Components/Dialog',

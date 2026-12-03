@@ -1,1 +1,1 @@
-export * from './step-dots.component'
+export * from './step-dots'

@@ -9,7 +9,7 @@ import { colors } from '../../styles/colors.stylex'
 import { fontSize, fontWeight } from '../../styles/tokens.stylex'
 import { Avatar, AvatarFallback, AvatarImage } from '../avatar'
 import { Button } from '../button'
-import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './preview-card.component'
+import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './preview-card'
 
 const meta = preview.meta({
   title: 'Base Components/PreviewCard',
@@ -148,9 +148,8 @@ export const Centered = meta.story({
   }
 })
 
-/** Each trigger sits in the middle of a stage, so every card opens on the side it names. */
+/** Each trigger stands where its popup has room, so every card opens on the side it names, on a phone too. */
 export const Sides = meta.story({
-  globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
     docs: {
       source: {

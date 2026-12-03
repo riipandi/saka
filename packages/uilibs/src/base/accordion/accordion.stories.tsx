@@ -4,7 +4,7 @@ import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion.component'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion'
 
 const meta = preview.meta({
   title: 'Base Components/Accordion',

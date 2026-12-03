@@ -65,8 +65,8 @@ export default defineMain({
       ]
     })
   },
-  // Top-level groups, in the order the sidebar shows them; inside a group stories keep file order,
-  // except Table Data Grid: its pages are separate files, so the Docs page and the Playground are pinned first. Foundations lists its flat pages before the ones with subgroups.
+  // Top-level groups, in the order the sidebar shows them (the guide pages lead, in `Documentation`); inside a group stories keep file order,
+  // except Data Components: the data grid's pages are separate files, so its Docs page and Playground are pinned first, and Table follows the grid. Foundations lists its flat pages before the ones with subgroups.
   storySorts: [
     // Runs before the order below, which always puts a shorter title ('Visualizations', the chart
     // stories) ahead of a deeper one ('Visualizations/Charts'): the Charts docs page leads its group.
@@ -76,17 +76,20 @@ export default defineMain({
     },
     {
       order: [
-        'Introduction',
-        'Components',
-        'Design Principle',
-        'Design System',
-        'Styling',
-        'Theming',
-        'Browser Support',
+        'Documentation',
+        [
+          'Introduction',
+          'Components',
+          'Design Principle',
+          'Design System',
+          'Styling',
+          'Theming',
+          'Browser Support'
+        ],
         'Base Components',
         'Extra Components',
-        'Table Data Grid',
-        ['Docs', 'Playground', '*'],
+        'Data Components',
+        ['Data Grid', ['Docs', 'Playground', '*'], 'Table'],
         'Visualizations',
         'Rich Editor',
         'Foundations',

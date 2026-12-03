@@ -20,7 +20,7 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger
-} from './alert-dialog.component'
+} from './alert-dialog'
 import { alertDialogSizes } from './alert-dialog.stylex'
 
 const meta = preview.meta({
