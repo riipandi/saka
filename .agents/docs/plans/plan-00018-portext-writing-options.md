@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T15:05:00+07:00
-updated: 2026-12-03T18:00:00+07:00
+updated: 2026-12-03T16:40:56+07:00
 phases:
     - id: 1
       title: Content width option
@@ -19,12 +19,12 @@ phases:
     - id: 4
       title: Zen mode
       status: committed
-      note: "`zen`, `defaultZen`, `onZenChange`, feature `zenMode` (`full` on), labels `zenEnter`, `zenExit`, `zenRegion`, a Zen mode toolbar button beside full page (icon `Focus`), exit button `X`. Zen is a flag on top of full page: `fullPage` in the component is now the layout (`fullPageOn || zen`) and zen writes neither the full page nor the view state, so leaving returns where it came from. Zen forces the Write view while it lasts. The Escape handler exits zen first. Decisions taken beyond the plan are D7 to D9. Tests: stories `Zen`, `ZenOpen`, `ZenKeyboard`, `ZenControlled`, `ZenReadOnly` and `react/zen-mode.test.tsx` (lock, cleanup, shared count, same view, return state). The story test cannot Tab to the exit button, because user-event's Tab also stops on the links inside the text; it reads the tab order from the page and focuses the button. Cross-browser `just test-ui` after this phase: Chromium and Firefox 2595 of 2595; WebKit passes in the portext files when they run alone, but the full run times out (30 s) in about twenty unrelated stories and, in the portext folder, two different stories fail on each parallel run (`Language Picker Enter`, `Output Focus` with a 3 px overflow once, `Image Upload`): load flakes, each green on a re-run. Captures /tmp/portext-writing/p4-*."
+      note: "commit a3450b70. `zen`, `defaultZen`, `onZenChange`, feature `zenMode` (`full` on), labels `zenEnter`, `zenExit`, `zenRegion`, a Zen mode toolbar button beside full page (icon `Focus`), exit button `X`. Zen is a flag on top of full page: `fullPage` in the component is now the layout (`fullPageOn || zen`) and zen writes neither the full page nor the view state, so leaving returns where it came from. Zen forces the Write view while it lasts. The Escape handler exits zen first. Decisions taken beyond the plan are D7 to D9. Tests: stories `Zen`, `ZenOpen`, `ZenKeyboard`, `ZenControlled`, `ZenReadOnly` and `react/zen-mode.test.tsx` (lock, cleanup, shared count, same view, return state). The story test cannot Tab to the exit button, because user-event's Tab also stops on the links inside the text; it reads the tab order from the page and focuses the button. Cross-browser `just test-ui` after this phase: Chromium and Firefox 2595 of 2595; WebKit passes in the portext files when they run alone, but the full run times out (30 s) in about twenty unrelated stories and, in the portext folder, two different stories fail on each parallel run (`Language Picker Enter`, `Output Focus` with a 3 px overflow once, `Image Upload`): load flakes, each green on a re-run. Captures /tmp/portext-writing/p4-*."
 
     - id: 5
       title: Docs sync, ledger close, handover
-      status: pending
-      note: —
+      status: done
+      note: "this commit. `portext.mdx` and `portext-viewer.mdx` were synced in phases 1 to 4 with their code; this phase added `CHANGELOG.md` `[Unreleased]`, the `frontend.md` writing options trap, two `architecture.md` records (Output focus modality, zen over full page; the full page record now says the column follows `contentWidth`), `handover-00021`, and moved `handover-00020` to the archive. The plan archives in phase 6 after the ship."
     - id: 6
       title: Final validation and ship
       status: pending

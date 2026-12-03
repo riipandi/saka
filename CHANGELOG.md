@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Portext: a width for the writing area. `contentWidth` is `narrow` (the default, about 70 characters a line), `wide`, or `full`. It sets the column of the Write and Preview views and of full page, centered; Source and Output stay full width.
+- Portext: line numbers in code blocks. The `codeLineNumbers` feature (off by default in every preset) shows them in the editor's code blocks and snippet code, and `PortextViewer` takes a `codeLineNumbers` prop. The numbers are not part of the copied code.
+- Portext: a zen mode (`features.zenMode`, on in `full`, with the props `zen`, `defaultZen`, and `onZenChange`). A toolbar button beside full page covers the page with the text alone: no tabs, toolbar, or footer. The floating toolbar, the menus, and every key keep working. A button at the top end or `Escape` leaves, back to where it was entered from.
+
+### Changed
+
+- Portext: the Output view no longer draws a thick ring around the whole panel when you click into the JSON. A thin neutral ring appears inside the panel only when the focus comes from the keyboard.
+
 ## [0.6.1] - 2026-12-03
 
 Polishes the Portext menus: an evenly padded floating toolbar, a caret in the slash and mention search, one search header across menus, a language picker that opens on the current language, and proportional tooltip key caps.
