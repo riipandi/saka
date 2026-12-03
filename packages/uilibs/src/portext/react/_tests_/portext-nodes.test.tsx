@@ -744,7 +744,11 @@ describe('keyGenerator', () => {
     )
     const pm = await editorOf(host)
     placeCursor(pm, pm.querySelector('p')!, 'Lumos'.length)
-    await userEvent.keyboard('{Enter}')
+    // The test is about the key, not the keyboard: a dispatched keydown runs the same keymap without
+    // a round trip to the browser driver, which stalled past the timeout under a full test run.
+    pm.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    )
     await vi.waitFor(() => expect(emitted(onChange)).toHaveLength(2))
     const [first, second] = emitted(onChange)
     expect(first!._key).toBe('storedblock1')

@@ -528,10 +528,15 @@ async function startUpload(canvasElement: HTMLElement) {
   await userEvent.click(await canvas.findByRole('button', { name: 'Insert' }))
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Image' }))
   const dialog = await screen.findByRole('dialog', { name: 'Insert image' })
+  // The dialog moves the focus in once it has opened; keys typed before that move go to the part
+  // it focuses, and a slow runner left the alt text empty that way.
+  await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
   const input = dialog.querySelector<HTMLInputElement>('input[type=file]')
   if (!input) throw new Error('The dialog has no file input')
   await userEvent.upload(input, new File(['owl'], 'owl.png', { type: 'image/png' }))
-  await userEvent.type(within(dialog).getByRole('textbox', { name: 'Alt text' }), 'Hedwig')
+  const alt = within(dialog).getByRole('textbox', { name: 'Alt text' })
+  await userEvent.type(alt, 'Hedwig')
+  await expect(alt).toHaveValue('Hedwig')
   await userEvent.click(within(dialog).getByRole('button', { name: 'Insert' }))
   await untilGone(() => screen.queryByRole('dialog'))
   // A placeholder holds the place while the file is on its way.
