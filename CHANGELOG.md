@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-03
+
+Adds writing options to Portext: a content width, code line numbers, and a zen mode, and calms the focus ring of the Output view.
+
 ### Added
 
 - Portext: a width for the writing area. `contentWidth` is `narrow` (the default, about 70 characters a line), `wide`, or `full`. It sets the column of the Write and Preview views and of full page, centered; Source and Output stay full width.
@@ -161,7 +165,8 @@ Adds Portext, a Portable Text editor and viewer, a round of new components and R
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
-[Unreleased]: https://github.com/riipandi/saka/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/riipandi/saka/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/riipandi/saka/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/riipandi/saka/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/riipandi/saka/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/riipandi/saka/compare/v0.4.0...v0.5.0

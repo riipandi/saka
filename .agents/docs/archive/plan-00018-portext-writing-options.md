@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-03T15:05:00+07:00
-updated: 2026-12-03T16:40:56+07:00
+updated: 2026-12-03T17:11:30+07:00
 phases:
     - id: 1
       title: Content width option
@@ -24,11 +24,11 @@ phases:
     - id: 5
       title: Docs sync, ledger close, handover
       status: done
-      note: "this commit. `portext.mdx` and `portext-viewer.mdx` were synced in phases 1 to 4 with their code; this phase added `CHANGELOG.md` `[Unreleased]`, the `frontend.md` writing options trap, two `architecture.md` records (Output focus modality, zen over full page; the full page record now says the column follows `contentWidth`), `handover-00021`, and moved `handover-00020` to the archive. The plan archives in phase 6 after the ship."
+      note: "commit a00d1446. `portext.mdx` and `portext-viewer.mdx` were synced in phases 1 to 4 with their code; this phase added `CHANGELOG.md` `[Unreleased]`, the `frontend.md` writing options trap, two `architecture.md` records (Output focus modality, zen over full page; the full page record now says the column follows `contentWidth`), `handover-00021`, and moved `handover-00020` to the archive. The plan archives in phase 6 after the ship."
     - id: 6
       title: Final validation and ship
-      status: pending
-      note: —
+      status: done
+      note: "Branch needed no rebase (main had not moved). Gates before the push: lint, format, uilibs typecheck 0 errors, `check-ui-docs`, `storybook:build`, `check:docs:render` (85 of 85 docs). PR #32 merged as 811d164f after CI passed, WebKit light and dark included, so the local WebKit failures were load flakes. Released as v0.7.0 through `release/v0.7.0`; this plan archives in that release commit."
 ---
 
 # Add Portext writing options — content width, code line numbers, a calmer Output focus, and zen mode

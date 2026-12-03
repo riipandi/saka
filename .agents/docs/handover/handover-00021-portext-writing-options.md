@@ -10,7 +10,7 @@ plan: plan-00018-portext-writing-options
 
 Plan 00018 ran phases 1 to 5 on the local branch `feat/portext-writing-options`, not pushed. It added the owner's four requests to `PortextEditor`: a content width (`contentWidth`: `narrow` default, `wide`, `full`), code line numbers (feature `codeLineNumbers`, viewer prop `codeLineNumbers`), an Output view whose focus ring shows only for the keyboard (thin, `colors.borderControl`), and zen mode (`zen`, `defaultZen`, `onZenChange`, feature `zenMode`). The records are in `architecture.md` (the Output focus record and the zen record; the full page record notes the column follows `contentWidth`); `frontend.md` carries the traps (the plugin key must not include `codeLineNumbers`, no `:focus-visible` on the Output frame, every new chrome checks `zen`); `portext.mdx` and `portext-viewer.mdx` were synced with each phase; `CHANGELOG.md` `[Unreleased]` lists Added and Changed.
 
-The ledger moved: `handover-00020-portext-remediation.md` (done) moved to `archive/`. `plan-00018` stays `in-progress` until phase 6 ships it, then it archives.
+The ledger moved: `handover-00020-portext-remediation.md` (done) moved to `archive/`. `plan-00018` shipped in v0.7.0 (PR #32) and moved to `archive/`; CI WebKit passed, so the local WebKit failures below were load flakes.
 
 ## Commits (this slice)
 
