@@ -1,5 +1,5 @@
 ---
-status: partial
+status: done
 created: 2026-12-03T20:45:47+07:00
 plan: plan-00020-portext-mobile-layout
 ---
@@ -27,12 +27,12 @@ The ledger moved: `audit-00005` is completed (13 fixed, M-10 and M-11 deferred) 
 
 ## What stayed open / the trap
 
-- Phase 9 (final validation and ship v0.9.0): `just typecheck`, `pnpm lint`, `just test-ui` (the last full run, 272 files and 2625 tests, passed before this docs commit), `storybook:build`, `check:docs:render` (not run yet: the new `NarrowBox`, `TouchScreen`, and `Touch screens` docs section are only proved by it), then the `ship` skill: PR, CI in Firefox and WebKit, merge, release v0.9.0, archive plan-00020 in the release commit.
+- Phase 9 is done: the gates passed (`check:docs:render` 85 of 85), PR #36 merged after green CI (WebKit light and dark), v0.9.0 released, plan-00020 archived, stale branches deleted.
 - `issue-00014-portext-touch-device-checks.md`: three items wait for a real iPhone or iPad (trigger on each item).
-- Firefox and WebKit have not run the new stories (container queries, `mask-image` with two layers, `:dir(rtl)` in gradients); CI does it on the pull request.
+- WebKit ran the new stories in CI; the Firefox CI matrix job does not run on pull requests, so Firefox ran locally on the portext, contracts, and input stories before the release.
 
 The traps: a CSS mask covers the border box, so a mask on the bordered toolbar faded its bottom divider too (the second, solid layer over the border strip fixes it); and a Storybook play cannot turn `(pointer: coarse)` or `(hover: none)` on, so a touch rule is proved by reading the shipped rule (`contracts/media-values.ts`) plus a Playwright run with `hasTouch` and `isMobile`. The unit project compiles StyleX without CSS, so it cannot read computed layout: put layout assertions in stories.
 
 ## Next steps
 
-- Phase 9, then the `ship` skill for v0.9.0.
+- issue-00014 when a real iPhone or iPad is at hand.

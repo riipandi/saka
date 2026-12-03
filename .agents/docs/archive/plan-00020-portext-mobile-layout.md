@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-03T19:37:40+07:00
-updated: 2026-12-03T20:47:24+07:00
+updated: 2026-12-03T21:13:39+07:00
 phases:
     - id: 1
       title: Frame containment gate and a tablet viewport
@@ -37,8 +37,8 @@ phases:
       note: "This commit. `portext.mdx`, `frontend.md`, and `architecture.md` finished; `CHANGELOG.md` `[Unreleased]`; `issue-00014-portext-touch-device-checks.md` (3 considering); `audit-00005` completed (13 fixed, 2 deferred) and archived; `handover-00023` written and `handover-00022` archived; index rows updated."
     - id: 9
       title: Final validation and ship
-      status: pending
-      note: —
+      status: done
+      note: "Main had not moved. Gates: `just test-ui` 272 files and 2625 tests after `21af6e1b`, `just typecheck`, `pnpm lint`, `just format-check`, `check-ui-docs`, `storybook:build`, `check:docs:render` 85 of 85. PR #36 merged as f3e225cb after CI passed (Checks, unit, storybook light and dark, WebKit light and dark; the Firefox matrix job does not run on pull requests, so Firefox ran locally on the portext, contracts, and input stories). Released as v0.9.0 through `release/v0.9.0`; this plan archives in that release commit."
 ---
 
 # Make Portext compose well on phones and tablets
