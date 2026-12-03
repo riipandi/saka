@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T06:11:42+07:00
-updated: 2026-12-03T07:04:00+07:00
+updated: 2026-12-03T07:30:00+07:00
 phases:
     - id: 1
       title: Restore the portext gates (viewer types, Storybook CLI)
@@ -22,11 +22,11 @@ phases:
     - id: 5
       title: Styling consistency, system modes, seamless code frames
       status: committed
-      note: the commit titled "fix(uilibs): align portext styles and balance the code frames" (hash in git log); captures in light and dark at 390 and 1440 px (code frames, snippet, viewer code block, Output view, headings, style picker) checked by the executor, not by painter
+      note: 641a1b32; captures in light and dark at 390 and 1440 px (code frames, snippet, viewer code block, Output view, headings, style picker) checked by the executor, not by painter
     - id: 6
       title: Context menu rework
-      status: pending
-      note: —
+      status: committed
+      note: the commit titled "feat(uilibs): reshape the portext context menu" (hash in git log). Insert runs `item.command` of `slashItemsFor` directly, because `runSlashItem` returns false unless a slash menu is open; it lists the blocks that are not a Turn into (code block, divider, image, embed, table, callout, snippet) and an image or embed opens its dialog. Table is one root submenu (rows, columns, header row, reset widths, delete) in place of the Row and Column pair, so the root stays short in a cell. Paste as plain text is bound to Mod+Shift+V through a remembered keydown in `pasteProps` (the paste event cannot tell it from Mod+V) and tested in `react/portext-api.test.tsx`; `onPasteDenied` became `onNotice(message)` so a failed Copy as Markdown reports too; the link bubble steps aside while the menu is open. Captures (paragraph, link, selection with Format open, Insert, table; light and dark; 390 and 1440 px) in /tmp/portext-phase6-8/ checked by the executor
     - id: 7
       title: Floating format toolbar
       status: pending

@@ -306,6 +306,10 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   cut: string
   copy: string
   paste: string
+  /** The context menu item that pastes the clipboard's text with no formatting. Since v0.6.0. */
+  pastePlain: string
+  /** The context menu item that copies the selection as markdown text. Since v0.6.0. */
+  copyMarkdown: string
   format: string
   clearFormatting: string
   linkAdd: string
@@ -567,6 +571,8 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   cut: 'Cut',
   copy: 'Copy',
   paste: 'Paste',
+  pastePlain: 'Paste as plain text',
+  copyMarkdown: 'Copy as Markdown',
   format: 'Format',
   clearFormatting: 'Clear formatting',
   linkAdd: 'Add link…',

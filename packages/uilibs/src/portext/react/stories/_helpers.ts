@@ -61,3 +61,36 @@ export async function expectActiveOption(editor: HTMLElement, name: string | Reg
     await expect(option).toHaveAttribute('data-highlighted')
   })
 }
+
+/** Selects everything in `element` (a span of the writing area) with the editor focused. */
+export function selectContents(editor: HTMLElement, element: Element) {
+  editor.focus()
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  const selection = window.getSelection()!
+  selection.removeAllRanges()
+  selection.addRange(range)
+}
+
+/** Puts the cursor in an empty block, which holds no text node to place it in. */
+export function placeCursorInEmpty(editor: HTMLElement, element: Element) {
+  editor.focus()
+  window.getSelection()?.collapse(element, 0)
+}
+
+/**
+ * Opens the context menu on `element` the way a right click inside a selection does: the browser
+ * fires `contextmenu` and leaves the selection alone, which a simulated press would not.
+ */
+export function openContextMenu(element: Element) {
+  const { left, top } = element.getBoundingClientRect()
+  element.dispatchEvent(
+    new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+      clientX: left + 4,
+      clientY: top + 4
+    })
+  )
+}

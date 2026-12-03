@@ -455,7 +455,7 @@ const openAtCaret = async (pm: HTMLElement, element: Element) => {
     expect(page.getByRole('menu', { name: 'Editor actions' }).elements()).toHaveLength(1)
   )
 }
-const rowTrigger = () => page.getByRole('menuitem', { name: 'Row', exact: true })
+const tableTrigger = () => page.getByRole('menuitem', { name: 'Table', exact: true })
 
 const text = (item: PortextBlock | undefined) =>
   item?._type === 'block'
@@ -468,20 +468,23 @@ describe('context menu', () => {
     const host = mount(editor({ defaultValue: [houses(), block('Outside')], onChange }))
     const pm = await editorOf(host)
 
-    // Outside a table: the clipboard and block items, and no row or column.
+    // Outside a table: the clipboard and block items, and no Table submenu.
     await openAtCaret(pm, [...pm.querySelectorAll('p')].at(-1)!)
-    expect(rowTrigger().elements()).toHaveLength(0)
+    expect(tableTrigger().elements()).toHaveLength(0)
     expect(page.getByRole('menuitem', { name: 'Duplicate' }).elements()).toHaveLength(1)
     await userEvent.keyboard('{Escape}')
     await vi.waitFor(() =>
       expect(page.getByRole('menu', { name: 'Editor actions' }).elements()).toHaveLength(0)
     )
 
-    // Inside a cell: Row and Column, and "Insert row below" adds a row to the stored table.
+    // Inside a cell: the Table submenu holds the column items too, and "Insert row below" adds a
+    // row to the stored table.
     await openAtCaret(pm, pm.querySelector('td p, td')!)
-    expect(rowTrigger().elements()).toHaveLength(1)
-    expect(page.getByRole('menuitem', { name: 'Column', exact: true }).elements()).toHaveLength(1)
-    await userEvent.click(rowTrigger())
+    expect(tableTrigger().elements()).toHaveLength(1)
+    await userEvent.click(tableTrigger())
+    await vi.waitFor(() =>
+      expect(page.getByRole('menuitem', { name: 'Insert column after' }).elements()).toHaveLength(1)
+    )
     await userEvent.click(page.getByRole('menuitem', { name: 'Insert row below' }))
     await vi.waitFor(() => expect(tablesOf(emitted(onChange))[0]?.rows).toHaveLength(3))
   })

@@ -33,7 +33,7 @@ Built on [ProseMirror](https://prosemirror.net/docs/) and [prosemirror-adapter](
 - **Link popover:** a [Popover](?path=/docs/base-components-popover--docs) with a [Field](?path=/docs/base-components-field--docs), an [Input](?path=/docs/base-components-input--docs), and Apply and Remove buttons. The Link button and `Mod + K` open it.
 - **Slash menu** (`compact`, `full`): a [Command](?path=/docs/extra-components-command--docs) list in a Popover anchored to the `/` the user typed, with a header that shows the query ("Type to search" while it is empty) and the blocks in three groups: Basic blocks, Media, and Advanced (a group with no block is not drawn). A block is a title, a description, an icon, and the markdown that makes it. Only the blocks the features allow are offered: no table without `tables`, no task list without `taskLists`, no code block without `codeBlocks`, no callout without `callouts`.
 - **Mention menu** (`features.mentions` with `onMentionSearch`): the slash menu's popup over the people the search returns, opened by `@`, with loading, empty, and failed states. A chosen person is an inline chip.
-- **Context menu** (`full`, `compact`, and `minimal`, when editable): a [ContextMenu](?path=/docs/base-components-context-menu--docs) around the writing area. Cut, copy, and paste; format; link; turn into; the row and column actions with \"Reset column widths\" inside a table cell; and duplicate, move, and delete for the block. Each item follows the preset's features and whether its command can run. A read-only or disabled editor, the source view, and the code editors keep the browser's own menu.
+- **Context menu** (`full`, `compact`, and `minimal`, when editable): a [ContextMenu](?path=/docs/base-components-context-menu--docs) around the writing area. In this order: the clipboard (Cut, Copy, Paste, Paste as plain text, Copy as Markdown); the link actions; a Format submenu for selected text (the marks with their icons and keys, then Clear formatting); Turn into; Insert (the code block, divider, image, embed, table, callout, and snippet the preset allows); a Table submenu inside a table cell (row and column actions, header row, \"Reset column widths\", delete); and duplicate, move, and delete for the block. Every row of the menu has an icon, and a key shows only where one is bound. Each item follows the preset's features and whether its command can run. A read-only or disabled editor, the source view, and the code editors keep the browser's own menu.
 - **Node views:** `@prosemirror-adapter/react` mounts these inside the writing area, each a React component with its own chrome (`data-portext-chrome`):
   - **Code block:** a CodeMirror editor with a language picker ([Popover](?path=/docs/base-components-popover--docs) and [Command](?path=/docs/extra-components-command--docs), searchable by alias, Plain text first) and a copy button.
   - **Image:** a figure; an image is added by address or by upload in a [Dialog](?path=/docs/base-components-dialog--docs) that requires alt text.
@@ -249,6 +249,16 @@ Columns resize by dragging the border; the widths are stored as `columnWidths` a
 
 <Canvas of={Menus.ContextMenuOpen} />
 
+<Canvas of={Menus.ContextMenuFormat} />
+
+<Canvas of={Menus.ContextMenuLink} />
+
+<Canvas of={Menus.ContextMenuInsert} />
+
+<Canvas of={Menus.ContextMenuCopyMarkdown} />
+
+<Canvas of={Menus.ContextMenuPastePlain} />
+
 <Canvas of={Menus.ContextMenuTable} />
 
 <Canvas of={Menus.ContextMenuKeyboard} />
@@ -294,6 +304,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | `Mod + Z`, `Mod + Shift + Z`                       | In a code block or a snippet tab: undo and redo through the editor's history.                                                               |
 | `Backspace`                                        | In an empty code block: removes it.                                                                                                         |
 | `@`                                                | With `features.mentions` and `onMentionSearch`: opens the mention menu; the arrows, `Enter`, `Tab`, and `Escape` work as in the slash menu. |
+| `Mod + Shift + V`                                  | Pastes the text of the clipboard as plain text: one paragraph per line, markdown syntax kept as typed, no marks.                            |
 | `Shift + F10`, `ContextMenu`                       | Opens the context menu at the caret. `Escape` closes it and returns to the writing area.                                                    |
 | `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`  | In the table size grid: moves one cell. `Enter` or `Space` inserts the highlighted size.                                                    |
 

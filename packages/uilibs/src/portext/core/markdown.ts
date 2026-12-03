@@ -6,6 +6,7 @@ import {
   type Degradation,
   type SerializeDegradation
 } from '@portabletext/markdown'
+import type { EditorState } from 'prosemirror-state'
 import { docToPt, ptToDoc } from './convert'
 import { matchEmbed } from './embed'
 import { createKey, type PortextKeyOptions } from './keys'
@@ -233,6 +234,17 @@ export function toMarkdown(value: PortextValue, options: ToMarkdownOptions = {})
   })
   if (onDegradation) reportFieldLosses(value, undefined, onDegradation)
   return markdown
+}
+
+/**
+ * The markdown of what the selection holds: the selected text with its marks, or the blocks it
+ * spans. An empty selection gives an empty string. Since v0.6.0.
+ */
+export function selectionToMarkdown(state: EditorState): string {
+  const { selection, schema } = state
+  if (selection.empty) return ''
+  const doc = schema.topNodeType.create(null, selection.content().content)
+  return toMarkdown(docToPt(doc)).trimEnd()
 }
 
 // ── Parsing ──────────────────────────────────────────────────────────────────────────────────

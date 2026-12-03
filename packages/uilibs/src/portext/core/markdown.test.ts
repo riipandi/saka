@@ -1,12 +1,15 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
+import { TextSelection } from 'prosemirror-state'
 import { describe, expect, it } from 'vitest'
 import { docToPt, ptToDoc } from './convert'
 import {
   applyMarkdownEdit,
   fromMarkdown,
+  selectionToMarkdown,
   toMarkdown,
   type PortextMarkdownDegradation
 } from './markdown'
+import { createEditor } from './test-editor'
 import type { PortextBlock, PortextTextBlock, PortextValue } from './types'
 
 const hex12 = /^[0-9a-f]{12}$/
@@ -655,3 +658,49 @@ describe('whitespace at the edge of a marked span', () => {
     expect(changed[0]).toEqual(base[0])
   })
 })
+
+describe('selectionToMarkdown', () => {
+  const stateOf = (value: PortextValue, from: number, to: number) => {
+    const state = createEditor({ value }).state
+    return state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to)))
+  }
+  const value: PortextValue = [
+    {
+      _type: 'block',
+      _key: 'b1',
+      style: 'normal',
+      markDefs: [],
+      children: [
+        { _type: 'span', _key: 's1', text: 'Robert ', marks: [] },
+        { _type: 'span', _key: 's2', text: 'Langdon', marks: ['strong'] },
+        { _type: 'span', _key: 's3', text: ' decoded it.', marks: [] }
+      ]
+    }
+  ]
+
+  it('writes the marks of the selected text', () => {
+    // Inside the paragraph, "Langdon" spans offsets 8 to 15.
+    expect(selectionToMarkdown(stateOf(value, 8, 15))).toBe('**Langdon**')
+  })
+
+  it('writes the blocks a selection spans', () => {
+    const two: PortextValue = [
+      ...value,
+      {
+        _type: 'block',
+        _key: 'b2',
+        style: 'h2',
+        markDefs: [],
+        children: [{ _type: 'span', _key: 's4', text: 'Sophie', marks: [] }]
+      }
+    ]
+    const state = stateOf(two, 8, state2End(two))
+    expect(selectionToMarkdown(state)).toContain('## Sophie')
+  })
+
+  it('is empty for a caret', () => {
+    expect(selectionToMarkdown(stateOf(value, 3, 3))).toBe('')
+  })
+})
+
+const state2End = (value: PortextValue) => createEditor({ value }).state.doc.content.size - 1

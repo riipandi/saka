@@ -217,14 +217,29 @@ function clipboardToBlocks(
   }
   if (!text?.trim()) return []
   if (looksLikeMarkdown(text)) return fromMarkdown(text, options).map(fitTables(options))
-  // Blank lines separate paragraphs; they do not make empty ones.
-  return text
+  return linesToBlocks(text, options)
+}
+
+/** Blank lines separate paragraphs; they do not make empty ones. */
+const linesToBlocks = (text: string, options: PortextKeyOptions) =>
+  text
     .split(/\r\n?|\n/)
     .filter((line) => line.trim() !== '')
     .map((line) => textBlock(line, options))
-}
 
 const openDepth = (node: Node | null) => (node?.isTextblock ? 1 : 0)
+
+/** The slice of `blocks`; a text block at either end is open, a block object is not. */
+function sliceOfBlocks(
+  blocks: readonly unknown[],
+  schema: Schema,
+  options: PortextKeyOptions
+): Slice | null {
+  const cleaned = clean(blocks)
+  if (!Array.isArray(cleaned) || cleaned.length === 0) return null
+  const { content }: Node = ptToDoc(cleaned, schema, options)
+  return new Slice(content, openDepth(content.firstChild), openDepth(content.lastChild))
+}
 
 /**
  * The slice to paste for `clipboard`, or `null` when it holds nothing the schema can keep (the
@@ -236,8 +251,17 @@ export function pasteToSlice(
   schema: Schema = portextPmSchema,
   options: PortextKeyOptions = {}
 ): Slice | null {
-  const blocks = clean(clipboardToBlocks(clipboard, options))
-  if (!Array.isArray(blocks) || blocks.length === 0) return null
-  const { content }: Node = ptToDoc(blocks, schema, options)
-  return new Slice(content, openDepth(content.firstChild), openDepth(content.lastChild))
+  return sliceOfBlocks(clipboardToBlocks(clipboard, options), schema, options)
+}
+
+/**
+ * The slice of `text` as the plain text it is: one paragraph per non-empty line, no marks, and
+ * markdown syntax kept as typed. `null` for a blank text. Since v0.6.0.
+ */
+export function plainPasteToSlice(
+  text: string,
+  schema: Schema = portextPmSchema,
+  options: PortextKeyOptions = {}
+): Slice | null {
+  return sliceOfBlocks(text.trim() ? linesToBlocks(text, options) : [], schema, options)
 }

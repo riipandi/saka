@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PortextImageDialog } from './dialogs/image-dialog'
 import { defaultPortextEditorLabels, defaultPortextViewerLabels, mergeLabels } from './labels'
+import { PortextEditor } from './portext-editor.component'
 
 const roots: Array<{ root: Root; host: HTMLElement }> = []
 
@@ -12,6 +13,7 @@ function mount(element: React.ReactElement) {
   const root = createRoot(host)
   roots.push({ root, host })
   React.act(() => root.render(element))
+  return host
 }
 
 afterEach(() => {
@@ -64,5 +66,56 @@ describe('image dialog', () => {
         document.querySelector('input[placeholder="Sophie Neveu at the Louvre"]')
       ).not.toBeNull()
     )
+  })
+})
+
+describe('paste as plain text key', () => {
+  const clipboard = () => {
+    const data = new DataTransfer()
+    data.setData('text/html', '<p><strong>Langdon</strong> and <em>Neveu</em></p>')
+    data.setData('text/plain', 'Langdon and Neveu')
+    return data
+  }
+  const press = (target: HTMLElement, type: 'keydown' | 'keyup', shift: boolean) =>
+    target.dispatchEvent(
+      new KeyboardEvent(type, {
+        key: 'V',
+        bubbles: true,
+        cancelable: true,
+        shiftKey: shift,
+        ctrlKey: true
+      })
+    )
+  const paste = (target: HTMLElement) =>
+    React.act(() => {
+      const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: clipboard() })
+      target.dispatchEvent(event)
+    })
+  const mountEditor = async () => {
+    const host = mount(<PortextEditor aria-label='Chapter' preset='full' />)
+    await vi.waitFor(() => expect(host.querySelector('.ProseMirror')).not.toBeNull())
+    const pm = host.querySelector<HTMLElement>('.ProseMirror')!
+    pm.focus()
+    return pm
+  }
+
+  it('Mod+V keeps the marks of the HTML', async () => {
+    const pm = await mountEditor()
+    press(pm, 'keydown', false)
+    paste(pm)
+    press(pm, 'keyup', false)
+    await vi.waitFor(() => expect(pm.querySelector('strong')).toHaveTextContent('Langdon'))
+  })
+
+  it('Mod+Shift+V pastes the text with no marks, and the next paste is rich again', async () => {
+    const pm = await mountEditor()
+    press(pm, 'keydown', true)
+    paste(pm)
+    press(pm, 'keyup', true)
+    await vi.waitFor(() => expect(pm).toHaveTextContent('Langdon and Neveu'))
+    expect(pm.querySelector('strong, em')).toBeNull()
+    paste(pm)
+    await vi.waitFor(() => expect(pm.querySelector('strong')).toHaveTextContent('Langdon'))
   })
 })

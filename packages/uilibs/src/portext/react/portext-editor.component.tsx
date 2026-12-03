@@ -678,7 +678,8 @@ function PortextEditorBody({
           }
           anchor={context.anchor}
           onLink={() => setLinkOpen(true)}
-          onPasteDenied={() => setNotice(labels.pasteDenied)}
+          onDialog={openDialog}
+          onNotice={setNotice}
           trigger={{
             ref: hostRef,
             // A click below the last line, or in the padding, still lands in the writing area.
@@ -760,7 +761,8 @@ function PortextEditorBody({
           labels={labels}
           keys={keys}
           focused={focused}
-          toolbarOpen={linkOpen && toolbarShown}
+          // The context menu is already about the link under the caret, so the bubble steps aside.
+          toolbarOpen={context.open || (linkOpen && toolbarShown)}
           formOpen={linkOpen && !toolbarShown}
           onFormOpenChange={setLinkOpen}
         />
