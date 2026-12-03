@@ -1,24 +1,30 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 
-# The Rust toolchain and its build cache for any job that runs cargo. `Swatinem/rust-cache`
-# keeps what Cargo downloads (registry index, `.crate` files, git deps, installed binaries) and
-# the compiled dependencies in `target/`, keyed by the toolchain and `Cargo.lock`; workspace crates
-# are rebuilt each run, which is the part a change touches anyway. It saves only on the default
-# branch by default, so pull requests restore the warm cache without filling the repository's
-# 10 GB quota with one-off entries.
+# The Rust toolchain and its two caches for any job that runs cargo:
+# - `Swatinem/rust-cache` keeps what Cargo downloads (registry index, `.crate` files, git deps,
+#   installed binaries); `cache-targets: false` leaves `target/` to kache, so nothing is stored
+#   twice.
+# - kache (`RUSTC_WRAPPER`) caches each compiler invocation by content, so a change rebuilds only
+#   the crates it touches. Its store is S3 when the job's environment carries `KACHE_S3_BUCKET`
+#   (with `KACHE_S3_ACCESS_KEY`, `KACHE_S3_SECRET_KEY`, and optionally `KACHE_S3_REGION`,
+#   `KACHE_S3_ENDPOINT`, `KACHE_S3_PREFIX`; the workflow maps them from repository variables and
+#   secrets), and the GitHub Actions cache otherwise.
+# Both save only on the default branch by default: pull requests restore the warm cache without
+# filling the repository's 10 GB quota with one-off entries.
 #
-# kache stays the local compiler cache (`justfile`), but not in CI: with saving on, a build script
-# it restored exited 1 without output on every `main` run (reproduced on a probe pull
-# request), while the read-only runs passed.
+# Build scripts bypass kache (`bypass_crates`): CI runs failed when a build script that kache had
+# handled (`fs-err`'s) exited 1 without output, with saving on and off, and with kache's
+# build-script run cache off too. A bypassed script compiles and runs as plain Cargo does, which
+# costs seconds; every other crate still compiles through kache.
 #
 # The toolchain itself is installed, not cached: `rustup` takes about half a minute, and a cached
 # toolchain with the components `rust-toolchain.toml` pins would hold close to a gigabyte.
 name: setup-sdk-rust
-description: Install the pinned Rust toolchain and restore the Cargo build cache
+description: Install the pinned Rust toolchain and restore the crate and compiler caches
 
 inputs:
   save-cache:
-    description: "Save the cache after the job; by default only on the default branch"
+    description: "Save the caches after the job; by default only on the default branch"
     required: false
     default: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 
@@ -29,7 +35,45 @@ runs:
       shell: bash
       run: rustup toolchain install
 
-    - name: Restore the Cargo build cache (downloads and compiled dependencies)
+    - name: Restore the downloaded crates (registry, git, and binaries)
       uses: Swatinem/rust-cache@v2
       with:
+        cache-targets: false
         save-if: ${{ inputs.save-cache }}
+
+    - name: Let build scripts bypass kache
+      shell: bash
+      run: |
+        config="$RUNNER_TEMP/kache.toml"
+        printf '[cache]\nbypass_crates = ["build_script_build"]\n' > "$config"
+        echo "KACHE_CONFIG=$config" >> "$GITHUB_ENV"
+
+    - name: Detect the kache store (S3 or the GitHub Actions cache)
+      id: store
+      shell: bash
+      run: |
+        if [ -n "${KACHE_S3_BUCKET:-}" ]; then
+          if [ -z "${KACHE_S3_ACCESS_KEY:-}" ] || [ -z "${KACHE_S3_SECRET_KEY:-}" ]; then
+            echo "::warning::KACHE_S3_BUCKET is set without KACHE_S3_ACCESS_KEY and KACHE_S3_SECRET_KEY; kache relies on the runner's own S3 credentials."
+          fi
+          echo "backend=s3" >> "$GITHUB_OUTPUT"
+          echo "kache store: S3 bucket ${KACHE_S3_BUCKET}${KACHE_S3_ENDPOINT:+ at ${KACHE_S3_ENDPOINT}}" >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "backend=github" >> "$GITHUB_OUTPUT"
+          echo "kache store: GitHub Actions cache (no KACHE_S3_BUCKET)" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    # Sets RUSTC_WRAPPER=kache for the rest of the job. With an empty `s3-bucket` the action keeps
+    # its store in the GitHub Actions cache. The PR comment needs `pull-requests: write`, which the
+    # workflows do not grant; the stats go to the job summary.
+    - name: Set up the kache compiler cache (${{ steps.store.outputs.backend }} store)
+      uses: kunobi-ninja/kache-action@v1
+      with:
+        pr-comment: false
+        save-cache: ${{ inputs.save-cache }}
+        s3-bucket: ${{ env.KACHE_S3_BUCKET }}
+        s3-region: ${{ env.KACHE_S3_REGION || 'us-east-1' }}
+        s3-endpoint: ${{ env.KACHE_S3_ENDPOINT }}
+        s3-prefix: ${{ env.KACHE_S3_PREFIX || 'artifacts' }}
+        s3-access-key-id: ${{ env.KACHE_S3_ACCESS_KEY }}
+        s3-secret-access-key: ${{ env.KACHE_S3_SECRET_KEY }}
