@@ -9,9 +9,10 @@
 # Both save only on the default branch by default: pull requests restore the warm cache without
 # filling the repository's 10 GB quota with one-off entries.
 #
-# kache's build-script run cache is off: with saving on, a build script whose run kache recorded
-# (`fs-err`'s) exited 1 without output, while compiles cached by kache were fine. Build scripts
-# still compile through kache; only their runs execute every time, which costs seconds.
+# Build scripts bypass kache (`bypass_crates`): CI runs failed when a build script that kache had
+# handled (`fs-err`'s) exited 1 without output, with saving on and off, and with kache's
+# build-script run cache off too. A bypassed script compiles and runs as plain Cargo does, which
+# costs seconds; every other crate still compiles through kache.
 #
 # The toolchain itself is installed, not cached: `rustup` takes about half a minute, and a cached
 # toolchain with the components `rust-toolchain.toml` pins would hold close to a gigabyte.
@@ -37,9 +38,12 @@ runs:
         cache-targets: false
         save-if: ${{ inputs.save-cache }}
 
-    - name: Turn off kache's build-script run cache
+    - name: Let build scripts bypass kache
       shell: bash
-      run: echo "KACHE_BUILD_SCRIPT_CACHE=0" >> "$GITHUB_ENV"
+      run: |
+        config="$RUNNER_TEMP/kache.toml"
+        printf '[cache]\nbypass_crates = ["build_script_build"]\n' > "$config"
+        echo "KACHE_CONFIG=$config" >> "$GITHUB_ENV"
 
     # Sets RUSTC_WRAPPER=kache for the rest of the job. The PR comment needs
     # `pull-requests: write`, which the workflows do not grant; the stats go to the job summary.
