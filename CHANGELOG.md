@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-04
+
+Portext gets a tap path to its context menu on touch screens and stops fighting the iOS long press, full page stays above the on-screen keyboard, and `uilibs` drops the `.component` file suffix and regroups its Storybook pages.
+
 ### Added
 
 - Portext: a More actions button opens the context menu at the caret on a touch screen. It is the last group of the toolbar (full and minimal presets) and sits in the action bar of `compact`, so Move up, Move down, Duplicate, and Delete are one tap away. It is drawn only where there is no hover and is named by `labels.moreActions`.
@@ -211,7 +215,8 @@ Adds Portext, a Portable Text editor and viewer, a round of new components and R
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
-[Unreleased]: https://github.com/riipandi/saka/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/riipandi/saka/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/riipandi/saka/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/riipandi/saka/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/riipandi/saka/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/riipandi/saka/compare/v0.6.1...v0.7.0
