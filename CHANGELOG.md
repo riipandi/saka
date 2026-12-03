@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-04
+
+Every text field is 16 px on touch screens so iOS no longer zooms on focus, the Portext caret stays above the on-screen keyboard in full page, and Storybook gets flatter Data Components and Rich Text Editor groups and a Performance panel.
+
 ### Added
 
 - Storybook: a Performance panel (`@github-ui/storybook-addon-performance-panel`) shows frame timing, input latency, long tasks, layout shift, and React render times for the story on screen; toggle the addon panel with `A`.
@@ -228,7 +232,8 @@ Adds Portext, a Portable Text editor and viewer, a round of new components and R
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
-[Unreleased]: https://github.com/riipandi/saka/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/riipandi/saka/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/riipandi/saka/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/riipandi/saka/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/riipandi/saka/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/riipandi/saka/compare/v0.7.0...v0.8.0
