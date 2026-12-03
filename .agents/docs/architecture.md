@@ -539,7 +539,7 @@ Context (2026-11-29): a Solid app or the server may need the schema and converte
 
 Decision (plan-00016 D2, D9, 2026-11-29):
 
-- `src/portext/core/` holds the schema, converter, markdown, paste, commands, and plugins with no `react`, `react-dom`, or StyleX import. `core/core-boundary.test.ts` fails on one.
+- `src/portext/core/` holds the schema, converter, markdown, paste, commands, and plugins with no `react`, `react-dom`, or StyleX import. `core/_tests_/core-boundary.test.ts` fails on one.
 - Node views (code block, snippet, image, embed, callout, table) are React components rendered through `@prosemirror-adapter/react`, which renders through portals.
 
 Consequences:
@@ -779,7 +779,7 @@ Context (2026-12-03): the owner asked for `contentWidth` to default to `full` af
 Decision (plan-00020 D1 to D8, D10, D13, D18 to D21, 2026-12-03):
 
 - `contentWidth` is `full` unless set, and it means the same in inline, full page, and zen: no cap on the text column. A host that wants a reading column sets `narrow` (44rem) or `wide` (64rem), and gets it in all three modes. There is no separate default for full page or zen.
-- The layout switches follow the editor's width, not the window's (plan-00020 D2, D3). The frame has `containerType: 'inline-size'`; the toolbar's wrap-or-scroll mode and the plain text button's label are `@container (min-width: 660px)` rules (`containers.medium` in `react/portext-editor.stylex.ts`, the same step as `breakpoints.medium`, compared in `styles/breakpoints.test.ts`). The label is always rendered and hidden by the container rule; the button keeps its `aria-label`. The header's tab list has `minWidth: 0` and scrolls sideways; the button never shrinks.
+- The layout switches follow the editor's width, not the window's (plan-00020 D2, D3). The frame has `containerType: 'inline-size'`; the toolbar's wrap-or-scroll mode and the plain text button's label are `@container (min-width: 660px)` rules (`containers.medium` in `react/portext-editor.stylex.ts`, the same step as `breakpoints.medium`, compared in `styles/_tests_/breakpoints.test.ts`). The label is always rendered and hidden by the container rule; the button keeps its `aria-label`. The header's tab list has `minWidth: 0` and scrolls sideways; the button never shrinks.
 - Full page and zen: the bar's side paddings are longhands (`toolbarHasEnd` sets the end one, and a shorthand loses to a longhand whatever the order), reserving `unit.x16` each side from 660 px of frame width; under it the bar is the inline toolbar's single scrolling row with the end group sticky (`fullPageEnd` restates `toolbarEnd`).
 - A scrolling toolbar fades instead of cutting. The end group is an opaque fill with a `unit.x4` gap that fades in from the row (a gradient of `backgroundPage`, mirrored for RTL); a row with no end group masks its last `unit.x4` and keeps that much end padding (`toolbarFade`). The trap: a mask covers the border box, so a bare mask also faded the row's bottom divider; the mask has a second, solid layer over the border strip. A hairline edge on the end group was tried first and rejected: it was drawn through the half-covered glyph. Wrapped from 660 px both are `none`.
 - A table wider than the column scrolls in its own wrapper (`prose.tableWrapper`), with `tabIndex = 0` set in `ProseTableView`: axe's `scrollable-region-focusable` found no focusable content in it, because a cell's editable text does not count.

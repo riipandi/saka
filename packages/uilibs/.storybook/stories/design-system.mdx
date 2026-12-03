@@ -260,7 +260,7 @@ A look that more than one component shares is a StyleX recipe, not a copy. Compo
 
 ### Color and contrast
 
-- Text on the page is 4.5:1 and the parts that identify a control (its edge, the focus ring, a track's indicator) are 3:1, in both themes (WCAG 2.2 AA). `src/styles/contrast.test.ts` checks the pairs, and it fails if a `foreground*` or `onBackground*` text token has no pair.
+- Text on the page is 4.5:1 and the parts that identify a control (its edge, the focus ring, a track's indicator) are 3:1, in both themes (WCAG 2.2 AA). `src/styles/_tests_/contrast.test.ts` checks the pairs, and it fails if a `foreground*` or `onBackground*` text token has no pair.
 - Text on a solid fill is `onBackground<Role>`. Colored text on the page is `foreground<Role>`.
 - Primary marks the main action, links, selection, and the focus ring. Status colors keep their meaning when the primary changes.
 - Status never relies on color alone: add an icon or a label.
