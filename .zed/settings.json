@@ -46,6 +46,14 @@
                     "run": "onSave"
                 }
             }
+        },
+        "rumdl": {
+            "binary": {
+                "path": "rumdl",
+                "arguments": [
+                    "server"
+                ]
+            }
         }
     },
     "languages": {
@@ -176,16 +184,38 @@
             ]
         },
         "Markdown": {
-            "format_on_save": "off",
+            "format_on_save": "on",
             "prettier": {
                 "allowed": false
-            }
+            },
+            "language_servers": [
+                "rumdl",
+                "..."
+            ],
+            "formatter": [
+                {
+                    "language_server": {
+                        "name": "rumdl"
+                    }
+                }
+            ]
         },
         "MDX": {
-            "format_on_save": "off",
+            "format_on_save": "on",
             "prettier": {
                 "allowed": false
-            }
+            },
+            "language_servers": [
+                "rumdl",
+                "..."
+            ],
+            "formatter": [
+                {
+                    "language_server": {
+                        "name": "rumdl"
+                    }
+                }
+            ]
         },
         "Rust": {
             "format_on_save": "on",

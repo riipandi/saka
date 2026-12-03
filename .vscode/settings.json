@@ -87,5 +87,8 @@
     "[dockercompose]": {
         "editor.defaultFormatter": "redhat.vscode-yaml",
         "editor.tabSize": 2
+    },
+    "[mdx]": {
+        "editor.defaultFormatter": "rvben.rumdl"
     }
 }
