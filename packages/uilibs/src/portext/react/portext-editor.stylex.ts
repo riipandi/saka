@@ -1,7 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { colors } from '../../styles/colors.stylex'
 import {
-  breakpoints,
   container,
   duration,
   fontFamily,
@@ -19,6 +18,11 @@ import { editableMarker } from './portext-marker.stylex'
 const narrowMeasure = `calc(${container.xxlarge} * 1.375)`
 const wideMeasure = `calc(${container.xxlarge} * 2)`
 
+// The editor's own width, at the same 660 px step as `breakpoints.medium`: the layout follows the
+// box the editor is in, not the window, so an editor in a card or a sidebar of a wide window gets
+// the phone layout. Needs the frame's `containerType`.
+export const containers = stylex.defineConsts({ medium: '@container (min-width: 660px)' })
+
 // The frame is a text-entry box (`controlBase.root` gives it the surface, the edge, the radius, and
 // the invalid and disabled states from the Field). The focus ring follows the writing area, not a
 // toolbar button, so `borderColor` and `outline` are restated with the marker; the two state
@@ -31,6 +35,7 @@ export const portextEditorStyles = stylex.create({
       '[data-invalid]:not([data-disabled])': colors.borderCritical,
       '[data-disabled]': colors.borderDisabled
     },
+    containerType: 'inline-size',
     display: 'flex',
     flexDirection: 'column',
     minWidth: 0,
@@ -41,17 +46,17 @@ export const portextEditorStyles = stylex.create({
     },
     width: '100%'
   },
-  // At mobile width (under the `medium` breakpoint) the toolbar is one row that scrolls sideways,
-  // so it never wraps and never leaves a separator at the end of a row; from `medium` up it wraps
-  // by whole group (a group is one flex item, so a wrap never lands inside it).
+  // In an editor under 660 px the toolbar is one row that scrolls sideways, so it never wraps and
+  // never leaves a separator at the end of a row; from 660 px up it wraps by whole group (a group
+  // is one flex item, so a wrap never lands inside it).
   toolbar: {
     borderBlockEndWidth: stroke.ring1,
     borderRadius: 0,
     borderWidth: 0,
     boxSizing: 'border-box',
-    flexWrap: { default: 'nowrap', [breakpoints.medium]: 'wrap' },
+    flexWrap: { default: 'nowrap', [containers.medium]: 'wrap' },
     minWidth: 0,
-    overflowX: { default: 'auto', [breakpoints.medium]: 'visible' },
+    overflowX: { default: 'auto', [containers.medium]: 'visible' },
     scrollbarWidth: 'thin',
     width: '100%'
   },
@@ -115,8 +120,8 @@ export const portextEditorStyles = stylex.create({
     borderBlockEndStyle: 'solid',
     borderBlockEndWidth: stroke.ring1,
     display: 'flex',
-    // The tabs and the plain text button share one row at every width: under `medium` the button is
-    // only its icon.
+    // The tabs and the plain text button share one row at every width: in a narrow editor the
+    // button is only its icon and the tab list scrolls.
     flexWrap: 'nowrap',
     gap: unit.x2,
     justifyContent: 'space-between',
@@ -125,7 +130,17 @@ export const portextEditorStyles = stylex.create({
     paddingInline: unit.x2
   },
   headerEnd: { justifyContent: 'flex-end', paddingBlockEnd: unit.x1 },
-  headerAction: { marginBlockEnd: unit.x1 },
+  // The button never shrinks: the tab list does. Its label shows from 660 px; under it the button
+  // is a square with only the icon (the name stays on the `aria-label`).
+  headerAction: {
+    flexShrink: 0,
+    marginBlockEnd: unit.x1,
+    paddingInline: { default: 0, [containers.medium]: unit.x2 },
+    width: { default: unit.x7, [containers.medium]: 'auto' }
+  },
+  headerActionLabel: { display: { default: 'none', [containers.medium]: 'inline' } },
+  // The view tabs scroll sideways when they do not fit, so the last one is reached and none is cut.
+  tabList: { minWidth: 0, overflowX: 'auto', scrollbarWidth: 'thin' },
   previewSurface: { boxSizing: 'border-box', overflowY: 'auto' },
   // `Tabs` is a column with a gap; the frame has no gap between its header and its content.
   tabsRoot: { gap: 0, minWidth: 0 },

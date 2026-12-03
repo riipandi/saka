@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T19:37:40+07:00
-updated: 2026-12-03T19:43:47+07:00
+updated: 2026-12-03T19:49:20+07:00
 phases:
     - id: 1
       title: Frame containment gate and a tablet viewport
@@ -10,11 +10,11 @@ phases:
     - id: 2
       title: Full width by default, everywhere
       status: done
-      note: "Failing first: `FullPage` and `Zen` asserting the unset prop gives `max-width: none` failed with `Expected: none, Received: 704px`. After the default flip all 104 Portext stories pass in light and dark (208 runs). Unit tests cannot read this (the unit project compiles StyleX without CSS), so the proof is in the stories."
+      note: "Commit 90d40dda. Failing first: `FullPage` and `Zen` asserting the unset prop gives `max-width: none` failed with `Expected: none, Received: 704px`. After the default flip all 104 Portext stories pass in light and dark (208 runs). Unit tests cannot read this (the unit project compiles StyleX without CSS), so the proof is in the stories."
     - id: 3
       title: Layout follows the editor, not the window
-      status: pending
-      note: —
+      status: done
+      note: "Failing first: `Narrow Box` (new, 288 px box in a 1200 px window) failed with `<button \"Switch to plain text editing\"> 233..418 outside the frame 81..369`; `Wrapping` with a 600 px box failed with `Expected: nowrap, Received: wrap`. After the container switch: all Portext stories plus `breakpoints.test.ts` pass (948 tests, light, dark, unit). `Wrapping` boxes are now 600, 680, 760, 860 px (the full toolbar needs about 925 px for one row). Captures in /tmp/portext-mobile/after/ at 360, 390, 768, 1024, light and dark: icon-only button, one scrolling row, tabs scroll."
     - id: 4
       title: Full page bar on tablets and phones
       status: pending

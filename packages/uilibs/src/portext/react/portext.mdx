@@ -117,13 +117,15 @@ The source view opens from `toMarkdown` of the content. What markdown cannot hol
 
 ### Wrapping and scrolling
 
-From 660 px up (the `medium` breakpoint) the toolbar wraps by whole group, never inside one, and does not draw a separator at the end or the start of a line.
+The layout follows the width of the editor, not the window: a card or a sidebar in a wide window gets the phone layout. When the editor is 660 px wide or more the toolbar wraps by whole group, never inside one, and does not draw a separator at the end or the start of a line.
 
 <Canvas of={Stories.Wrapping} />
 
-Under 660 px the toolbar is one row that scrolls sideways, so there is no row end to put a separator on. The tabs and the plain text button also share one row there: the button shrinks to its icon and keeps its name as the `aria-label` and the tooltip. Menus and popovers stay inside the viewport, and the slash menu scrolls past a height cap.
+Under 660 px the toolbar is one row that scrolls sideways, so there is no row end to put a separator on. The tabs and the plain text button also share one row there: the button shrinks to its icon and keeps its name as the `aria-label` and the tooltip, and the tabs scroll sideways when they do not fit. Menus and popovers stay inside the viewport, and the slash menu scrolls past a height cap.
 
 <Canvas of={Stories.Scrolling} />
+
+<Canvas of={Stories.NarrowBox} />
 
 ### Style picker
 

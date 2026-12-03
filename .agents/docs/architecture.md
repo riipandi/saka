@@ -771,22 +771,26 @@ Alternatives considered:
 - Calling `onViewChange` on enter — rejected: a host would store a view the user never chose.
 - `Mod-Shift-F` (Chrome on macOS: always show toolbar in full screen), `Mod-Shift-Z` (redo), `Mod-Alt-Z` (AltGr), `F11` (browser full screen) as the default key — rejected. A generic `shortcuts` map for every command — rejected: no host asked, and the prop can widen later.
 
-### Portext content width defaults to the whole editor, in every mode
+### Portext content width defaults to the whole editor, and the layout follows the editor's width
 
 Context (2026-12-03): the owner asked for `contentWidth` to default to `full` after an audit of the editor on phones and tablets (plan-00020).
 
 Decision (plan-00020 D1, 2026-12-03):
 
 - `contentWidth` is `full` unless set, and it means the same in inline, full page, and zen: no cap on the text column. A host that wants a reading column sets `narrow` (44rem) or `wide` (64rem), and gets it in all three modes. There is no separate default for full page or zen.
+- The layout switches follow the editor's width, not the window's (plan-00020 D2, D3). The frame has `containerType: 'inline-size'`; the toolbar's wrap-or-scroll mode and the plain text button's label are `@container (min-width: 660px)` rules (`containers.medium` in `react/portext-editor.stylex.ts`, the same step as `breakpoints.medium`, compared in `styles/breakpoints.test.ts`). The label is always rendered and hidden by the container rule; the button keeps its `aria-label`. The header's tab list has `minWidth: 0` and scrolls sideways; the button never shrinks.
 
 Consequences:
 
 - (positive) the inline editor fills its host, and one rule covers the three modes.
-- (negative) in full page and zen the line length follows the window, about 120 characters at 1024 px and 170 at 1440 px at the 16 px size, until the host sets a cap.
+- (positive) an editor in a card, a sidebar, or a dialog of a wide window gets the phone layout instead of a label and a wrapped toolbar sticking out of its frame.
+- (negative) in full page and zen the line length follows the window, about 120 characters at 1024 px and 170 at 1440 px at the 16 px size, until the host sets a cap; the frame is an inline-size container, so its width cannot come from its contents (it is `width: 100%` already).
 
 Alternatives considered:
 
 - A default of `narrow` for full page and zen only, or `wide` there — rejected by the owner: one rule is easier to state and to override.
+- A `ResizeObserver` with state for the switch — rejected: a re-render per resize and the layout loop issue-00012 records. Keeping the window query — rejected: it is the defect.
+- Wrapping the tabs onto a second line in a narrow editor — rejected: a taller header for one tab.
 
 ### Storybook 11 and the headless CLI replace the MCP addon
 

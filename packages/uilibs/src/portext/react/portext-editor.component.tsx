@@ -37,7 +37,6 @@ import { Button } from '../../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../base/tabs'
 import { Toolbar } from '../../base/toolbar'
 import { Alert, AlertAction, AlertDescription } from '../../extra/alert'
-import { useMediaQuery } from '../../hooks/use-media-query'
 import { controlBase } from '../../styles/control.stylex'
 import type { StyleProp } from '../../styles/types'
 import { insertEmbed, insertSlash, moveBlockDown, moveBlockUp, submit } from '../core/commands'
@@ -1038,9 +1037,8 @@ function PortextEditorBody({
       </div>
     )
 
-  // Under the `medium` breakpoint the tabs and this button share one row, so the button shrinks to
-  // its icon: it keeps its name as an `aria-label` and shows it in a tooltip.
-  const narrow = useMediaQuery('max-medium')
+  // The label is always rendered and a container rule hides it in a narrow editor, so the button
+  // is only its icon there: it keeps its name as an `aria-label` and shows it in a tooltip.
   const plainTextLabel = current === 'source' ? labels.switchToRich : labels.switchToSource
   const plainTextButton = sourceButton ? (
     <Tip
@@ -1061,7 +1059,7 @@ function PortextEditorBody({
         />
       }
     >
-      {narrow ? undefined : plainTextLabel}
+      <span {...stylex.props(s.headerActionLabel)}>{plainTextLabel}</span>
     </Tip>
   ) : null
 
@@ -1128,7 +1126,7 @@ function PortextEditorBody({
   return (
     <Tabs value={tab} onValueChange={onTab} style={s.tabsRoot} render={<div {...frameProps} />}>
       <div {...stylex.props(s.header, zen && s.zenHidden)}>
-        <TabsList variant='borderless' size='small' aria-label={labels.views}>
+        <TabsList variant='borderless' size='small' aria-label={labels.views} style={s.tabList}>
           <TabsTrigger value='write' disabled={disabled}>
             {labels.write}
           </TabsTrigger>
