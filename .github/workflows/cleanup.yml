@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+# Weekly housekeeping of the GitHub Actions cache. Pull request runs only restore, so most entries
+# come from `main`; stale ones (Playwright browsers for an old version, a Rust cache keyed by an
+# old lockfile) still count against the repository's 10 GB quota until they are deleted. A manual
+# run can change the age threshold or delete every cache.
+name: Cleanup
+
+on:
+  schedule:
+    - cron: '0 0 * * 0'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Delete caches unused for more than this many days
+        required: false
+        type: number
+        default: 14
+      all:
+        description: Delete every cache, ignoring the age threshold
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+
+jobs:
+  caches:
+    name: Delete stale caches
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Delete caches unused for the threshold (or all of them)
+        uses: actions/github-script@v9
+        env:
+          # Optional: a token with `repo` scope raises the API limit from 1000 to 5000 requests an
+          # hour. Without it, a run that ends with caches left over can simply be run again.
+          GH_PAT: ${{ secrets.GH_PAT }}
+          DELETE_ALL: ${{ inputs.all == true }}
+          MAX_AGE_DAYS: ${{ inputs.days || 14 }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const usingPat = Boolean(process.env.GH_PAT);
+            const api = usingPat ? github.getOctokit(process.env.GH_PAT) : github;
+            const deleteAll = process.env.DELETE_ALL === 'true';
+            const maxAgeMs = Number(process.env.MAX_AGE_DAYS) * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            // Stay under the per-repository limit: GITHUB_TOKEN 1000/h (1 request per 4 s),
+            // a personal token 5000/h (1 per second).
+            const delayMs = usingPat ? 1000 : 4000;
+            let deleted = 0, skipped = 0, failed = 0;
+
+            const isRateLimited = (err) => {
+              const status = err?.status ?? err?.response?.status;
+              return status === 429 || (status === 403 && /rate limit/i.test(String(err?.message)));
+            };
+            // Retries a rate-limited call after 60 s, up to 20 times.
+            const call = async (fn) => {
+              for (let attempt = 0; ; attempt++) {
+                try {
+                  return await fn();
+                } catch (err) {
+                  if (!isRateLimited(err) || attempt >= 20) throw err;
+                  core.info(`Rate limited; waiting 60 s (attempt ${attempt + 1} of 20)`);
+                  await sleep(60_000);
+                }
+              }
+            };
+            const listPage = async (page) => {
+              const { data } = await call(() =>
+                api.rest.actions.getActionsCacheList({ owner, repo, per_page: 100, page }),
+              );
+              return data.actions_caches;
+            };
+            const deleteCaches = async (caches) => {
+              for (const cache of caches) {
+                try {
+                  await call(() => api.rest.actions.deleteActionsCacheById({ owner, repo, cache_id: cache.id }));
+                  deleted++;
+                } catch (err) {
+                  failed++;
+                  core.warning(`Could not delete ${cache.id} (${cache.key}): ${err.message}`);
+                }
+                await sleep(delayMs);
+              }
+            };
+
+            if (deleteAll) {
+              // Deleting shifts the list, so start again from page 1 after every pass; that also
+              // reaches caches past the API's 1000-entry listing cap.
+              for (let pass = 1; pass <= 500; pass++) {
+                const entries = await listPage(1);
+                if (entries.length === 0) break;
+                core.info(`Pass ${pass}: ${entries.length} caches to delete`);
+                await deleteCaches(entries);
+              }
+            } else {
+              // Collect every page before deleting, so no page shifts under the listing.
+              const stale = [];
+              for (let page = 1; page <= 10; page++) {
+                const entries = await listPage(page);
+                if (entries.length === 0) break;
+                for (const cache of entries) {
+                  const lastUsed = new Date(cache.last_accessed_at || cache.created_at).getTime();
+                  if (now - lastUsed > maxAgeMs) stale.push(cache);
+                  else skipped++;
+                }
+              }
+              await deleteCaches(stale);
+            }
+
+            const remaining = await listPage(1);
+            const summary = `Deleted ${deleted}, kept ${skipped}, failed ${failed}; ${remaining.length} caches remain visible (auth: ${usingPat ? 'GH_PAT' : 'GITHUB_TOKEN'}).`;
+            core.info(summary);
+            await core.summary.addHeading('Cache cleanup', 3).addRaw(summary).write();
+            if (deleteAll && remaining.length > 0) {
+              core.setFailed(
+                'Not every cache was deleted: the token rate limit was hit, or a running workflow saved new caches. Run it again after the other workflows finish, or set GH_PAT.',
+              );
+            }

@@ -176,9 +176,18 @@
             ]
         },
         "Markdown": {
-            "format_on_save": "off",
+            "format_on_save": "on",
             "prettier": {
                 "allowed": false
+            },
+            "language_servers": [
+                "rumdl",
+                "..."
+            ],
+            "formatter": {
+                "language_server": {
+                    "name": "rumdl"
+                }
             }
         },
         "MDX": {

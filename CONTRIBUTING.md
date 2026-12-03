@@ -22,7 +22,7 @@ If you need more information on the steps to create a pull request, you can find
 
 ## Quick Start
 
-You need Rust 1.100, Node.js with pnpm 12, Docker, and [just](https://just.systems). Type `just` to list every task.
+You need Rust 1.100, Node.js with pnpm 12, Docker, [just](https://just.systems), and [rumdl](https://github.com/rvben/rumdl) 0.3.10 for Markdown (`cargo install rumdl --version 0.3.10 --locked`). Editors format Markdown with it on save: in VS Code run `rumdl vscode` to install the extension, and in Zed install the `rumdl` extension from the Extensions panel. Type `just` to list every task.
 
 ```sh
 pnpm install

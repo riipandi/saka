@@ -88,7 +88,9 @@ The owner (2026-11-24) asked to carry out every recommendation from the uilibs a
 ## Decisions
 
 - **D1 (2026-11-25): every recommendation runs; scope choices come from the questionnaire.** A phase that depends on a question builds the recommended option unless the owner's answer says otherwise, as Q00 sets. A "No" answer drops the work it names and is recorded in that phase's note. Rejected: one plan per priority (P0, P1, P2) — the owner asked for all of it, and the token work in P0 (R-06) gates most of P1 and P2.
+
 - **D2 (2026-11-25): no backward compatibility.** Removed names (`breakpoints.small` and the rest, Button `icon-*` sizes, Popover `elevation` values, Pagination `isActive`, DataGrid `i18n.labels`, unused color tokens, `fontLetterSpacing`) disappear in the phase that replaces them; typecheck finds every caller, and webapp callers change in the same commit. No alias, no deprecation comment.
+
 - **D3 (2026-11-25): `Link` is a `useRender` component, not a router wrapper.** Shape, following `Item`:
 
   ```tsx
@@ -111,11 +113,17 @@ The owner (2026-11-24) asked to carry out every recommendation from the uilibs a
   ```
 
   Usage: `<Link render={<RouterLink to='/login' />}>Sign in</Link>`. The router element keeps its own typed props (`to`, `params`, `search`), and `useRender` merges the uilibs class, handlers, and children onto it. `ref` goes through `useRender`'s `ref` parameter, because `mergeProps` does not merge refs. Phase 37 checks which attribute TanStack Router's `Link` sets on the active route and styles from that attribute (or `aria-current`), not from a guess. Rejected: TanStack `createLink` — it ties uilibs to one router, and the owner asked for Base UI primitives. Rejected: `cloneElement` like today's LinkButton — it loses handler merging and needs a role override. LinkButton moves to the same contract in phase 38 (Q38). **Done differently (2026-11-25, `4c10ada`):** LinkButton is removed, and `Button` takes `render` (a link element) and draws the real `<a>` through the same `useRender` contract; `Link` landed as D3 describes (`42c7eb6`).
+
 - **D4 (2026-11-25): waves and tracks in one checkout.** Work runs in 8 waves. A wave is either **serial** (one thread, phases in order, nothing else running) or **parallel** (tracks on disjoint file sets, one thread per track). Shared files belong only to serial phases or to the coordinator (the file ownership table below). Rejected: git worktrees and orbs — the owner ruled them out (limited storage). Rejected: one thread for everything — 59 phases in sequence, when about half touch disjoint component folders.
+
 - **D5 (2026-11-25): the catalog and agent docs sync at wave close, not per phase.** A parallel phase lands its component's own `<name>.mdx` with its code, as the docs-sync rule requires. Lines in shared files (`components.mdx`, `frontend.md`, `stylex-authoring.md`, `architecture.md`, `index.md`) land in the serial phase that closes the wave (45, 47, 51, 58), so two threads never edit one file. Cost: the catalog lags the code by at most one wave inside an unmerged branch. Rejected: per-phase edits to shared docs — concurrent edits to one file in one working tree overwrite each other.
+
 - **D6 (2026-11-25): tokens and shared styles change serially, first.** Every component reads `src/styles/*`. Changing them while tracks edit components means typecheck breaks in files a track does not own. Wave 2 runs alone.
+
 - **D7 (2026-11-25): validation is scoped per phase and full per wave.** A track runs typecheck (whole package), lint and format on its own paths, and the story and unit tests of its own folders. The coordinator runs the full matrix once every track of a wave has committed. Rejected: the full gate per parallel phase — several Chromium runs at once overload the machine, and a full run fails on another track's half-done work.
+
 - **D8 (2026-11-25): items the report rejected stay out unless the owner says yes.** Q49 to Q59 and Q61 default to the report's call. Each "Yes" adds an optional phase (O1 to O10, listed after the phases), run as an extra track in wave 5.
+
 - **D9 (2026-11-25, owner; not a numbered phase, no questionnaire question): size names are spelled out.** Every size name in `uilibs` follows the `container` and `radius` pattern: `xsmall`, `small`, `medium`, `large`, `xlarge`, `xxlarge`. Breakpoints stay `small` (the base, no query), `medium`, `large`, `xlarge`. The rename covered `ControlSize` and `DenseControlSize`, the `controlSizes`, `glyphSize`, and `markSize` keys, every component's `size` values and the stylesheet keys behind them (Button, Toggle, Tabs, Input, Select, Combobox, Autocomplete, NumberField, OTPField, Textarea, InputGroup, InputPhone, Checkbox, Radio, Switch, Badge, Avatar, Card, Dialog, AlertDialog, Item, Progress, Meter, Spinner, Pagination, Menubar, ToggleGroup, `toggleSize`, `InputGroupButtonSize`, `buttonSquare`), `Text`'s responsive keys (`s`, `m`, `l`, `xl` became `small`, `medium`, `large`, `xlarge`), and every caller in stories, docs pages, and `packages/webapp`, in the same commits (no alias). Phase notes above this line keep the names of their day (`sm`, `md`, `xs`); phases below use the new names. `shadow`, `radius`, `container`, and `unit` already had full names or numeric steps; `packages/emails` is separate from `uilibs` and keeps its own `sm | md`. Rejected: leaving component-local unions abbreviated — `Button size='small'` beside `Card size='sm'` is the inconsistency the owner asked to remove.
 
 ## Execution rules

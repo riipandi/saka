@@ -166,6 +166,7 @@ After plan-00008 the `uilibs` props follow Reshaped's `color` and `variant` mode
     - `just typecheck`, `pnpm lint`, `pnpm format:check`, and `pnpm --filter uilibs test` are green.
 
    _Commit: `feat(uilibs): add Button media, inherit, highlighted and Badge endIcon, highlighted`._
+
 2. **Alert, Skeleton, Table props.**
     - Alert: `icon` (a leading glyph column), `inline` (content and actions on one row, which wraps at narrow widths), and `bleed` (D2, D6).
     - Skeleton: `width`, `height`, and `borderRadius` (D6).
@@ -178,6 +179,7 @@ After plan-00008 the `uilibs` props follow Reshaped's `color` and `variant` mode
     - The gates from Phase 1 are green.
 
    _Commit: `feat(uilibs): add Alert icon, inline, bleed, Skeleton dimensions, and Table borders and cell alignment`._
+
 3. **Tabs, Toggle, ToggleGroup, Accordion, Select, ScrollArea props.**
     - Tabs: `variant='pills-raised'` (the pills list on the raised surface with the `shadow.raised` ring) and `itemWidth='equal'` (each trigger `flex: 1`).
     - Toggle and ToggleGroup: `selectedVariant` and `selectedColor` with `positive | warning` (D6), styled on `[data-pressed]`.
@@ -192,6 +194,7 @@ After plan-00008 the `uilibs` props follow Reshaped's `color` and `variant` mode
     - Axe passes in both themes, and the Phase 1 gates are green.
 
    _Commit: `feat(uilibs): add Tabs pills-raised and itemWidth, Toggle selectedVariant, and Accordion, Select, ScrollArea display props`._
+
 4. **Tooltip, Popover, menu item, Dialog, Sheet props.**
     - Tooltip: `color='dark'` (D3).
     - PopoverContent: `padding` (D2, default `4`) and `borderRadius` `medium | large`.
@@ -205,6 +208,7 @@ After plan-00008 the `uilibs` props follow Reshaped's `color` and `variant` mode
     - Axe runs with the popups open in both themes, and the Phase 1 gates are green.
 
    _Commit: `feat(uilibs): add Tooltip dark, Popover padding and radius, menu item icon and primary, Dialog size and blurred overlay`._
+
 5. **Component docs pilot: template, Button, Badge.** Change the stories glob in `.storybook/main.ts` to `'../src/**/*.mdx', '../src/**/*.stories.@(jsx|tsx)'`, then write `button.mdx` (Button, LinkButton) and `badge.mdx` in the D7 shape. Validation:
     - `pnpm storybook:build` succeeds.
     - `.output/storybook/index.json` holds a `type: "docs"` entry for each page, attached to the Button and Badge titles.
@@ -214,13 +218,16 @@ After plan-00008 the `uilibs` props follow Reshaped's `color` and `variant` mode
     - Storybook refused `.stories.mdx`, so the phase stopped and the owner chose `<name>.mdx` with the glob change above (2026-11-23).
 
    _Commit: `docs(uilibs): add the props reference page for Button and Badge`._
+
 6. **Component docs: `base` (35 folders, Button already done).** One page per folder, each table read from the component's props interface. Validation:
     - `index.json` holds 35 `base` docs entries.
     - Every prop listed in a page exists in its `*.component.tsx`, and every prop declared there (not inherited) is listed. This is checked by a scratch script that diffs the interface keys against the table rows; the script is deleted afterwards.
     - Five pages are spot-screenshotted, and `pnpm format:check` and the build are green.
 
    _Commit: `docs(uilibs): add props reference pages for the base components`._
+
 7. **Component docs: `extra` (30 folders, Badge already done).** Same as Phase 6. Data grid, kanban, and sortable document their exported parts and props; the chart recipes are out of scope. Validation: as Phase 6 with 30 entries. _Commit: `docs(uilibs): add props reference pages for the extra components`._
+
 8. **Docs sync and agent docs sync.**
     - Human docs: `rg -il "storybook|stories" docs` is expected empty, which makes `docs/` n/a; the search is recorded.
     - Agent docs (this is the LLM-docs sync; there is no `llms.txt`):
@@ -231,7 +238,9 @@ After plan-00008 the `uilibs` props follow Reshaped's `color` and `variant` mode
         - `packages/uilibs/AGENTS.md`: one line on the docs page.
 
    Validation: every path named in the changed docs resolves, and `rg -n "pills-raised|selectedVariant|blurredOverlay|scrollbarDisplay" .agents/docs/ui-components.md` finds each prop. _Commit: `docs(agents): sync the Reshaped props and the component docs page convention`._
+
 9. **Ledger close and handover.** Set the plan to `done` and move it to `archive/`. Write `handover-00012-uilibs-reshaped-props-docs.md` and archive `handover-00011`. Move the `index.md` rows. Validation: `index.md` agrees with the tree, and there is no dangling reference. _Commit: `docs(agents): close plan 00009 and write handover 00012`._
+
 10. **Final validation.** Run the matrix below over the tree. _Commit: none if green._ Fixes made on the way go into the recommended closing commit.
 
 ## Test matrix

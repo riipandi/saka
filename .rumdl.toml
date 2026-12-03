@@ -14,3 +14,5 @@ exclude = [".agents/skills/component-docs", ".agents/skills/storybook-*", ".agen
 # Storybook docs link to other docs pages as `?path=/docs/<page>--docs#<heading>`; rumdl reads that as an
 # anchor in the same file.
 "packages/uilibs/.storybook/stories/*.mdx" = ["MD051"]
+# The rebase and ship skills show a merge conflict as a worked example, markers included.
+".agents/skills/ship/references/conflicts.md" = ["MD092"]
