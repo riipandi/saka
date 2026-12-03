@@ -3,6 +3,7 @@ import { colors } from '../../styles/colors.stylex'
 import {
   breakpoints,
   container,
+  duration,
   fontFamily,
   fontLineHeight,
   fontSize,
@@ -175,13 +176,13 @@ export const portextEditorStyles = stylex.create({
   },
   // The bar is as wide as the page and its contents are centered in it, so on a desktop window the
   // toolbar is one row; it wraps only when the window is too narrow. The sides reserve room for the
-  // exit button, which stands at the end of the bar and never wraps under the rest.
+  // zen and exit buttons, which stands at the end of the bar and never wraps under the rest.
   fullPageBar: {
     flexShrink: 0,
     flexWrap: 'wrap',
     justifyContent: 'center',
     overflowX: 'visible',
-    paddingInline: unit.x12,
+    paddingInline: unit.x16,
     position: 'relative'
   },
   fullPageEnd: {
@@ -204,6 +205,28 @@ export const portextEditorStyles = stylex.create({
     paddingInlineEnd: unit.x1,
     position: 'sticky'
   },
+  // Zen mode: the tabs are not drawn (a hidden header is out of the tab order and the tree).
+  zenHidden: { display: 'none' },
+  // The exit button stands over the text at the inline end of the top edge. It is faded out and
+  // shows while the pointer is near the top (`zenExitShown`), while it has the focus, and
+  // always where there is no hover to find it with, so a touch screen can still leave.
+  zenExit: {
+    insetBlockStart: unit.x3,
+    insetInlineEnd: unit.x3,
+    opacity: {
+      default: 0,
+      ':focus': 1,
+      '@media (hover: none)': 1
+    },
+    position: 'absolute',
+    transitionDuration: {
+      default: duration.medium,
+      '@media (prefers-reduced-motion: reduce)': '0s'
+    },
+    transitionProperty: 'opacity, background-color, color',
+    zIndex: 1
+  },
+  zenExitShown: { opacity: 1 },
   linkForm: { display: 'flex', flexDirection: 'column', gap: unit.x3 },
   linkActions: {
     display: 'flex',

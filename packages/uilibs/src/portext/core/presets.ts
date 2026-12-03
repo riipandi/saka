@@ -40,6 +40,12 @@ export interface PortextFeatures {
    */
   fullPage: boolean
   /**
+   * A button in the toolbar that covers the page like full page and hides every control but the
+   * text, and the props `zen`, `defaultZen`, and `onZenChange`. Only the `full` preset has it on.
+   * Since v0.7.0.
+   */
+  zenMode: boolean
+  /**
    * Line numbers in the code block and in the code tabs of a snippet, and in the Preview view.
    * Off everywhere: it is how the host shows code, not part of the content. The Output view always
    * has them. Since v0.7.0.
@@ -71,6 +77,7 @@ export const portextPresetFeatures = {
     outputView: false,
     floatingToolbar: false,
     fullPage: false,
+    zenMode: false,
     codeLineNumbers: false
   },
   // Slack: formatting on top, an action bar below, and no task lists, tables, or media blocks.
@@ -95,6 +102,7 @@ export const portextPresetFeatures = {
     outputView: false,
     floatingToolbar: false,
     fullPage: false,
+    zenMode: false,
     codeLineNumbers: false
   },
   // EmDash: everything.
@@ -119,6 +127,7 @@ export const portextPresetFeatures = {
     outputView: false,
     floatingToolbar: true,
     fullPage: true,
+    zenMode: true,
     codeLineNumbers: false
   }
 } as const satisfies Record<PortextPreset, PortextFeatures>

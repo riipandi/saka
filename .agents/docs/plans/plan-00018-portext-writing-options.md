@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T15:05:00+07:00
-updated: 2026-12-03T17:00:00+07:00
+updated: 2026-12-03T18:00:00+07:00
 phases:
     - id: 1
       title: Content width option
@@ -14,12 +14,13 @@ phases:
     - id: 3
       title: Calmer Output view focus indicator
       status: committed
-      note: "The Output frame sets `data-input` (`keyboard` by default, `pointer` after a pointerdown, `keyboard` after a key or when the focus leaves the frame) and `outputStyles.frame` draws the ring only for `keyboard`. The default is keyboard because the Tab that moves focus in is a keydown on the element it leaves. The ring is `stroke.ring2` inset in `colors.borderControl` (token first choice kept). Contrast on `backgroundNeutral`, from the resolved oklch lightness (an achromatic color has Y = L^3): light 0.58 on 0.94 = 3.59:1, dark 0.64 on 0.32 = 3.77:1; both clear 3:1. A key while the focus is on the copy button also shows the ring (focus-within), as it did before. Story `OutputFocus`; captures /tmp/portext-writing/p3-*."
+      note: "commit 79b98920. The Output frame sets `data-input` (`keyboard` by default, `pointer` after a pointerdown, `keyboard` after a key or when the focus leaves the frame) and `outputStyles.frame` draws the ring only for `keyboard`. The default is keyboard because the Tab that moves focus in is a keydown on the element it leaves. The ring is `stroke.ring2` inset in `colors.borderControl` (token first choice kept). Contrast on `backgroundNeutral`, from the resolved oklch lightness (an achromatic color has Y = L^3): light 0.58 on 0.94 = 3.59:1, dark 0.64 on 0.32 = 3.77:1; both clear 3:1. A key while the focus is on the copy button also shows the ring (focus-within), as it did before. Story `OutputFocus`; captures /tmp/portext-writing/p3-*."
 
     - id: 4
       title: Zen mode
-      status: pending
-      note: —
+      status: committed
+      note: "`zen`, `defaultZen`, `onZenChange`, feature `zenMode` (`full` on), labels `zenEnter`, `zenExit`, `zenRegion`, a Zen mode toolbar button beside full page (icon `Focus`), exit button `X`. Zen is a flag on top of full page: `fullPage` in the component is now the layout (`fullPageOn || zen`) and zen writes neither the full page nor the view state, so leaving returns where it came from. Zen forces the Write view while it lasts. The Escape handler exits zen first. Decisions taken beyond the plan are D7 to D9. Tests: stories `Zen`, `ZenOpen`, `ZenKeyboard`, `ZenControlled`, `ZenReadOnly` and `react/zen-mode.test.tsx` (lock, cleanup, shared count, same view, return state). The story test cannot Tab to the exit button, because user-event's Tab also stops on the links inside the text; it reads the tab order from the page and focuses the button. Cross-browser `just test-ui` after this phase: Chromium and Firefox 2595 of 2595; WebKit passes in the portext files when they run alone, but the full run times out (30 s) in about twenty unrelated stories and, in the portext folder, two different stories fail on each parallel run (`Language Picker Enter`, `Output Focus` with a 3 px overflow once, `Image Upload`): load flakes, each green on a re-run. Captures /tmp/portext-writing/p4-*."
+
     - id: 5
       title: Docs sync, ledger close, handover
       status: pending
@@ -53,6 +54,9 @@ The owner asked for the recommended pick without a confirmation round (2026-12-0
 - **D4 (2026-12-03): zen mode is full page with every chrome hidden.** New props `zen`, `defaultZen`, `onZenChange` and feature `zenMode` (`full`: on; `minimal`, `compact`: off). In zen the tabs, the top toolbar, the stats footer, and the drag handle are hidden; the floating format toolbar, the slash and mention menus, the context menu, and every key keep working; the column follows `contentWidth`. A small exit button sits at the top inline end, shown on pointer movement near the top and on keyboard focus (Tab from the text reaches it), faded otherwise; `Escape` exits when no popup answers it first. Leaving zen returns to the state before it (inline or full page). Entered from a toolbar button beside full page; no new shortcut (the obvious chords are taken by redo and browser keys). The page scroll lock and the in-place restyle are full page's, so the view, selection, and history survive. Rejected: dim every block but the current one (focus mode) — faded text fails contrast for anyone reading back, and it can come later as its own option. Rejected: a separate overlay — it would remount the view, as full page's D20 in `architecture.md` already records.
 - **D5 (2026-12-03): new public items end their doc comment with `Since v0.7.0.`** These are features, so the release is the next minor.
 - **D6 (2026-12-03): no new tokens.** Widths are `calc` on `container.xxlarge`; the zen exit button fades with `duration` tokens and has a reduced-motion branch.
+- **D7 (2026-12-03): the zen exit button is drawn whenever there is no hover (`@media (hover: none)`) and whenever it has the focus (`:focus`, not `:focus-visible`).** The plan showed it only on pointer movement near the top and on keyboard focus; a touch screen has neither a hover nor a keyboard, so it could not leave. `:focus` rather than `:focus-visible` because a synthetic or pointer focus would otherwise leave a focused button invisible. Rejected: a tap-to-reveal timer, which is more state for the same result.
+- **D8 (2026-12-03): zen shows the Write view whatever view the editor is in, and leaving restores that view.** Controlled `zen` can be set while Preview, Source, or Output is in front, and zen hides the tabs, so any other view would be a dead end. The view state is untouched; only the derived view changes. Rejected: calling `onViewChange` on enter, which would make a host store a view the user never chose.
+- **D9 (2026-12-03): the zen button sits in the toolbar's end group with full page, so `fullPageBar` reserves `unit.x16` on each side (was `unit.x12`) for the two buttons.** No token changes.
 
 ## Shape and enforcement points
 
