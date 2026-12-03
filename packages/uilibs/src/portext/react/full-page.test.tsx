@@ -9,8 +9,6 @@ import { block } from './stories/_fixtures'
 // place. A ProseMirror view is the one thing the switch must never rebuild: it holds the
 // selection, the history, and the node views.
 
-vi.setConfig({ testTimeout: 30_000 })
-
 const roots: Array<{ root: Root; host: HTMLElement }> = []
 
 function mount(element: React.ReactElement) {

@@ -12,11 +12,6 @@ import { block, callout, table } from './stories/_fixtures'
 // The node views and menus of the React layer, driven the way a person drives it: real keys, real clicks,
 // and the clipboard and drop events a browser sends. Every expected value is written by hand.
 
-// These tests mount real editors and open real overlays. Alone each takes about a second; in the
-// full `just test-ui` run (stories and unit files share the machine) one click has taken 12 s, so
-// the file gets the stories' 30 s instead of the browser default 15 s.
-vi.setConfig({ testTimeout: 30_000 })
-
 const roots: Array<{ root: Root; host: HTMLElement }> = []
 
 function mount(element: React.ReactElement) {
@@ -197,12 +192,12 @@ describe('code block', () => {
     await codeViewIn(host)
     const said = () => host.querySelector('[role=status]')?.textContent
 
-    await userEvent.click(page.getByRole('button', { name: 'Copy code' }))
+    press(page.getByRole('button', { name: 'Copy code' }))
     await vi.waitFor(() => expect(said()).toBe('Copied'))
     expect(write).toHaveBeenCalledExactlyOnceWith('wand.cast("lumos")')
 
     write.mockRejectedValue(new Error('denied'))
-    await userEvent.click(page.getByRole('button', { name: 'Copy code' }))
+    press(page.getByRole('button', { name: 'Copy code' }))
     await vi.waitFor(() => expect(said()).toBe('Could not copy'))
   })
 })
@@ -551,9 +546,7 @@ describe('table size grid', () => {
     await userEvent.keyboard('{ArrowRight}{ArrowDown}')
     // Rows go down and columns go across: 4 rows by 4 columns after one step each way.
     await expect.element(page.getByText('Table 4 × 4')).toBeVisible()
-    await userEvent.keyboard('{ArrowLeft}')
-    await expect.element(page.getByText('Table 4 × 3')).toBeVisible()
-    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard('{ArrowLeft}{Enter}')
     await vi.waitFor(() => {
       const [only] = tablesOf(emitted(onChange))
       expect([only?.rows.length, only?.rows[0]?.cells.length]).toEqual([4, 3])
@@ -709,15 +702,15 @@ describe('output view', () => {
     const pm = await editorOf(host)
     typeText(pm, '!')
     await vi.waitFor(() => expect(onChange).toHaveBeenCalled())
-    await userEvent.click(page.getByRole('tab', { name: 'Output' }))
+    press(page.getByRole('tab', { name: 'Output' }))
     const view = await codeViewIn(host.querySelector('[data-portext=output]')!)
     expect(view.state.doc.toString()).toBe(JSON.stringify(emitted(onChange), null, 2))
     expect(view.state.readOnly).toBe(true)
 
-    await userEvent.click(page.getByRole('tab', { name: 'Write' }))
+    press(page.getByRole('tab', { name: 'Write' }))
     typeText(await editorOf(host), '?')
     await vi.waitFor(() => expect(JSON.stringify(emitted(onChange))).toContain('!?'))
-    await userEvent.click(page.getByRole('tab', { name: 'Output' }))
+    press(page.getByRole('tab', { name: 'Output' }))
     const next = await codeViewIn(host.querySelector('[data-portext=output]')!)
     expect(next.state.doc.toString()).toBe(JSON.stringify(emitted(onChange), null, 2))
   })

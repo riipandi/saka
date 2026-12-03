@@ -8,8 +8,6 @@ import { block } from './stories/_fixtures'
 // (leaving, unmounting), shares the count with other editors, and is the same ProseMirror view in
 // both states. It never writes the full page state, so leaving lands where the editor came from.
 
-vi.setConfig({ testTimeout: 30_000 })
-
 const roots: Array<{ root: Root; host: HTMLElement }> = []
 
 function mount(element: React.ReactElement) {

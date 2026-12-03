@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T23:10:01+07:00
-updated: 2026-12-03T23:40:00+07:00
+updated: 2026-12-03T23:56:02+07:00
 phases:
     - id: 1
       title: A tap opens the context menu on touch, and long press is the platform's
@@ -10,13 +10,14 @@ phases:
 
     - id: 2
       title: Toolbar separators that take no room at a line break
-      status: committed
-      note: "Failing first: `Wrapping` with boxes of 670 and 800 px added (a 10 px sweep from 660 to 940 px showed the separator and its group landing together at the start of a line at 665-675 and 800-805 px, indented 13 px; the old 600/680/760/860 boxes broke only after separators, so they never showed it) failed with `670: expected 13 to be less than or equal to 1`. After: the separator is the first child of the group it precedes, `position: absolute` in the gap (`insetInlineStart` half of the room plus half the hairline), the group is `position: relative`, the toolbar's `columnGap` is the old room (`unit.x4` + `stroke.ring1`, the gap, the margins, and the hairline: 17 px), and `useSeparatorEdges` hides the separator of a group that does not share a line with the group before it. Sweep after: every wrapped width starts flush (0 px) up to 870 px; from 875 px the end group wraps alone to the end of line 2, which is its design. `vitest run src/portext`: 946 tests in 38 files pass in Chromium (light, dark, unit), 216 stories in Firefox (light, dark), and 216 in WebKit run with `--no-file-parallelism`; WebKit with parallel files failed 2 to 5 stories per run, a different set each time (Image Upload, Image Upload Rejected, Language Picker Enter, Output Focus), none touching the toolbar and each passing alone, so it is load flake in that engine. `just typecheck`, `pnpm lint`, `oxfmt --check` clean. Captures in /tmp/portext-separators/ at 390 (one scrolling row, `scrollWidth` 390), 768 and 1024 in light and dark; the end group fade is unchanged."
+      status: done
+      note: "Commit a89f0a3a. Failing first: `Wrapping` with boxes of 670 and 800 px added (a 10 px sweep from 660 to 940 px showed the separator and its group landing together at the start of a line at 665-675 and 800-805 px, indented 13 px; the old 600/680/760/860 boxes broke only after separators, so they never showed it) failed with `670: expected 13 to be less than or equal to 1`. After: the separator is the first child of the group it precedes, `position: absolute` in the gap (`insetInlineStart` half of the room plus half the hairline), the group is `position: relative`, the toolbar's `columnGap` is the old room (`unit.x4` + `stroke.ring1`, the gap, the margins, and the hairline: 17 px), and `useSeparatorEdges` hides the separator of a group that does not share a line with the group before it. Sweep after: every wrapped width starts flush (0 px) up to 870 px; from 875 px the end group wraps alone to the end of line 2, which is its design. `vitest run src/portext`: 946 tests in 38 files pass in Chromium (light, dark, unit), 216 stories in Firefox (light, dark), and 216 in WebKit run with `--no-file-parallelism`; WebKit with parallel files failed 2 to 5 stories per run, a different set each time (Image Upload, Image Upload Rejected, Language Picker Enter, Output Focus), none touching the toolbar and each passing alone, so it is load flake in that engine. `just typecheck`, `pnpm lint`, `oxfmt --check` clean. Captures in /tmp/portext-separators/ at 390 (one scrolling row, `scrollWidth` 390), 768 and 1024 in light and dark; the end group fade is unchanged."
 
     - id: 3
       title: Portext browser tests inside the default timeout
-      status: pending
-      note: ""
+      status: committed
+      note: "The default is 15 s, not 5 s: the unit project is a browser project and Vitest sets `testTimeout` to 15e3 when `browser.enabled` (`vitest/dist/chunks/index.6pLw0FLK.js:9315`), so the five 30 s overrides now fall back to 15 s. First run without them (`just test-ui`, 273 files, 2628 tests): no timeout; the slowest unit tests were `portext-nodes` output view 12.8 s, table size grid arrows 9.6 s, copy button 9.2 s, mentions slow answer 8.0 s, `zen-shortcut` code block 5.9 s; each runs in under 0.7 s alone, so the time is load (every slow test waits on Playwright `userEvent` round trips while 10 browser pages share the machine). Trimmed in `portext-nodes.test.tsx`: the copy button and the Output and Write tab clicks use the element's own `click()` (`press`) instead of a real pointer round trip, and the table grid test sends `{ArrowLeft}{Enter}` as one keyboard call (the final 4 x 3 table still proves the Left step). After: three `just test-ui` runs in a row, each 273 files and 2628 tests, no timeout; the slowest unit test per run 13.4 s, 7.4 s, 9.9 s, always a keyboard-driven `portext-nodes` test (keyGenerator, grid, mentions), a different one each run, so a test still spikes past 5 s under full load though none comes near 15 s for long; going under 5 s there would mean replacing real key presses with dispatched events, which changes what those tests prove, so that is left to the owner."
+
     - id: 4
       title: Position stories at phone width
       status: pending

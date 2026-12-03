@@ -10,8 +10,6 @@ import { block } from './stories/_fixtures'
 // The zen key and Escape are handled on the editor frame, so they work from the text and from
 // inside a code block's or a snippet's CodeMirror editor, which keeps its own keys.
 
-vi.setConfig({ testTimeout: 30_000 })
-
 const roots: Array<{ root: Root; host: HTMLElement }> = []
 
 function mount(element: React.ReactElement) {

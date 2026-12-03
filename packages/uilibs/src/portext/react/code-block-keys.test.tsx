@@ -11,8 +11,6 @@ import { block } from './stories/_fixtures'
 // The keys and the focus of a CodeMirror editor inside a code block, driven with real keys and
 // real clicks. The same node view serves the snippet tabs, which share these keymaps.
 
-vi.setConfig({ testTimeout: 30_000 })
-
 const roots: Array<{ root: Root; host: HTMLElement }> = []
 
 function mount(element: React.ReactElement, width?: number) {
