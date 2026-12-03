@@ -1073,7 +1073,7 @@ function PortextEditorBody({
           size='xsmall'
           icon={X}
           aria-label={labels.zenExit}
-          style={[s.zenExit, zenNear && s.zenExitShown]}
+          style={[s.zenExit, s.touchSquare, zenNear && s.zenExitShown]}
           onClick={() => changeZen(false)}
         />
       }
@@ -1128,21 +1128,21 @@ function PortextEditorBody({
     <Tabs value={tab} onValueChange={onTab} style={s.tabsRoot} render={<div {...frameProps} />}>
       <div {...stylex.props(s.header, zen && s.zenHidden)}>
         <TabsList variant='borderless' size='small' aria-label={labels.views} style={s.tabList}>
-          <TabsTrigger value='write' disabled={disabled}>
+          <TabsTrigger value='write' disabled={disabled} style={s.touchTab}>
             {labels.write}
           </TabsTrigger>
           {hasPreview ? (
-            <TabsTrigger value='preview' disabled={disabled}>
+            <TabsTrigger value='preview' disabled={disabled} style={s.touchTab}>
               {labels.preview}
             </TabsTrigger>
           ) : null}
           {sourceTab ? (
-            <TabsTrigger value='source' disabled={disabled}>
+            <TabsTrigger value='source' disabled={disabled} style={s.touchTab}>
               {labels.source}
             </TabsTrigger>
           ) : null}
           {hasOutput ? (
-            <TabsTrigger value='output' disabled={disabled}>
+            <TabsTrigger value='output' disabled={disabled} style={s.touchTab}>
               {labels.output}
             </TabsTrigger>
           ) : null}

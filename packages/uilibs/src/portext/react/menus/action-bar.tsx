@@ -6,6 +6,7 @@ import { Toggle } from '../../../base/toggle'
 import { Toolbar, ToolbarButton, ToolbarGroup } from '../../../base/toolbar'
 import { glyphSize } from '../../../styles/glyph'
 import type { PortextEditorLabels } from '../labels'
+import { portextEditorStyles as e } from '../portext-editor.stylex'
 import { portextMenuStyles as s } from '../portext-menus.stylex'
 import { FormattingGlyph } from '../toolbar/glyphs'
 import { PortextToolbarAction, keepEditorFocus } from '../toolbar/portext-toolbar'
@@ -56,6 +57,7 @@ export function PortextActionBar({
               render={
                 <Toggle
                   size='xsmall'
+                  style={e.touchToggle}
                   pressed={formattingVisible}
                   onPressedChange={onFormattingVisibleChange}
                   disabled={disabled}
@@ -88,6 +90,7 @@ export function PortextActionBar({
                 size='xsmall'
                 color='primary'
                 icon={SendHorizontal}
+                style={e.touchSquare}
                 disabled={disabled || empty}
                 aria-label={labels.send}
                 aria-keyshortcuts={ariaKeyShortcuts(sendShortcut)}

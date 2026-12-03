@@ -260,24 +260,25 @@ export const slashPopupSizes = stylex.create({
 })
 
 /**
- * The search header at each size: a control row (`controlSizes` height and type, 32, 36, 40 px) and
+ * The search header at each size (16 px type under a coarse pointer, since the language picker's
+ * field is a real input): a control row (`controlSizes` height and type, 32, 36, 40 px) and
  * the 16 px search glyph set in by the list's padding, a row's own padding, and the centring of its
  * icon slot, so the glyph sits over the icons of the rows below (20 px at `medium`, as `Command`'s
  * own field has it).
  */
 export const searchHeaderSizes = stylex.create({
   small: {
-    fontSize: fontSize.body2,
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
     gap: unit.x2,
     height: unit.x8,
-    lineHeight: fontLineHeight.body2,
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 },
     paddingInline: `calc(${unit.x1_5} + ${unit.x2} + ${unit.x0_5})`
   },
   medium: {
-    fontSize: fontSize.body2,
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
     gap: unit.x3,
     height: unit.x9,
-    lineHeight: fontLineHeight.body2,
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 },
     paddingInline: `calc(${unit.x1_5} + ${unit.x3} + ${unit.x0_5})`
   },
   large: {

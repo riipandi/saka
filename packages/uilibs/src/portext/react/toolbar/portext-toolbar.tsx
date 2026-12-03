@@ -104,6 +104,7 @@ export function PortextToolbarToggle({
           render={
             <Toggle
               size='xsmall'
+              style={s.touchToggle}
               pressed={pressed}
               onPressedChange={onPress}
               disabled={disabled}
@@ -139,6 +140,7 @@ export function PortextToolbarAction({
               variant='ghost'
               size='xsmall'
               icon={icon}
+              style={s.touchSquare}
               disabled={disabled}
               aria-label={label}
               aria-keyshortcuts={shortcut ? ariaKeyShortcuts(shortcut) : undefined}

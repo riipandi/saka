@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T19:37:40+07:00
-updated: 2026-12-03T19:55:49+07:00
+updated: 2026-12-03T20:02:49+07:00
 phases:
     - id: 1
       title: Frame containment gate and a tablet viewport
@@ -22,11 +22,11 @@ phases:
     - id: 5
       title: Tables, gutter, sticky edge, and the dynamic viewport
       status: done
-      note: "Failing first: `Tables` failed with `Expected: auto, Received: visible` (the wrapper); `No Hover` (new, reads the shipped `(hover: none)` rules) with `Expected: 1, Received: 0`; `Narrow Box` with `Expected: 1px, Received: 0px` (end group edge). Then axe asked for a focusable scroller (D13). After: 943 tests pass (stories light and dark, unit). Live under touch emulation at 390 px: gutter 12 px and handle `display: none` (mouse: 32 px, `flex`); table wrapper 332/400, surface 356/356. No `vh` existed (D12)."
+      note: "Commit 21a74761. Failing first: `Tables` failed with `Expected: auto, Received: visible` (the wrapper); `No Hover` (new, reads the shipped `(hover: none)` rules) with `Expected: 1, Received: 0`; `Narrow Box` with `Expected: 1px, Received: 0px` (end group edge). Then axe asked for a focusable scroller (D13). After: 943 tests pass (stories light and dark, unit). Live under touch emulation at 390 px: gutter 12 px and handle `display: none` (mouse: 32 px, `flex`); table wrapper 332/400, surface 356/356. No `vh` existed (D12)."
     - id: 6
       title: Touch text size and touch targets
-      status: pending
-      note: —
+      status: done
+      note: "Failing first: `TouchScreen` (new) and `Input` `Sizes` failed with `font-size under (pointer: coarse): expected [] to include '16px'`. After: 959 tests pass (stories light and dark, unit). Live under touch emulation at 390 px: editable 16px/24px, Bold and Redo and Send 36x36, tab 36 high, style picker 36 high, task box 16 px in a 24 px square, image dialog inputs 16px; desktop unchanged (14px/20px, 28 px, tab 32 px). Only Base UI's hidden 1 px select input stays 14px. Captures in /tmp/portext-mobile/after/."
     - id: 7
       title: Story axes that fit a phone
       status: pending
@@ -73,6 +73,8 @@ The audit carries the `file:line` evidence; the roots in short:
 - **D12 (2026-12-03, executor): nothing in Portext used `100vh`, so the `dvh` part of D8 changes nothing.** Full page is `position: fixed` with `inset: 0`, which already follows the visible viewport; M-10 (the iOS keyboard) stays with the device issue of D9. Only the gutter, the sticky edge, and the table scroller of D5 and D8 were done.
 - **D13 (2026-12-03, executor): the table wrapper gets `tabIndex = 0` in `ProseTableView`.** Axe's `scrollable-region-focusable` failed on every story with a table once the wrapper scrolled (a cell's editable text is not focusable content), which D5 named as the case for it. Tab from the text reaches the wrapper and Shift+Tab returns to the textbox (checked live).
 - **D14 (2026-12-03, executor): the gutter is a style per size (`portextGutters`)**, because a `(hover: none)` branch cannot fall back to the size's own padding without restating it (small and medium 12 px, large 16 px).
+- **D15 (2026-12-03, executor): the 36 px step also covers the link bubble and the table bar, the zen exit button, and the action bar's toggle and slash button; `proseSizes` is shared, so `PortextViewer` is 16 px on touch too.** M-12 names the bubbles and the table bar; D7 names the toolbar, tabs, floating toolbar, and Send. The viewer follows because one `proseSizes` is what keeps a preview looking like its text.
+- **D16 (2026-12-03, executor): the task box keeps its 16 px native input and the editor wraps it in a 24 px square** (`taskHit`) that forwards a press to the input. A native checkbox ignores padding, so no style can widen its hit area, and an `::after` on an input is not drawn in every engine. The viewer's box is display only and stays bare.
 
 ## Execution rules
 

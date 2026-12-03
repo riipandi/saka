@@ -784,6 +784,7 @@ Decision (plan-00020 D1, 2026-12-03):
 Consequences:
 
 - (positive) the inline editor fills its host, and one rule covers the three modes.
+- On a coarse pointer (plan-00020 D6, D7, D8) the text a keyboard types into is 16 px (prose sizes small and medium, code content, the language search, and base `Input` small and medium), so iOS does not zoom on focus and leave the page zoomed; the dense controls (toolbar, tabs, floating toolbar, link bubble, table bar, Send) are 36 px; on `(hover: none)` the drag handle is not drawn and its gutter is the size's own padding. The desktop scale is unchanged.
 - (positive) an editor in a card, a sidebar, or a dialog of a wide window gets the phone layout instead of a label and a wrapped toolbar sticking out of its frame.
 - (negative) in full page and zen the line length follows the window, about 120 characters at 1024 px and 170 at 1440 px at the 16 px size, until the host sets a cap; the frame is an inline-size container, so its width cannot come from its contents (it is `width: 100%` already).
 
@@ -792,6 +793,7 @@ Alternatives considered:
 - A default of `narrow` for full page and zen only, or `wide` there — rejected by the owner: one rule is easier to state and to override.
 - A `ResizeObserver` with state for the switch — rejected: a re-render per resize and the layout loop issue-00012 records. Keeping the window query — rejected: it is the defect.
 - Wrapping the tabs onto a second line in a narrow editor — rejected: a taller header for one tab.
+- `size='large'` on touch in Portext only — rejected: the base `Input` would still zoom elsewhere. 44 px controls — rejected: a toolbar row taller than the text it formats. Keeping 28 px — rejected: it passes the 24 px minimum and still mis-taps on a phone.
 
 ### Storybook 11 and the headless CLI replace the MCP addon
 

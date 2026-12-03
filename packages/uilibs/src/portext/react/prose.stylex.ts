@@ -37,10 +37,21 @@ const markerStart = `calc((var(--portext-level, 1) - 1) * ${unit.x6})`
 
 const caretBlink = stylex.keyframes({ to: { visibility: 'hidden' } })
 
-/** The type of the prose at each `size`; the editor adds its padding apart (`portext-editor.stylex.ts`). */
+/**
+ * The type of the prose at each `size`; the editor adds its padding apart (`portext-editor.stylex.ts`).
+ * Under a coarse pointer the two smaller sizes are 16 px: iOS zooms the page when a text field
+ * under 16 px takes the focus, and the zoom stays after the focus leaves. The viewer reads the same
+ * sizes, so a preview still looks like the text it came from.
+ */
 export const proseSizes = stylex.create({
-  small: { fontSize: fontSize.body2, lineHeight: fontLineHeight.body2 },
-  medium: { fontSize: fontSize.body2, lineHeight: fontLineHeight.body2 },
+  small: {
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 }
+  },
+  medium: {
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 }
+  },
   large: { fontSize: fontSize.body1, lineHeight: fontLineHeight.body1 }
 })
 
@@ -135,6 +146,24 @@ export const prose = stylex.create({
   taskChecked: {
     color: colors.foregroundNeutralFaded,
     textDecorationLine: 'line-through'
+  },
+  // The editor's box sits in a 24 px square (`taskHit`) that takes the press, so the target meets
+  // the minimum while the glyph stays 16 px; the viewer's box is a bare input (`taskBox`).
+  taskHit: {
+    cursor: 'pointer',
+    height: unit.x6,
+    insetBlockStart: 0,
+    insetInlineStart: markerStart,
+    position: 'absolute',
+    width: unit.x6
+  },
+  taskInput: {
+    accentColor: colors.backgroundPrimary,
+    cursor: 'pointer',
+    display: 'block',
+    height: unit.x4,
+    margin: unit.x1,
+    width: unit.x4
   },
   taskBox: {
     accentColor: colors.backgroundPrimary,

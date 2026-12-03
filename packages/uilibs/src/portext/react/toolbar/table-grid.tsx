@@ -13,6 +13,7 @@ import type { PortextKeyOptions } from '../../core/keys'
 import type { PortextEditorLabels } from '../labels'
 import { gridStyles as s } from '../node-views/node-views.stylex'
 import { popupCollisionPadding } from '../popup'
+import { portextEditorStyles as e } from '../portext-editor.stylex'
 import { portextMenuStyles as menus } from '../portext-menus.stylex'
 import { keepEditorFocus } from './keep-focus'
 import { Tip } from './tips'
@@ -119,6 +120,7 @@ export function PortextTableGrid({ view, labels, keys, disabled }: PortextTableG
                 render={
                   <Toggle
                     size='xsmall'
+                    style={e.touchToggle}
                     pressed={open}
                     disabled={disabled}
                     aria-label={labels.tableInsert}

@@ -127,6 +127,12 @@ Under 660 px the toolbar is one row that scrolls sideways, so there is no row en
 
 <Canvas of={Stories.NarrowBox} />
 
+### Touch screens
+
+Where the pointer is coarse or there is no hover (a phone, a tablet in the hand), three things change. The text and the fields are 16 px, because iOS zooms the page when a text field under 16 px takes the focus and the zoom stays after the focus leaves; this covers the writing area, the source view, code blocks, the link and image fields, and the language picker's search, and `PortextViewer` follows because its type is the same, so a preview matches the text it came from. The toolbar buttons, the view tabs, the floating toolbar, the link bubble, the table bar, the zen exit button, and Send are 36 px tall instead of 28 px, and the task box has a 24 px square to press around its 16 px box. The block handle is not drawn and the gutter it stood in goes back to the text.
+
+<Canvas of={Stories.TouchScreen} />
+
 ### Style picker
 
 The list is as wide as its longest item and never narrower than the picker, and each style is drawn as it will look.

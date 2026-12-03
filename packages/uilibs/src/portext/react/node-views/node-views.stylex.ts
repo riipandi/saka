@@ -75,9 +75,10 @@ export const codeStyles = stylex.create({
   content: {
     color: colors.foregroundNeutral,
     fontFamily: fontFamily.monospace,
-    fontSize: fontSize.body2,
+    // 16 px under a coarse pointer, as the prose: iOS zooms on a smaller field.
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
     fontVariantLigatures: 'none',
-    lineHeight: fontLineHeight.body2
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 }
   },
   editor: { fontFamily: fontFamily.monospace, minWidth: 0 },
   // The viewer's `<pre>` sits in the frame, which owns the fill, the corners, the spacing, and the

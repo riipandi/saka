@@ -87,7 +87,7 @@ function taskCheckbox(
   input.type = 'checkbox'
   input.checked = checked
   input.tabIndex = -1
-  input.className = classOf('task-box', prose.taskBox)
+  input.className = classOf('task-input', prose.taskInput)
   input.setAttribute('aria-label', label)
   input.addEventListener('change', () => {
     const pos = getPos()
@@ -99,7 +99,14 @@ function taskCheckbox(
     // Not editable, or the block is gone: put the box back as the state has it.
     if (!done) input.checked = checked
   })
-  return input
+  // A press beside the 16 px box, inside the 24 px square, toggles it as a press on it does.
+  const hit = document.createElement('span')
+  hit.className = classOf('task-hit', prose.taskHit)
+  hit.addEventListener('click', (event) => {
+    if (event.target === hit) input.click()
+  })
+  hit.append(input)
+  return hit
 }
 
 interface ProseOptions {

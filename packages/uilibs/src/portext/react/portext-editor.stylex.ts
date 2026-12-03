@@ -78,7 +78,25 @@ export const portextEditorStyles = stylex.create({
   // button that has no children, which left the two glyphs flush against its edges; it takes the
   // padding of a button with text instead, so its glyphs sit the same distance from the box as a
   // single glyph does in its neighbours, and its height stays the toolbar's 28 px.
-  chevronTrigger: { gap: unit.x0_5, paddingInline: unit.x2, width: 'auto' },
+  chevronTrigger: {
+    gap: unit.x0_5,
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
+    paddingInline: unit.x2,
+    width: 'auto'
+  },
+  // A finger needs more than 28 px: under a coarse pointer the dense controls step up to 36 px.
+  // Each shape has its own entry: a square icon button, a toggle (a minimum width), and a button
+  // with text (the height only).
+  touchSquare: {
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
+    width: { default: unit.x7, '@media (pointer: coarse)': unit.x9 }
+  },
+  touchToggle: {
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
+    minWidth: { default: unit.x7, '@media (pointer: coarse)': unit.x9 }
+  },
+  touchRow: { height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 } },
+  touchTab: { height: { default: unit.x8, '@media (pointer: coarse)': unit.x9 } },
   // A tooltip with a shortcut: the name, then the caps, centered on one line. A flex row sets the
   // gap itself, where a space character would leave one that follows the font. The caps are
   // smaller than the 12 px name (`tipKey`) so they read as a hint, not as a second label.
@@ -94,7 +112,7 @@ export const portextEditorStyles = stylex.create({
   // The toolbar is one dense row; the style picker matches the 28 px toggles beside it.
   styleSelect: {
     fontSize: fontSize.body2,
-    height: unit.x7,
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
     lineHeight: fontLineHeight.body2,
     paddingInline: unit.x2
   },
@@ -132,9 +150,14 @@ export const portextEditorStyles = stylex.create({
   // is a square with only the icon (the name stays on the `aria-label`).
   headerAction: {
     flexShrink: 0,
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
     marginBlockEnd: unit.x1,
     paddingInline: { default: 0, [containers.medium]: unit.x2 },
-    width: { default: unit.x7, [containers.medium]: 'auto' }
+    width: {
+      default: unit.x7,
+      '@media (pointer: coarse)': unit.x9,
+      [containers.medium]: 'auto'
+    }
   },
   headerActionLabel: { display: { default: 'none', [containers.medium]: 'inline' } },
   // The view tabs scroll sideways when they do not fit, so the last one is reached and none is cut.

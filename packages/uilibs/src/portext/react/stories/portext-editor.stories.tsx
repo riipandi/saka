@@ -6,7 +6,9 @@ import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '../../../base/field'
 import { cellOf, controlSizeNames, expectDisabledLook } from '../../../contracts/control-sizes'
+import { expectHitArea } from '../../../contracts/hit-area'
 import { pressUntil } from '../../../contracts/keyboard'
+import { expectMediaValue } from '../../../contracts/media-values'
 import { mediaRules } from '../../../contracts/motion'
 import { untilGone } from '../../../contracts/overlay'
 import { Axis } from '../../../contracts/story-axes'
@@ -473,26 +475,62 @@ export const NarrowBox = meta.story({
 })
 
 /**
- * A screen with no hover (a phone, a tablet in the hand) cannot drag the block handle, so the handle
- * is not drawn and the gutter it stood in goes back to the text's own padding. A play cannot turn
- * the media query on, so it reads the rules the editor ships.
+ * A screen with no hover or a coarse pointer (a phone, a tablet in the hand): the block handle is
+ * not drawn and its gutter goes back to the text's padding, the text and the fields are 16 px so
+ * iOS does not zoom on focus, and the dense controls step up from 28 to 36 px (the task box has a
+ * 24 px square to press). A play cannot turn a media query on, so it reads the rules the editor ships.
  */
-export const NoHover = meta.story({
-  render: () => <PortextEditor aria-label='Letter' preset='full' defaultValue={shortLetter} />,
+export const TouchScreen = meta.story({
+  render: () => (
+    <Axis axis='preset' rows={['full', 'compact'] as const} wide>
+      {(preset) => (
+        <PortextEditor
+          aria-label={`Letter ${preset}`}
+          preset={preset}
+          defaultValue={acceptanceLetter}
+        />
+      )}
+    </Axis>
+  ),
   play: async ({ canvasElement }) => {
-    const editor = await editorIn(canvasElement, 'Letter')
-    const handle = frameOf(editor).querySelector<HTMLElement>('[data-portext-handle]')!
-    const gutter = mediaRules(editor, '(hover: none)').map((rule) => rule.style.paddingInlineStart)
-    await expect(gutter.filter(Boolean)).toHaveLength(1)
-    // The rule restores the padding the size gives the other side.
-    const probe = editor.parentElement!.appendChild(document.createElement('div'))
-    probe.style.paddingInlineStart = gutter.filter(Boolean)[0]!
-    await expect(getComputedStyle(probe).paddingInlineStart).toBe(
+    const full = within(cellOf(canvasElement, 'preset', 'full'))
+    const editor = await full.findByRole('textbox', { name: 'Letter full' })
+    const frame = frameOf(editor)
+    const handle = frame.querySelector<HTMLElement>('[data-portext-handle]')!
+    await expectMediaValue(handle, '(hover: none)', 'display', 'none')
+    // The gutter the handle stood in is the padding the other side has.
+    await expectMediaValue(
+      editor,
+      '(hover: none)',
+      'padding-inline-start',
       getComputedStyle(editor).paddingInlineEnd
     )
-    probe.remove()
-    const handleRules = mediaRules(handle, '(hover: none)').map((rule) => rule.style.display)
-    await expect(handleRules).toContain('none')
+    await expectMediaValue(editor, '(pointer: coarse)', 'font-size', '16px')
+    await expectMediaValue(editor, '(pointer: coarse)', 'line-height', '24px')
+    // Toolbar buttons, tabs, and the style picker are 36 px.
+    const bold = full.getByRole('button', { name: 'Bold' })
+    await expectMediaValue(bold, '(pointer: coarse)', 'height', '36px')
+    await expectMediaValue(bold, '(pointer: coarse)', 'min-width', '36px')
+    const redo = full.getByRole('button', { name: 'Redo' })
+    await expectMediaValue(redo, '(pointer: coarse)', 'height', '36px')
+    await expectMediaValue(redo, '(pointer: coarse)', 'width', '36px')
+    await expectMediaValue(
+      full.getByRole('tab', { name: 'Write' }),
+      '(pointer: coarse)',
+      'height',
+      '36px'
+    )
+    await expectMediaValue(full.getByRole('combobox'), '(pointer: coarse)', 'height', '36px')
+    // Send is 36 px in the compact preset.
+    const compact = within(cellOf(canvasElement, 'preset', 'compact'))
+    await compact.findByRole('textbox', { name: 'Letter compact' })
+    const send = compact.getByRole('button', { name: 'Send' })
+    await expectMediaValue(send, '(pointer: coarse)', 'height', '36px')
+    await expectMediaValue(send, '(pointer: coarse)', 'width', '36px')
+    // The task box is 16 px inside a 24 px square that takes the press.
+    const box = editor.querySelector('input[type="checkbox"]')!
+    await expectHitArea(box.parentElement!)
+    await expect(box.getBoundingClientRect().width).toBe(16)
   }
 })
 

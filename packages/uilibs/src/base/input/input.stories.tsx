@@ -1,13 +1,15 @@
 import * as stylex from '@stylexjs/stylex'
-import { expect, userEvent } from 'storybook/test'
+import { expect, userEvent, within } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import {
+  cellOf,
   controlSizeNames,
   controlVariantNames,
   expectControlHeights,
   expectControlVariants,
   expectDisabledLook
 } from '../../contracts/control-sizes'
+import { expectMediaValue } from '../../contracts/media-values'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
@@ -100,7 +102,18 @@ export const Sizes = meta.story({
       {(size) => <Input size={size} aria-label={`Spell ${size}`} placeholder='Spell' />}
     </Axis>
   ),
-  play: async ({ canvasElement }) => expectControlHeights(canvasElement)
+  play: async ({ canvasElement }) => {
+    await expectControlHeights(canvasElement)
+    // iOS zooms the page when a field under 16 px takes the focus, so the two smaller sizes step up
+    // to 16 px under a coarse pointer (the media query is read from the shipped rules); the large
+    // one is 16 px already.
+    for (const size of ['small', 'medium'] as const) {
+      const input = within(cellOf(canvasElement, 'size', size)).getByRole('textbox')
+      await expectMediaValue(input, '(pointer: coarse)', 'font-size', '16px')
+    }
+    const large = within(cellOf(canvasElement, 'size', 'large')).getByRole('textbox')
+    await expect(getComputedStyle(large).fontSize).toBe('16px')
+  }
 })
 
 export const States = meta.story({

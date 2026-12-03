@@ -18,7 +18,7 @@ import {
 } from '../../styles/control.stylex'
 import type { ControlSize, PartProps } from '../../styles/types'
 import { buttonGroupMember, useButtonGroup } from '../button/button-group.context'
-import { inputStyles as s } from './input.stylex'
+import { inputSizes, inputStyles as s } from './input.stylex'
 
 export interface InputProps extends PartProps<React.ComponentProps<typeof BaseInput>, 'size'> {
   /** Control height and type; the `ButtonGroup`'s size, else `medium` (36px). */
@@ -29,12 +29,14 @@ export interface InputProps extends PartProps<React.ComponentProps<typeof BaseIn
 
 export function Input({ size, variant = 'outline', style, ...props }: InputProps) {
   const group = useButtonGroup()
+  const resolved = size ?? group?.size ?? 'medium'
   return (
     <BaseInput
       {...props}
       {...stylex.props(
         controlBase.root,
-        controlSizes[size ?? group?.size ?? 'medium'],
+        controlSizes[resolved],
+        inputSizes[resolved],
         controlVariants[variant],
         s.root,
         buttonGroupMember(group, false),
