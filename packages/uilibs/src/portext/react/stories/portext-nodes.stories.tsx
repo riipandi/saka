@@ -181,6 +181,11 @@ export const CodeFrames = meta.story({
     await expect(Math.abs(viewerFrame.gap - blockFrame.gap)).toBeLessThanOrEqual(1)
     await expect(Math.abs(outputFrame.gap - blockFrame.gap)).toBeLessThanOrEqual(1)
 
+    // The reset sets `code` in the system monospace stack: the viewer's code keeps the block's font.
+    await expect(getComputedStyle(pre.querySelector('code')!).fontFamily).toBe(
+      getComputedStyle(pre).fontFamily
+    )
+
     // The Output view has no padded surface and no rounded box inside the panel.
     const panel = outputFrameElement.closest<HTMLElement>('[role="tabpanel"]')!
     const panelBox = panel.getBoundingClientRect()

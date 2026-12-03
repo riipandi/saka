@@ -800,18 +800,18 @@ describe('portext convert: a cleared document', () => {
   })
 })
 
-describe('portext convert: a long document', () => {
-  const longValue = (count: number): PortextValue =>
-    Array.from({ length: count }, (_, index) => ({
-      _type: 'block',
-      _key: `k${index}`,
-      style: 'normal',
-      markDefs: [],
-      children: [
-        { _type: 'span', _key: `s${index}`, text: `Sophie Neveu, riddle ${index}`, marks: [] }
-      ]
-    }))
+const longValue = (count: number): PortextValue =>
+  Array.from({ length: count }, (_, index) => ({
+    _type: 'block',
+    _key: `k${index}`,
+    style: 'normal',
+    markDefs: [],
+    children: [
+      { _type: 'span', _key: `s${index}`, text: `Sophie Neveu, riddle ${index}`, marks: [] }
+    ]
+  }))
 
+describe('portext convert: a long document', () => {
   it('converts 9,000 blocks in well under the quadratic time the key check once took', () => {
     const value = longValue(9000)
     const start = performance.now()
@@ -824,7 +824,7 @@ describe('portext convert: a long document', () => {
   it('still ends a duplicate and fills a missing key inside a long level', () => {
     const value = longValue(3000)
     value[2500] = { ...value[2500]!, _key: 'k10' }
-    delete (value[700] as { _key?: string })._key
+    Reflect.deleteProperty(value[700]!, '_key')
     const keys = docToPt(ptToDoc(value)).map((block) => block._key)
     expect(new Set(keys).size).toBe(3000)
     expect(keys[10]).toBe('k10')

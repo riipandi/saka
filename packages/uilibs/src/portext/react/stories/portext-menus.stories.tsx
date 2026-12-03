@@ -125,7 +125,8 @@ export const ContextMenuOpen = meta.story({
     ]
     const rows = within(menu).getAllByRole('menuitem')
     await expect(rows).toHaveLength(names.length)
-    rows.forEach((row, at) => expect(row.textContent).toMatch(new RegExp(`^${names[at]}`)))
+    for (const [at, row] of rows.entries())
+      await expect(row.textContent).toMatch(new RegExp(`^${names[at]}`))
     // Every row carries an icon, and Format waits for a text selection.
     for (const row of rows) await expect(row.querySelector('svg')).not.toBeNull()
     await expect(within(menu).queryByRole('menuitem', { name: 'Format' })).toBeNull()
@@ -165,6 +166,7 @@ export const ContextMenuTable = meta.story({
       await expect(screen.getByRole('menuitem', { name })).toBeVisible()
     }
     await expect(screen.getByRole('menuitemcheckbox', { name: 'Header row' })).toBeVisible()
+    await closeSubmenu(() => screen.queryByRole('menuitem', { name: 'Insert row above' }))
   }
 })
 
@@ -241,6 +243,7 @@ export const ContextMenuFormat = meta.story({
         'letter'
       )
     )
+    await closeSubmenu(() => screen.queryByRole('menuitemcheckbox', { name: /^Bold/ }))
   }
 })
 
@@ -336,6 +339,18 @@ export const ContextMenuPastePlain = meta.story({
 // ── Floating toolbar ──────────────────────────────────────────────────────────────────────────
 
 const floatingBar = () => screen.findByRole('toolbar', { name: 'Format selection' })
+/** The focused element when it is an HTML element, else null (which a containment check fails). */
+const activeElement = () =>
+  document.activeElement instanceof HTMLElement ? document.activeElement : null
+/**
+ * Closes the open submenu with Escape. The accessibility check runs once the story's play ends: an
+ * open submenu fails it in WebKit, where Base UI's focus guards inside the popup are `role=button`
+ * spans under a `role=menu` (aria-required-children); the root menu does not.
+ */
+const closeSubmenu = async (item: () => HTMLElement | null) => {
+  await userEvent.keyboard('{Escape}')
+  await untilGone(item)
+}
 const noFloatingBar = () => screen.queryByRole('toolbar', { name: 'Format selection' })
 
 /** The top toolbar's Bold follows the selection, so it says the editor has read it. */
@@ -487,7 +502,7 @@ export const FloatingToolbarKeyboard = meta.story({
     placeCursor(editor, editor.querySelector('p')!, 2)
     await userEvent.keyboard('{Alt>}{F10}{/Alt}')
     const top = canvas.getByRole('toolbar', { name: 'Formatting' })
-    await waitFor(() => expect(top).toContainElement(document.activeElement as HTMLElement))
+    await waitFor(() => expect(top).toContainElement(activeElement()))
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(editor).toHaveFocus())
 
@@ -495,11 +510,11 @@ export const FloatingToolbarKeyboard = meta.story({
     const bar = await floatingBar()
     await expect(editor).toHaveFocus()
     await userEvent.keyboard('{Alt>}{F10}{/Alt}')
-    await waitFor(() => expect(bar).toContainElement(document.activeElement as HTMLElement))
+    await waitFor(() => expect(bar).toContainElement(activeElement()))
     const first = document.activeElement
     await userEvent.keyboard('{ArrowRight}')
     await waitFor(() => expect(document.activeElement).not.toBe(first))
-    await expect(bar).toContainElement(document.activeElement as HTMLElement)
+    await expect(bar).toContainElement(activeElement())
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(editor).toHaveFocus())
     await expect(bar).toBeVisible()

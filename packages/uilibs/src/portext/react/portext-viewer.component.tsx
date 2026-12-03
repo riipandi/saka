@@ -27,7 +27,7 @@ import { LIST_NEST_MODE_HTML, nestLists, uriLooksSafe } from '@portabletext/tool
 import type { PortableTextListItemBlock } from '@portabletext/types'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import type { StyleProp } from '../../styles/types'
+import type { PartProps } from '../../styles/types'
 import { focusRing } from '../../styles/utils.stylex'
 import { highlightCode } from '../core/highlight'
 import { findLanguage } from '../core/languages'
@@ -60,8 +60,7 @@ export type PortextViewerSize = 'small' | 'medium' | 'large'
  * which were added in v0.6.0.
  * Since v0.3.0.
  */
-export interface PortextViewerProps
-  extends StyleProp, Omit<React.ComponentProps<'div'>, 'className' | 'style' | 'children'> {
+export interface PortextViewerProps extends PartProps<React.ComponentProps<'div'>, 'children'> {
   /** The Portable Text to draw. A block of a type the viewer does not know is drawn as a labelled box. */
   value?: PortextValue
   /** The type of the text: the same `size` the editor takes. Default `medium`. */
@@ -321,7 +320,7 @@ function CodeBlockView({
         data-language={language}
         {...stylex.props(prose.codeBlock, codeStyles.viewerPre)}
       >
-        <code>
+        <code {...stylex.props(codeStyles.viewerCode)}>
           {tokens.map((token, position) =>
             token.kinds.length === 0 ? (
               token.text

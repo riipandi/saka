@@ -617,6 +617,12 @@ export const FocusHandle = meta.story({
 
 // ── Full page ─────────────────────────────────────────────────────────────────────────────────
 
+/** Whether the point at the middle of the element reaches the element, not something over it. */
+const onTop = (element: HTMLElement) => {
+  const { x, y, width, height } = element.getBoundingClientRect()
+  return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+}
+
 const regionName = 'Full page writing'
 
 /** The page is fixed under the frame, so the frame's box is the viewport's. */
@@ -859,10 +865,6 @@ export const FullPageMenus = meta.story({
     const editor = await editorIn(canvasElement, 'Chapter')
     await screen.findByRole('region', { name: regionName })
     editor.focus()
-    const onTop = (element: HTMLElement) => {
-      const { x, y, width, height } = element.getBoundingClientRect()
-      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
-    }
     selectContents(editor, editor.querySelector('strong')!)
     const bar = await screen.findByRole('toolbar', { name: 'Format selection' })
     await waitFor(() => expect(bar).toBeVisible())

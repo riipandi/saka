@@ -48,7 +48,23 @@ const proseMirror = async (host: HTMLElement) => {
  * What stands for the ProseMirror view: its DOM node, and the view description it keeps on that
  * node (the library replaces it when it redraws the document, which a rebuilt view would do).
  */
-const viewOf = (pm: HTMLElement) => (pm as unknown as { pmViewDesc: unknown }).pmViewDesc
+const viewOf = (pm: HTMLElement) => Reflect.get(pm, 'pmViewDesc')
+
+/**
+ * Types `!` at the end of the first paragraph. The caret is placed through the DOM selection, which
+ * ProseMirror reads back; the End key does not do it: on macOS, Firefox and WebKit leave the caret
+ * where it is on End (the platform scrolls instead), and only Chromium moves it.
+ */
+const typeAtEnd = async (pm: HTMLElement) => {
+  pm.focus()
+  const range = document.createRange()
+  range.selectNodeContents(pm.querySelector('p')!)
+  range.collapse(false)
+  window.getSelection()!.removeAllRanges()
+  window.getSelection()!.addRange(range)
+  await userEvent.keyboard('!')
+  await vi.waitFor(() => expect(pm.textContent).toContain('cryptex.!'))
+}
 
 const locked = () => document.body.style.overflow === 'hidden'
 
@@ -107,9 +123,7 @@ describe('full page switch', () => {
     const { host, root } = mount(editor({ fullPage: false }))
     const pm = await proseMirror(host)
     const view = viewOf(pm)
-    pm.focus()
-    await userEvent.keyboard('{End}!')
-    await vi.waitFor(() => expect(pm.textContent).toContain('cryptex.!'))
+    await typeAtEnd(pm)
     const caret = window.getSelection()!
     const anchor = { node: caret.anchorNode, offset: caret.anchorOffset }
 
@@ -131,8 +145,7 @@ describe('full page switch', () => {
   it('undo after the switch takes back what was typed before it', async () => {
     const { host, root } = mount(editor({ fullPage: false }))
     const pm = await proseMirror(host)
-    pm.focus()
-    await userEvent.keyboard('{End}!')
+    await typeAtEnd(pm)
     React.act(() => root.render(editor({ fullPage: true })))
     await vi.waitFor(() => expect(host.querySelector('[role="region"]')).not.toBeNull())
     const mod = /Mac|iP(hone|[oa]d)/.test(navigator.platform) ? 'Meta' : 'Control'

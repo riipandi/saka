@@ -659,11 +659,12 @@ describe('whitespace at the edge of a marked span', () => {
   })
 })
 
+const stateOf = (value: PortextValue, from: number, to: number) => {
+  const state = createEditor({ value }).state
+  return state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to)))
+}
+
 describe('selectionToMarkdown', () => {
-  const stateOf = (value: PortextValue, from: number, to: number) => {
-    const state = createEditor({ value }).state
-    return state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to)))
-  }
   const value: PortextValue = [
     {
       _type: 'block',

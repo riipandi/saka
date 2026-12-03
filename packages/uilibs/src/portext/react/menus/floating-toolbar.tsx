@@ -121,7 +121,10 @@ export function PortextFloatingToolbar({
           // bar stays (the selection is still there); the text gets the focus back. A key from a
           // popup that portals out of the toolbar is not the toolbar's to answer.
           onKeyDownCapture={(event) => {
-            if (event.key !== 'Escape' || !event.currentTarget.contains(event.target as Node))
+            if (
+              event.key !== 'Escape' ||
+              !(event.target instanceof Node && event.currentTarget.contains(event.target))
+            )
               return
             event.preventDefault()
             event.stopPropagation()

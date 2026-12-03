@@ -1048,10 +1048,10 @@ describe('portext features: floating toolbar', () => {
   })
 })
 
-describe('portext stats: a long document', () => {
-  const paragraphs = (count: number) =>
-    Array.from({ length: count }, (_, index) => paragraph(`Robert Langdon, riddle ${index}`))
+const paragraphs = (count: number) =>
+  Array.from({ length: count }, (_, index) => paragraph(`Robert Langdon, riddle ${index}`))
 
+describe('portext stats: a long document', () => {
   it('counts what a fresh count would, after an edit in the middle', () => {
     const view = createEditor({ value: paragraphs(300) })
     const before = getStats(view.state)

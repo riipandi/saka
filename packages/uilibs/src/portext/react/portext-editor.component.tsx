@@ -959,7 +959,11 @@ function PortextEditorBody({
       ) {
         return
       }
-      if (!event.currentTarget.contains(event.target as Node) || overlayOpen || floating.shown)
+      if (
+        !(event.target instanceof Node && event.currentTarget.contains(event.target)) ||
+        overlayOpen ||
+        floating.shown
+      )
         return
       event.preventDefault()
       changeFullPage(false)

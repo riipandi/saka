@@ -69,37 +69,38 @@ describe('image dialog', () => {
   })
 })
 
-describe('paste as plain text key', () => {
-  const clipboard = () => {
-    const data = new DataTransfer()
-    data.setData('text/html', '<p><strong>Langdon</strong> and <em>Neveu</em></p>')
-    data.setData('text/plain', 'Langdon and Neveu')
-    return data
-  }
-  const press = (target: HTMLElement, type: 'keydown' | 'keyup', shift: boolean) =>
-    target.dispatchEvent(
-      new KeyboardEvent(type, {
-        key: 'V',
-        bubbles: true,
-        cancelable: true,
-        shiftKey: shift,
-        ctrlKey: true
-      })
-    )
-  const paste = (target: HTMLElement) =>
-    React.act(() => {
-      const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
-      Object.defineProperty(event, 'clipboardData', { value: clipboard() })
-      target.dispatchEvent(event)
+const clipboard = () => {
+  const data = new DataTransfer()
+  data.setData('text/html', '<p><strong>Langdon</strong> and <em>Neveu</em></p>')
+  data.setData('text/plain', 'Langdon and Neveu')
+  return data
+}
+const press = (target: HTMLElement, type: 'keydown' | 'keyup', shift: boolean) =>
+  target.dispatchEvent(
+    new KeyboardEvent(type, {
+      key: 'V',
+      bubbles: true,
+      cancelable: true,
+      shiftKey: shift,
+      ctrlKey: true
     })
-  const mountEditor = async () => {
-    const host = mount(<PortextEditor aria-label='Chapter' preset='full' />)
-    await vi.waitFor(() => expect(host.querySelector('.ProseMirror')).not.toBeNull())
-    const pm = host.querySelector<HTMLElement>('.ProseMirror')!
-    pm.focus()
-    return pm
-  }
+  )
 
+const paste = (target: HTMLElement) =>
+  React.act(() => {
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(event, 'clipboardData', { value: clipboard() })
+    target.dispatchEvent(event)
+  })
+const mountEditor = async () => {
+  const host = mount(<PortextEditor aria-label='Chapter' preset='full' />)
+  await vi.waitFor(() => expect(host.querySelector('.ProseMirror')).not.toBeNull())
+  const pm = host.querySelector<HTMLElement>('.ProseMirror')!
+  pm.focus()
+  return pm
+}
+
+describe('paste as plain text key', () => {
   it('Mod+V keeps the marks of the HTML', async () => {
     const pm = await mountEditor()
     press(pm, 'keydown', false)

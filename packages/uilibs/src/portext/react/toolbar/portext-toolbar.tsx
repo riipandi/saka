@@ -312,7 +312,8 @@ export function PortextToolbar({
       onKeyDown={(event) => {
         // Escape from a stop of the toolbar gives the focus back to the text; a key from a popup
         // that portals out of the toolbar is not the toolbar's to answer.
-        if (event.key !== 'Escape' || !event.currentTarget.contains(event.target as Node)) return
+        if (event.key !== 'Escape') return
+        if (!(event.target instanceof Node && event.currentTarget.contains(event.target))) return
         event.preventDefault()
         view?.focus()
       }}

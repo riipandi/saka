@@ -89,6 +89,9 @@ export const codeStyles = stylex.create({
     outline: 'none',
     paddingBlockStart: unit.x1
   },
+  // The reset sets `code` in the system monospace stack, which would win over the `<pre>`'s own
+  // font: the viewer's code takes the token's, as the editor's does.
+  viewerCode: { fontFamily: fontFamily.monospace },
   // The Output view's editor is as tall as its text up to a cap, then it scrolls.
   outputEditor: { maxHeight: `calc(${unit.x20} * 6)` }
 })
