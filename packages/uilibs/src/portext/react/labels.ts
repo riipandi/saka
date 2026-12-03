@@ -93,6 +93,12 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   toolbar: string
   /** The name of the small toolbar that floats above a text selection. Since v0.6.0. */
   floatingToolbar: string
+  /** The name of the button that makes the editor cover the page. Since v0.6.0. */
+  fullPageEnter: string
+  /** The name of the button that leaves full page mode. Since v0.6.0. */
+  fullPageExit: string
+  /** The name of the region the editor is while it covers the page. Since v0.6.0. */
+  fullPageRegion: string
   /** The name of the text style picker. */
   styleSelect: string
   /** The name of a text style in the picker. */
@@ -429,6 +435,9 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   ...defaultPortextViewerLabels,
   toolbar: 'Formatting',
   floatingToolbar: 'Format selection',
+  fullPageEnter: 'Full page',
+  fullPageExit: 'Exit full page',
+  fullPageRegion: 'Full page writing',
   styleSelect: 'Text style',
   styleName: (style) => styleNames[style],
   bold: 'Bold',

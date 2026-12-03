@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T06:11:42+07:00
-updated: 2026-12-03T07:45:00+07:00
+updated: 2026-12-03T08:10:00+07:00
 phases:
     - id: 1
       title: Restore the portext gates (viewer types, Storybook CLI)
@@ -30,11 +30,11 @@ phases:
     - id: 7
       title: Floating format toolbar
       status: committed
-      note: the commit titled "feat(uilibs): add the portext floating format toolbar" (hash in git log). `useFloatingToolbar` decides when it shows (non-empty `TextSelection`, so a code editor, a node selection, and a cell selection hide it; editor or bar focused; not dragging, not blocked by a menu, dialog, or the link form, not dismissed). The Popover (`role=presentation`, `initialFocus={false}`) takes Escape before a bubbling handler would see it, so the bar listens on capture; the first Escape in the text puts the bar away for that selection and the second belongs to the page (full page mode will rely on it); `finalFocus` returns focus only when it was inside the bar. The link form opens on the selected text (link bubble) when the bar is on, and the bubble leaves a link under a selection to the bar. The style menu is a DropdownMenu radio group (the top toolbar's Select needs a wider row). Alt+F10 and Escape also work on the top toolbar. Captures (selection, style menu, focused bar; light and dark; 390 and 1440 px) in /tmp/portext-phase6-8/ checked by the executor
+      note: 5a655cae; `useFloatingToolbar` decides when it shows (non-empty `TextSelection`, so a code editor, a node selection, and a cell selection hide it; editor or bar focused; not dragging, not blocked by a menu, dialog, or the link form, not dismissed). The Popover (`role=presentation`, `initialFocus={false}`) takes Escape before a bubbling handler would see it, so the bar listens on capture; the first Escape in the text puts the bar away for that selection and the second belongs to the page (full page mode will rely on it); `finalFocus` returns focus only when it was inside the bar. The link form opens on the selected text (link bubble) when the bar is on, and the bubble leaves a link under a selection to the bar. The style menu is a DropdownMenu radio group (the top toolbar's Select needs a wider row). Alt+F10 and Escape also work on the top toolbar. Captures (selection, style menu, focused bar; light and dark; 390 and 1440 px) in /tmp/portext-phase6-8/ checked by the executor
     - id: 8
       title: Full page writing mode
-      status: pending
-      note: —
+      status: committed
+      note: the commit titled "feat(uilibs): add the portext full page writing mode" (hash in git log). Props `fullPage`, `defaultFullPage`, `onFullPageChange` and feature `fullPage` (`full` on). In place: the frame is `position: fixed` at `zIndex.modal` with `fullPageColumn` (44rem, body1) on the editable; only the surface scrolls (panel, write area, and surface stack as flex columns, the Write panel only while it shows). The button (Maximize2 and Minimize2) is the toolbar's last group, sticky at the inline end so a toolbar that scrolls sideways at 390 px keeps it in view (the toolbar gives it its end padding); a read only editor gets a bar with the button alone. Scroll lock is a counted `overflow: hidden` on `document.body` that restores the value it found, on unmount too. Escape: frame `onKeyDown` leaves unless defaultPrevented, a menu, dialog, link form, or the floating toolbar answers. The drag handle is hidden in this mode (it sits at the page edge, far from the column); the keyboard move stays. `fullPage` is ignored while the editor is disabled, so it cannot trap focus. The same-view proof is the same `.ProseMirror` node and `pmViewDesc` object plus the DOM selection and undo across the switch (`react/full-page.test.tsx`), since the view is not reachable from outside. Captures (open, floating toolbar, context menu, Insert submenu; light and dark; 390, 768, 1440 px) in /tmp/portext-phase6-8/ checked by the executor
     - id: 9
       title: Large-document performance
       status: pending

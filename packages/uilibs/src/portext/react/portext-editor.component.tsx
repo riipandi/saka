@@ -27,13 +27,14 @@
  */
 
 import { Field as BaseField } from '@base-ui/react/field'
-import { FileText, Info } from '@keyline-icons/react'
+import { FileText, Info, Maximize2, Minimize2 } from '@keyline-icons/react'
 import { ProsemirrorAdapterProvider } from '@prosemirror-adapter/react'
 import * as stylex from '@stylexjs/stylex'
 import { TextSelection } from 'prosemirror-state'
 import * as React from 'react'
 import { Button } from '../../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../base/tabs'
+import { Toolbar } from '../../base/toolbar'
 import { Alert, AlertAction, AlertDescription } from '../../extra/alert'
 import { useMediaQuery } from '../../hooks/use-media-query'
 import { controlBase } from '../../styles/control.stylex'
@@ -79,10 +80,25 @@ import { PortextViewer } from './portext-viewer.component'
 import { prose, proseSizes } from './prose.stylex'
 import { PortextSourceView } from './source-view'
 import { PortextLinkControl } from './toolbar/link-popover'
-import { PortextToolbar } from './toolbar/portext-toolbar'
+import { PortextToolbar, PortextToolbarAction } from './toolbar/portext-toolbar'
 import { PortextTips, Tip } from './toolbar/tips'
 import { useLatest, usePortextView } from './use-portext-view'
 import { useSourceSession } from './use-source-session'
+
+let scrollLocks = 0
+let scrollBefore = ''
+/** Stops the page behind a full page editor from scrolling; the returned function gives it back. */
+function lockPageScroll() {
+  if (scrollLocks === 0) {
+    scrollBefore = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+  }
+  scrollLocks += 1
+  return () => {
+    scrollLocks -= 1
+    if (scrollLocks === 0) document.body.style.overflow = scrollBefore
+  }
+}
 
 /** The editor is always named: one of `aria-label` or `aria-labelledby` is required by type. */
 export type PortextEditorName =
@@ -168,6 +184,16 @@ export type PortextEditorProps = PortextEditorName &
     defaultFormattingVisible?: boolean
     /** Compact only: called when the Aa toggle shows or hides the formatting toolbar. */
     onFormattingVisibleChange?: (visible: boolean) => void
+    /**
+     * Whether the editor covers the page for focused writing, when the parent owns it. Pair it with
+     * `onFullPageChange`. Needs `features.fullPage` (the `full` preset has it); ignored without it.
+     * Since v0.6.0.
+     */
+    fullPage?: boolean
+    /** Whether the editor starts covering the page, when the editor owns it. Default `false`. Since v0.6.0. */
+    defaultFullPage?: boolean
+    /** Called when the user enters or leaves full page mode, by the toolbar button or `Escape`. Since v0.6.0. */
+    onFullPageChange?: (fullPage: boolean) => void
     /** Shown in the empty first paragraph. */
     placeholder?: string
     /** Shows the content and hides the toolbar; the text can still be selected and copied. */
@@ -224,6 +250,9 @@ function PortextEditorBody({
   formattingVisible: formattingProp,
   defaultFormattingVisible = true,
   onFormattingVisibleChange,
+  fullPage: fullPageProp,
+  defaultFullPage = false,
+  onFullPageChange,
   placeholder,
   readOnly = false,
   size = 'medium',
@@ -254,13 +283,23 @@ function PortextEditorBody({
     onFormattingVisibleChange?.(next)
   }
 
+  // Full page: the editor restyled in place (no remount, so the selection, the history, and the
+  // focus stay), a column of body1 text, and the page behind it does not scroll.
+  const [ownFullPage, setOwnFullPage] = React.useState(defaultFullPage)
+  const fullPage = features.fullPage && !disabled && (fullPageProp ?? ownFullPage)
+  const changeFullPage = (next: boolean) => {
+    if (fullPageProp === undefined) setOwnFullPage(next)
+    onFullPageChange?.(next)
+  }
+  React.useEffect(() => (fullPage ? lockPageScroll() : undefined), [fullPage])
+
   const className = stylex.props(
     editableMarker,
     prose.root,
     s.editable,
-    proseSizes[size],
-    portextEditorSizes[size],
-    features.dragHandle && s.gutter
+    fullPage ? proseSizes.large : proseSizes[size],
+    fullPage ? s.fullPageColumn : portextEditorSizes[size],
+    features.dragHandle && !fullPage && s.gutter
   ).className
 
   // The slash menu keeps the focus in the writing area, so it names its highlighted option on the
@@ -466,19 +505,15 @@ function PortextEditorBody({
     open: false
   })
   const floatingBar = React.useRef<HTMLDivElement>(null)
+  // A menu, a dialog, or the link form is open: they answer Escape themselves.
+  const overlayOpen =
+    context.open || slash.open || mention.open || linkOpen || imageDialog.open || embedOpen
   const floating = useFloatingToolbar({
     view,
     state,
     enabled: features.floatingToolbar && editable,
     focused,
-    blocked:
-      context.open ||
-      slash.open ||
-      mention.open ||
-      linkOpen ||
-      imageDialog.open ||
-      embedOpen ||
-      current !== 'rich'
+    blocked: overlayOpen || current !== 'rich'
   })
   React.useLayoutEffect(() => {
     menuKeys.current = (target, event) => {
@@ -665,9 +700,25 @@ function PortextEditorBody({
   const linkOnText =
     !toolbarShown || (features.bubbleMenu && features.floatingToolbar && textSelected)
 
+  const fullPageButton = features.fullPage ? (
+    <PortextToolbarAction
+      icon={fullPage ? Minimize2 : Maximize2}
+      label={fullPage ? labels.fullPageExit : labels.fullPageEnter}
+      disabled={disabled}
+      onPress={() => changeFullPage(!fullPage)}
+    />
+  ) : null
+
   const write = (
     <>
-      <div ref={writeArea} {...stylex.props(s.writeArea, current !== 'rich' && s.offscreen)}>
+      <div
+        ref={writeArea}
+        {...stylex.props(
+          s.writeArea,
+          fullPage && s.fullPageWrite,
+          current !== 'rich' && s.offscreen
+        )}
+      >
         {toolbarShown ? (
           <PortextToolbar
             view={view}
@@ -689,7 +740,14 @@ function PortextEditorBody({
             }
             keys={keys}
             onDialog={openDialog}
+            end={fullPageButton}
+            style={fullPage ? s.fullPageBar : undefined}
           />
+        ) : fullPage ? (
+          // A read only editor has no toolbar; leaving full page by pointer or touch still needs a button.
+          <Toolbar aria-label={labels.toolbar} style={[s.toolbar, s.fullPageBar]}>
+            <div {...stylex.props(s.toolbarEnd)}>{fullPageButton}</div>
+          </Toolbar>
         ) : null}
         {notice ? (
           <div {...stylex.props(s.notice)}>
@@ -734,11 +792,12 @@ function PortextEditorBody({
               s.surface,
               surfaceProps.resizable ? s.resizable : null,
               compact ? portextCompactSizes[size] : portextSurfaceSizes[size],
+              fullPage ? s.fullPageSurface : null,
               portextMenuStyles.contextTrigger
             ]
           }}
         />
-        {features.dragHandle && editable ? (
+        {features.dragHandle && editable && !fullPage ? (
           <PortextDragHandle view={view} state={state} area={writeArea} />
         ) : null}
         {features.stats ? <PortextStatsFooter state={state} labels={labels} /> : null}
@@ -824,7 +883,14 @@ function PortextEditorBody({
 
   const previewPanel =
     preview === null ? null : (
-      <div {...stylex.props(s.previewSurface, portextSurfaceSizes[size], portextEditorSizes[size])}>
+      <div
+        {...stylex.props(
+          s.previewSurface,
+          portextSurfaceSizes[size],
+          portextEditorSizes[size],
+          fullPage && s.fullPageFill
+        )}
+      >
         {preview.length === 0 ? (
           <div {...stylex.props(prose.empty, proseSizes[size])}>{labels.previewEmpty}</div>
         ) : (
@@ -835,7 +901,9 @@ function PortextEditorBody({
 
   const outputPanel =
     output === null ? null : (
-      <div {...stylex.props(outputStyles.panel, portextSurfaceSizes[size])}>
+      <div
+        {...stylex.props(outputStyles.panel, portextSurfaceSizes[size], fullPage && s.fullPageFill)}
+      >
         <PortextOutputView value={output} labels={labels} />
       </div>
     )
@@ -873,7 +941,24 @@ function PortextEditorBody({
     ref: frameRef,
     onFocus: fieldProps.onFocus as React.FocusEventHandler<HTMLDivElement> | undefined,
     onBlur: fieldProps.onBlur as React.FocusEventHandler<HTMLDivElement> | undefined,
-    ...stylex.props(controlBase.root, s.frame, style)
+    onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+      // Escape leaves full page unless something else has just answered it: a menu, a dialog, the
+      // floating toolbar (its Escape puts it away first), or the editor's own key handling.
+      if (
+        !fullPage ||
+        event.key !== 'Escape' ||
+        event.defaultPrevented ||
+        event.nativeEvent.isComposing
+      ) {
+        return
+      }
+      if (!event.currentTarget.contains(event.target as Node) || overlayOpen || floating.shown)
+        return
+      event.preventDefault()
+      changeFullPage(false)
+    },
+    ...(fullPage ? { role: 'region', 'aria-label': labels.fullPageRegion } : null),
+    ...stylex.props(controlBase.root, s.frame, style, fullPage && s.fullPageFrame)
   }
 
   if (!tabbed) {
@@ -926,22 +1011,39 @@ function PortextEditorBody({
         </TabsList>
         {plainTextButton}
       </div>
-      <TabsContent value='write' keepMounted tabIndex={-1} style={s.panel}>
+      <TabsContent
+        value='write'
+        keepMounted
+        tabIndex={-1}
+        style={[s.panel, fullPage && tab === 'write' ? s.fullPagePanel : null]}
+      >
         {write}
         {menus}
       </TabsContent>
       {hasPreview ? (
-        <TabsContent value='preview' tabIndex={-1} style={s.panel}>
+        <TabsContent
+          value='preview'
+          tabIndex={-1}
+          style={[s.panel, fullPage ? s.fullPagePanel : null]}
+        >
           {previewPanel}
         </TabsContent>
       ) : null}
       {sourceTab ? (
-        <TabsContent value='source' tabIndex={-1} style={s.panel}>
+        <TabsContent
+          value='source'
+          tabIndex={-1}
+          style={[s.panel, fullPage ? s.fullPagePanel : null]}
+        >
           {source}
         </TabsContent>
       ) : null}
       {hasOutput ? (
-        <TabsContent value='output' tabIndex={-1} style={s.panel}>
+        <TabsContent
+          value='output'
+          tabIndex={-1}
+          style={[s.panel, fullPage ? s.fullPagePanel : null]}
+        >
           {outputPanel}
         </TabsContent>
       ) : null}

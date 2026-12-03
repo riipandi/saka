@@ -31,6 +31,12 @@ export interface PortextFeatures {
    * where the toolbar or the composer is the place for formatting. Since v0.6.0.
    */
   floatingToolbar: boolean
+  /**
+   * A button in the toolbar that makes the editor cover the page for focused writing, and the
+   * props `fullPage`, `defaultFullPage`, and `onFullPageChange`. Off in `minimal` and `compact`.
+   * Since v0.6.0.
+   */
+  fullPage: boolean
 }
 
 export const portextPresetFeatures = {
@@ -54,7 +60,8 @@ export const portextPresetFeatures = {
     mentions: false,
     snippets: false,
     outputView: false,
-    floatingToolbar: false
+    floatingToolbar: false,
+    fullPage: false
   },
   // Slack: formatting on top, an action bar below, and no task lists, tables, or media blocks.
   compact: {
@@ -76,7 +83,8 @@ export const portextPresetFeatures = {
     mentions: false,
     snippets: false,
     outputView: false,
-    floatingToolbar: false
+    floatingToolbar: false,
+    fullPage: false
   },
   // EmDash: everything.
   full: {
@@ -98,7 +106,8 @@ export const portextPresetFeatures = {
     mentions: false,
     snippets: false,
     outputView: false,
-    floatingToolbar: true
+    floatingToolbar: true,
+    fullPage: true
   }
 } as const satisfies Record<PortextPreset, PortextFeatures>
 

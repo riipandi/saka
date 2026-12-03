@@ -207,6 +207,8 @@ export interface PortextToolbarProps extends StyleProp {
   keys: PortextKeyOptions
   /** An insert item that needs a dialog (an image, an embed) was chosen: the host opens it. */
   onDialog: (dialog: 'image' | 'embed') => void
+  /** A control at the end of the toolbar, kept in view when the toolbar scrolls: full page. */
+  end?: React.ReactNode
 }
 
 const styleItems = portextStyles.map((value) => ({ value }))
@@ -243,6 +245,7 @@ export function PortextToolbar({
   link,
   keys,
   onDialog,
+  end,
   style
 }: PortextToolbarProps) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -302,7 +305,7 @@ export function PortextToolbar({
       ref={ref}
       aria-label={labels.toolbar}
       disabled={disabled}
-      style={[s.toolbar, style]}
+      style={[s.toolbar, end ? s.toolbarHasEnd : null, style]}
       onKeyDown={(event) => {
         // Escape from a stop of the toolbar gives the focus back to the text; a key from a popup
         // that portals out of the toolbar is not the toolbar's to answer.
@@ -482,6 +485,7 @@ export function PortextToolbar({
           </ToolbarGroup>
         </>
       ) : null}
+      {end ? <ToolbarGroup style={[s.toolbarGroup, s.toolbarEnd]}>{end}</ToolbarGroup> : null}
     </Toolbar>
   )
 }

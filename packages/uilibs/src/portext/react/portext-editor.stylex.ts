@@ -2,12 +2,14 @@ import * as stylex from '@stylexjs/stylex'
 import { colors } from '../../styles/colors.stylex'
 import {
   breakpoints,
+  container,
   fontFamily,
   fontLineHeight,
   fontSize,
   fontWeight,
   stroke,
-  unit
+  unit,
+  zIndex
 } from '../../styles/tokens.stylex'
 import { editableMarker } from './portext-marker.stylex'
 
@@ -118,6 +120,52 @@ export const portextEditorStyles = stylex.create({
   sourceEditor: { minHeight: '100%' },
   // The notice above the source text, set in from the frame's edge like the tabs.
   notice: { flexShrink: 0, padding: unit.x2 },
+  // ── Full page ──────────────────────────────────────────────────────────────────────────────
+  // The editor restyled in place: the frame covers the viewport (a popup is above it, at
+  // `zIndex.popover`), its panels and the writing area stack so only the surface scrolls, and the
+  // text is a centered column about 70 characters wide at the body1 size.
+  fullPageFrame: {
+    borderRadius: 0,
+    borderWidth: 0,
+    boxSizing: 'border-box',
+    insetBlock: 0,
+    insetInline: 0,
+    outline: 'none',
+    position: 'fixed',
+    zIndex: zIndex.modal
+  },
+  // The panel in front; the Write panel is kept mounted behind another view, so it takes this only
+  // while it shows, or it would draw over the view in front.
+  fullPagePanel: {
+    display: 'flex',
+    flexDirection: 'column',
+    flexGrow: 1,
+    minHeight: 0
+  },
+  fullPageWrite: { display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 },
+  fullPageSurface: { maxHeight: 'none', minHeight: 0, resize: 'none' },
+  fullPageFill: { flexGrow: 1, minHeight: 0, overflowY: 'auto' },
+  fullPageColumn: {
+    boxSizing: 'border-box',
+    marginInline: 'auto',
+    maxWidth: `calc(${container.xxlarge} * 1.375)`,
+    paddingBlock: unit.x12,
+    paddingInline: unit.x6,
+    width: '100%'
+  },
+  fullPageBar: { flexShrink: 0 },
+  // The button that enters and leaves full page stays in view when the toolbar scrolls sideways.
+  // A sticky child stays inside the toolbar's content box, so the padding past it would show the
+  // scrolled icons: the toolbar gives that padding to the button instead.
+  toolbarHasEnd: { paddingInlineEnd: 0 },
+  toolbarEnd: {
+    backgroundColor: colors.backgroundPage,
+    flexShrink: 0,
+    insetInlineEnd: 0,
+    marginInlineStart: 'auto',
+    paddingInlineEnd: unit.x1,
+    position: 'sticky'
+  },
   linkForm: { display: 'flex', flexDirection: 'column', gap: unit.x3 },
   linkActions: {
     display: 'flex',

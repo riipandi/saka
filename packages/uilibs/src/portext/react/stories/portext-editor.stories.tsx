@@ -1,7 +1,7 @@
 import { EditorView } from '@codemirror/view'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '../../../base/field'
@@ -32,6 +32,7 @@ import {
   secondLetter,
   shortLetter
 } from './_fixtures'
+import { openContextMenu, typeText } from './_helpers'
 
 // No `component`: the editor needs a name by type, so a story has no default args to infer from.
 const meta = preview.meta({ title: 'Rich Editor/Editor' })
@@ -86,6 +87,8 @@ type PlaygroundArgs = Pick<
   | 'defaultView'
   | 'formattingVisible'
   | 'defaultFormattingVisible'
+  | 'fullPage'
+  | 'defaultFullPage'
   | 'tooltips'
   | 'tooltipDelay'
 > & { 'aria-label': string }
@@ -104,6 +107,8 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
         'disabled',
         'formattingVisible',
         'defaultFormattingVisible',
+        'fullPage',
+        'defaultFullPage',
         'tooltips',
         'tooltipDelay'
       ]
@@ -128,6 +133,8 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
     disabled: { control: 'boolean' },
     formattingVisible: { control: 'boolean' },
     defaultFormattingVisible: { control: 'boolean' },
+    fullPage: { control: 'boolean' },
+    defaultFullPage: { control: 'boolean' },
     tooltips: { control: 'boolean' },
     tooltipDelay: { control: 'number' }
   },
@@ -145,7 +152,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   // `defaultView` is read once, and a preset draws a different frame, so a new one remounts the editor.
   render: (args) => (
     <PortextEditor
-      key={`${args.preset}-${args.defaultView}-${args.defaultFormattingVisible}`}
+      key={`${args.preset}-${args.defaultView}-${args.defaultFormattingVisible}-${args.defaultFullPage}`}
       {...args}
       defaultValue={acceptanceLetter}
     />
@@ -605,6 +612,216 @@ export const FocusHandle = meta.story({
     await expect(editor).not.toHaveFocus()
     await userEvent.click(canvas.getByRole('button', { name: 'Focus the editor' }))
     await waitFor(() => expect(editor).toHaveFocus())
+  }
+})
+
+// ── Full page ─────────────────────────────────────────────────────────────────────────────────
+
+const regionName = 'Full page writing'
+
+/** The page is fixed under the frame, so the frame's box is the viewport's. */
+const coversViewport = (frame: HTMLElement) => {
+  const { x, y, width, height } = frame.getBoundingClientRect()
+  return (
+    x === 0 &&
+    y === 0 &&
+    Math.round(width) === document.documentElement.clientWidth &&
+    Math.round(height) === document.documentElement.clientHeight
+  )
+}
+
+function FullPageEditor({ onFullPageChange }: { onFullPageChange?: (open: boolean) => void }) {
+  return (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultValue={acceptanceLetter}
+      onFullPageChange={onFullPageChange}
+    />
+  )
+}
+
+/**
+ * The toolbar's last button makes the editor cover the page: a centered column of text under a top
+ * toolbar that keeps its place, and the page behind it stops scrolling. The same button leaves.
+ * The editor is restyled in place, so the text, the selection, and the undo history stay.
+ */
+export const FullPage = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />
+
+// Controlled:
+<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  fullPage={open}
+  onFullPageChange={setOpen}
+/>`
+      }
+    }
+  },
+  render: () => <FullPageEditor />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    typeText(editor, '!')
+    const text = editor.textContent
+    await userEvent.click(canvas.getByRole('button', { name: 'Full page' }))
+    const region = await screen.findByRole('region', { name: regionName })
+    await waitFor(() => expect(coversViewport(region)).toBe(true))
+    await expect(document.body.style.overflow).toBe('hidden')
+    await expect(editor.isConnected).toBe(true)
+    await expect(editor.textContent).toBe(text)
+    // A column of body text, 44rem at most, centered.
+    await expect(getComputedStyle(editor).maxWidth).toBe('704px')
+    await userEvent.click(within(region).getByRole('button', { name: 'Exit full page' }))
+    await untilGone(() => screen.queryByRole('region', { name: regionName }))
+    await expect(document.body.style.overflow).not.toBe('hidden')
+    await expect(editor.textContent).toBe(text)
+  }
+})
+
+/** The editor starts over the page; the toolbar's last button is the way out. */
+export const FullPageOpen = meta.story({
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultFullPage
+      defaultValue={acceptanceLetter}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const region = await screen.findByRole('region', { name: regionName })
+    await waitFor(() => expect(coversViewport(region)).toBe(true))
+    await expect(within(region).getByRole('button', { name: 'Exit full page' })).toBeVisible()
+    await expect(editor.closest('[data-portext="editor"]')).toBe(region)
+  }
+})
+
+function ControlledFullPage({ onChange }: { onChange: (open: boolean) => void }) {
+  const [open, setOpen] = React.useState(false)
+  return (
+    <div {...stylex.props(styles.column)}>
+      <PortextEditor
+        aria-label='Chapter'
+        preset='full'
+        fullPage={open}
+        onFullPageChange={(next) => {
+          onChange(next)
+          setOpen(next)
+        }}
+        defaultValue={shortLetter}
+      />
+      <Button variant='outline' size='small' onClick={() => setOpen(true)}>
+        Write full page
+      </Button>
+    </div>
+  )
+}
+
+const controlled = fn()
+
+/** The parent can own `fullPage`: a button of its own opens it, and the editor reports each change. */
+export const FullPageControlled = meta.story({
+  beforeEach: () => controlled.mockClear(),
+  render: () => <ControlledFullPage onChange={controlled} />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Write full page' }))
+    const region = await screen.findByRole('region', { name: regionName })
+    // The parent set it: the editor did not report that.
+    await expect(controlled).not.toHaveBeenCalled()
+    await userEvent.click(within(region).getByRole('button', { name: 'Exit full page' }))
+    await waitFor(() => expect(controlled).toHaveBeenCalledWith(false))
+    await untilGone(() => screen.queryByRole('region', { name: regionName }))
+  }
+})
+
+/**
+ * Escape leaves full page, but only when nothing else has just answered it: a menu closes first,
+ * and so does the floating toolbar over a selection.
+ */
+export const FullPageKeyboard = meta.story({
+  render: () => <FullPageEditor />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    editor.focus()
+    await userEvent.click(canvas.getByRole('button', { name: 'Full page' }))
+    await screen.findByRole('region', { name: regionName })
+    await waitFor(() => expect(editor).toHaveFocus())
+
+    // A context menu is open: Escape closes it and the page stays.
+    const paragraph = editor.querySelector('p')!
+    openContextMenu(paragraph)
+    await screen.findByRole('menu', { name: 'Editor actions' })
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('menu', { name: 'Editor actions' }))
+    await expect(screen.getByRole('region', { name: regionName })).toBeVisible()
+
+    // A selection shows the floating toolbar: the first Escape puts it away, the second leaves.
+    await waitFor(() => expect(editor).toHaveFocus())
+    selectContents(editor, editor.querySelector('strong')!)
+    await screen.findByRole('toolbar', { name: 'Format selection' })
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('toolbar', { name: 'Format selection' }))
+    await expect(screen.getByRole('region', { name: regionName })).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('region', { name: regionName }))
+    await expect(document.body.style.overflow).not.toBe('hidden')
+  }
+})
+
+/** The text, the cursor, and the undo history are the same across the switch: typing, entering, and undoing takes the typing back. */
+export const FullPageHistory = meta.story({
+  render: () => <FullPageEditor />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    editor.focus()
+    window.getSelection()?.collapse(firstTextNode(editor.querySelector('p')!), 0)
+    typeText(editor, 'Harry')
+    await waitFor(() => expect(editor.querySelector('p')).toHaveTextContent(/^Harry/))
+    await userEvent.click(canvas.getByRole('button', { name: 'Full page' }))
+    await screen.findByRole('region', { name: regionName })
+    await expect(editor.querySelector('p')).toHaveTextContent(/^Harry/)
+    await userEvent.keyboard(chord('z'))
+    await waitFor(() => expect(editor.querySelector('p')).not.toHaveTextContent(/^Harry/))
+    await userEvent.keyboard(chord('{Shift>}z{/Shift}'))
+    await waitFor(() => expect(editor.querySelector('p')).toHaveTextContent(/^Harry/))
+    await userEvent.click(screen.getByRole('button', { name: 'Exit full page' }))
+    await untilGone(() => screen.queryByRole('region', { name: regionName }))
+  }
+})
+
+/** Menus and the floating toolbar are above the page: the point at the middle of each reaches it. */
+export const FullPageMenus = meta.story({
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultFullPage
+      defaultValue={acceptanceLetter}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    await screen.findByRole('region', { name: regionName })
+    editor.focus()
+    const onTop = (element: HTMLElement) => {
+      const { x, y, width, height } = element.getBoundingClientRect()
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    }
+    selectContents(editor, editor.querySelector('strong')!)
+    const bar = await screen.findByRole('toolbar', { name: 'Format selection' })
+    await waitFor(() => expect(bar).toBeVisible())
+    await expect(onTop(bar)).toBe(true)
+    openContextMenu(editor.querySelector('strong')!)
+    const menu = await screen.findByRole('menu', { name: 'Editor actions' })
+    await waitFor(() => expect(menu).toBeVisible())
+    await expect(onTop(menu)).toBe(true)
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('menu', { name: 'Editor actions' }))
   }
 })
 
