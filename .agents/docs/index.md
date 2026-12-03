@@ -1,6 +1,6 @@
 # Agents Documentation Index
 
-updated: 2026-12-03T21:13:39+07:00
+updated: 2026-12-03T22:16:37+07:00
 
 Agent-only documentation. Start at the repo root `AGENTS.md` (workflow rules), then the core documents below. Everything else is reference, history, or contract — navigate from here.
 
@@ -48,7 +48,7 @@ A behavior change and its documentation land in the same commit; `rules.md` ("Wh
 
 `committer`, `scout`, and `tester` run on Haiku; `executor`, `researcher`, and `painter` on Sonnet. `AGENTS.md` ("Subagents") says which takes what.
 
-The Storybook skills are copies installed by `storybook automigrate skills` (pinned in `skills-lock.json`, committed). The other entries in `.agents/skills/` are links to skills shipped by pnpm packages (TanStack), git-ignored and owned upstream.
+The Storybook skills are copies installed by `storybook automigrate skills` or `storybook upgrade`, pinned in `skills-lock.json` (committed) and git-ignored (`.agents/skills/.gitignore`); a fresh clone runs `pnpm --filter uilibs exec storybook automigrate skills` to get them. The other entries in `.agents/skills/` are links to skills shipped by pnpm packages (TanStack), git-ignored and owned upstream.
 
 ## Plans (`.agents/docs/plans/`)
 

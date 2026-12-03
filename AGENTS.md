@@ -70,7 +70,7 @@ A skill advises; this file and `.agents/docs/` win. Project skills live in `.age
 - `ship`: commit, push, PR, merge, and, when the merged work warrants it, the release.
 - `triage-issue`: resolve a GitHub issue (number, URL, or search), verify it against the tree, decide the outcome, and plan or fix it with `Closes #N`.
 - `security-review`: before an auth, session, crypto, or storage change claims done.
-- Storybook (committed in `.agents/skills/`, pinned by `skills-lock.json`): `component-docs` before reusing a component, `write-stories` for stories, `test-stories` or `just storybook-tools test run --changed` to run them, `ui-review` to show a change; the generated `## Storybook` section below is maintained by `storybook upgrade`.
+- Storybook (installed locally by `storybook automigrate skills`, git-ignored, pinned by `skills-lock.json`): `component-docs` before reusing a component, `write-stories` for stories, `test-stories` or `just storybook-tools test run --changed` to run them, `ui-review` to show a change; the generated `## Storybook` section below is maintained by `storybook upgrade`.
 - UI: `emil-design-eng` and `apple-design` when composing; `impeccable` for a polish pass (it reads `PRODUCT.md` and `DESIGN.md`); `clarity` for human prose.
 
 ## Git

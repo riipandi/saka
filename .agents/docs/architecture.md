@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-03T22:03:14+07:00
+updated: 2026-12-03T22:16:37+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -811,7 +811,7 @@ Context (2026-12-02): the owner upgraded every frontend dependency and asked for
 Decisions:
 
 - D1: `@storybook/addon-mcp` is removed; agents use the headless CLI that Storybook 11 ships (`storybook tools docs list|show`, `test run`), exposed as `just storybook-tools`. The MCP server needed a running dev server and a WebSocket-facing endpoint; the CLI reads the component manifests locally. `main.ts` keeps `features.componentsManifest` on for `storybook dev` and off for the build.
-- D2: the official skills are installed as copies in `.agents/skills/` (committed, pinned in `skills-lock.json`), and the generated `storybook-skills` section of `AGENTS.md` stays so `storybook upgrade` maintains it. Rejected: ignoring them like the TanStack links, which pnpm owns; these have no package to restore them from.
+- D2: the official skills are installed as copies in `.agents/skills/`, pinned in `skills-lock.json`, and the generated `storybook-skills` section of `AGENTS.md` stays so `storybook upgrade` maintains it. Since 2026-12-03 (owner) the copies are git-ignored like the TanStack links: they are upstream's files, `storybook automigrate skills` restores them from the lock, and committing them added churn on every Storybook upgrade. Rejected at first: ignoring them, because no package restores them; the CLI does.
 - D3: `typescript` is `npm:@typescript/typescript6@^6.0.2` in the catalog and a `uilibs` devDependency, because Storybook 11's server-side docgen needs `typescript` 5.9 or 6.x and rejects TypeScript 7. Type-checking stays with `tsrs`.
 - D4: the story order moved to `storySorts` in `main.ts` (`story-sort-to-main`); the manager's `layout` and `sidebar` keys were already nested, so `set-config-layout` had nothing to move. The Interactions toolbar workaround reads `renderOptions.autoplay` and `currentRender`, both unchanged in 11.0.1.
 - D5: `@vitejs/plugin-react` 6.3 accepts `oxc-transform-react` `>=0.152 <0.157`, so the catalog pins `^0.156.0`. oxlint 1.96's `typescript/consistent-return` stays on: the eight sites it flagged (the `return setError(...)` and `return resolve()` early-return idiom) were rewritten as a call and a bare `return`, with no disable comment; its three other new findings carry a disable at the site.
