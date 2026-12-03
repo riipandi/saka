@@ -1,6 +1,7 @@
 import { expect, userEvent, waitFor } from 'storybook/test'
 import preview from '../../.storybook/preview'
 import { pressUntil } from '../contracts/keyboard'
+import { mediaRules } from '../contracts/motion'
 import { ThemeSwitcher } from './theme-switcher'
 
 const meta = preview.meta({
@@ -15,24 +16,6 @@ function iconOf(root: HTMLElement, name: (typeof icons)[number]) {
   const icon = root.querySelector(`[data-icon="${name}"]`)
   if (!(icon instanceof HTMLElement)) throw new Error(`No ${name} icon`)
   return icon
-}
-
-/** Every style rule inside a `prefers-reduced-motion` media query that applies to the element. */
-function reducedMotionRules(element: Element) {
-  const found: CSSStyleRule[] = []
-  const walk = (rules: CSSRuleList, reduced: boolean) => {
-    for (const rule of Array.from(rules)) {
-      if (rule instanceof CSSStyleRule) {
-        if (reduced && element.matches(rule.selectorText)) found.push(rule)
-      } else if (rule instanceof CSSMediaRule) {
-        walk(rule.cssRules, reduced || rule.conditionText.includes('prefers-reduced-motion'))
-      } else if (rule instanceof CSSGroupingRule) {
-        walk(rule.cssRules, reduced)
-      }
-    }
-  }
-  for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules, false)
-  return found
 }
 
 /** Each state's name is a `labels` entry, so the button speaks the page's language. */
@@ -112,7 +95,7 @@ export const Motion = meta.story({
 
     // Emulating the media feature is not possible from a play, so assert the shipped rule: under
     // `prefers-reduced-motion: reduce` the icon's transition lasts no time.
-    const rules = reducedMotionRules(icon)
+    const rules = mediaRules(icon, 'prefers-reduced-motion')
     await expect(rules.length).toBeGreaterThan(0)
     await expect(rules.some((rule) => rule.style.transitionDuration === '0s')).toBe(true)
   }

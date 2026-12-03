@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T17:28:31+07:00
-updated: 2026-12-03T17:41:16+07:00
+updated: 2026-12-03T17:45:59+07:00
 phases:
     - id: 1
       title: Configurable zen mode shortcut
@@ -10,11 +10,11 @@ phases:
     - id: 2
       title: uilibs typecheck back to green
       status: done
-      note: "Required props are passed from `args` in the 18 story renders, callbacks got their library types (`Subscribe` is a union, dnd-kit's `DndContext` does not contextually type), and the flag mock spreads `title` because the flags' props type dropped it; `pnpm --filter uilibs typecheck` and `just typecheck` exit 0."
+      note: "Required props are passed from `args` in the 18 story renders, callbacks got their library types (`Subscribe` is a union, dnd-kit's `DndContext` does not contextually type), and the flag mock spreads `title` because the flags' props type dropped it; `pnpm --filter uilibs typecheck` and `just typecheck` exit 0. Commit a4a3e52f."
     - id: 3
       title: One reduced-motion stylesheet reader
-      status: pending
-      note: —
+      status: done
+      note: "`mediaRules` already did what the walks did (every rule under a query that matches the element), so it was not extended; the toast, theme-switcher, and data-grid rows stories call it, and so does a fourth identical copy in `tabs.stories.tsx`, which the grep criterion caught; `just test-ui` 271 files, 2609 tests green."
     - id: 4
       title: Ledger triage, docs sync, handover
       status: pending
