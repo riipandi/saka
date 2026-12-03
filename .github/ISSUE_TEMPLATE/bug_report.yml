@@ -1,56 +1,127 @@
-name: Bug report
-description: Something in the template, the server, the webapp, or the component library does not work as it should.
-labels: [bug]
+name: 🐛 Bug report
+description: Something in the template, the server, the webapp, or the component library does not work as documented.
+title: '[Bug]: '
+labels: [bug, triage]
 body:
   - type: markdown
     attributes:
-      value: Thanks for the report. Please search the open issues first, and report security problems privately (see SECURITY.md).
+      value: |
+        Thanks for taking the time to report this. A report with a minimal reproduction gets fixed first.
+        Security problems go through the private advisory form, never a public issue (see `SECURITY.md`).
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched the open and closed issues and found no report of this.
+          required: true
+        - label: I can reproduce it on the latest release or on `main`.
+          required: true
+
   - type: dropdown
     id: area
     attributes:
       label: Area
+      description: Where the problem shows up.
       options:
-        - Server (Rust, apps/ or crates/)
-        - Webapp (packages/webapp)
-        - Component library (packages/uilibs)
+        - Server (Rust, `apps/` or `crates/`)
+        - Webapp (`packages/webapp`)
+        - Component library (`packages/uilibs`)
         - Rich text editor (Portext)
-        - Generated project (cargo generate)
+        - Emails (`packages/emails`)
+        - Generated project (`cargo generate`)
         - Tooling, CI, or docs
     validations:
       required: true
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Blocker — no workaround, data loss, or a crash
+        - Major — a feature does not work, with a workaround
+        - Minor — cosmetic, or an edge case
+    validations:
+      required: true
+
   - type: input
     id: version
     attributes:
       label: Version
       description: The release tag or commit you are on.
-      placeholder: v0.9.0
+      placeholder: v0.9.0 or 5447208e
     validations:
       required: true
+
+  - type: input
+    id: regression
+    attributes:
+      label: Last version that worked
+      description: Leave empty if it never worked or you do not know.
+      placeholder: v0.8.0
+
   - type: textarea
-    id: what-happened
+    id: actual
     attributes:
       label: What happened
-      description: What you saw, and what you expected instead.
+      description: What you saw. Include the exact error message.
     validations:
       required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
   - type: textarea
     id: reproduce
     attributes:
-      label: How to reproduce
-      description: The smallest set of steps, code, or a failing test that shows it. For a UI bug, name the Storybook story or page, the screen width, and light or dark mode.
+      label: Steps to reproduce
+      description: |
+        The smallest set of steps, code, or a failing test that shows it.
+        For a UI bug, name the Storybook story or the page, the screen width, and light or dark mode.
       placeholder: |
-        1. Open the Rich Editor "Content Widths Phone" story at 390 px
-        2. ...
+        1. Run `just storybook` and open Rich Editor › Content Widths Phone
+        2. Set the viewport to 390 px, light mode
+        3. Tap "Switch to plain text editing"
+        4. See the button drawn past the editor's edge
     validations:
       required: true
+
   - type: textarea
     id: environment
     attributes:
       label: Environment
-      description: OS, browser and version for a UI bug, and the Rust, Node.js, and pnpm versions if relevant.
+      description: Fill in what applies.
+      value: |
+        - OS:
+        - Browser and version (UI bugs):
+        - Device or screen width (UI bugs):
+        - Rust (`rustc --version`):
+        - Node.js (`node --version`):
+        - pnpm (`pnpm --version`):
+    validations:
+      required: false
+
   - type: textarea
     id: logs
     attributes:
-      label: Logs or screenshots
-      description: Paste error output (it is rendered as code), or drop screenshots here.
+      label: Logs
+      description: Terminal output, server logs, or the browser console. It is rendered as code, so no backticks are needed.
       render: shell
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or recordings
+      description: Drop images or a short video here. Mark what is wrong if it is not obvious.
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: A suspected cause, a workaround you found, or related issues.
