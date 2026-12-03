@@ -47,8 +47,6 @@ jobs:
 
       - name: Set up Rust with the crate and compiler caches
         uses: ./.github/actions/setup-sdk-rust
-        with:
-          save-cache: 'true' # temporary probe
         # kache's S3 store, used when the bucket is set (a repository variable or secret); without
         # it kache keeps its store in the GitHub Actions cache. Scoped to this step, not the job.
         env:

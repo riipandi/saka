@@ -1,6 +1,6 @@
 # Shape
 
-updated: 2026-12-03T22:33:35+07:00
+updated: 2026-12-03T22:38:18+07:00
 
 The repository's shape: the layout, the toolchain, and the commands. Read once; return when a path or a command is needed.
 
@@ -42,7 +42,7 @@ Start a profile with `docker compose -f container/compose.yaml --profile <name> 
 
 ## Commands
 
-Run every gate through `just` (`justfile` imports `scripts/task-*.just`; `just` alone lists the recipes). When `kache` is on `PATH`, `justfile` exports `RUSTC_WRAPPER=kache`; `KACHE=false just <recipe>` sets `KACHE_DISABLED=1`, which passes compiles through while keeping the wrapper, so Cargo's fingerprints and the `target` directory stay valid. CI runs the cargo half of `verify` (fmt, clippy, test; clippy covers `check`) in `.github/workflows/ci-rust.yml` (workflow `CI - Rust`, job `Lint and test`); the toolchain, the crate download cache (`Swatinem/rust-cache`, targets excluded), and kache (its build-script run cache off: `KACHE_BUILD_SCRIPT_CACHE=0`) come from `.github/actions/setup-sdk-rust`, and both caches save only on `main`. `.github/workflows/ci-markdown.yml` (`CI - Markdown`) runs `rumdl check` and `rumdl fmt --check` (`rvben/rumdl@v0`, rumdl pinned to the version the tree is formatted with) on Markdown and MDX changes.
+Run every gate through `just` (`justfile` imports `scripts/task-*.just`; `just` alone lists the recipes). When `kache` is on `PATH`, `justfile` exports `RUSTC_WRAPPER=kache`; `KACHE=false just <recipe>` sets `KACHE_DISABLED=1`, which passes compiles through while keeping the wrapper, so Cargo's fingerprints and the `target` directory stay valid. CI runs the cargo half of `verify` (fmt, clippy, test; clippy covers `check`) in `.github/workflows/ci-rust.yml` (workflow `CI - Rust`, job `Lint and test`); the toolchain, the crate download cache (`Swatinem/rust-cache`, targets excluded), and kache (build scripts bypass it; its store is S3 when `KACHE_S3_BUCKET` is set as a repository variable or secret, with `KACHE_S3_ACCESS_KEY` and `KACHE_S3_SECRET_KEY` secrets, else the GitHub Actions cache) come from `.github/actions/setup-sdk-rust`, and both caches save only on `main`. `.github/workflows/ci-markdown.yml` (`CI - Markdown`) runs `rumdl check` and `rumdl fmt --check` (`rvben/rumdl@v0`, rumdl pinned to the version the tree is formatted with) on Markdown and MDX changes.
 
 | Gate                 | Recipe                              | Runs                                                                                                             |
 | -------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
