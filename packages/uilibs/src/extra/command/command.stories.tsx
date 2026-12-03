@@ -244,6 +244,62 @@ export const Scrollable = meta.story({
   )
 })
 
+const picked = fn()
+
+const highlighted = () =>
+  screen.getAllByRole('option').find((option) => option.hasAttribute('data-highlighted'))
+
+/**
+ * `selected` makes the list a choice: it opens with that item highlighted and in view, so the arrows
+ * move from it and Enter keeps it.
+ */
+export const Selected = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<Command items={spells} itemToStringValue={itemLabel} selected={protego}>
+  <CommandInput placeholder='Search spells…' />
+  <CommandList>
+    {(item) => <CommandItem value={item}>{item.label}</CommandItem>}
+  </CommandList>
+</Command>`
+      }
+    }
+  },
+  render: () => (
+    <Command
+      items={spells}
+      itemToStringValue={itemLabel}
+      selected={spells.find((spell) => spell.value === 'Protego')}
+      style={styles.root}
+    >
+      <CommandInput placeholder='Search spells…' />
+      <CommandEmpty>No spells found.</CommandEmpty>
+      <CommandList>
+        {(item: (typeof spells)[number]) => (
+          <CommandItem key={item.value} value={item} onClick={() => picked(item.label)}>
+            {item.label}
+          </CommandItem>
+        )}
+      </CommandList>
+    </Command>
+  ),
+  play: async () => {
+    picked.mockClear()
+    const input = await screen.findByRole('combobox')
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Protego'))
+    // In view: the row lies inside the list's box, which is far down a 41 item list.
+    const list = screen.getByRole('listbox').getBoundingClientRect()
+    const row = highlighted()!.getBoundingClientRect()
+    await expect(row.top).toBeGreaterThanOrEqual(list.top - 1)
+    await expect(row.bottom).toBeLessThanOrEqual(list.bottom + 1)
+    await expect(input).toHaveValue('')
+    await userEvent.click(input)
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(picked).toHaveBeenCalledWith('Protego'))
+  }
+})
+
 export const DialogHotkey = meta.story({
   parameters: {
     docs: {

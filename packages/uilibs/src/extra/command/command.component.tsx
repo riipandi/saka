@@ -1,4 +1,5 @@
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
+import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Search } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
@@ -19,19 +20,46 @@ export interface CommandProps extends PartProps<
   'inline' | 'open'
 > {
   children?: React.ReactNode
+  /**
+   * The selected item, for a list that stands for a choice (a language picker): the list opens with
+   * that item highlighted and scrolled into view, so `Enter` keeps it and the arrows move from it.
+   * `null` is a choice that is not in the list. Leave it out for a list of commands, where nothing
+   * is highlighted until the arrows or typing set it.
+   */
+  selected?: unknown
 }
 
 /**
  * Command palette built on Base UI Autocomplete in `inline open` mode: the
  * filtered list renders in place (no popup), like cmdk. Pass `items` to the
- * root; `CommandList` accepts a render function over the filtered items.
+ * root; `CommandList` accepts a render function over the filtered items. With `selected` it is a
+ * single-selection Combobox in the same mode, which is what lets the list open on a chosen item.
  */
-export function Command({ style, children, ...props }: CommandProps) {
+export function Command({ style, children, selected, ...props }: CommandProps) {
   const inDialog = React.useContext(InDialogContext)
+  const box = <div {...stylex.props(s.root, !inDialog && s.edge, style)}>{children}</div>
+  if (selected === undefined) {
+    return (
+      <BaseAutocomplete.Root inline open autoHighlight keepHighlight {...props}>
+        {box}
+      </BaseAutocomplete.Root>
+    )
+  }
+  // `value` and `onValueChange` are the search text in an Autocomplete; a Combobox calls it the input.
+  const { value, defaultValue, onValueChange, ...rest } = props
   return (
-    <BaseAutocomplete.Root inline open autoHighlight keepHighlight {...props}>
-      <div {...stylex.props(s.root, !inDialog && s.edge, style)}>{children}</div>
-    </BaseAutocomplete.Root>
+    <BaseCombobox.Root<unknown>
+      inline
+      open
+      {...rest}
+      autoHighlight={props.autoHighlight !== false}
+      inputValue={value}
+      defaultInputValue={defaultValue}
+      onInputValueChange={onValueChange}
+      value={selected}
+    >
+      {box}
+    </BaseCombobox.Root>
   )
 }
 
