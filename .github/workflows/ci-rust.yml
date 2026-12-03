@@ -31,7 +31,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # Incremental artifacts are never reused on a fresh runner and only bloat the cache.
+  # Incremental artifacts are never reused on a fresh runner and kache does not cache them.
   CARGO_INCREMENTAL: 0
 
 jobs:
@@ -45,8 +45,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Rust with the Cargo build cache
+      - name: Set up Rust with the crate and compiler caches
         uses: ./.github/actions/setup-sdk-rust
+        # Probe: save as main does, to prove the build-script fix before merging.
+        with:
+          save-cache: 'true'
 
       - name: Check formatting (rustfmt)
         run: cargo fmt --all --check

@@ -1,24 +1,26 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 
-# The Rust toolchain and its build cache for any job that runs cargo. `Swatinem/rust-cache`
-# keeps what Cargo downloads (registry index, `.crate` files, git deps, installed binaries) and
-# the compiled dependencies in `target/`, keyed by the toolchain and `Cargo.lock`; workspace crates
-# are rebuilt each run, which is the part a change touches anyway. It saves only on the default
-# branch by default, so pull requests restore the warm cache without filling the repository's
-# 10 GB quota with one-off entries.
+# The Rust toolchain and its two caches for any job that runs cargo:
+# - `Swatinem/rust-cache` keeps what Cargo downloads (registry index, `.crate` files, git deps,
+#   installed binaries); `cache-targets: false` leaves `target/` to kache, so nothing is stored
+#   twice.
+# - kache (`RUSTC_WRAPPER`) caches each compiler invocation by content, so a change rebuilds only
+#   the crates it touches.
+# Both save only on the default branch by default: pull requests restore the warm cache without
+# filling the repository's 10 GB quota with one-off entries.
 #
-# kache stays the local compiler cache (`justfile`), but not in CI: with saving on, a build script
-# it restored exited 1 without output on every `main` run (reproduced on a probe pull
-# request), while the read-only runs passed.
+# kache's build-script run cache is off: with saving on, a build script whose run kache recorded
+# (`fs-err`'s) exited 1 without output, while compiles cached by kache were fine. Build scripts
+# still compile through kache; only their runs execute every time, which costs seconds.
 #
 # The toolchain itself is installed, not cached: `rustup` takes about half a minute, and a cached
 # toolchain with the components `rust-toolchain.toml` pins would hold close to a gigabyte.
 name: setup-sdk-rust
-description: Install the pinned Rust toolchain and restore the Cargo build cache
+description: Install the pinned Rust toolchain and restore the crate and compiler caches
 
 inputs:
   save-cache:
-    description: "Save the cache after the job; by default only on the default branch"
+    description: "Save the caches after the job; by default only on the default branch"
     required: false
     default: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 
@@ -29,7 +31,20 @@ runs:
       shell: bash
       run: rustup toolchain install
 
-    - name: Restore the Cargo build cache (downloads and compiled dependencies)
+    - name: Restore the downloaded crates (registry, git, and binaries)
       uses: Swatinem/rust-cache@v2
       with:
+        cache-targets: false
         save-if: ${{ inputs.save-cache }}
+
+    - name: Turn off kache's build-script run cache
+      shell: bash
+      run: echo "KACHE_BUILD_SCRIPT_CACHE=0" >> "$GITHUB_ENV"
+
+    # Sets RUSTC_WRAPPER=kache for the rest of the job. The PR comment needs
+    # `pull-requests: write`, which the workflows do not grant; the stats go to the job summary.
+    - name: Set up the kache compiler cache
+      uses: kunobi-ninja/kache-action@v1
+      with:
+        pr-comment: false
+        save-cache: ${{ inputs.save-cache }}
