@@ -8,7 +8,7 @@
  * Anatomy:
  * <PortextEditor>              the frame (a Field control)
  *   <Tabs />                   Write, Preview, and (full preset) Source; or a plain text button
- *     <Toolbar />              the formatting toolbar (not while read only; compact: Aa shows it)
+ *     <Toolbar />              the formatting toolbar (not while read only or zen; compact: Aa shows it)
  *     <div role='textbox' />   the ProseMirror editable, drawn by `prose.stylex.ts`
  *     <DragHandle />           the grip beside a block (full)
  *     <StatsFooter />          characters, words, reading time (full)
@@ -27,7 +27,7 @@
  */
 
 import { Field as BaseField } from '@base-ui/react/field'
-import { FileText, Info, Maximize2, Minimize2 } from '@keyline-icons/react'
+import { FileText, Focus, Info, Maximize2, Minimize2, X } from '@keyline-icons/react'
 import { ProsemirrorAdapterProvider } from '@prosemirror-adapter/react'
 import * as stylex from '@stylexjs/stylex'
 import { TextSelection } from 'prosemirror-state'
@@ -70,6 +70,7 @@ import { outputStyles } from './node-views/node-views.stylex'
 import { useNodeViews } from './node-views/use-node-views'
 import { PortextOutputView } from './output-view'
 import {
+  portextContentWidths,
   portextEditorSizes,
   portextEditorStyles as s,
   portextSurfaceSizes
@@ -84,6 +85,9 @@ import { PortextToolbar, PortextToolbarAction } from './toolbar/portext-toolbar'
 import { PortextTips, Tip } from './toolbar/tips'
 import { useLatest, usePortextView } from './use-portext-view'
 import { useSourceSession } from './use-source-session'
+
+/** How far from the top edge, in pixels, the pointer brings up the exit button of zen mode. */
+const zenZone = 96
 
 let scrollLocks = 0
 let scrollBefore = ''
@@ -110,6 +114,12 @@ export type PortextEditorName =
 
 /** Since v0.3.0. */
 export type PortextEditorSize = 'small' | 'medium' | 'large'
+
+/**
+ * How wide the text column of the Write and Preview views is: `narrow` (44rem, about 70 characters
+ * at the body size), `wide` (64rem), or `full`, which fills the editor. Since v0.7.0.
+ */
+export type PortextContentWidth = 'narrow' | 'wide' | 'full'
 
 /**
  * What the editor shows: `rich` the formatted text, `source` its markdown, `preview` the content as
@@ -201,6 +211,19 @@ export type PortextEditorProps = PortextEditorName &
     defaultFullPage?: boolean
     /** Called when the user enters or leaves full page mode, by the toolbar button or `Escape`. Since v0.6.0. */
     onFullPageChange?: (fullPage: boolean) => void
+    /**
+     * Whether zen mode is on, when the parent owns it. Pair it with `onZenChange`. Zen is full page
+     * with every control hidden (tabs, toolbar, footer, drag handle) and an exit button that fades
+     * in near the top; the floating toolbar, the slash and mention menus, and the context menu keep
+     * working, and leaving it returns to the view and the page state it was entered from. Needs
+     * `features.zenMode` (the `full` preset has it); ignored without it and while the editor is
+     * disabled. Since v0.7.0.
+     */
+    zen?: boolean
+    /** Whether the editor starts in zen mode, when the editor owns it. Default `false`. Since v0.7.0. */
+    defaultZen?: boolean
+    /** Called when the user enters or leaves zen mode, by the toolbar button, the exit button, or `Escape`. Since v0.7.0. */
+    onZenChange?: (zen: boolean) => void
     /** Shown in the empty first paragraph. */
     placeholder?: string
     /** Shows the content and hides the toolbar; the text can still be selected and copied. */
@@ -209,6 +232,12 @@ export type PortextEditorProps = PortextEditorName &
     disabled?: boolean
     /** The type and padding of the writing area; the toolbar stays dense. */
     size?: PortextEditorSize
+    /**
+     * The width of the text column in the Write and Preview views, and in full page mode: `narrow`
+     * (default, 44rem), `wide` (64rem), or `full`. The column is centered; the Source and Output
+     * views always fill the editor. Since v0.7.0.
+     */
+    contentWidth?: PortextContentWidth
     /** Every string the editor renders or names, in English by default. */
     labels?: Partial<PortextEditorLabels>
     /**
@@ -260,9 +289,13 @@ function PortextEditorBody({
   fullPage: fullPageProp,
   defaultFullPage = false,
   onFullPageChange,
+  zen: zenProp,
+  defaultZen = false,
+  onZenChange,
   placeholder,
   readOnly = false,
   size = 'medium',
+  contentWidth = 'narrow',
   labels: labelOverrides,
   style,
   'aria-label': ariaLabel,
@@ -284,7 +317,6 @@ function PortextEditorBody({
   // always shows it (a read only editor shows none).
   const [ownFormatting, setOwnFormatting] = React.useState(defaultFormattingVisible)
   const formattingVisible = formattingProp ?? ownFormatting
-  const toolbarShown = !readOnly && (!compact || formattingVisible)
   const changeFormatting = (next: boolean) => {
     if (formattingProp === undefined) setOwnFormatting(next)
     onFormattingVisibleChange?.(next)
@@ -293,12 +325,27 @@ function PortextEditorBody({
   // Full page: the editor restyled in place (no remount, so the selection, the history, and the
   // focus stay), a column of body1 text, and the page behind it does not scroll.
   const [ownFullPage, setOwnFullPage] = React.useState(defaultFullPage)
-  const fullPage = features.fullPage && !disabled && (fullPageProp ?? ownFullPage)
+  const fullPageOn = features.fullPage && !disabled && (fullPageProp ?? ownFullPage)
   const changeFullPage = (next: boolean) => {
     if (fullPageProp === undefined) setOwnFullPage(next)
     onFullPageChange?.(next)
   }
+
+  // Zen mode sits on top of full page: the same restyle in place, with every control hidden. It
+  // never writes the full page or view state, so leaving it lands where the editor came from.
+  const [ownZen, setOwnZen] = React.useState(defaultZen)
+  const zen = features.zenMode && !disabled && (zenProp ?? ownZen)
+  const changeZen = (next: boolean) => {
+    if (zenProp === undefined) setOwnZen(next)
+    onZenChange?.(next)
+  }
+  // The pointer is near the top edge, where the exit button shows.
+  const [zenNear, setZenNear] = React.useState(false)
+
+  // From here `fullPage` is the layout: the editor covers the page and the page behind is still.
+  const fullPage = fullPageOn || zen
   React.useEffect(() => (fullPage ? lockPageScroll() : undefined), [fullPage])
+  const toolbarShown = !readOnly && !zen && (!compact || formattingVisible)
 
   const className = stylex.props(
     editableMarker,
@@ -306,6 +353,7 @@ function PortextEditorBody({
     s.editable,
     fullPage ? proseSizes.large : proseSizes[size],
     fullPage ? s.fullPageColumn : portextEditorSizes[size],
+    portextContentWidths[contentWidth],
     features.dragHandle && !fullPage && s.gutter
   ).className
 
@@ -368,7 +416,9 @@ function PortextEditorBody({
 
   const [ownView, setOwnView] = React.useState<PortextView>(defaultView)
   const requested = viewProp ?? ownView
+  // Zen shows the writing area and nothing else; the view the editor was in comes back with it.
   const current: PortextView =
+    zen ||
     (requested === 'source' && !hasSource) ||
     (requested === 'preview' && !hasPreview) ||
     (requested === 'output' && !hasOutput)
@@ -453,6 +503,7 @@ function PortextEditorBody({
       labels,
       editable,
       disabled,
+      codeLineNumbers: features.codeLineNumbers,
       keys,
       submit: hasSubmit ? submitFromNode : null
     })
@@ -708,12 +759,27 @@ function PortextEditorBody({
 
   const fullPageButton = features.fullPage ? (
     <PortextToolbarAction
-      icon={fullPage ? Minimize2 : Maximize2}
-      label={fullPage ? labels.fullPageExit : labels.fullPageEnter}
+      icon={fullPageOn ? Minimize2 : Maximize2}
+      label={fullPageOn ? labels.fullPageExit : labels.fullPageEnter}
       disabled={disabled}
-      onPress={() => changeFullPage(!fullPage)}
+      onPress={() => changeFullPage(!fullPageOn)}
     />
   ) : null
+  const zenButton = features.zenMode ? (
+    <PortextToolbarAction
+      icon={Focus}
+      label={labels.zenEnter}
+      disabled={disabled}
+      onPress={() => changeZen(true)}
+    />
+  ) : null
+  const endButtons =
+    zenButton || fullPageButton ? (
+      <>
+        {zenButton}
+        {fullPageButton}
+      </>
+    ) : null
 
   const write = (
     <>
@@ -746,14 +812,14 @@ function PortextEditorBody({
             }
             keys={keys}
             onDialog={openDialog}
-            end={fullPageButton}
+            end={endButtons}
             endStyle={fullPage ? s.fullPageEnd : undefined}
             style={fullPage ? s.fullPageBar : undefined}
           />
-        ) : fullPage ? (
+        ) : fullPage && !zen ? (
           // A read only editor has no toolbar; leaving full page by pointer or touch still needs a button.
           <Toolbar aria-label={labels.toolbar} style={[s.toolbar, s.fullPageBar]}>
-            <div {...stylex.props(s.toolbarEnd, s.fullPageEnd)}>{fullPageButton}</div>
+            <div {...stylex.props(s.toolbarEnd, s.fullPageEnd)}>{endButtons}</div>
           </Toolbar>
         ) : null}
         {notice ? (
@@ -807,8 +873,8 @@ function PortextEditorBody({
         {features.dragHandle && editable && !fullPage ? (
           <PortextDragHandle view={view} state={state} area={writeArea} />
         ) : null}
-        {features.stats ? <PortextStatsFooter state={state} labels={labels} /> : null}
-        {compact && !readOnly ? (
+        {features.stats && !zen ? <PortextStatsFooter state={state} labels={labels} /> : null}
+        {compact && !readOnly && !zen ? (
           <PortextActionBar
             labels={labels}
             disabled={disabled}
@@ -891,18 +957,20 @@ function PortextEditorBody({
   const previewPanel =
     preview === null ? null : (
       <div
-        {...stylex.props(
-          s.previewSurface,
-          portextSurfaceSizes[size],
-          portextEditorSizes[size],
-          fullPage && s.fullPageFill
-        )}
+        {...stylex.props(s.previewSurface, portextSurfaceSizes[size], fullPage && s.fullPageFill)}
       >
-        {preview.length === 0 ? (
-          <div {...stylex.props(prose.empty, proseSizes[size])}>{labels.previewEmpty}</div>
-        ) : (
-          <PortextViewer value={preview} size={size} labels={labels} />
-        )}
+        <div {...stylex.props(portextEditorSizes[size], portextContentWidths[contentWidth])}>
+          {preview.length === 0 ? (
+            <div {...stylex.props(prose.empty, proseSizes[size])}>{labels.previewEmpty}</div>
+          ) : (
+            <PortextViewer
+              value={preview}
+              size={size}
+              labels={labels}
+              codeLineNumbers={features.codeLineNumbers}
+            />
+          )}
+        </div>
       </div>
     )
 
@@ -942,6 +1010,22 @@ function PortextEditorBody({
     </Tip>
   ) : null
 
+  const zenExit = zen ? (
+    <Tip
+      label={labels.zenExit}
+      render={
+        <Button
+          variant='ghost'
+          size='xsmall'
+          icon={X}
+          aria-label={labels.zenExit}
+          style={[s.zenExit, zenNear && s.zenExitShown]}
+          onClick={() => changeZen(false)}
+        />
+      }
+    />
+  ) : null
+
   const frameProps = {
     ...dataAttributes,
     'data-portext': 'editor',
@@ -966,20 +1050,30 @@ function PortextEditorBody({
       )
         return
       event.preventDefault()
-      changeFullPage(false)
+      if (zen) changeZen(false)
+      else changeFullPage(false)
     },
-    ...(fullPage ? { role: 'region', 'aria-label': labels.fullPageRegion } : null),
+    // The exit button fades in while the pointer is in the top strip of the page.
+    onPointerMove: zen
+      ? (event: React.PointerEvent<HTMLDivElement>) =>
+          setZenNear(event.clientY - event.currentTarget.getBoundingClientRect().top < zenZone)
+      : undefined,
+    onPointerLeave: zen ? () => setZenNear(false) : undefined,
+    ...(fullPage
+      ? { role: 'region', 'aria-label': zen ? labels.zenRegion : labels.fullPageRegion }
+      : null),
     ...stylex.props(controlBase.root, s.frame, style, fullPage && s.fullPageFrame)
   }
 
   if (!tabbed) {
     return (
       <div {...frameProps}>
-        {plainTextButton ? (
+        {plainTextButton && !zen ? (
           <div {...stylex.props(s.header, s.headerEnd)}>{plainTextButton}</div>
         ) : null}
         {write}
         {menus}
+        {zenExit}
       </div>
     )
   }
@@ -999,7 +1093,7 @@ function PortextEditorBody({
 
   return (
     <Tabs value={tab} onValueChange={onTab} style={s.tabsRoot} render={<div {...frameProps} />}>
-      <div {...stylex.props(s.header)}>
+      <div {...stylex.props(s.header, zen && s.zenHidden)}>
         <TabsList variant='borderless' size='small' aria-label={labels.views}>
           <TabsTrigger value='write' disabled={disabled}>
             {labels.write}
@@ -1058,6 +1152,7 @@ function PortextEditorBody({
           {outputPanel}
         </TabsContent>
       ) : null}
+      {zenExit}
     </Tabs>
   )
 }

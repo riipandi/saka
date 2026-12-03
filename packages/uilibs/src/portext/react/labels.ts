@@ -99,6 +99,12 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   fullPageExit: string
   /** The name of the region the editor is while it covers the page. Since v0.6.0. */
   fullPageRegion: string
+  /** The name of the button that enters zen mode. Since v0.7.0. */
+  zenEnter: string
+  /** The name of the button that leaves zen mode. Since v0.7.0. */
+  zenExit: string
+  /** The name of the region the editor is while zen mode is on. Since v0.7.0. */
+  zenRegion: string
   /** The name of the text style picker. */
   styleSelect: string
   /** The name of a text style in the picker. */
@@ -434,6 +440,9 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   fullPageEnter: 'Full page',
   fullPageExit: 'Exit full page',
   fullPageRegion: 'Full page writing',
+  zenEnter: 'Zen mode',
+  zenExit: 'Exit zen mode',
+  zenRegion: 'Zen writing',
   styleSelect: 'Text style',
   styleName: (style) => styleNames[style],
   bold: 'Bold',

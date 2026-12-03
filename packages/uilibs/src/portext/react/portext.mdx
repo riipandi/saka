@@ -43,7 +43,8 @@ Built on [ProseMirror](https://prosemirror.net/docs/) and [prosemirror-adapter](
   - **Table:** resizable columns, a floating bar with Row, Column, and Header row, and the size grid.
 - **Link bubble** (`compact`, `full`): a Popover over the link the cursor is in, with its address, Edit, and Remove. Edit opens the same form the toolbar's Link button does. With the floating toolbar showing over a selection, the bubble leaves the link to it; the Link form then opens on the selected text.
 - **Floating toolbar** (`features.floatingToolbar`; `full` on, `minimal` and `compact` off): a small [Toolbar](?path=/docs/base-components-toolbar--docs) in a [Popover](?path=/docs/base-components-popover--docs) above a non-empty text selection, with the text style menu, Bold, Italic, Underline (not in `minimal`), Strikethrough, Code, and Link. Each button runs the command the top toolbar runs. It appears without taking the focus, so typing over the selection still types, and it steps aside while the pointer is still dragging the selection, while a menu or dialog is open, and inside a code editor. The Link button opens the link form on the selection.
-- **Full page** (`features.fullPage`; `full` on, `minimal` and `compact` off): the last button of the toolbar, with `fullPage`, `defaultFullPage`, and `onFullPageChange`. The editor is restyled in place, not moved into a dialog or the browser's fullscreen: the frame is fixed over the viewport, the toolbar stays on top as a bar as wide as the page, its buttons centered in one row on a desktop window and wrapping only when the window is too narrow, with the exit button at the end of the bar, and the text is a centered column 44rem wide at the body1 size. The page behind stops scrolling. The text, the selection, the undo history, and the focus stay, because nothing remounts. The drag handle is hidden in this mode; `Alt + Shift + ArrowUp` and `ArrowDown` still move blocks.
+- **Full page** (`features.fullPage`; `full` on, `minimal` and `compact` off): the last button of the toolbar, with `fullPage`, `defaultFullPage`, and `onFullPageChange`. The editor is restyled in place, not moved into a dialog or the browser's fullscreen: the frame is fixed over the viewport, the toolbar stays on top as a bar as wide as the page, its buttons centered in one row on a desktop window and wrapping only when the window is too narrow, with the exit button at the end of the bar, and the text is a centered column at the body1 size, 44rem wide unless `contentWidth` says otherwise. The page behind stops scrolling. The text, the selection, the undo history, and the focus stay, because nothing remounts. The drag handle is hidden in this mode; `Alt + Shift + ArrowUp` and `ArrowDown` still move blocks.
+- **Zen mode** (`features.zenMode`; `full` on, `minimal` and `compact` off): a toolbar button beside full page, with `zen`, `defaultZen`, and `onZenChange`. It is full page with every control hidden: the view tabs, the top toolbar, the footer, and the drag handle are not drawn, and only the text is left, in the same column (`contentWidth`). The floating toolbar over a selection, the slash and mention menus, and the context menu keep working, and so does every key. A button at the top end of the page leaves; it is faded out and comes up when the pointer is near the top and when it has the focus, and it is always drawn where there is no hover. It always shows the Write view, and leaving returns to the view and the page state (inline or full page) the editor was entered from.
 - **Footer** (`full`): characters, words, and reading time in a [Text](?path=/docs/extra-components-text--docs) caption, from the stats plugin.
 - **Drag handle** (`full`): a grip in the gutter beside the block under the pointer.
 - **Action bar** (`compact`): under the writing area, the Aa toggle that shows and hides the formatting toolbar, your `actions`, a slash button, and Send.
@@ -71,6 +72,14 @@ The value is an array of Portable Text blocks (`PortextValue`). Every block, spa
 `size` sets the type and padding of the writing area. The toolbar is the same dense row at every size.
 
 <Canvas of={Stories.Sizes} />
+
+### Content width
+
+`contentWidth` sets how wide the text column of Write and Preview is, and of full page mode: `narrow` (the default, 44rem, about 70 characters a line at the body size), `wide` (64rem), or `full`, which fills the editor. The column is centered in the frame, a click beside it still puts the cursor in the text, and the drag handle follows the column's edge. Source and Output are code, so they always fill the editor. On a phone the box is narrower than any of the three, so they come out the same.
+
+<Canvas of={Stories.ContentWidths} />
+
+<Canvas of={Stories.ContentWidthsPhone} />
 
 ### States
 
@@ -191,6 +200,12 @@ The code block, the code block of `PortextViewer`, and the Output view are one f
 
 <Canvas of={Nodes.CodeFrames} />
 
+### Code line numbers
+
+`features.codeLineNumbers` draws a line number gutter in the code block, in the code tabs of a snippet, and in the Preview view (which is `PortextViewer` with its `codeLineNumbers` prop). It is off in every preset, because it is how a host shows code and not part of the content, and it is not stored in the Portable Text. The Output view always has numbers. Switching it while the editor is open changes the gutter only: the text and the selection of each code editor stay. In the viewer the numbers are hidden from assistive technology and cannot be selected, so Copy gives the code alone.
+
+<Canvas of={Nodes.CodeLineNumbers} />
+
 ### Image
 
 The Insert menu, the slash menu, a drop, or a pasted file opens the image dialog. It takes an address, or a file when `onUploadImage` is set, and always asks for alt text. A placeholder shows where the image will go while the upload runs; a rejected upload shows a notice and inserts no image.
@@ -279,6 +294,18 @@ Columns resize by dragging the border; the widths are stored as `columnWidths` a
 
 `FullPageOpen` and `FullPageMenus` start over the page and open in Storybook only.
 
+### Zen mode
+
+The Zen mode button of the toolbar (`features.zenMode`) covers the page like full page and hides every control but the text. The page scroll lock, the in-place restyle, and the column are full page's, so the view, the selection, and the undo history stay. The exit button fades in near the top edge and on the focus; `Escape` leaves as well, when no menu, dialog, or floating toolbar answers it first. `contentWidth` sets the column. Leaving returns to the state before: inline, or full page when zen was entered from there. There is no shortcut of its own, because the obvious chords are taken by redo and by the browser.
+
+<Canvas of={Stories.Zen} />
+
+<Canvas of={Stories.ZenControlled} />
+
+<Canvas of={Stories.ZenKeyboard} />
+
+`ZenOpen` and `ZenReadOnly` start in zen and open in Storybook only.
+
 ### Floating toolbar
 
 <Canvas of={Menus.FloatingToolbar} />
@@ -302,6 +329,10 @@ Columns resize by dragging the border; the widths are stored as `columnWidths` a
 ### Output
 
 <Canvas of={Menus.Output} />
+
+The text is read only, so a click in it shows a caret and a selection and draws no ring around the panel. A key shows one: a 2 px ring inside the panel in `borderControl`, which has a contrast of at least 3:1 on the panel in both themes (3.6:1 light, 3.8:1 dark). The focus of the code block and the snippet, which are editable, keeps the primary ring.
+
+<Canvas of={Menus.OutputFocus} />
 
 ### Keys
 
@@ -341,6 +372,8 @@ Every block, span, row, cell, link, and mention the editor creates gets a Portab
 | `outputView`        | off       | off       | off    | The Output tab with the Portable Text JSON.                                            |
 | `floatingToolbar`   | off       | off       | on     | The format toolbar over a text selection.                                              |
 | `fullPage`          | off       | off       | on     | The toolbar button and props that cover the page for focused writing.                  |
+| `zenMode`           | off       | off       | on     | The toolbar button and props that hide every control but the text.                     |
+| `codeLineNumbers`   | off       | off       | off    | A line number gutter in code blocks, the code tabs of a snippet, and the Preview.      |
 
 ## Accessibility
 
@@ -370,6 +403,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | `@`                                                | With `features.mentions` and `onMentionSearch`: opens the mention menu; the arrows, `Enter`, `Tab`, and `Escape` work as in the slash menu.                                                                    |
 | `Mod + Shift + V`                                  | Pastes the text of the clipboard as plain text: one paragraph per line, markdown syntax kept as typed, no marks.                                                                                               |
 | `Escape`                                           | In full page mode: leaves it, unless a menu, a dialog, or the floating toolbar answers `Escape` first.                                                                                                         |
+| `Escape`                                           | In zen mode: leaves it for the state it was entered from, unless a menu, a dialog, or the floating toolbar answers `Escape` first.                                                                             |
 | `Alt + F10`                                        | Moves the focus into the floating toolbar when a text is selected, otherwise into the top toolbar. The arrows move along it.                                                                                   |
 | `Escape`                                           | In the floating toolbar or the top toolbar: returns the focus to the writing area and leaves the selection. In the text, with the floating toolbar showing: puts the toolbar away until the selection changes. |
 | `Shift + F10`, `ContextMenu`                       | Opens the context menu at the caret. `Escape` closes it and returns to the writing area.                                                                                                                       |
@@ -391,7 +425,9 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The slash and mention menus keep the focus in the text, so a polite live region says how many options the menu offers when it opens and when the query changes, then the highlighted option and its place (`Heading 2, 2 of 3`) when an arrow moves it (`labels.slashResults`, `labels.mentionResults`, `labels.menuOption`).
 - A keyboard move of a block (`Alt + Shift + ArrowUp` or `ArrowDown`) says where the block went in a polite live region (`labels.blockMoved`). The drag handle is for the pointer and has no name.
 - In full page mode the frame is a `region` named by `labels.fullPageRegion`, and the toolbar's last button is named `labels.fullPageExit` (`labels.fullPageEnter` before). Focus stays where it was across the switch, and menus, the floating toolbar, and dialogs are drawn above the page.
+- In zen mode the frame is a `region` named by `labels.zenRegion`, the button that enters it is named by `labels.zenEnter`, and the exit button by `labels.zenExit`. The exit button is the next tab stop after the text, so `Tab` reaches it, and it is drawn whenever it has the focus. The hidden tabs, toolbar, and footer are out of the tab order and the accessibility tree, not only out of sight. Its fade has no transition under reduced motion.
 - The floating toolbar is a `toolbar` named by `labels.floatingToolbar`; every button is named and shows its shortcut, as in the top toolbar. It takes no focus when it appears, so a screen reader user keeps typing in the text: `Alt + F10` is the way in, and `Escape` the way out. Its popup carries no role of its own.
+- The Output text is a read only `textbox` named by `labels.outputName`. Its focus ring shows for the keyboard only (the last key or press decides, so a click shows none and the next key shows it), never for a pointer, because the caret and the selection already mark it.
 - The context menu is a `menu` named by `labels.contextMenu`. In a read only or disabled editor, in the source view, and inside a code editor the browser's own menu stays.
 - In forced colors the drop cursor, the column resize handle, a selected table cell, and the highlighted cell of the table size grid are drawn in the system `Highlight` color, because forced colors drop fills.
 - The drag handle's hover fade has no transition under reduced motion.
@@ -422,6 +458,9 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | `fullPage`                  | `boolean`<br />Whether the editor covers the page for focused writing, when the parent owns it. Pair it with `onFullPageChange`. Needs `features.fullPage` (the `full` preset has it); ignored without it and while the editor is disabled.                                                                                                                                                                                   |
 | `defaultFullPage`           | `boolean`<br />Whether the editor starts covering the page, when the editor owns it. Default `false`.                                                                                                                                                                                                                                                                                                                         |
 | `onFullPageChange`          | `(fullPage: boolean) => void`<br />Called when the toolbar button or `Escape` enters or leaves full page mode. A change the parent makes through `fullPage` is not reported.                                                                                                                                                                                                                                                  |
+| `zen`                       | `boolean`<br />Whether zen mode is on, when the parent owns it. Pair it with `onZenChange`. Needs `features.zenMode` (the `full` preset has it); ignored without it and while the editor is disabled.                                                                                                                                                                                                                         |
+| `defaultZen`                | `boolean`<br />Whether the editor starts in zen mode, when the editor owns it. Default `false`.                                                                                                                                                                                                                                                                                                                               |
+| `onZenChange`               | `(zen: boolean) => void`<br />Called when the toolbar button, the exit button, or `Escape` enters or leaves zen mode. A change the parent makes through `zen` is not reported.                                                                                                                                                                                                                                                |
 | `formattingVisible`         | `boolean`<br />`compact` only. Whether the formatting toolbar is shown, when the parent owns it. Pair it with `onFormattingVisibleChange`.                                                                                                                                                                                                                                                                                    |
 | `defaultFormattingVisible`  | `boolean`<br />`compact` only. Whether it starts shown, when the editor owns it. Default `true`.                                                                                                                                                                                                                                                                                                                              |
 | `onFormattingVisibleChange` | `(visible: boolean) => void`<br />`compact` only. Called when Aa shows or hides the toolbar.                                                                                                                                                                                                                                                                                                                                  |
@@ -429,6 +468,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | `readOnly`                  | `boolean`<br />Shows the content and hides the toolbar. Default `false`.                                                                                                                                                                                                                                                                                                                                                      |
 | `disabled`                  | `boolean`<br />Dims the editor and takes it out of the tab order. A disabled `Field` does the same. Default `false`.                                                                                                                                                                                                                                                                                                          |
 | `size`                      | `small`, `medium`, `large`<br />The type and padding of the writing area. Default `medium`.                                                                                                                                                                                                                                                                                                                                   |
+| `contentWidth`              | `narrow`, `wide`, `full`<br />The width of the text column in the Write and Preview views and in full page mode: 44rem, 64rem, or the whole editor. The column is centered; Source and Output always fill the editor. Default `narrow`.                                                                                                                                                                                       |
 | `tooltips`                  | `boolean`<br />Whether the buttons show a tooltip with their name and shortcut. `false` draws none and every button keeps its `aria-label`. There are never tooltips on touch input (no hover, or a coarse pointer). Default `true`.                                                                                                                                                                                          |
 | `tooltipDelay`              | `number`<br />Milliseconds before the first tooltip opens, so a pointer crossing the toolbar opens none. A tooltip closes at once, and while one is open or has just closed its neighbors open without the delay. Default `700`.                                                                                                                                                                                              |
 | `ref`                       | `Ref<PortextEditorHandle>`<br />A handle with `focus()`, which puts the cursor in the writing area in front. It does nothing in the Preview and Output views, or while disabled.                                                                                                                                                                                                                                              |
@@ -452,6 +492,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 ## Caveats
 
 - Full page mode is `position: fixed` at `zIndex.modal` (210), under the library's popups (`zIndex.popover`, 300). A host layer with a higher z-index can sit over it, and an ancestor with a `transform`, `filter`, or `contain` becomes its containing block, so it covers that ancestor, not the viewport. It sets `overflow: hidden` on `document.body` and restores the value it found, also when the editor unmounts.
+- Zen mode is full page's frame with the same `zIndex.modal`, containing-block, and body scroll lock caveats. It is not stored anywhere: reloading the page leaves it, and a host that wants it back sets `defaultZen` or `zen`.
 - Full page mode restyles the editor where it stands. It does not use the browser's Fullscreen API or a dialog, which would hide the menus (they open on `body`) or remount the editor and lose the selection and the history.
 - The editor holds several polite `role='status'` live regions: the menu and block-move announcements (`data-portext='announce-menu'` and `'announce-move'`), the copy button, the notice above the writing area, and the mention menu's status. A host that looks for a status in or around the editor should narrow its query.
 - Mentions need `onMentionSearch`: `features.mentions` alone does nothing, because the editor does not know where people come from.

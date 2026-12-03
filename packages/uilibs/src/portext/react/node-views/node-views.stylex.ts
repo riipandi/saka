@@ -92,6 +92,17 @@ export const codeStyles = stylex.create({
   // The reset sets `code` in the system monospace stack, which would win over the `<pre>`'s own
   // font: the viewer's code takes the token's, as the editor's does.
   viewerCode: { fontFamily: fontFamily.monospace },
+  // With numbers the `<pre>` is a row of the gutter and the code, both on the block's line height.
+  // The gutter is not selectable, so a drag over the block copies the code alone; it scrolls with
+  // the code.
+  viewerPreNumbered: { display: 'flex' },
+  viewerNumbers: {
+    color: colors.foregroundNeutralFaded,
+    flexShrink: 0,
+    paddingInlineEnd: unit.x4,
+    textAlign: 'end',
+    userSelect: 'none'
+  },
   // The Output view's editor is as tall as its text up to a cap, then it scrolls.
   outputEditor: { maxHeight: `calc(${unit.x20} * 6)` }
 })
@@ -257,9 +268,19 @@ export const outputStyles = stylex.create({
     flexDirection: 'column',
     overflow: 'hidden'
   },
-  // The frame has no corners or ring of its own here: the editor's frame draws the corners, and the
-  // focus ring is drawn inside the panel.
-  frame: { borderRadius: 0, flexGrow: 1, outlineOffset: `calc(-1 * ${stroke.ring2})` },
+  // The frame has no corners of its own here: the editor's frame draws the corners. A press in the
+  // text draws no ring, because the caret and the selection already say where the focus is; a key
+  // draws one inside the panel in a neutral edge color, not the primary ring of an editable block,
+  // so a large read only panel is not outlined in the accent (`data-input` is set by the view).
+  frame: {
+    borderRadius: 0,
+    flexGrow: 1,
+    outline: {
+      default: 'none',
+      '[data-input="keyboard"]:focus-within': `${stroke.ring2} solid ${colors.borderControl}`
+    },
+    outlineOffset: `calc(-1 * ${stroke.ring2})`
+  },
   surface: { boxSizing: 'border-box', overflow: 'auto' }
 })
 

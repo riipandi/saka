@@ -52,7 +52,7 @@ interface SnippetCodeProps {
 /** One CodeMirror editor of a snippet: the HTML, CSS, or JavaScript text. */
 function SnippetCode({ tab, value, onChange, autofocus, edge }: SnippetCodeProps) {
   const { view, getPos } = useNodeViewContext()
-  const { labels, editable, disabled, keys, submit } = useNodeEnv()
+  const { labels, editable, disabled, codeLineNumbers, keys, submit } = useNodeEnv()
   const submitRef = useLatest(submit)
   const support = useLanguage(languageOf[tab])
   const extensions = React.useMemo(
@@ -74,6 +74,7 @@ function SnippetCode({ tab, value, onChange, autofocus, edge }: SnippetCodeProps
     doc: value,
     editable: !disabled,
     readOnly: !editable,
+    lineNumbers: codeLineNumbers,
     language: support,
     onChange,
     extensions,

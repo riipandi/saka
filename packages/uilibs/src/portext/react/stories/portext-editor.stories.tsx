@@ -7,6 +7,7 @@ import { Button } from '../../../base/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '../../../base/field'
 import { cellOf, controlSizeNames, expectDisabledLook } from '../../../contracts/control-sizes'
 import { pressUntil } from '../../../contracts/keyboard'
+import { mediaRules } from '../../../contracts/motion'
 import { untilGone } from '../../../contracts/overlay'
 import { Axis } from '../../../contracts/story-axes'
 import { colors } from '../../../styles/colors.stylex'
@@ -32,7 +33,7 @@ import {
   secondLetter,
   shortLetter
 } from './_fixtures'
-import { openContextMenu, typeText } from './_helpers'
+import { openContextMenu, placeCursor, slashList, typeText } from './_helpers'
 
 // No `component`: the editor needs a name by type, so a story has no default args to infer from.
 const meta = preview.meta({ title: 'Rich Editor/Editor' })
@@ -83,12 +84,15 @@ type PlaygroundArgs = Pick<
   | 'readOnly'
   | 'disabled'
   | 'size'
+  | 'contentWidth'
   | 'preset'
   | 'defaultView'
   | 'formattingVisible'
   | 'defaultFormattingVisible'
   | 'fullPage'
   | 'defaultFullPage'
+  | 'zen'
+  | 'defaultZen'
   | 'tooltips'
   | 'tooltipDelay'
 > & { 'aria-label': string }
@@ -103,12 +107,15 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
         'preset',
         'defaultView',
         'size',
+        'contentWidth',
         'readOnly',
         'disabled',
         'formattingVisible',
         'defaultFormattingVisible',
         'fullPage',
         'defaultFullPage',
+        'zen',
+        'defaultZen',
         'tooltips',
         'tooltipDelay'
       ]
@@ -129,12 +136,15 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
     preset: { control: 'radio', options: ['minimal', 'compact', 'full'] },
     defaultView: { control: 'radio', options: ['rich', 'preview', 'source'] },
     size: { control: 'radio', options: [...controlSizeNames] },
+    contentWidth: { control: 'radio', options: ['narrow', 'wide', 'full'] },
     readOnly: { control: 'boolean' },
     disabled: { control: 'boolean' },
     formattingVisible: { control: 'boolean' },
     defaultFormattingVisible: { control: 'boolean' },
     fullPage: { control: 'boolean' },
     defaultFullPage: { control: 'boolean' },
+    zen: { control: 'boolean' },
+    defaultZen: { control: 'boolean' },
     tooltips: { control: 'boolean' },
     tooltipDelay: { control: 'number' }
   },
@@ -144,6 +154,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
     preset: 'minimal',
     defaultView: 'rich',
     size: 'medium',
+    contentWidth: 'narrow',
     readOnly: false,
     disabled: false,
     tooltips: true,
@@ -152,7 +163,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   // `defaultView` is read once, and a preset draws a different frame, so a new one remounts the editor.
   render: (args) => (
     <PortextEditor
-      key={`${args.preset}-${args.defaultView}-${args.defaultFormattingVisible}-${args.defaultFullPage}`}
+      key={`${args.preset}-${args.defaultView}-${args.defaultFormattingVisible}-${args.defaultFullPage}-${args.defaultZen}`}
       {...args}
       defaultValue={acceptanceLetter}
     />
@@ -416,6 +427,130 @@ export const Sizes = meta.story({
       const bold = within(cellOf(canvasElement, 'size', size)).getByRole('button', { name: 'Bold' })
       await expect(bold.getBoundingClientRect().height).toBe(28)
     }
+  }
+})
+
+// ── Content widths ────────────────────────────────────────────────────────────────────────────
+
+const contentWidths = ['narrow', 'wide', 'full'] as const
+
+/** The text column of each width, in pixels at the 16 px root: 44rem, 64rem, and the whole box. */
+const columnWidth = { narrow: 704, wide: 1024 } as const
+
+/**
+ * `contentWidth` sets how wide the text column of Write and Preview is: `narrow` (the default,
+ * 44rem, about 70 characters a line), `wide` (64rem), or `full`, which fills the editor. The column
+ * is centered; Source and Output, being code, always fill the editor.
+ */
+export const ContentWidths = meta.story({
+  globals: tablet,
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Narrow' contentWidth='narrow' defaultValue={letter} />
+<PortextEditor aria-label='Wide' contentWidth='wide' defaultValue={letter} />
+<PortextEditor aria-label='Full' contentWidth='full' defaultValue={letter} />`
+      }
+    }
+  },
+  render: () => (
+    <Axis axis='width' rows={contentWidths} wide>
+      {(width) => (
+        <PortextEditor
+          aria-label={`Letter ${width}`}
+          preset='full'
+          features={{ outputView: true }}
+          contentWidth={width}
+          defaultValue={shortLetter}
+        />
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const width of contentWidths) {
+      const cell = cellOf(canvasElement, 'width', width)
+      const editor = await editorIn(cell, `Letter ${width}`)
+      const box = editor.getBoundingClientRect()
+      const frameEl = frameOf(editor)
+      const frame = frameEl.getBoundingClientRect()
+      if (width === 'full') {
+        // The frame's own edge is a border, so the box inside it is `clientWidth` wide.
+        await expect(Math.round(box.width)).toBe(frameEl.clientWidth)
+      } else {
+        await expect(Math.round(box.width)).toBe(columnWidth[width])
+        // Centered: the same room on both sides.
+        await expect(Math.abs(box.left - frame.left - (frame.right - box.right))).toBeLessThan(2)
+      }
+    }
+    // Source and Output fill the editor whatever the width, here under the narrowest column.
+    const narrow = within(cellOf(canvasElement, 'width', 'narrow'))
+    const narrowEditor = await narrow.findByRole('textbox', { name: 'Letter narrow' })
+    const frame = frameOf(narrowEditor)
+    // The drag handle stands in the column's own gutter, not at the frame's edge.
+    await userEvent.hover(narrowEditor.querySelector('p')!)
+    const handle = await waitFor(() => {
+      const found = frame.querySelector<HTMLElement>('[data-portext-handle]')
+      if (!found || getComputedStyle(found).visibility === 'hidden') throw new Error('No handle')
+      return found
+    })
+    const column = narrowEditor.getBoundingClientRect()
+    await expect(handle.getBoundingClientRect().left).toBeGreaterThanOrEqual(column.left)
+    await expect(handle.getBoundingClientRect().right).toBeLessThanOrEqual(column.left + 32)
+    await userEvent.click(narrow.getByRole('tab', { name: 'Source' }))
+    const source = await waitFor(() => {
+      const found = frame.querySelector<HTMLElement>('[data-portext="source"]')
+      if (!found) throw new Error('The source view is not open')
+      return found
+    })
+    await expect(Math.round(source.getBoundingClientRect().width)).toBe(frame.clientWidth)
+    await userEvent.click(narrow.getByRole('tab', { name: 'Output' }))
+    const output = await waitFor(() => {
+      const found = frame.querySelector<HTMLElement>('[data-portext="output"]')
+      if (!found) throw new Error('The output view is not open')
+      return found
+    })
+    await expect(Math.round(output.getBoundingClientRect().width)).toBe(frame.clientWidth)
+    // The Preview takes the same centered column as the writing area.
+    await userEvent.click(narrow.getByRole('tab', { name: 'Preview' }))
+    const paragraph = await waitFor(() => {
+      // The Write panel stays mounted behind the preview: skip its text.
+      const found = [...frame.querySelectorAll<HTMLElement>('[role="tabpanel"] p')].find(
+        (item) => !item.closest('[contenteditable]') && item.checkVisibility()
+      )
+      if (!found) throw new Error('The preview is not open')
+      return found
+    })
+    const text = paragraph.getBoundingClientRect()
+    const edge = frame.getBoundingClientRect()
+    await expect(text.width).toBeLessThanOrEqual(columnWidth.narrow)
+    await expect(Math.abs(text.left - edge.left - (edge.right - text.right))).toBeLessThan(24)
+  }
+})
+
+/** On a phone every width is the box: nothing is wider than the viewport and the text never scrolls sideways. */
+export const ContentWidthsPhone = meta.story({
+  render: () => (
+    <Axis axis='width' rows={contentWidths}>
+      {(width) => (
+        <PortextEditor
+          aria-label={`Letter ${width}`}
+          contentWidth={width}
+          defaultValue={shortLetter}
+        />
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    const sizes = new Set<number>()
+    for (const width of contentWidths) {
+      const editor = await editorIn(cellOf(canvasElement, 'width', width), `Letter ${width}`)
+      await expect(editor.scrollWidth).toBeLessThanOrEqual(editor.clientWidth)
+      const { right } = editor.getBoundingClientRect()
+      await expect(right).toBeLessThanOrEqual(window.innerWidth)
+      sizes.add(Math.round(editor.getBoundingClientRect().width))
+    }
+    // The box is narrower than 44rem, so the three widths come out the same.
+    await expect(sizes.size).toBe(1)
   }
 })
 
@@ -751,7 +886,11 @@ export const FullPageToolbarOneRow = meta.story({
     await expect(edge.right - exit.getBoundingClientRect().right).toBeLessThan(24)
     // The rest is centered: the space before the first button equals the space after the last
     // one that is not the exit button.
-    const rest = buttons.filter((button) => button !== exit).map((b) => b.getBoundingClientRect())
+    // The end group is the exit button and the zen button beside it.
+    const zen = within(bar).getByRole('button', { name: 'Zen mode' })
+    const rest = buttons
+      .filter((button) => button !== exit && button !== zen)
+      .map((b) => b.getBoundingClientRect())
     const before = Math.min(...rest.map((box) => box.left)) - edge.left
     const after = edge.right - Math.max(...rest.map((box) => box.right))
     await expect(Math.abs(before - after)).toBeLessThan(96)
@@ -875,6 +1014,245 @@ export const FullPageMenus = meta.story({
     await expect(onTop(menu)).toBe(true)
     await userEvent.keyboard('{Escape}')
     await untilGone(() => screen.queryByRole('menu', { name: 'Editor actions' }))
+  }
+})
+
+// ── Zen mode ──────────────────────────────────────────────────────────────────────────────────
+
+const zenName = 'Zen writing'
+
+function ZenEditor({
+  onZenChange,
+  ...props
+}: Partial<PortextEditorProps> & { onZenChange?: (zen: boolean) => void }) {
+  return (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultValue={acceptanceLetter}
+      onZenChange={onZenChange}
+      {...props}
+    />
+  )
+}
+
+/** Whether the exit button is drawn: it is faded out until the pointer or the focus calls for it. */
+const exitOpacity = (exit: HTMLElement) => Number.parseFloat(getComputedStyle(exit).opacity)
+
+/**
+ * The toolbar's Zen mode button covers the page like full page and hides every control: the tabs,
+ * the toolbar, the footer, and the drag handle. The text, the floating toolbar over a selection,
+ * and the slash menu stay. An exit button at the top end fades in near the top edge and on the
+ * keyboard focus, and leaving puts the editor back inline with its text.
+ */
+export const Zen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />
+
+// Controlled:
+<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  zen={zen}
+  onZenChange={setZen}
+/>`
+      }
+    }
+  },
+  render: () => <ZenEditor />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    typeText(editor, '!')
+    const text = editor.textContent
+    await expect(canvas.getByRole('tab', { name: 'Write' })).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Zen mode' }))
+    const region = await screen.findByRole('region', { name: zenName })
+    await waitFor(() => expect(coversViewport(region)).toBe(true))
+    await expect(document.body.style.overflow).toBe('hidden')
+    await expect(editor.isConnected).toBe(true)
+    await expect(editor.textContent).toBe(text)
+
+    // Every control is gone: the tabs, the toolbar, the footer, and the drag handle.
+    await expect(within(region).queryByRole('tab')).toBeNull()
+    await expect(within(region).queryByRole('toolbar', { name: 'Formatting' })).toBeNull()
+    await expect(within(region).queryByText(/min read/)).toBeNull()
+    editor.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }))
+    await expect(region.querySelector('[data-portext-handle]')).toBeNull()
+    await expect(screen.queryByRole('button', { name: 'Zen mode' })).toBeNull()
+
+    // The floating toolbar over a selection still works.
+    editor.focus()
+    selectContents(editor, editor.querySelector('strong')!)
+    await screen.findByRole('toolbar', { name: 'Format selection' })
+    await userEvent.click(screen.getByRole('button', { name: 'Italic' }))
+    await waitFor(() => expect(editor.querySelector('strong em, em strong')).not.toBeNull())
+
+    // So does the slash menu.
+    placeCursor(editor, editor.querySelector('p')!, 1)
+    typeText(editor, ' /')
+    const list = await slashList()
+    await waitFor(() => expect(list).toBeVisible())
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('listbox', { name: 'Blocks' }))
+    await expect(screen.getByRole('region', { name: zenName })).toBeVisible()
+
+    // The exit button leaves for the inline editor, with its toolbar, tabs, and the same text.
+    await userEvent.click(within(region).getByRole('button', { name: 'Exit zen mode' }))
+    await untilGone(() => screen.queryByRole('region', { name: zenName }))
+    await expect(document.body.style.overflow).not.toBe('hidden')
+    await expect(editor.isConnected).toBe(true)
+    await expect(canvas.getByRole('toolbar', { name: 'Formatting' })).toBeVisible()
+    await expect(canvas.getByRole('tab', { name: 'Write' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Zen mode' })).toBeVisible()
+  }
+})
+
+/**
+ * Zen starts open. The column follows `contentWidth` (44rem by default, here the wide 64rem), the
+ * exit button stays inside the viewport, and its fade is a transition that reduced motion drops.
+ */
+export const ZenOpen = meta.story({
+  globals: tablet,
+  render: () => <ZenEditor defaultZen contentWidth='wide' />,
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const region = await screen.findByRole('region', { name: zenName })
+    await waitFor(() => expect(coversViewport(region)).toBe(true))
+    await expect(getComputedStyle(editor).maxWidth).toBe('1024px')
+    const exit = within(region).getByRole('button', { name: 'Exit zen mode' })
+    const box = exit.getBoundingClientRect()
+    await expect(box.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+    await expect(box.top).toBeGreaterThanOrEqual(0)
+    // Where there is no hover to find the button with it is always drawn; otherwise it is faded out.
+    const hoverless = matchMedia('(hover: none)').matches
+    await expect(exitOpacity(exit)).toBe(hoverless ? 1 : 0)
+    // A pointer near the top edge brings it up, and a pointer lower down puts it away.
+    const move = (clientY: number) =>
+      region.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientY }))
+    move(20)
+    await waitFor(() => expect(exitOpacity(exit)).toBe(1))
+    move(400)
+    await waitFor(() => expect(exitOpacity(exit)).toBe(hoverless ? 1 : 0))
+    // The fade is a transition of opacity, and reduced motion sets it to zero seconds.
+    const reduced = mediaRules(exit, 'prefers-reduced-motion').map((rule) => rule.style.cssText)
+    await expect(reduced.join(' ')).toContain('transition-duration: 0s')
+    await expect(getComputedStyle(exit).transitionProperty).toContain('opacity')
+  }
+})
+
+/**
+ * Tab from the text reaches the exit button and shows it. `Escape` closes a menu first and then
+ * leaves; it returns to inline, or to full page when zen was entered from there. The undo history
+ * is the same across the switches.
+ */
+export const ZenKeyboard = meta.story({
+  render: () => <ZenEditor />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    editor.focus()
+    window.getSelection()?.collapse(firstTextNode(editor.querySelector('p')!), 0)
+    typeText(editor, 'Harry')
+    await waitFor(() => expect(editor.querySelector('p')).toHaveTextContent(/^Harry/))
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Zen mode' }))
+    const region = await screen.findByRole('region', { name: zenName })
+    await waitFor(() => expect(editor).toHaveFocus())
+    // The typing and the history came through the switch.
+    await userEvent.keyboard(chord('z'))
+    await waitFor(() => expect(editor.querySelector('p')).not.toHaveTextContent(/^Harry/))
+    await userEvent.keyboard(chord('{Shift>}z{/Shift}'))
+    await waitFor(() => expect(editor.querySelector('p')).toHaveTextContent(/^Harry/))
+
+    // The exit button is the next tab stop after the text and shows itself for the keyboard. (The
+    // user-event Tab also lands on the links inside the text, which a browser's Tab never does, so
+    // the order is read from the page and the focus is placed on the button.)
+    const exit = within(region).getByRole('button', { name: 'Exit zen mode' })
+    const stops = [...region.querySelectorAll<HTMLElement>('button, [tabindex]')].filter(
+      (item) =>
+        item.tabIndex >= 0 && item.checkVisibility() && (item === editor || !editor.contains(item))
+    )
+    await expect(stops[stops.indexOf(exit) - 1]).toBe(editor)
+    await expect(stops.at(-1)).toBe(exit)
+    exit.focus()
+    await expect(exit).toHaveFocus()
+    await waitFor(() => expect(exitOpacity(exit)).toBe(1))
+
+    // A context menu answers Escape first; the next one leaves zen for the inline editor.
+    editor.focus()
+    openContextMenu(editor.querySelector('p')!)
+    await screen.findByRole('menu', { name: 'Editor actions' })
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('menu', { name: 'Editor actions' }))
+    await expect(screen.getByRole('region', { name: zenName })).toBeVisible()
+    await waitFor(() => expect(editor).toHaveFocus())
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('region', { name: zenName }))
+    await expect(editor.querySelector('p')).toHaveTextContent(/^Harry/)
+    await expect(document.body.style.overflow).not.toBe('hidden')
+
+    // From full page, zen leaves for full page and a second Escape leaves that.
+    await userEvent.click(canvas.getByRole('button', { name: 'Full page' }))
+    await screen.findByRole('region', { name: regionName })
+    await userEvent.click(screen.getByRole('button', { name: 'Zen mode' }))
+    await screen.findByRole('region', { name: zenName })
+    await expect(screen.queryByRole('region', { name: regionName })).toBeNull()
+    await waitFor(() => expect(editor).toHaveFocus())
+    await userEvent.keyboard('{Escape}')
+    await screen.findByRole('region', { name: regionName })
+    await expect(screen.getByRole('toolbar', { name: 'Formatting' })).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('region', { name: regionName }))
+  }
+})
+
+function ControlledZen({ onChange }: { onChange: (zen: boolean) => void }) {
+  const [zen, setZen] = React.useState(false)
+  return (
+    <div {...stylex.props(styles.column)}>
+      <ZenEditor
+        zen={zen}
+        onZenChange={(next) => {
+          onChange(next)
+          setZen(next)
+        }}
+        defaultValue={shortLetter}
+      />
+      <Button variant='outline' size='small' onClick={() => setZen(true)}>
+        Write in zen
+      </Button>
+    </div>
+  )
+}
+
+const zenChanged = fn()
+
+/** The parent can own `zen`: a button of its own enters it, and the editor reports each change it makes. */
+export const ZenControlled = meta.story({
+  beforeEach: () => zenChanged.mockClear(),
+  render: () => <ControlledZen onChange={zenChanged} />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Write in zen' }))
+    const region = await screen.findByRole('region', { name: zenName })
+    // The parent set it: the editor did not report that.
+    await expect(zenChanged).not.toHaveBeenCalled()
+    await userEvent.click(within(region).getByRole('button', { name: 'Exit zen mode' }))
+    await waitFor(() => expect(zenChanged).toHaveBeenCalledWith(false))
+    await untilGone(() => screen.queryByRole('region', { name: zenName }))
+  }
+})
+
+/** A read only editor has no toolbar, so zen only starts from the host, and still has its exit button. */
+export const ZenReadOnly = meta.story({
+  render: () => <ZenEditor readOnly defaultZen />,
+  play: async ({ canvasElement }) => {
+    await editorIn(canvasElement, 'Chapter')
+    const region = await screen.findByRole('region', { name: zenName })
+    await expect(within(region).getByRole('button', { name: 'Exit zen mode' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(within(region).getByRole('button', { name: 'Exit zen mode' }))
+    await untilGone(() => screen.queryByRole('region', { name: zenName }))
   }
 })
 

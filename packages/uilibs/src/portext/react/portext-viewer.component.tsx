@@ -72,6 +72,12 @@ export interface PortextViewerProps extends PartProps<React.ComponentProps<'div'
    * this to link it to a profile. Receives the mention's `id`, `label`, and `kind`.
    */
   renderMention?: (mention: { id: string; label: string; kind?: string }) => React.ReactNode
+  /**
+   * Draws a line number gutter in code blocks, as the editor's `features.codeLineNumbers` does.
+   * The numbers are hidden from assistive technology and from a text selection, so copying a block
+   * (and its Copy button) gives the code alone. Default `false`. Since v0.7.0.
+   */
+  codeLineNumbers?: boolean
 }
 
 // ── What the blocks read ─────────────────────────────────────────────────────────────────────
@@ -83,11 +89,13 @@ export interface PortextViewerProps extends PartProps<React.ComponentProps<'div'
 interface ViewerEnv {
   labels: PortextViewerLabels
   renderMention: PortextViewerProps['renderMention']
+  codeLineNumbers: boolean
 }
 
 const ViewerEnvContext = React.createContext<ViewerEnv>({
   labels: defaultPortextViewerLabels,
-  renderMention: undefined
+  renderMention: undefined,
+  codeLineNumbers: false
 })
 
 const useViewerLabels = () => React.useContext(ViewerEnvContext).labels
@@ -289,7 +297,7 @@ function CodeBlockView({
   value,
   index
 }: PortableTextTypeComponentProps<{ code?: unknown; language?: unknown }>) {
-  const labels = useViewerLabels()
+  const { labels, codeLineNumbers } = React.useContext(ViewerEnvContext)
   const { first, last } = useEdges(index)
   const code = typeof value.code === 'string' ? value.code : ''
   const language =
@@ -318,8 +326,17 @@ function CodeBlockView({
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         data-language={language}
-        {...stylex.props(prose.codeBlock, codeStyles.viewerPre)}
+        {...stylex.props(
+          prose.codeBlock,
+          codeStyles.viewerPre,
+          codeLineNumbers && codeStyles.viewerPreNumbered
+        )}
       >
+        {codeLineNumbers ? (
+          <span aria-hidden data-portext='line-numbers' {...stylex.props(codeStyles.viewerNumbers)}>
+            {Array.from({ length: code.split('\n').length }, (_, line) => line + 1).join('\n')}
+          </span>
+        ) : null}
         <code {...stylex.props(codeStyles.viewerCode)}>
           {tokens.map((token, position) =>
             token.kinds.length === 0 ? (
@@ -596,6 +613,7 @@ export function PortextViewer({
   size = 'medium',
   labels: labelOverrides,
   renderMention,
+  codeLineNumbers = false,
   style,
   ...rest
 }: PortextViewerProps) {
@@ -603,7 +621,10 @@ export function PortextViewer({
     () => mergeLabels(defaultPortextViewerLabels, labelOverrides),
     [labelOverrides]
   )
-  const env = React.useMemo(() => ({ labels, renderMention }), [labels, renderMention])
+  const env = React.useMemo(
+    () => ({ labels, renderMention, codeLineNumbers }),
+    [labels, renderMention, codeLineNumbers]
+  )
   return (
     <div {...rest} {...stylex.props(prose.viewer, proseSizes[size], style)}>
       <ViewerEnvContext value={env}>

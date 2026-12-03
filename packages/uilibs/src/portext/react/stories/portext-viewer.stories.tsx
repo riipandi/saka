@@ -7,7 +7,7 @@ import { cellOf, controlSizeNames } from '../../../contracts/control-sizes'
 import { Axis } from '../../../contracts/story-axes'
 import { fontFamily, fontFamilyVar } from '../../../styles/tokens.stylex'
 import { PortextViewer, type PortextViewerProps } from '../portext-viewer.component'
-import { block, snippet } from './_fixtures'
+import { block, cryptex, snippet } from './_fixtures'
 import { embeds, everyBlock, manuscript, shortLetter, unknownValue, unsafeValue } from './_fixtures'
 
 const meta = preview.meta({
@@ -17,23 +17,63 @@ const meta = preview.meta({
 
 // ── Playground ────────────────────────────────────────────────────────────────────────────────
 
-export const Playground = meta.type<{ args: Pick<PortextViewerProps, 'size'> }>().story({
-  parameters: {
-    controls: { disable: false, include: ['size'] },
-    docs: {
-      source: {
-        code: `<PortextViewer value={letter} />`
+export const Playground = meta
+  .type<{ args: Pick<PortextViewerProps, 'size' | 'codeLineNumbers'> }>()
+  .story({
+    parameters: {
+      controls: { disable: false, include: ['size', 'codeLineNumbers'] },
+      docs: {
+        source: {
+          code: `<PortextViewer value={letter} />`
+        }
       }
+    },
+    argTypes: {
+      size: { control: 'radio', options: [...controlSizeNames] },
+      codeLineNumbers: { control: 'boolean' }
+    },
+    args: { size: 'medium', codeLineNumbers: false },
+    render: (args) => <PortextViewer {...args} value={everyBlock} />,
+    play: async ({ canvasElement }) => {
+      const canvas = within(canvasElement)
+      await expect(
+        await canvas.findByRole('heading', { level: 1, name: 'The Order of the Phoenix' })
+      ).toBeVisible()
     }
+  })
+
+// ── Code line numbers ─────────────────────────────────────────────────────────────────────────
+
+/**
+ * `codeLineNumbers` draws a gutter before the code of each code block. The numbers are hidden from
+ * assistive technology and cannot be selected, so a screen reader and the Copy button get the code
+ * alone.
+ */
+export const CodeLineNumbers = meta.story({
+  parameters: {
+    docs: { source: { code: `<PortextViewer value={value} codeLineNumbers />` } }
   },
-  argTypes: { size: { control: 'radio', options: [...controlSizeNames] } },
-  args: { size: 'medium' },
-  render: (args) => <PortextViewer {...args} value={everyBlock} />,
+  render: () => <PortextViewer value={[cryptex]} codeLineNumbers />,
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
+    const pre = await waitFor(() => {
+      const found = canvasElement.querySelector<HTMLElement>('pre[data-language]')
+      if (!found) throw new Error('No code block')
+      return found
+    })
+    const gutter = pre.querySelector<HTMLElement>('[data-portext="line-numbers"]')!
+    await expect(gutter).toHaveAttribute('aria-hidden', 'true')
+    await expect(gutter.textContent).toBe('1\n2\n3')
+    await expect(getComputedStyle(gutter).userSelect).toBe('none')
+    // The number of a line sits on the same row as its code.
+    const code = pre.querySelector('code')!
     await expect(
-      await canvas.findByRole('heading', { level: 1, name: 'The Order of the Phoenix' })
-    ).toBeVisible()
+      Math.abs(gutter.getBoundingClientRect().top - code.getBoundingClientRect().top)
+    ).toBeLessThan(1)
+    await expect(gutter.getBoundingClientRect().height).toBe(code.getBoundingClientRect().height)
+    // The code reads as before: the same text, no digits from the gutter.
+    await expect(code.textContent).toBe(
+      "const cryptex = ['V', 'I', 'T', 'R', 'U']\nconst word = cryptex.join('')\nconsole.log(word) // VITRU"
+    )
   }
 })
 

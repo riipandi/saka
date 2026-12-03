@@ -28,6 +28,12 @@ export function PortextOutputView({ value, labels }: PortextOutputViewProps) {
   const copy = useCopy({ copied: labels.copied, failed: labels.copyFailed })
   const support = useLanguage('json')
   const attributes = React.useMemo(() => ({ 'aria-label': labels.outputName }), [labels])
+  // What the focus came from. The text is read only but still a caret and a selection, and a
+  // `contenteditable` matches `:focus-visible` on every focus, so the browser cannot say. The last
+  // pointer press or key does: a press shows no ring (the caret is the mark), and a key does. The
+  // Tab that brings the focus in is a keydown on the element it leaves, so the default is the
+  // keyboard, and the focus leaving puts it back.
+  const [input, setInput] = React.useState<'keyboard' | 'pointer'>('keyboard')
   const { hostRef } = useCodeMirror({
     doc: text,
     readOnly: true,
@@ -38,7 +44,16 @@ export function PortextOutputView({ value, labels }: PortextOutputViewProps) {
     attributes
   })
   return (
-    <div {...stylex.props(codeStyles.frame, s.frame)} data-portext='output'>
+    <div
+      {...stylex.props(codeStyles.frame, s.frame)}
+      data-portext='output'
+      data-input={input}
+      onPointerDownCapture={() => setInput('pointer')}
+      onKeyDownCapture={() => setInput('keyboard')}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setInput('keyboard')
+      }}
+    >
       <div {...stylex.props(codeStyles.strip)}>
         <span {...stylex.props(codeStyles.label)}>{labels.outputTitle}</span>
         <PortextCopyButton

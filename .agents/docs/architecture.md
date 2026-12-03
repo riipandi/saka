@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-03T08:00:47+07:00
+updated: 2026-12-03T16:40:56+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -711,7 +711,7 @@ Context (2026-12-03): the owner asked for a focused writing mode like Bear's. Th
 
 Decision (plan-00017 D20, D23, 2026-12-03):
 
-- `fullPage`, `defaultFullPage`, `onFullPageChange`, and `features.fullPage` (`full` on). On, the editor root is `position: fixed` at `zIndex.modal`, the text is a centered column 44rem wide at `body1`, the page behind stops scrolling, and the frame is a `region` named by `labels.fullPageRegion`. Nothing remounts, so the selection, the history, and the focus stay. Exit is the toolbar's button, or `Escape` when no menu, dialog, or floating toolbar answers it.
+- `fullPage`, `defaultFullPage`, `onFullPageChange`, and `features.fullPage` (`full` on). On, the editor root is `position: fixed` at `zIndex.modal`, the text is a centered column at `body1`, 44rem wide by default (`contentWidth` sets it), the page behind stops scrolling, and the frame is a `region` named by `labels.fullPageRegion`. Nothing remounts, so the selection, the history, and the focus stay. Exit is the toolbar's button, or `Escape` when no menu, dialog, or floating toolbar answers it.
 - The toolbar is a full-width bar with its buttons centered and the exit button at the inline end of the bar; it wraps only when the window is too narrow (one row at 1200 px and above).
 
 Consequences:
@@ -726,6 +726,48 @@ Alternatives considered:
 - Constraining the toolbar to the column (two rows on desktop, not Bear-like) — rejected (D23).
 - Widening the column (longer lines hurt reading) — rejected (D23).
 - A `measure` token for the column width — rejected (D21): a token is the owner's call and one use does not justify it.
+
+### The Output view shows a focus ring only for the keyboard
+
+Context (2026-12-03): a click in the read-only JSON of the Output view drew a thick primary ring around the whole panel.
+
+Decision (plan-00018 D3, 2026-12-03):
+
+- The Output frame records the last input in `data-input` (`react/output-view.tsx`): `pointer` after a `pointerdown`, `keyboard` after a key or when the focus leaves the frame, `keyboard` by default. `outputStyles.frame` (`react/node-views/node-views.stylex.ts`) draws nothing for `pointer` and, for `keyboard`, a `stroke.ring2` ring inset in `colors.borderControl` instead of the primary ring. Contrast against `backgroundNeutral`, from the resolved lightness: 3.59:1 in light and 3.77:1 in dark, both above 3:1.
+- The default is `keyboard` because the Tab that moves the focus in is a keydown on the element it leaves, so no event on the frame says how the focus arrived. The code block and the snippet keep the primary ring: they are editable and sit in prose, where the ring marks the active block.
+
+Consequences:
+
+- (positive) a click to select JSON shows only the caret and the selection, and a keyboard user still sees where the focus is (WCAG 2.4.7).
+- (negative) one more piece of state in the view; a key pressed while the focus is on the copy button also shows the ring (`focus-within`), as it did before.
+
+Alternatives considered:
+
+- `:focus-visible` — rejected: a `contenteditable` matches it on every focus, so a click would still draw the ring.
+- No indicator at all — rejected: a keyboard user would not see where the focus is.
+- The primary ring, thinner — rejected: the complaint was a ring around the whole panel, not its width.
+
+### Zen mode is a flag over full page, not a mode of its own
+
+Context (2026-12-03): the owner asked for a zen mode. Full page already restyles the editor in place and keeps the view, the selection, and the history.
+
+Decision (plan-00018 D4, D7 to D9, 2026-12-03):
+
+- `zen`, `defaultZen`, `onZenChange`, and `features.zenMode` (`full` on). In `portext-editor.component.tsx` the layout flag is `fullPage = fullPageOn || zen`, and zen writes neither the stored full page value nor the view state, so leaving returns to the state it came from (inline or full page). Zen hides the view tabs, the top toolbar, the stats footer, and the drag handle; the floating toolbar, the slash and mention menus, the context menu, and every key stay. The column follows `contentWidth`.
+- The exit button is faded and comes up when the pointer is within `zenZone` (96 px) of the top and while it has the focus (`:focus`, not `:focus-visible`), and it is always drawn without hover (`@media (hover: none)`), so a touch screen can leave. `Escape` leaves zen (and only zen, when it was entered from full page) when no menu, dialog, or floating toolbar answers it.
+- Zen shows the Write view whatever view the editor is in; the view state is untouched, so leaving restores it and `onViewChange` is never called for it. There is no shortcut.
+
+Consequences:
+
+- (positive) one ProseMirror view serves inline, full page, and zen; the scroll lock, the z-index, and the containing-block caveats are full page's.
+- (negative) controlled `zen` while Preview, Source, or Output is in front shows Write; the toolbar's end group holds two buttons, so `fullPageBar` reserves `unit.x16` on each side.
+
+Alternatives considered:
+
+- Dimming every block but the current one (focus mode) — rejected: faded text fails contrast for anyone reading back; it can come later as its own option.
+- A separate overlay or `Dialog` — rejected: it remounts the view (see the full page record).
+- Showing the exit button on pointer movement and keyboard focus only — rejected: a touch screen has neither.
+- Calling `onViewChange` on enter — rejected: a host would store a view the user never chose.
 
 ### Storybook 11 and the headless CLI replace the MCP addon
 

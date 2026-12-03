@@ -14,6 +14,8 @@ export interface PortextNodeEnv {
   editable: boolean
   /** True while the editor is disabled: its node views leave the tab order. */
   disabled: boolean
+  /** Whether code editors draw line numbers (`features.codeLineNumbers`). */
+  codeLineNumbers: boolean
   /** The key generator every node a node view creates is keyed with. */
   keys: PortextKeyOptions
   /**
@@ -50,6 +52,7 @@ export function createEnvStore(): PortextEnvStore {
         !shallowEqual(current.labels, next.labels) ||
         current.editable !== next.editable ||
         current.disabled !== next.disabled ||
+        current.codeLineNumbers !== next.codeLineNumbers ||
         current.keys.keyGenerator !== next.keys.keyGenerator ||
         current.submit !== next.submit
       if (!changed) return

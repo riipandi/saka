@@ -10,12 +10,14 @@ import {
   Decoration,
   EditorView,
   ViewPlugin,
+  lineNumbers,
   placeholder as placeholderExtension,
   type DecorationSet,
   type ViewUpdate
 } from '@codemirror/view'
 import * as React from 'react'
 import { colors } from '../../../styles/colors.stylex'
+import { unit } from '../../../styles/tokens.stylex'
 import { highlightRanges, type PortextTokenKind } from '../../core/highlight'
 import { classOf } from '../prose-maps'
 import { proseTokens } from '../prose.stylex'
@@ -41,6 +43,9 @@ const codeTheme = EditorView.theme({
     border: 'none',
     color: colors.foregroundNeutralFaded
   },
+  // Numbers end on a gap of one step before the code (CodeMirror sets none on that side), and
+  // start on the frame's inset, as the viewer's gutter does.
+  '.cm-lineNumbers .cm-gutterElement': { padding: `0 ${unit.x4} 0 0`, textAlign: 'end' },
   '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'transparent' },
   '.cm-placeholder': { color: colors.foregroundNeutralFaded }
 })
@@ -110,6 +115,8 @@ export interface UseCodeMirrorOptions {
   editable?: boolean
   /** True for a read only view: the text can be focused, selected, and copied, but not changed. */
   readOnly?: boolean
+  /** Draws a line number gutter. Can change over the editor's life without touching the text or the selection. */
+  lineNumbers?: boolean
   /** The language to highlight with, once loaded. */
   language: LanguageSupport | null
   /** Called with the whole text after each edit the user made. */
@@ -135,6 +142,7 @@ export function useCodeMirror({
   doc,
   editable = true,
   readOnly = false,
+  lineNumbers: numbered = false,
   language,
   onChange,
   extensions,
@@ -149,7 +157,8 @@ export function useCodeMirror({
   const languageCompartment = React.useRef(new Compartment())
   const accessCompartment = React.useRef(new Compartment())
   const contentCompartment = React.useRef(new Compartment())
-  const opening = React.useRef({ doc, language, extensions })
+  const gutterCompartment = React.useRef(new Compartment())
+  const opening = React.useRef({ doc, language, extensions, numbered })
   const content = React.useMemo(
     () => EditorView.contentAttributes.of({ ...attributes, class: contentClass }),
     [attributes, contentClass]
@@ -180,6 +189,7 @@ export function useCodeMirror({
           placeholder ? placeholderExtension(placeholder) : [],
           EditorView.editorAttributes.of({ class: editorClass ?? '' }),
           languageCompartment.current.of(start.language ?? []),
+          gutterCompartment.current.of(start.numbered ? lineNumbers() : []),
           contentCompartment.current.of(contentRef.current),
           accessCompartment.current.of(accessRef.current),
           EditorView.updateListener.of((update) => {
@@ -202,6 +212,12 @@ export function useCodeMirror({
   React.useEffect(() => {
     viewRef.current?.dispatch({ effects: languageCompartment.current.reconfigure(language ?? []) })
   }, [language])
+
+  React.useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: gutterCompartment.current.reconfigure(numbered ? lineNumbers() : [])
+    })
+  }, [numbered])
 
   React.useEffect(() => {
     viewRef.current?.dispatch({

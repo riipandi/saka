@@ -17,6 +17,8 @@ interface HandleAt {
   /** The offset of the block in the document, and its top inside the area. */
   pos: number
   top: number
+  /** How far the text column starts from the area's inline start edge: a centered column moves it. */
+  inline: number
   /** The document it was found in: a change moves the blocks, so the handle waits for the pointer. */
   doc: EditorState['doc']
 }
@@ -82,10 +84,19 @@ export function PortextDragHandle({ view, state, area }: PortextDragHandleProps)
         host.getBoundingClientRect().top +
         (Number.parseFloat(style.paddingTop) || 0) +
         (line - handleSize) / 2
+      const column = view.dom.getBoundingClientRect()
+      const box = host.getBoundingClientRect()
+      const inline =
+        getComputedStyle(host).direction === 'rtl'
+          ? box.right - column.right
+          : column.left - box.left
       setAt((current) =>
-        current?.pos === found.pos && current.top === top && current.doc === view.state.doc
+        current?.pos === found.pos &&
+        current.top === top &&
+        current.inline === inline &&
+        current.doc === view.state.doc
           ? current
-          : { pos: found.pos, top, doc: view.state.doc }
+          : { pos: found.pos, top, inline, doc: view.state.doc }
       )
     }
     const leave = () => {
@@ -135,7 +146,7 @@ export function PortextDragHandle({ view, state, area }: PortextDragHandleProps)
         view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, at.pos)))
         view.focus()
       }}
-      {...stylex.props(s.handle, !at && s.handleHidden, s.handleAt(at?.top ?? 0))}
+      {...stylex.props(s.handle, !at && s.handleHidden, s.handleAt(at?.top ?? 0, at?.inline ?? 0))}
     >
       <GripVertical size={glyphSize.small} aria-hidden />
     </div>
