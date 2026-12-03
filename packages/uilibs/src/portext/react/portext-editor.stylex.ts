@@ -189,24 +189,28 @@ export const portextEditorStyles = stylex.create({
     paddingInline: unit.x6,
     width: '100%'
   },
-  // The bar is as wide as the page and its contents are centered in it, so on a desktop window the
-  // toolbar is one row; it wraps only when the window is too narrow. The sides reserve room for the
-  // zen and exit buttons, which stands at the end of the bar and never wraps under the rest.
+  // From 660 px the bar is as wide as the page with its contents centered, so on a desktop window
+  // the toolbar is one row and it wraps only when the window is narrower. The sides reserve room
+  // for the zen and exit buttons, which stand at the end of the bar and never wrap under the
+  // rest; the two paddings are longhands because `toolbarHasEnd` sets the end one and a shorthand
+  // would lose to it. Under 660 px it is the inline toolbar's one scrolling row, with the end
+  // buttons sticky: four wrapped rows would leave a phone little room to write.
   fullPageBar: {
     flexShrink: 0,
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    overflowX: 'visible',
-    paddingInline: unit.x16,
+    justifyContent: { default: 'flex-start', [containers.medium]: 'center' },
+    paddingInlineEnd: { default: 0, [containers.medium]: unit.x16 },
+    paddingInlineStart: { default: unit.x1, [containers.medium]: unit.x16 },
     position: 'relative'
   },
+  // From 660 px the end group floats over the reserved corner; under it, it is the sticky group of
+  // `toolbarEnd`, so each value restates what `toolbarEnd` has for the narrow case.
   fullPageEnd: {
-    backgroundColor: 'transparent',
-    insetBlockStart: unit.x1,
-    insetInlineEnd: unit.x1,
-    marginInlineStart: 0,
-    paddingInlineEnd: 0,
-    position: 'absolute'
+    backgroundColor: { default: colors.backgroundPage, [containers.medium]: 'transparent' },
+    insetBlockStart: { default: 'auto', [containers.medium]: unit.x1 },
+    insetInlineEnd: { default: 0, [containers.medium]: unit.x1 },
+    marginInlineStart: { default: 'auto', [containers.medium]: 0 },
+    paddingInlineEnd: { default: unit.x1, [containers.medium]: 0 },
+    position: { default: 'sticky', [containers.medium]: 'absolute' }
   },
   // The button that enters and leaves full page stays in view when the toolbar scrolls sideways.
   // A sticky child stays inside the toolbar's content box, so the padding past it would show the

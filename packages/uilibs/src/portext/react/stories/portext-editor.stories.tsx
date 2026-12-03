@@ -896,7 +896,10 @@ export const FullPage = meta.story({
   }
 })
 
-/** The editor starts over the page; the toolbar's last button is the way out. */
+/**
+ * The editor starts over the page; the toolbar's last button is the way out. On a phone the bar is
+ * the inline toolbar's one row that scrolls sideways, and the end buttons stay in view.
+ */
 export const FullPageOpen = meta.story({
   render: () => (
     <PortextEditor
@@ -913,21 +916,84 @@ export const FullPageOpen = meta.story({
     const exit = within(region).getByRole('button', { name: 'Exit full page' })
     await expect(exit).toBeVisible()
     await expect(editor.closest('[data-portext="editor"]')).toBe(region)
-    // The toolbar wraps at every width: nothing in it is clipped or scrolled out, and the exit
-    // button is inside the viewport (the story gate runs this at 390 px).
+    expectInsideFrame(region)
     const bar = within(region).getByRole('toolbar', { name: 'Formatting' })
-    await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth)
-    const edge = bar.getBoundingClientRect()
+    await expect(getComputedStyle(bar).flexWrap).toBe('nowrap')
+    // One row of 28 px buttons with the toolbar's padding, not four.
+    await expect(bar.getBoundingClientRect().height).toBeLessThan(48)
+    // The exit and zen buttons are inside the viewport whatever the row has scrolled.
     const viewport = document.documentElement.clientWidth
-    for (const button of [
-      ...within(bar).getAllByRole('button'),
-      ...within(bar).queryAllByRole('combobox')
-    ]) {
-      const { left, right } = button.getBoundingClientRect()
-      await expect(left).toBeGreaterThanOrEqual(Math.max(edge.left, 0))
-      await expect(right).toBeLessThanOrEqual(Math.min(edge.right, viewport))
+    for (const name of ['Zen mode', 'Exit full page']) {
+      const { left, right } = within(bar).getByRole('button', { name }).getBoundingClientRect()
+      await expect(left).toBeGreaterThanOrEqual(0)
+      await expect(right).toBeLessThanOrEqual(viewport)
     }
     await expect(within(bar).getByRole('button', { name: 'Exit full page' })).toBe(exit)
+  }
+})
+
+/** The boxes of `FullPageBarWidths`: a transform makes the fixed frame fill the box, not the window. */
+const fullPageBox = stylex.create({
+  box: (width: number) => ({
+    height: 360,
+    maxWidth: '100%',
+    position: 'relative',
+    transform: 'translateZ(0)',
+    width
+  })
+})
+
+const barWidths = ['660', '768', '820', '1024'] as const
+
+/**
+ * From 660 px the full page bar wraps and reserves room at both ends, so no toolbar button sits
+ * under the zen and exit buttons at any width on the way up to a desktop. Each box stands for a
+ * window of that width: the frame fills it, and the layout follows the frame.
+ */
+export const FullPageBarWidths = meta.story({
+  globals: desktop,
+  render: () => (
+    <Axis axis='width' rows={barWidths} wide>
+      {(width) => (
+        <div {...stylex.props(fullPageBox.box(Number(width)))}>
+          <PortextEditor
+            aria-label={`Chapter ${width}`}
+            preset='full'
+            defaultFullPage
+            // Four full page regions on one page each need a name of their own.
+            labels={{ fullPageRegion: `Full page ${width}` }}
+            defaultValue={shortLetter}
+          />
+        </div>
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const width of barWidths) {
+      const cell = within(cellOf(canvasElement, 'width', width))
+      await cell.findByRole('textbox', { name: `Chapter ${width}` })
+      const region = cell.getByRole('region', { name: `Full page ${width}` })
+      expectInsideFrame(region)
+      const bar = within(region).getByRole('toolbar', { name: 'Formatting' })
+      const end = within(bar).getByRole('button', { name: 'Zen mode' }).closest('[role="group"]')!
+      const reserved = end.getBoundingClientRect()
+      const covered = [
+        ...within(bar).getAllByRole('button'),
+        ...within(bar).queryAllByRole('combobox')
+      ]
+        .filter((button) => !end.contains(button))
+        .filter((button) => {
+          const box = button.getBoundingClientRect()
+          return (
+            box.right > reserved.left &&
+            box.left < reserved.right &&
+            box.bottom > reserved.top &&
+            box.top < reserved.bottom
+          )
+        })
+        .map((button) => button.getAttribute('aria-label'))
+      await expect(covered, `${width}: under the end buttons`).toEqual([])
+    }
   }
 })
 
@@ -946,6 +1012,7 @@ export const FullPageToolbarOneRow = meta.story({
     await editorIn(canvasElement, 'Chapter')
     const region = await screen.findByRole('region', { name: regionName })
     await waitFor(() => expect(coversViewport(region)).toBe(true))
+    expectInsideFrame(region)
     const bar = within(region).getByRole('toolbar', { name: 'Formatting' })
     const buttons = [
       ...within(bar).getAllByRole('button'),

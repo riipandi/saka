@@ -713,6 +713,7 @@ Decision (plan-00017 D20, D23, 2026-12-03):
 
 - `fullPage`, `defaultFullPage`, `onFullPageChange`, and `features.fullPage` (`full` on). On, the editor root is `position: fixed` at `zIndex.modal`, the text is a centered column at `body1`, 44rem wide by default (`contentWidth` sets it), the page behind stops scrolling, and the frame is a `region` named by `labels.fullPageRegion`. Nothing remounts, so the selection, the history, and the focus stay. Exit is the toolbar's button, or `Escape` when no menu, dialog, or floating toolbar answers it.
 - The toolbar is a full-width bar with its buttons centered and the exit button at the inline end of the bar; it wraps only when the window is too narrow (one row at 1200 px and above).
+- (plan-00020 D4, 2026-12-03) The bar's side paddings are longhands, because the end one that `toolbarHasEnd` sets would otherwise win and the last buttons of a row ran under the exit group from 660 to about 1100 px; under 660 px of frame width the bar is the inline toolbar's single scrolling row with the end group sticky, not four wrapped rows.
 
 Consequences:
 

@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T19:37:40+07:00
-updated: 2026-12-03T19:49:20+07:00
+updated: 2026-12-03T19:51:52+07:00
 phases:
     - id: 1
       title: Frame containment gate and a tablet viewport
@@ -14,11 +14,11 @@ phases:
     - id: 3
       title: Layout follows the editor, not the window
       status: done
-      note: "Failing first: `Narrow Box` (new, 288 px box in a 1200 px window) failed with `<button \"Switch to plain text editing\"> 233..418 outside the frame 81..369`; `Wrapping` with a 600 px box failed with `Expected: nowrap, Received: wrap`. After the container switch: all Portext stories plus `breakpoints.test.ts` pass (948 tests, light, dark, unit). `Wrapping` boxes are now 600, 680, 760, 860 px (the full toolbar needs about 925 px for one row). Captures in /tmp/portext-mobile/after/ at 360, 390, 768, 1024, light and dark: icon-only button, one scrolling row, tabs scroll."
+      note: "Commit 0af8efc2. Failing first: `Narrow Box` (new, 288 px box in a 1200 px window) failed with `<button \"Switch to plain text editing\"> 233..418 outside the frame 81..369`; `Wrapping` with a 600 px box failed with `Expected: nowrap, Received: wrap`. After the container switch: all Portext stories plus `breakpoints.test.ts` pass (948 tests, light, dark, unit). `Wrapping` boxes are now 600, 680, 760, 860 px (the full toolbar needs about 925 px for one row). Captures in /tmp/portext-mobile/after/ at 360, 390, 768, 1024, light and dark: icon-only button, one scrolling row, tabs scroll."
     - id: 4
       title: Full page bar on tablets and phones
-      status: pending
-      note: —
+      status: done
+      note: "Failing first: `FullPageBarWidths` (new; boxes of 660, 768, 820, 1024 px stand for the window) failed with `660: under the end buttons: expected [ 'Justify' ] to deeply equal []`; `FullPageOpen` at 390 px failed with `Expected: nowrap, Received: wrap`. After the fix all 106 Portext stories pass in light and dark (212 runs). `FullPageBarWidths` gives each editor its own `fullPageRegion` label, because four regions with one name fail axe `landmark-unique`. Captures in /tmp/portext-mobile/after/."
     - id: 5
       title: Tables, gutter, sticky edge, and the dynamic viewport
       status: pending
