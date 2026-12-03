@@ -205,7 +205,11 @@ export const portextEditorStyles = stylex.create({
     borderRadius: 0,
     borderWidth: 0,
     boxSizing: 'border-box',
-    insetBlock: 0,
+    // The two properties are the visual viewport's (`useVisualViewport`): above the on-screen
+    // keyboard, not under it. Without them the frame fills the layout viewport.
+    height: 'var(--portext-viewport-height, 100%)',
+    insetBlockEnd: 'auto',
+    insetBlockStart: 'var(--portext-viewport-top, 0)',
     insetInline: 0,
     outline: 'none',
     position: 'fixed',

@@ -88,6 +88,7 @@ import { shortcutOf } from './toolbar/shortcuts'
 import { PortextTips, Tip } from './toolbar/tips'
 import { useLatest, usePortextView } from './use-portext-view'
 import { useSourceSession } from './use-source-session'
+import { useVisualViewport } from './use-visual-viewport'
 
 /** How far from the top edge, in pixels, the pointer brings up the exit button of zen mode. */
 const zenZone = 96
@@ -757,6 +758,7 @@ function PortextEditorBody({
     frame.addEventListener('keydown', onKey)
     return () => frame.removeEventListener('keydown', onKey)
   }, [frameKey, tabbed])
+  useVisualViewport(frameRef, fullPage, tabbed)
   React.useImperativeHandle(
     ref,
     () => ({

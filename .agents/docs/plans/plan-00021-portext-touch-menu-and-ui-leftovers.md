@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T23:10:01+07:00
-updated: 2026-12-04T00:07:22+07:00
+updated: 2026-12-04T00:27:15+07:00
 phases:
     - id: 1
       title: A tap opens the context menu on touch, and long press is the platform's
@@ -20,17 +20,19 @@ phases:
 
     - id: 4
       title: Position stories at phone width
-      status: committed
-      note: "Failing first: with the `desktop` global dropped and the old stage, Popover `Placement` and PreviewCard `Sides` failed with `the popup is not on the right of its trigger: expected false to be true` (the flip of mui/base-ui#6167); Tooltip `Sides` and Sheet `Sides` already held all four sides at 390 px. After: `PlacementStage` is a column (`paddingBlock` 160 px, `rowGap` 80 px; 80 px of padding was not enough for the Popover's `top`, which flipped), the `right` cell at the start edge and the `left` cell at the end edge with `:dir(rtl)` swapping them (the sides are physical, so a logical `alignSelf` alone would put RTL triggers on the wrong edge), `top` and `bottom` centred. The three `desktop` globals are gone. Tooltip `Sides`, Popover `Placement`, PreviewCard `Sides`, and Sheet `Sides` plus `src/contracts` pass at 390 px in Chromium, WebKit, and Firefox, light and dark (110 tests per engine, the overflow gate included), and the two `contracts` unit tests pass. RTL has no story; a temporary `dir=rtl` line at the top of each of the three plays (reverted) passed in Chromium. A scratch probe measured `scrollWidth` 390 in all three engines, light, dark, LTR, and RTL (its popup finder was too loose to judge sides, so the sides rest on the story assertions)."
+      status: done
+      note: "Commit 80cf2712. Failing first: with the `desktop` global dropped and the old stage, Popover `Placement` and PreviewCard `Sides` failed with `the popup is not on the right of its trigger: expected false to be true` (the flip of mui/base-ui#6167); Tooltip `Sides` and Sheet `Sides` already held all four sides at 390 px. After: `PlacementStage` is a column (`paddingBlock` 160 px, `rowGap` 80 px; 80 px of padding was not enough for the Popover's `top`, which flipped), the `right` cell at the start edge and the `left` cell at the end edge with `:dir(rtl)` swapping them (the sides are physical, so a logical `alignSelf` alone would put RTL triggers on the wrong edge), `top` and `bottom` centred. The three `desktop` globals are gone. Tooltip `Sides`, Popover `Placement`, PreviewCard `Sides`, and Sheet `Sides` plus `src/contracts` pass at 390 px in Chromium, WebKit, and Firefox, light and dark (110 tests per engine, the overflow gate included), and the two `contracts` unit tests pass. RTL has no story; a temporary `dir=rtl` line at the top of each of the three plays (reverted) passed in Chromium. A scratch probe measured `scrollWidth` 390 in all three engines, light, dark, LTR, and RTL (its popup finder was too loose to judge sides, so the sides rest on the story assertions)."
 
     - id: 5
       title: Kanban Keyboard story in WebKit
-      status: pending
-      note: ""
+      status: done
+      note: "No code change, no commit. `Extra Components/Kanban > Keyboard` ran 66 times in WebKit (33 in light and 33 in dark), and none failed: 30 loops of `vitest run --project storybook --project storybook-dark -t Keyboard` on an idle machine (the story takes about 450 ms), and 3 runs of the whole `src/extra` and `src/base` story set under load (1096 tests each, `Keyboard` 523 to 1345 ms). With the clean WebKit history since PR #15 (the only failure was the single one on that PR, `kanban.stories.tsx:1503`, the `ArrowRight` step), issue-00011 item 2 resolves as not reproducible; it reopens on a second WebKit failure of the `Keyboard` step, with the live region text and the lifted state logged at the `ArrowRight` step. The result rides in phase 8."
+
     - id: 6
       title: Full page follows the visual viewport
-      status: pending
-      note: ""
+      status: committed
+      note: "Failing first: `use-visual-viewport.test.tsx` (new, three tests; the hook began as an empty stub) failed with `expected [ '', '' ] to deeply equal [ '400px', '120px' ]` for the stubbed `visualViewport` (height 400, `offsetTop` 120, then a `resize` and a `scroll`) and for the active-then-inactive case; the no-`visualViewport` case passes trivially. After: `useVisualViewport(ref, active, rebind)` sets `--portext-viewport-height` and `--portext-viewport-top` on the frame (imperatively, so a scroll event costs no render), removes both and the listeners when full page or zen ends, and sets nothing without `visualViewport`; `fullPageFrame` is `height: var(--portext-viewport-height, 100%)` and `insetBlockStart: var(--portext-viewport-top, 0)` with `insetBlockEnd: auto`. `vitest run src/portext`: 949 tests in 39 files pass in Chromium (light, dark, unit), 216 stories in WebKit and in Firefox (light, dark, run with `--no-file-parallelism`), and the hook's 3 tests in all three engines. Live, `FullPageOpen` in WebKit with the iPhone 15 profile and in desktop Chromium, light and dark: the frame is top 0 and as tall as the window (659 and 800 px) and both properties are set to the same numbers, so desktop is unchanged. What the keyboard does to it needs a device (phase 7)."
+
     - id: 7
       title: Device check
       status: pending
