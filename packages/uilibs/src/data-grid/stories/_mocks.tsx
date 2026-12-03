@@ -176,7 +176,9 @@ export function CountryFlag({ code, title, style }: CountryFlagProps) {
   const isFlagKey = (value: string): value is keyof typeof FLAGS => value in FLAGS
   const Flag = isFlagKey(flagKey) ? FLAGS[flagKey] : undefined
   if (!Flag) return null
-  return <Flag title={title} {...stylex.props(style)} />
+  // The flag components turn `title` into the SVG's `<title>` (the library's README), but their
+  // props type, built on `React.HTMLAttributes`, no longer declares it; a spread skips that check.
+  return <Flag {...{ title }} {...stylex.props(style)} />
 }
 
 /** Availability status dot colors. */

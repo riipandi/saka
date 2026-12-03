@@ -64,7 +64,7 @@ export const Playground = meta.story({
   },
   args: { badge: <Badge size='small'>3</Badge>, corner: 'top-end', overlap: 'circular' },
   render: (args) => (
-    <BadgeAnchor {...args}>
+    <BadgeAnchor {...args} badge={args.badge}>
       <Avatar size='large'>
         <AvatarFallback>HP</AvatarFallback>
       </Avatar>

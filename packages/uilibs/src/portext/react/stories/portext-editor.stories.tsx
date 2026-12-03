@@ -27,6 +27,7 @@ import {
 import {
   acceptanceLetter,
   alignedValue,
+  cryptex,
   emptyValue,
   keyboardLetter,
   priorySource,
@@ -93,6 +94,7 @@ type PlaygroundArgs = Pick<
   | 'defaultFullPage'
   | 'zen'
   | 'defaultZen'
+  | 'zenShortcut'
   | 'tooltips'
   | 'tooltipDelay'
 > & { 'aria-label': string }
@@ -116,6 +118,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
         'defaultFullPage',
         'zen',
         'defaultZen',
+        'zenShortcut',
         'tooltips',
         'tooltipDelay'
       ]
@@ -145,6 +148,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
     defaultFullPage: { control: 'boolean' },
     zen: { control: 'boolean' },
     defaultZen: { control: 'boolean' },
+    zenShortcut: { control: 'text' },
     tooltips: { control: 'boolean' },
     tooltipDelay: { control: 'number' }
   },
@@ -1253,6 +1257,114 @@ export const ZenReadOnly = meta.story({
     await userEvent.keyboard('{Escape}')
     await userEvent.click(within(region).getByRole('button', { name: 'Exit zen mode' }))
     await untilGone(() => screen.queryByRole('region', { name: zenName }))
+  }
+})
+
+/** The key caps the Zen mode button's tooltip shows for `Mod-Shift-Enter` on this platform. */
+const zenCaps = mod === 'Meta' ? ['⌘', '⇧', 'Enter'] : ['Ctrl', 'Shift', 'Enter']
+
+/** The key caps of the tooltip the Zen mode button opens. */
+async function zenTipCaps(canvas: ReturnType<typeof within>) {
+  const button = canvas.getByRole('button', { name: 'Zen mode' })
+  await expect(button).toHaveAttribute(
+    'aria-keyshortcuts',
+    mod === 'Meta' ? 'Meta+Shift+Enter' : 'Control+Shift+Enter'
+  )
+  await userEvent.hover(button)
+  const label = await screen.findByText('Zen mode')
+  await waitFor(() => expect(label).toBeVisible())
+  const caps = [...label.querySelectorAll('kbd kbd')].map((cap) => cap.textContent)
+  await userEvent.unhover(button)
+  await untilGone(() => screen.queryByText('Zen mode'))
+  return caps
+}
+
+/**
+ * The default key, Mod+Shift+Enter, enters and leaves zen mode from the text and from inside a code
+ * block, whose CodeMirror editor keeps its own keys. No browser binds the chord in the page, it
+ * avoids Ctrl+Alt (AltGr on many layouts), and the toolbar button's tooltip shows it.
+ */
+export const ZenShortcut = meta.story({
+  render: () => <ZenEditor tooltipDelay={0} defaultValue={[...acceptanceLetter, cryptex]} />,
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />
+
+// A different key, or none:
+<PortextEditor aria-label='Chapter' preset='full' zenShortcut='Mod-Shift-j' />
+<PortextEditor aria-label='Chapter' preset='full' zenShortcut={false} />`
+      }
+    }
+  },
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    await expect(await zenTipCaps(canvas)).toEqual(zenCaps)
+
+    // From the text.
+    editor.focus()
+    await userEvent.keyboard(chord('{Shift>}{Enter}{/Shift}'))
+    await screen.findByRole('region', { name: zenName })
+    await userEvent.keyboard(chord('{Shift>}{Enter}{/Shift}'))
+    await untilGone(() => screen.queryByRole('region', { name: zenName }))
+
+    // From a code block.
+    const code = EditorView.findFromDOM(canvasElement.querySelector<HTMLElement>('.cm-editor')!)!
+    code.focus()
+    await expect(code.contentDOM).toHaveFocus()
+    await userEvent.keyboard(chord('{Shift>}{Enter}{/Shift}'))
+    await screen.findByRole('region', { name: zenName })
+    await expect(code.state.doc.toString()).toContain('const cryptex')
+    await userEvent.keyboard(chord('{Shift>}{Enter}{/Shift}'))
+    await untilGone(() => screen.queryByRole('region', { name: zenName }))
+
+    // The plain chords stay with their own meaning: nothing enters zen.
+    editor.focus()
+    await userEvent.keyboard(chord('{Enter}'))
+    await userEvent.keyboard('{Shift>}{Enter}{/Shift}')
+    await expect(screen.queryByRole('region', { name: zenName })).toBeNull()
+  }
+})
+
+/** `zenShortcut` takes any key in ProseMirror's notation; the default no longer does anything, and the tooltip follows. */
+export const ZenShortcutCustom = meta.story({
+  render: () => <ZenEditor zenShortcut='Mod-Shift-j' tooltipDelay={0} />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const button = canvas.getByRole('button', { name: 'Zen mode' })
+    await userEvent.hover(button)
+    const label = await screen.findByText('Zen mode')
+    await waitFor(() => expect(label).toBeVisible())
+    const caps = [...label.querySelectorAll('kbd kbd')].map((cap) => cap.textContent)
+    await expect(caps).toEqual([...zenCaps.slice(0, 2), 'J'])
+    await userEvent.unhover(button)
+
+    editor.focus()
+    await userEvent.keyboard(chord('{Shift>}{Enter}{/Shift}'))
+    await expect(screen.queryByRole('region', { name: zenName })).toBeNull()
+    await userEvent.keyboard(chord('{Shift>}j{/Shift}'))
+    await screen.findByRole('region', { name: zenName })
+    await userEvent.keyboard(chord('{Shift>}j{/Shift}'))
+    await untilGone(() => screen.queryByRole('region', { name: zenName }))
+  }
+})
+
+/** `zenShortcut={false}` turns the key off: it does nothing and the tooltip shows no caps. */
+export const ZenShortcutOff = meta.story({
+  render: () => <ZenEditor zenShortcut={false} tooltipDelay={0} />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const button = canvas.getByRole('button', { name: 'Zen mode' })
+    await expect(button).not.toHaveAttribute('aria-keyshortcuts')
+    await userEvent.hover(button)
+    const label = await screen.findByText('Zen mode')
+    await waitFor(() => expect(label).toBeVisible())
+    await expect(label.querySelector('kbd')).toBeNull()
+    await userEvent.unhover(button)
+
+    editor.focus()
+    await userEvent.keyboard(chord('{Shift>}{Enter}{/Shift}'))
+    await expect(screen.queryByRole('region', { name: zenName })).toBeNull()
   }
 })
 

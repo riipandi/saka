@@ -754,8 +754,9 @@ Context (2026-12-03): the owner asked for a zen mode. Full page already restyles
 Decision (plan-00018 D4, D7 to D9, 2026-12-03):
 
 - `zen`, `defaultZen`, `onZenChange`, and `features.zenMode` (`full` on). In `portext-editor.component.tsx` the layout flag is `fullPage = fullPageOn || zen`, and zen writes neither the stored full page value nor the view state, so leaving returns to the state it came from (inline or full page). Zen hides the view tabs, the top toolbar, the stats footer, and the drag handle; the floating toolbar, the slash and mention menus, the context menu, and every key stay. The column follows `contentWidth`.
-- The exit button is faded and comes up when the pointer is within `zenZone` (96 px) of the top and while it has the focus (`:focus`, not `:focus-visible`), and it is always drawn without hover (`@media (hover: none)`), so a touch screen can leave. `Escape` leaves zen (and only zen, when it was entered from full page) when no menu, dialog, or floating toolbar answers it.
-- Zen shows the Write view whatever view the editor is in; the view state is untouched, so leaving restores it and `onViewChange` is never called for it. There is no shortcut.
+- The exit button is faded and comes up when the pointer is within `zenZone` (96 px) of the top and while it has the focus (`:focus`, not `:focus-visible`), and it is always drawn without hover (`@media (hover: none)`), so a touch screen can leave. `Escape` leaves zen (and only zen, when it was entered from full page) when no menu, dialog, or floating toolbar answers it; from a code block or snippet editor it works the same, except that CodeMirror collapses a selection with the first `Escape`.
+- Zen shows the Write view whatever view the editor is in; the view state is untouched, so leaving restores it and `onViewChange` is never called for it.
+- The key is a prop, `zenShortcut?: string | false`, in ProseMirror key notation, default `Mod-Shift-Enter` (plan-00019 D1, 2026-12-03). It toggles zen, works only where zen does (`features.zenMode`, not disabled), and `false` turns it off. It is a native `keydown` listener on the editor frame, matched with `prosemirror-keymap`'s `keydownHandler`, not an entry of the text keymap and not React's `onKeyDown`: a code block's CodeMirror editor is rendered in a portal outside the component's React tree, so React never bubbles its keys to the frame, while the DOM does. The zen toolbar button's tooltip and `aria-keyshortcuts` show the configured key. Why this chord: no browser binds it in page content (Chrome, Edge, Firefox, Safari; macOS, Windows, Linux), it uses neither `Ctrl+Alt` (AltGr) nor an `Option` letter (types a character) nor a function key (`F11` is browser full screen); `Mod-Enter` is the compact preset's send, and the compact preset has no zen.
 
 Consequences:
 
@@ -768,6 +769,7 @@ Alternatives considered:
 - A separate overlay or `Dialog` — rejected: it remounts the view (see the full page record).
 - Showing the exit button on pointer movement and keyboard focus only — rejected: a touch screen has neither.
 - Calling `onViewChange` on enter — rejected: a host would store a view the user never chose.
+- `Mod-Shift-F` (Chrome on macOS: always show toolbar in full screen), `Mod-Shift-Z` (redo), `Mod-Alt-Z` (AltGr), `F11` (browser full screen) as the default key — rejected. A generic `shortcuts` map for every command — rejected: no host asked, and the prop can widen later.
 
 ### Storybook 11 and the headless CLI replace the MCP addon
 

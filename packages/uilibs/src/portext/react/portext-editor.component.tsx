@@ -30,6 +30,7 @@ import { Field as BaseField } from '@base-ui/react/field'
 import { FileText, Focus, Info, Maximize2, Minimize2, X } from '@keyline-icons/react'
 import { ProsemirrorAdapterProvider } from '@prosemirror-adapter/react'
 import * as stylex from '@stylexjs/stylex'
+import { keydownHandler } from 'prosemirror-keymap'
 import { TextSelection } from 'prosemirror-state'
 import * as React from 'react'
 import { Button } from '../../base/button'
@@ -82,6 +83,7 @@ import { prose, proseSizes } from './prose.stylex'
 import { PortextSourceView } from './source-view'
 import { PortextLinkControl } from './toolbar/link-popover'
 import { PortextToolbar, PortextToolbarAction } from './toolbar/portext-toolbar'
+import { shortcutOf } from './toolbar/shortcuts'
 import { PortextTips, Tip } from './toolbar/tips'
 import { useLatest, usePortextView } from './use-portext-view'
 import { useSourceSession } from './use-source-session'
@@ -224,6 +226,16 @@ export type PortextEditorProps = PortextEditorName &
     defaultZen?: boolean
     /** Called when the user enters or leaves zen mode, by the toolbar button, the exit button, or `Escape`. Since v0.7.0. */
     onZenChange?: (zen: boolean) => void
+    /**
+     * The key that enters and leaves zen mode, in ProseMirror's notation (`Mod-Shift-Enter`:
+     * Command on a Mac, Control elsewhere). It works from anywhere in the editor, a code block
+     * included, and the Zen mode button's tooltip shows it. `false` turns the key off. Needs
+     * `features.zenMode`; does nothing while the editor is disabled. An unknown modifier name
+     * throws, as `prosemirror-keymap` does. The default is the chord no browser binds in the page
+     * on Chrome, Edge, Firefox, or Safari, and it avoids `Ctrl+Alt` (AltGr on many layouts) and
+     * `Option` letters (they type a character). Since v0.8.0.
+     */
+    zenShortcut?: string | false
     /** Shown in the empty first paragraph. */
     placeholder?: string
     /** Shows the content and hides the toolbar; the text can still be selected and copied. */
@@ -292,6 +304,7 @@ function PortextEditorBody({
   zen: zenProp,
   defaultZen = false,
   onZenChange,
+  zenShortcut = 'Mod-Shift-Enter',
   placeholder,
   readOnly = false,
   size = 'medium',
@@ -339,6 +352,15 @@ function PortextEditorBody({
     if (zenProp === undefined) setOwnZen(next)
     onZenChange?.(next)
   }
+  // The key is matched the way `prosemirror-keymap` matches its own (modifier order, the shifted
+  // character, and the key code fallback).
+  const zenKeys = React.useMemo(
+    () =>
+      features.zenMode && !disabled && zenShortcut
+        ? keydownHandler({ [zenShortcut]: () => true })
+        : null,
+    [features.zenMode, disabled, zenShortcut]
+  )
   // The pointer is near the top edge, where the exit button shows.
   const [zenNear, setZenNear] = React.useState(false)
 
@@ -700,6 +722,38 @@ function PortextEditorBody({
   }
 
   const frameRef = React.useRef<HTMLDivElement>(null)
+  // Native listener on the frame (re-bound when `tabbed` swaps the frame element), not `onKeyDown`: a code block's or a snippet's CodeMirror editor
+  // is drawn in a portal outside this component's React tree, so React never bubbles its keys to
+  // the frame. `defaultPrevented` is no guard for the zen key: ProseMirror prevents every Enter
+  // before it gets here. For Escape it is the guard: a menu, the floating toolbar (its Escape puts
+  // it away first), or CodeMirror (collapsing a selection) has answered it already.
+  const frameKey = useLatest((event: KeyboardEvent) => {
+    if (event.repeat || event.isComposing) return
+    if (zenKeys && view && !overlayOpen && zenKeys(view, event)) {
+      event.preventDefault()
+      changeZen(!zen)
+      return
+    }
+    if (
+      !fullPage ||
+      event.key !== 'Escape' ||
+      event.defaultPrevented ||
+      overlayOpen ||
+      floating.shown
+    ) {
+      return
+    }
+    event.preventDefault()
+    if (zen) changeZen(false)
+    else changeFullPage(false)
+  })
+  React.useEffect(() => {
+    const frame = frameRef.current
+    if (!frame) return undefined
+    const onKey = (event: KeyboardEvent) => frameKey.current(event)
+    frame.addEventListener('keydown', onKey)
+    return () => frame.removeEventListener('keydown', onKey)
+  }, [frameKey, tabbed])
   React.useImperativeHandle(
     ref,
     () => ({
@@ -769,6 +823,7 @@ function PortextEditorBody({
     <PortextToolbarAction
       icon={Focus}
       label={labels.zenEnter}
+      shortcut={zenShortcut ? shortcutOf(zenShortcut) : undefined}
       disabled={disabled}
       onPress={() => changeZen(true)}
     />
@@ -1032,27 +1087,6 @@ function PortextEditorBody({
     ref: frameRef,
     onFocus: fieldProps.onFocus as React.FocusEventHandler<HTMLDivElement> | undefined,
     onBlur: fieldProps.onBlur as React.FocusEventHandler<HTMLDivElement> | undefined,
-    onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
-      // Escape leaves full page unless something else has just answered it: a menu, a dialog, the
-      // floating toolbar (its Escape puts it away first), or the editor's own key handling.
-      if (
-        !fullPage ||
-        event.key !== 'Escape' ||
-        event.defaultPrevented ||
-        event.nativeEvent.isComposing
-      ) {
-        return
-      }
-      if (
-        !(event.target instanceof Node && event.currentTarget.contains(event.target)) ||
-        overlayOpen ||
-        floating.shown
-      )
-        return
-      event.preventDefault()
-      if (zen) changeZen(false)
-      else changeFullPage(false)
-    },
     // The exit button fades in while the pointer is in the top strip of the page.
     onPointerMove: zen
       ? (event: React.PointerEvent<HTMLDivElement>) =>

@@ -33,7 +33,7 @@ export const Playground = meta.story({
   },
   args: { value: 24, min: 0, max: 64, color: 'primary', size: 'medium', locale: 'en-US' },
   render: (args) => (
-    <Meter {...args} style={styles.root}>
+    <Meter {...args} value={args.value} style={styles.root}>
       <MeterLabel>Polyjuice Potion brewed</MeterLabel>
       <MeterValue>{(_, value) => `${value} ml of ${args.max} ml`}</MeterValue>
     </Meter>
@@ -71,7 +71,7 @@ export const CustomRange = meta.story({
   name: 'Custom range',
   args: { value: 72, min: 30, max: 90, locale: 'en-US' },
   render: (args) => (
-    <Meter {...args} style={styles.root}>
+    <Meter {...args} value={args.value} style={styles.root}>
       <MeterLabel>Cryptex pressure</MeterLabel>
       <MeterValue>{(_, value) => `${value} psi`}</MeterValue>
     </Meter>

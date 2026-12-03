@@ -65,7 +65,7 @@ export const Playground = meta.story({
     'aria-label': 'Verification code'
   },
   render: (args) => (
-    <OTPField {...args}>
+    <OTPField {...args} length={args.length}>
       {Array.from({ length: args.length }, (_, index) => (
         <OTPFieldSlot key={index} style={styles.standalone} />
       ))}
@@ -223,7 +223,7 @@ export const Joined = meta.story({
   name: 'Joined slots',
   args: { length: 6, 'aria-label': 'Verification code' },
   render: (args) => (
-    <OTPField {...args}>
+    <OTPField {...args} length={args.length}>
       <OTPFieldGroup>
         <OTPFieldSlot />
         <OTPFieldSlot />
@@ -260,7 +260,7 @@ export const Separator = meta.story({
   },
   args: { length: 8, 'aria-label': 'Verification code' },
   render: (args) => (
-    <OTPField {...args}>
+    <OTPField {...args} length={args.length}>
       <OTPFieldGroup>
         <OTPFieldSlot />
         <OTPFieldSlot />
@@ -317,7 +317,7 @@ export const NamedByAriaLabel = meta.story({
   name: 'Named by aria-label',
   args: { length: 4, 'aria-label': 'Verification code' },
   render: (args) => (
-    <OTPField {...args}>
+    <OTPField {...args} length={args.length}>
       <OTPFieldGroup>
         {[0, 1, 2, 3].map((slot) => (
           <OTPFieldSlot key={slot} />
@@ -335,7 +335,7 @@ export const NamedByAriaLabel = meta.story({
 export const Keyboard = meta.story({
   args: { length: 4, 'aria-label': 'Verification code' },
   render: (args) => (
-    <OTPField {...args}>
+    <OTPField {...args} length={args.length}>
       <OTPFieldGroup>
         {[0, 1, 2, 3].map((slot) => (
           <OTPFieldSlot key={slot} />
@@ -389,7 +389,7 @@ export const NarrowRow = meta.story({
   args: { length: 6, 'aria-label': 'Verification code' },
   render: (args) => (
     <div style={{ width: 220 }} data-testid='narrow'>
-      <OTPField {...args}>
+      <OTPField {...args} length={args.length}>
         <OTPFieldGroup>
           <OTPFieldSlot />
           <OTPFieldSlot />

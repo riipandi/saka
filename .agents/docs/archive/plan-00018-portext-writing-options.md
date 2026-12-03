@@ -28,7 +28,7 @@ phases:
     - id: 6
       title: Final validation and ship
       status: done
-      note: "Branch needed no rebase (main had not moved). Gates before the push: lint, format, uilibs typecheck 0 errors, `check-ui-docs`, `storybook:build`, `check:docs:render` (85 of 85 docs). PR #32 merged as 811d164f after CI passed, WebKit light and dark included, so the local WebKit failures were load flakes. Released as v0.7.0 through `release/v0.7.0`; this plan archives in that release commit."
+      note: "Branch needed no rebase (main had not moved). Gates before the push: lint, format, `tsc -p .` in uilibs (which is not the package's `typecheck` script: that one reported 26 errors outside portext, fixed in v0.8.0), `check-ui-docs`, `storybook:build`, `check:docs:render` (85 of 85 docs). PR #32 merged as 811d164f after CI passed, WebKit light and dark included, so the local WebKit failures were load flakes. Released as v0.7.0 through `release/v0.7.0`; this plan archives in that release commit."
 ---
 
 # Add Portext writing options — content width, code line numbers, a calmer Output focus, and zen mode

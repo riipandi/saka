@@ -638,7 +638,7 @@ function DataGridTableBodyRowCell<TData extends object>({
       source={table.atoms.cellSelection}
       selector={() => getDataGridCellSelectionCellAttrs(cell)}
     >
-      {(selection) => renderTd(selection)}
+      {(selection: DataGridCellSelectionAttrs) => renderTd(selection)}
     </Subscribe>
   )
 }

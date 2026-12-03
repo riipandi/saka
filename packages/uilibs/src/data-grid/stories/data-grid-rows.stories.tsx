@@ -35,6 +35,7 @@ import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { Button, buttonSquare } from '../../base/button'
 import { pressUntil } from '../../contracts/keyboard'
+import { mediaRules } from '../../contracts/motion'
 import { Badge } from '../../extra/badge'
 import { Card, CardContent, CardFooter, CardHeader } from '../../extra/card'
 import { unit } from '../../styles/tokens.stylex'
@@ -1170,24 +1171,6 @@ export const RightToLeft = meta.story({
   }
 })
 
-/** Every style rule inside a `prefers-reduced-motion` media query that applies to the element. */
-function reducedMotionRules(element: Element) {
-  const found: CSSStyleRule[] = []
-  const walk = (rules: CSSRuleList, reduced: boolean) => {
-    for (const rule of Array.from(rules)) {
-      if (rule instanceof CSSStyleRule) {
-        if (reduced && element.matches(rule.selectorText)) found.push(rule)
-      } else if (rule instanceof CSSMediaRule) {
-        walk(rule.cssRules, reduced || rule.conditionText.includes('prefers-reduced-motion'))
-      } else if (rule instanceof CSSGroupingRule) {
-        walk(rule.cssRules, reduced)
-      }
-    }
-  }
-  for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules, false)
-  return found
-}
-
 /** The expand chevron turns with a transition, and a user who asks for reduced motion gets none. */
 export const Motion = meta.story({
   render: () => <TreeGrid pageSize={1} />,
@@ -1201,7 +1184,7 @@ export const Motion = meta.story({
 
     // A play cannot emulate the media feature, so assert the shipped rule: under
     // `prefers-reduced-motion: reduce` the chevron's transition property is `none`.
-    const rules = reducedMotionRules(chevron)
+    const rules = mediaRules(chevron, 'prefers-reduced-motion')
     await expect(rules.some((rule) => rule.style.transitionProperty === 'none')).toBe(true)
   }
 })

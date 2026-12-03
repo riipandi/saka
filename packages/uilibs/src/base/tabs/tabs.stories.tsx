@@ -11,6 +11,7 @@ import {
 } from '../../contracts/control-sizes'
 import { expectHitArea } from '../../contracts/hit-area'
 import { pressUntil } from '../../contracts/keyboard'
+import { mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { container } from '../../styles/tokens.stylex'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs.component'
@@ -360,24 +361,6 @@ export const Widths = meta.story({
     await expect(list?.getBoundingClientRect().width).toBe(cell.getBoundingClientRect().width)
   }
 })
-
-/** Every style rule inside a media query that mentions `query` and applies to the element. */
-function mediaRules(element: Element, query: string) {
-  const found: CSSStyleRule[] = []
-  const walk = (rules: CSSRuleList, inside: boolean) => {
-    for (const rule of Array.from(rules)) {
-      if (rule instanceof CSSStyleRule) {
-        if (inside && element.matches(rule.selectorText)) found.push(rule)
-      } else if (rule instanceof CSSMediaRule) {
-        walk(rule.cssRules, inside || rule.conditionText.includes(query))
-      } else if (rule instanceof CSSGroupingRule) {
-        walk(rule.cssRules, inside)
-      }
-    }
-  }
-  for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules, false)
-  return found
-}
 
 // Within a pixel: the indicator and its tab are laid out separately.
 const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1)

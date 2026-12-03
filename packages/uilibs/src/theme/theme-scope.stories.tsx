@@ -61,7 +61,7 @@ export const Playground = meta.story({
   argTypes: { colorMode: { control: 'radio', options: modes } },
   args: { colorMode: 'dark' },
   render: (args) => (
-    <ThemeScope {...args} style={styles.panel}>
+    <ThemeScope {...args} colorMode={args.colorMode} style={styles.panel}>
       <Panel title='Marauder’s Map' />
     </ThemeScope>
   ),

@@ -11,7 +11,7 @@ import {
 } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
 import { Subscribe } from '@tanstack/react-table'
-import type { Column, Table } from '@tanstack/react-table'
+import type { Column, Table, TableState } from '@tanstack/react-table'
 import { memo, useMemo, useState } from 'react'
 import type { ComponentType, HTMLAttributes, ReactElement, ReactNode } from 'react'
 import { Button, buttonSquare } from '../base/button'
@@ -567,7 +567,12 @@ function DataGridColumnHeader<TData extends object, TValue>(
         columnVisibility: state.columnVisibility
       })}
     >
-      {(subscribed) => <HeaderMemo {...props} subscribedState={subscribed} />}
+      {(
+        subscribed: Pick<
+          TableState<DataGridFeatures>,
+          'sorting' | 'columnPinning' | 'columnOrder' | 'columnVisibility'
+        >
+      ) => <HeaderMemo {...props} subscribedState={subscribed} />}
     </Subscribe>
   )
 }

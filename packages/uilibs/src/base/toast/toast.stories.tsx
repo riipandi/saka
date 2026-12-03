@@ -3,6 +3,7 @@ import { type ComponentProps, useState } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { pressUntil } from '../../contracts/keyboard'
+import { mediaRules } from '../../contracts/motion'
 import { Button } from '../button'
 import {
   toast,
@@ -167,7 +168,9 @@ export const ToastPromise = meta.type<{ args: { latency: number } }>().story({
     const fade = getComputedStyle(glyph!.parentElement!)
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     await expect(fade.animationName === 'none').toBe(reduce)
-    await expect(reducedMotionRules(glyph!.parentElement!).some(none('animationName'))).toBe(true)
+    await expect(
+      mediaRules(glyph!.parentElement!, 'prefers-reduced-motion').some(none('animationName'))
+    ).toBe(true)
   }
 })
 
@@ -322,24 +325,6 @@ export const Position = meta.story({
     // The last toast stays open, as in `Open`: the a11y gate runs after `play` and reads it.
   }
 })
-
-/** Every style rule inside a `prefers-reduced-motion` media query that applies to the element. */
-function reducedMotionRules(element: Element) {
-  const found: CSSStyleRule[] = []
-  const walk = (rules: CSSRuleList, reduced: boolean) => {
-    for (const rule of Array.from(rules)) {
-      if (rule instanceof CSSStyleRule) {
-        if (reduced && element.matches(rule.selectorText)) found.push(rule)
-      } else if (rule instanceof CSSMediaRule) {
-        walk(rule.cssRules, reduced || rule.conditionText.includes('prefers-reduced-motion'))
-      } else if (rule instanceof CSSGroupingRule) {
-        walk(rule.cssRules, reduced)
-      }
-    }
-  }
-  for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules, false)
-  return found
-}
 
 const none = (property: 'animationName') => (rule: CSSStyleRule) => rule.style[property] === 'none'
 
