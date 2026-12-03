@@ -1,4 +1,4 @@
-import { SendHorizontal, Slash } from '@keyline-icons/react'
+import { MoreHorizontal, SendHorizontal, Slash } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { Button } from '../../../base/button'
@@ -23,6 +23,8 @@ export interface PortextActionBarProps {
   actions: React.ReactNode
   /** Types a `/` and opens the slash menu. */
   onSlash: () => void
+  /** Opens the context menu at the caret; the button shows where there is no hover. */
+  onMoreActions: () => void
   /** Whether there is nothing to send. */
   empty: boolean
   onSend: () => void
@@ -32,8 +34,9 @@ const sendShortcut = ['Enter'] as const
 
 /**
  * The row under the writing area of the compact preset: the Aa toggle that shows and
- * hides the formatting toolbar, the consumer's `actions`, the slash button, and Send. The editor
- * owns only these three; every other button is the consumer's. A pointer press on any of them
+ * hides the formatting toolbar, the consumer's `actions`, the slash button, the More actions button
+ * (only where there is no hover), and Send. The editor owns only these; every other button is the
+ * consumer's. A pointer press on any of them
  * keeps the focus in the writing area.
  */
 export function PortextActionBar({
@@ -43,6 +46,7 @@ export function PortextActionBar({
   onFormattingVisibleChange,
   actions,
   onSlash,
+  onMoreActions,
   empty,
   onSend
 }: PortextActionBarProps) {
@@ -79,6 +83,14 @@ export function PortextActionBar({
         />
       </ToolbarGroup>
       <div aria-hidden {...stylex.props(s.actionSpacer)} />
+      <ToolbarGroup style={e.moreActions}>
+        <PortextToolbarAction
+          icon={MoreHorizontal}
+          label={labels.moreActions}
+          disabled={disabled}
+          onPress={onMoreActions}
+        />
+      </ToolbarGroup>
       <Tip
         label={labels.send}
         shortcut={sendShortcut}

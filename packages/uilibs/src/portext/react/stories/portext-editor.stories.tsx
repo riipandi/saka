@@ -37,6 +37,7 @@ import {
   shortLetter
 } from './_fixtures'
 import {
+  blockTexts,
   expectInsideFrame,
   expectToolbarReachable,
   openContextMenu,
@@ -551,6 +552,53 @@ export const TouchScreen = meta.story({
     const box = editor.querySelector('input[type="checkbox"]')!
     await expectHitArea(box.parentElement!)
     await expect(box.getBoundingClientRect().width).toBe(16)
+  }
+})
+
+/**
+ * A screen with no hover has no right click and no Shift+F10, and a long press on text belongs to
+ * the platform's own selection. The More actions button opens the same menu at the caret instead:
+ * the toolbar of the full preset and the action bar of the compact one both end with it. It is
+ * drawn under `(hover: none)` only, by CSS, so a play reads the shipped rules and presses the
+ * button where it is (a query that skips hidden nodes would not find it on a desktop).
+ */
+export const TouchMoreActions = meta.story({
+  render: () => (
+    <Axis axis='preset' rows={['full', 'compact'] as const} wide>
+      {(preset) => (
+        <PortextEditor
+          aria-label={`Letter ${preset}`}
+          preset={preset}
+          defaultValue={secondLetter}
+        />
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const preset of ['full', 'compact'] as const) {
+      const cell = within(cellOf(canvasElement, 'preset', preset))
+      await cell.findByRole('textbox', { name: `Letter ${preset}` })
+      const button = cell.getByRole('button', { name: 'More actions', hidden: true })
+      const group = button.closest<HTMLElement>('[role="group"]')!
+      await expectMediaValue(group, '(hover: none)', 'display', 'flex')
+      await expect(getComputedStyle(group).display).toBe(
+        matchMedia('(hover: none)').matches ? 'flex' : 'none'
+      )
+    }
+    const cell = within(cellOf(canvasElement, 'preset', 'full'))
+    const editor = await cell.findByRole('textbox', { name: 'Letter full' })
+    placeCursor(editor, editor.querySelector('h2')!, 3)
+    await userEvent.click(cell.getByRole('button', { name: 'More actions', hidden: true }))
+    const menu = await screen.findByRole('menu', { name: 'Editor actions' })
+    await waitFor(() => expect(menu).toBeVisible())
+    // The caret is in the first block: it cannot move up and can move down.
+    await expect(within(menu).getByRole('menuitem', { name: /^Move up/ })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    )
+    await userEvent.click(within(menu).getByRole('menuitem', { name: /^Move down/ }))
+    await untilGone(() => screen.queryByRole('menu', { name: 'Editor actions' }))
+    await waitFor(() => expect(blockTexts(editor)[1]).toBe('Message from the Priory'))
   }
 })
 

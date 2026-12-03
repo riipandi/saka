@@ -1,5 +1,6 @@
 import { expect, screen, spyOn, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../../.storybook/preview'
+import { expectMediaValue } from '../../../contracts/media-values'
 import { untilGone } from '../../../contracts/overlay'
 import { colors } from '../../../styles/colors.stylex'
 import type { PortextLinkMarkDef, PortextValue } from '../../core/types'
@@ -197,6 +198,9 @@ export const ContextMenuOpen = meta.story({
     await expect(
       within(menu).getByRole('menuitem', { name: 'Copy as Markdown' })
     ).toHaveTextContent(/^Copy as Markdown$/)
+    // Where there is no keyboard the hints go: they would only crowd the labels.
+    const hint = within(menu).getByRole('menuitem', { name: /^Cut/ }).lastElementChild!
+    await expectMediaValue(hint, '(hover: none)', 'display', 'none')
   }
 })
 

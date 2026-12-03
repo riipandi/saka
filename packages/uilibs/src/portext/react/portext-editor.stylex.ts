@@ -62,6 +62,9 @@ export const portextEditorStyles = stylex.create({
   },
   // A group keeps its width in a row that scrolls.
   toolbarGroup: { flexShrink: 0 },
+  // The More actions button stands where there is no right click and no Shift+F10: a screen with
+  // no hover. The group goes with it, so a desktop toolbar has no empty item and no extra gap.
+  moreActions: { display: { default: 'none', '@media (hover: none)': 'flex' } },
   // A separator that lands on a line break of the wrapped toolbar is not drawn (`useSeparatorEdges`).
   // It keeps its room: taking it back could let a neighbour move up a line and put the separator
   // inside a line again, and the toolbar would never settle.

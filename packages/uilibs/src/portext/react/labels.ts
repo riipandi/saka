@@ -331,6 +331,8 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   deleteBlock: string
   /** The notice shown when the browser refuses to let a menu read the clipboard. */
   pasteDenied: string
+  /** The button that opens the context menu at the caret where there is no right click. Since v0.10.0. */
+  moreActions: string
 
   // ── The Output view ──
   output: string
@@ -596,6 +598,7 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   moveUp: 'Move up',
   moveDown: 'Move down',
   deleteBlock: 'Delete',
+  moreActions: 'More actions',
   pasteDenied: `Your browser did not let the menu read the clipboard. Press ${pasteKeys} instead.`,
 
   output: 'Output',

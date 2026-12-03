@@ -1,12 +1,13 @@
 ---
 status: in-progress
 created: 2026-12-03T23:10:01+07:00
-updated: 2026-12-03T23:10:01+07:00
+updated: 2026-12-03T23:25:00+07:00
 phases:
     - id: 1
       title: A tap opens the context menu on touch, and long press is the platform's
-      status: pending
-      note: ""
+      status: committed
+      note: "Locked `mergeProps` confirmed: `ContextMenuTrigger` passes `[base handlers, elementProps]` to `mergePropsN`, and `mergeEventHandlers` runs the element's own handler first and skips Base UI's when it calls `preventBaseUIHandler()` (`merge-props/mergeProps.js`, `ContextMenuTrigger.js:174-181`). Failing first: `Touch More Actions` (new story, full and compact presets) failed with `Unable to find an element with the role \"button\" and name \"More actions\"`; `Context Menu Open` with `display under (hover: none): expected [] to include 'none'`; `context-menu-touch.test.tsx` (new unit test; a story may not sleep, so the 700 ms hold lives here) failed with `expected <div role=\"menu\"> to be null` after a held `touchstart`. After: all three pass; `vitest run src/portext` 946 tests in 38 files pass (stories light and dark, unit); `just typecheck`, `pnpm lint`, `oxfmt --check` clean. The compact preset draws the button in its action bar only (its formatting toolbar would have shown a second one). Live in WebKit with the iPhone 15 profile, light and dark: both buttons 36 x 36 and shown, the menu opens at the caret with no key hints (captures in /tmp/portext-touch/). Base `ContextMenu` `Submenu` on touch, probe `/tmp/lp/probe.cjs`: iPhone 15 WebKit and Pixel 7 Chromium both open on a 700 ms hold and a tap runs the item, so the base component needs no change; the Portext probes no longer open on the hold (the native `contextmenu` is what opens it on Android, which emulation does not send)."
+
     - id: 2
       title: Toolbar separators that take no room at a line break
       status: pending

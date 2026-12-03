@@ -8,6 +8,7 @@ import {
   ListChecks,
   ListOrdered,
   Minus,
+  MoreHorizontal,
   Plus,
   Quote,
   Redo,
@@ -209,6 +210,8 @@ export interface PortextToolbarProps extends StyleProp {
   keys: PortextKeyOptions
   /** An insert item that needs a dialog (an image, an embed) was chosen: the host opens it. */
   onDialog: (dialog: 'image' | 'embed') => void
+  /** Opens the context menu at the caret; the button shows where there is no hover. */
+  onMoreActions?: () => void
   /** A control at the end of the toolbar, kept in view when the toolbar scrolls: full page. */
   end?: React.ReactNode
   /** Styles for the group that holds `end`. */
@@ -249,6 +252,7 @@ export function PortextToolbar({
   link,
   keys,
   onDialog,
+  onMoreActions,
   end,
   endStyle,
   style
@@ -491,6 +495,16 @@ export function PortextToolbar({
             />
           </ToolbarGroup>
         </>
+      ) : null}
+      {onMoreActions ? (
+        <ToolbarGroup style={[s.toolbarGroup, s.moreActions]}>
+          <PortextToolbarAction
+            icon={MoreHorizontal}
+            label={labels.moreActions}
+            disabled={disabled}
+            onPress={onMoreActions}
+          />
+        </ToolbarGroup>
       ) : null}
       {end ? (
         <ToolbarGroup style={[s.toolbarGroup, s.toolbarEnd, endStyle]}>{end}</ToolbarGroup>

@@ -513,6 +513,10 @@ export function PortextContextMenu({
     <ContextMenu open={open} onOpenChange={onOpenChange} disabled={!editable}>
       <ContextMenuTrigger
         {...trigger}
+        // A long press in the text belongs to the platform: iOS selects the word and shows its own
+        // callout, which Base UI's 500 ms timer would open the menu over, and Android sends a
+        // `contextmenu` event that opens the menu once on its own.
+        onTouchStart={(event) => event.preventBaseUIHandler()}
         // A CodeMirror editor and the chrome of a node view keep the browser's menu (its own
         // Copy and Paste are what a person in code expects).
         onContextMenuCapture={(event) => {

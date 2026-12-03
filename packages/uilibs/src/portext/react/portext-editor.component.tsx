@@ -32,6 +32,7 @@ import { ProsemirrorAdapterProvider } from '@prosemirror-adapter/react'
 import * as stylex from '@stylexjs/stylex'
 import { keydownHandler } from 'prosemirror-keymap'
 import { TextSelection } from 'prosemirror-state'
+import type { EditorView } from 'prosemirror-view'
 import * as React from 'react'
 import { Button } from '../../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../base/tabs'
@@ -594,6 +595,14 @@ function PortextEditorBody({
     focused,
     blocked: overlayOpen || current !== 'rich'
   })
+  const openContextAtCaret = (target: EditorView) =>
+    setContext({
+      open: true,
+      anchor: textAnchor(target, () => {
+        const { head } = target.state.selection
+        return { from: head, to: head }
+      })
+    })
   React.useLayoutEffect(() => {
     menuKeys.current = (target, event) => {
       if (slash.handleKeyDown(target, event) || mention.handleKeyDown(target, event)) return true
@@ -635,13 +644,7 @@ function PortextEditorBody({
       const key = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
       if (!key || !editable || event.isComposing) return false
       event.preventDefault()
-      setContext({
-        open: true,
-        anchor: textAnchor(target, () => {
-          const { head } = target.state.selection
-          return { from: head, to: head }
-        })
-      })
+      openContextAtCaret(target)
       return true
     }
   })
@@ -867,6 +870,10 @@ function PortextEditorBody({
             }
             keys={keys}
             onDialog={openDialog}
+            // The compact preset has the button in its action bar, which stays when this bar is hidden.
+            onMoreActions={
+              editable && view && !compact ? () => openContextAtCaret(view) : undefined
+            }
             end={endButtons}
             endStyle={fullPage ? s.fullPageEnd : undefined}
             style={fullPage ? s.fullPageBar : undefined}
@@ -937,6 +944,7 @@ function PortextEditorBody({
             onFormattingVisibleChange={changeFormatting}
             actions={actions}
             onSlash={openSlash}
+            onMoreActions={() => view && openContextAtCaret(view)}
             empty={empty}
             onSend={send}
           />
