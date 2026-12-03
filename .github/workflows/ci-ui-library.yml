@@ -23,7 +23,7 @@ on:
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - '.github/workflows/ci-ui-library.yml'
-      - '.github/setup-sdk/**'
+      - '.github/actions/setup-sdk-node/**'
   pull_request:
     paths: *paths
   schedule:
@@ -51,7 +51,7 @@ jobs:
           persist-credentials: false
       - &sdk
         name: Set up Node.js and pnpm (Vite+) and install dependencies
-        uses: ./.github/setup-sdk
+        uses: ./.github/actions/setup-sdk-node
 
       - name: Typecheck the UI library
         run: pnpm --filter uilibs typecheck

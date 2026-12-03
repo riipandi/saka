@@ -1,6 +1,6 @@
 # Shape
 
-updated: 2026-12-03T21:39:34+07:00
+updated: 2026-12-03T22:03:14+07:00
 
 The repository's shape: the layout, the toolchain, and the commands. Read once; return when a path or a command is needed.
 
@@ -42,7 +42,7 @@ Start a profile with `docker compose -f container/compose.yaml --profile <name> 
 
 ## Commands
 
-Run every gate through `just` (`justfile` imports `scripts/task-*.just`; `just` alone lists the recipes). When `kache` is on `PATH`, `justfile` exports `RUSTC_WRAPPER=kache`; `KACHE=false just <recipe>` sets `KACHE_DISABLED=1`, which passes compiles through while keeping the wrapper, so Cargo's fingerprints and the `target` directory stay valid. CI runs the cargo half of `verify` (fmt, clippy, test; clippy covers `check`) in `.github/workflows/ci-rust.yml` (workflow `CI - Rust`, job `Lint and test`) with `kunobi-ninja/kache-action` for compiler output and `actions/cache` for downloaded crates; both caches are written only by `main`, so pull requests restore without filling the 10 GB quota.
+Run every gate through `just` (`justfile` imports `scripts/task-*.just`; `just` alone lists the recipes). When `kache` is on `PATH`, `justfile` exports `RUSTC_WRAPPER=kache`; `KACHE=false just <recipe>` sets `KACHE_DISABLED=1`, which passes compiles through while keeping the wrapper, so Cargo's fingerprints and the `target` directory stay valid. CI runs the cargo half of `verify` (fmt, clippy, test; clippy covers `check`) in `.github/workflows/ci-rust.yml` (workflow `CI - Rust`, job `Lint and test`); the toolchain, the crate cache (`Swatinem/rust-cache`, targets excluded), and kache come from `.github/actions/setup-sdk-rust`, and both caches save only on `main`.
 
 | Gate                 | Recipe                              | Runs                                                                                                             |
 | -------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
