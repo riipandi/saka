@@ -36,7 +36,14 @@ import {
   secondLetter,
   shortLetter
 } from './_fixtures'
-import { expectInsideFrame, openContextMenu, placeCursor, slashList, typeText } from './_helpers'
+import {
+  expectInsideFrame,
+  expectToolbarReachable,
+  openContextMenu,
+  placeCursor,
+  slashList,
+  typeText
+} from './_helpers'
 
 // No `component`: the editor needs a name by type, so a story has no default args to infer from.
 const meta = preview.meta({ title: 'Rich Editor/Editor' })
@@ -355,11 +362,12 @@ export const Wrapping = meta.story({
       // It wraps: more than one line of 28 px buttons.
       await waitFor(() => expect(toolbar.getBoundingClientRect().height).toBeGreaterThan(48))
       await expect(getComputedStyle(toolbar).flexWrap).toBe('wrap')
-      // The end group is at the end of the last line, with no edge.
+      // The end group is at the end of the last line, with no fade or mask: nothing scrolls.
       const end = within(toolbar)
         .getByRole('button', { name: 'Zen mode' })
         .closest('[role="group"]')!
-      await expect(getComputedStyle(end).borderInlineStartWidth).toBe('0px')
+      await expect(getComputedStyle(end).backgroundImage).toBe('none')
+      await expect(getComputedStyle(toolbar).maskImage).toBe('none')
       for (const group of toolbar.querySelectorAll('[role="group"]')) {
         await expect(groupIsWhole(group)).toBe(true)
       }
@@ -450,17 +458,25 @@ export const NarrowBox = meta.story({
       await expect(getComputedStyle(toolbar).flexWrap).toBe('nowrap')
       await expect(toolbar.getBoundingClientRect().height).toBeLessThan(48)
       await expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth)
+      expectToolbarReachable(frameOf(editor), toolbar)
     }
     // The minimal preset's button is its icon: a 28 px square that keeps its name.
     const plain = within(cellOf(canvasElement, 'preset', 'minimal')).getByRole('button', {
       name: 'Switch to plain text editing'
     })
     await expect(plain.getBoundingClientRect().width).toBe(28)
-    // The end group stays in view over the scrolled buttons, and an edge tells the row scrolls.
+    // The end group stays in view over the scrolled buttons, on an opaque fill that fades in over
+    // a short gap, so a button it covers disappears under it and is not cut by a line.
     const end = within(cellOf(canvasElement, 'preset', 'full'))
       .getByRole('button', { name: 'Zen mode' })
       .closest<HTMLElement>('[role="group"]')!
-    await expect(getComputedStyle(end).borderInlineStartWidth).toBe('1px')
+    await expect(getComputedStyle(end).backgroundImage).toContain('linear-gradient')
+    await expect(getComputedStyle(end).borderInlineStartWidth).toBe('0px')
+    // A row with nothing at its end fades its last button out at the edge instead of cutting it.
+    const minimalBar = within(cellOf(canvasElement, 'preset', 'minimal')).getByRole('toolbar', {
+      name: 'Formatting'
+    })
+    await expect(getComputedStyle(minimalBar).maskImage).toContain('linear-gradient')
     // Four tabs need more than the box has: the list scrolls and its last tab can be reached.
     const full = within(cellOf(canvasElement, 'preset', 'full'))
     const list = full.getByRole('tablist')
@@ -995,6 +1011,7 @@ export const FullPageOpen = meta.story({
     expectInsideFrame(region)
     const bar = within(region).getByRole('toolbar', { name: 'Formatting' })
     await expect(getComputedStyle(bar).flexWrap).toBe('nowrap')
+    expectToolbarReachable(region, bar)
     // One row of 28 px buttons with the toolbar's padding, not four.
     await expect(bar.getBoundingClientRect().height).toBeLessThan(48)
     // The exit and zen buttons are inside the viewport whatever the row has scrolled.

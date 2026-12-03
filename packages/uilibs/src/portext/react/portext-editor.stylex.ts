@@ -226,7 +226,6 @@ export const portextEditorStyles = stylex.create({
   // From 660 px the end group floats over the reserved corner; under it, it is the sticky group of
   // `toolbarEnd`, so each value restates what `toolbarEnd` has for the narrow case.
   fullPageEnd: {
-    backgroundColor: { default: colors.backgroundPage, [containers.medium]: 'transparent' },
     insetBlockStart: { default: 'auto', [containers.medium]: unit.x1 },
     insetInlineEnd: { default: 0, [containers.medium]: unit.x1 },
     marginInlineStart: { default: 'auto', [containers.medium]: 0 },
@@ -237,18 +236,31 @@ export const portextEditorStyles = stylex.create({
   // A sticky child stays inside the toolbar's content box, so the padding past it would show the
   // scrolled icons: the toolbar gives that padding to the button instead.
   toolbarHasEnd: { paddingInlineEnd: 0 },
-  // In a narrow editor the group has an edge on its start, so a button it half covers reads as
-  // covered and the row reads as scrolling; wrapped, it ends the last line and needs none.
+  // A row that scrolls with nothing at its end: its last button fades out at the edge instead of
+  // being cut by it, and the row's end padding leaves that button whole and clear of the fade when
+  // scrolled all the way. Wrapped, nothing scrolls and both go.
+  toolbarFade: {
+    maskImage: {
+      default: `linear-gradient(to right, black calc(100% - ${unit.x4}), transparent)`,
+      ':dir(rtl)': `linear-gradient(to left, black calc(100% - ${unit.x4}), transparent)`,
+      [containers.medium]: 'none'
+    },
+    paddingInlineEnd: { default: unit.x4, [containers.medium]: unit.x1 }
+  },
+  // In a narrow editor the end group is an opaque fill with a short gap on its start that fades in
+  // from the row, so a button it covers disappears under it and is never sliced by a line; wrapped,
+  // it ends the last line and has no fill.
   toolbarEnd: {
-    backgroundColor: colors.backgroundPage,
-    borderInlineStartColor: colors.borderNeutralFaded,
-    borderInlineStartStyle: 'solid',
-    borderInlineStartWidth: { default: stroke.ring1, [containers.medium]: 0 },
+    backgroundImage: {
+      default: `linear-gradient(to right, transparent, ${colors.backgroundPage} ${unit.x4})`,
+      ':dir(rtl)': `linear-gradient(to left, transparent, ${colors.backgroundPage} ${unit.x4})`,
+      [containers.medium]: 'none'
+    },
     flexShrink: 0,
     insetInlineEnd: 0,
     marginInlineStart: 'auto',
     paddingInlineEnd: unit.x1,
-    paddingInlineStart: { default: unit.x1, [containers.medium]: 0 },
+    paddingInlineStart: { default: unit.x4, [containers.medium]: 0 },
     position: 'sticky'
   },
   // Zen mode: the tabs are not drawn (a hidden header is out of the tab order and the tree).

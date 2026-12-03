@@ -170,3 +170,43 @@ export function expectInsideFrame(frame: HTMLElement) {
     )
   }
 }
+
+/**
+ * Checks a toolbar whose row scrolls sideways, which `expectInsideFrame` leaves to the row itself:
+ * the sticky end group (when there is one) lies inside the frame's padding box, and with the row
+ * scrolled to its end the last button is whole and clear, `room` px from the row's edge when
+ * nothing follows it, or clear of the end group when something does.
+ */
+export function expectToolbarReachable(frame: HTMLElement, toolbar: HTMLElement, room = 12) {
+  const edge = frame.getBoundingClientRect()
+  const border = Number.parseFloat(getComputedStyle(frame).borderRightWidth) || 0
+  const last = toolbar.lastElementChild
+  const end = last && getComputedStyle(last).position === 'sticky' ? last : null
+  const problems: string[] = []
+  if (end) {
+    const box = end.getBoundingClientRect()
+    if (box.right > edge.right - border + 0.5) {
+      problems.push(
+        `the end group ends at ${Math.round(box.right)}, past the frame's padding box at ${Math.round(edge.right - border)}`
+      )
+    }
+  }
+  toolbar.scrollTo({ left: toolbar.scrollWidth })
+  const buttons = [...toolbar.querySelectorAll<HTMLElement>('button, [role="combobox"]')].filter(
+    (button) => !end?.contains(button) && button.checkVisibility()
+  )
+  const final = buttons.at(-1)
+  if (final) {
+    const box = final.getBoundingClientRect()
+    const limit = end
+      ? end.getBoundingClientRect().left
+      : toolbar.getBoundingClientRect().right - room
+    if (box.right > limit + 0.5) {
+      problems.push(
+        `the last button ends at ${Math.round(box.right)} when scrolled to the end, past ${Math.round(limit)}`
+      )
+    }
+  }
+  toolbar.scrollTo({ left: 0 })
+  if (problems.length > 0) throw new Error(problems.join('\n'))
+}
