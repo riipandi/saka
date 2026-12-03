@@ -40,7 +40,7 @@ export const Playground = meta.story({
   },
   args: { value: 66, min: 0, max: 100, color: 'primary', size: 'medium' },
   render: (args) => (
-    <Progress {...args} locale='en-US' style={styles.root}>
+    <Progress {...args} value={args.value} locale='en-US' style={styles.root}>
       <ProgressLabel>Brewing Polyjuice Potion…</ProgressLabel>
       <ProgressValue />
     </Progress>
@@ -60,7 +60,7 @@ export const Label = meta.story({
   },
   args: { value: 72, locale: 'en-US' },
   render: (args) => (
-    <Progress {...args} style={styles.root}>
+    <Progress {...args} value={args.value} style={styles.root}>
       <ProgressLabel>Gringotts vault capacity used</ProgressLabel>
       <ProgressValue />
     </Progress>

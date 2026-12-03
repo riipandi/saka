@@ -79,7 +79,11 @@ export const Playground = meta.story({
 
     return (
       <div {...stylex.props(styles.stack, styles.width)}>
-        <FileUpload {...args} onChange={(change) => setFiles((prev) => [...prev, ...change.value])}>
+        <FileUpload
+          {...args}
+          name={args.name}
+          onChange={(change) => setFiles((prev) => [...prev, ...change.value])}
+        >
           <div {...stylex.props(styles.col)}>
             <Mic {...stylex.props(styles.icon)} strokeWidth={1.8} />
             Drop wand permits here
@@ -311,7 +315,7 @@ export const Height = meta.story({
   args: { name: 'file', height: 300 },
   render: (args) => (
     <div {...stylex.props(styles.width)}>
-      <FileUpload {...args}>
+      <FileUpload {...args} name={args.name}>
         <div {...stylex.props(styles.col)}>
           <Mic {...stylex.props(styles.icon)} strokeWidth={1.8} />
           Drop wand permits here
@@ -363,7 +367,12 @@ export const DropRespectsAccept = meta.story({
   name: 'Drop respects accept',
   args: { name: 'photos', onChange: fn() },
   render: (args) => (
-    <FileUpload {...args} inputAttributes={{ accept: 'image/*,.pdf' }} style={styles.width}>
+    <FileUpload
+      {...args}
+      name={args.name}
+      inputAttributes={{ accept: 'image/*,.pdf' }}
+      style={styles.width}
+    >
       Drop photos here
     </FileUpload>
   ),

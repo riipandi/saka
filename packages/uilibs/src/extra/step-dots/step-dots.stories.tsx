@@ -50,7 +50,7 @@ export const Playground = meta.story({
     color: { control: 'select', options: ['neutral', 'primary', 'positive', 'warning', 'critical'] }
   },
   args: { total: 5, activeIndex: 2, size: 'medium', color: 'primary' },
-  render: (args) => <StepDots {...args} />,
+  render: (args) => <StepDots {...args} total={args.total} />,
   // A progressbar whose value is the one-based position, named and spoken for assistive technology.
   play: async ({ canvas }) => {
     const bar = canvas.getByRole('progressbar', { name: 'Progress' })

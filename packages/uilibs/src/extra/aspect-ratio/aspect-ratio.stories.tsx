@@ -51,7 +51,7 @@ export const Playground = meta.story({
   args: { ratio: 16 / 9 },
   render: (args) => (
     <div {...stylex.props(styles.frame)}>
-      <AspectRatio {...args}>
+      <AspectRatio {...args} ratio={args.ratio}>
         <img
           src='https://images.unsplash.com/photo-1588345921523-c2dcdb7f1dcd?w=800&dpr=2&q=80'
           alt='The Mona Lisa in the Louvre'

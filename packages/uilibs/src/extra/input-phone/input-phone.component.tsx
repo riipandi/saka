@@ -264,7 +264,7 @@ export function InputPhone({
         onCountryChange={onCountryChange}
         addInternationalOption={addInternationalOption}
         value={props.value || undefined}
-        onChange={(next) => onChange(next || '')}
+        onChange={(next?: Value) => onChange(next || '')}
       />
     </PhoneContext.Provider>
   )

@@ -380,7 +380,7 @@ function DataGridTableDnd<TData extends object>({
       id={useId()}
       modifiers={modifiers}
       onDragCancel={() => setIsDraggingColumn(false)}
-      onDragEnd={(event) => {
+      onDragEnd={(event: DragEndEvent) => {
         setIsDraggingColumn(false)
         handleDragEnd(event)
       }}
@@ -926,19 +926,19 @@ function DataGridTableDndRows<TData extends object>({
       id={useId()}
       collisionDetection={collisionDetection}
       modifiers={resolvedModifiers}
-      onDragCancel={(event) => {
+      onDragCancel={(event: DragCancelEvent) => {
         setIsDraggingRow(false)
         setCarried(null)
         onDragCancel?.(event)
       }}
-      onDragEnd={(event) => {
+      onDragEnd={(event: DragEndEvent) => {
         setIsDraggingRow(false)
         setCarried(null)
         handleDragEnd(event)
       }}
       onDragMove={onDragMove}
       onDragOver={onDragOver}
-      onDragStart={(event) => {
+      onDragStart={(event: DragStartEvent) => {
         setIsDraggingRow(true)
         pickUpRow(event.active.id)
         onDragStart?.(event)

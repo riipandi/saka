@@ -77,7 +77,7 @@ export const Playground = meta.story({
   },
   render: (args) => (
     <div {...stylex.props(styles.frame)}>
-      <Image {...args} />
+      <Image {...args} src={args.src} alt={args.alt} />
     </div>
   ),
   play: async ({ canvasElement }) => {
