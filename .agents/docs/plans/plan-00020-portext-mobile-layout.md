@@ -1,12 +1,12 @@
 ---
 status: in-progress
 created: 2026-12-03T19:37:40+07:00
-updated: 2026-12-03T19:37:40+07:00
+updated: 2026-12-03T19:41:28+07:00
 phases:
     - id: 1
       title: Frame containment gate and a tablet viewport
-      status: pending
-      note: —
+      status: done
+      note: "`tablet` viewport (768 x 1024) in the preview; `expectInsideFrame` in `stories/_helpers.ts` with 5 unit tests (pass on a contained part, fail on both inline edges, skip a scrolling row and a hidden part). Dry run, not committed: `ContentWidthsPhone` at `tablet` fails with `1 part(s) leave the editor frame: <button \"Switch to plain text editing\"> 233..418 outside the frame 81..360`."
     - id: 2
       title: Full width by default, everywhere
       status: pending

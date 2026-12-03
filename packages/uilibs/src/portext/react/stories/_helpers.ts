@@ -127,3 +127,46 @@ export function searchHeaderOf(row: HTMLElement) {
         : 0
   }
 }
+
+const clipsInline = (overflow: string) => overflow !== 'visible'
+
+/** The visible parts of `frame` that cross its inline edges and no ancestor below the frame clips. */
+export function partsOutsideFrame(frame: HTMLElement) {
+  const edge = frame.getBoundingClientRect()
+  const found: string[] = []
+  for (const element of frame.querySelectorAll<HTMLElement>('*')) {
+    const box = element.getBoundingClientRect()
+    // A hidden control (a 1 px input, a `display: none` view) paints nothing.
+    if (box.width < 2 || box.height < 2 || !element.checkVisibility()) continue
+    let clipped = false
+    for (let up = element.parentElement; up && up !== frame; up = up.parentElement) {
+      if (clipsInline(getComputedStyle(up).overflowX)) {
+        clipped = true
+        break
+      }
+    }
+    if (clipped) continue
+    if (box.right > edge.right + 1 || box.left < edge.left - 1) {
+      const name = element.getAttribute('aria-label') ?? element.textContent?.trim().slice(0, 24)
+      found.push(
+        `<${element.localName}${name ? ` "${name}"` : ''}> ${Math.round(box.left)}..${Math.round(box.right)} outside the frame ${Math.round(edge.left)}..${Math.round(edge.right)}`
+      )
+    }
+  }
+  return found
+}
+
+/**
+ * Fails when a part of the editor is drawn past the frame's inline edges. A part inside a box that
+ * scrolls or clips (the toolbar row, the writing surface) is that box's to contain, and the box is
+ * checked itself. The page-width gate cannot see this: the frame does not clip, so a button that
+ * leaves it still ends inside a wide window.
+ */
+export function expectInsideFrame(frame: HTMLElement) {
+  const outside = partsOutsideFrame(frame)
+  if (outside.length > 0) {
+    throw new Error(
+      `${outside.length} part(s) leave the editor frame:\n${outside.slice(0, 5).join('\n')}`
+    )
+  }
+}
