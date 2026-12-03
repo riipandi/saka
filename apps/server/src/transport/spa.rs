@@ -138,11 +138,13 @@ mod tests {
             assert_eq!(revalidated.status(), StatusCode::NOT_MODIFIED, "{path}");
         }
 
+        // The entry script, not whatever `read_dir` lists first: the stub build also writes an empty
+        // font, and an empty file is not served, so picking it made the test depend on dir order.
         let asset = std::fs::read_dir(built.join("assets"))
             .unwrap()
             .flatten()
-            .next()
-            .expect("the build has at least its entry");
+            .find(|entry| entry.file_name().to_string_lossy().ends_with(".js"))
+            .expect("the build has at least its entry script");
         let path = format!("/assets/{}", asset.file_name().to_string_lossy());
         let res = get(&path, None).await;
         assert_eq!(res.status(), StatusCode::OK, "{path}");

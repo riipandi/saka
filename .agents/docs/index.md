@@ -1,6 +1,6 @@
 # Agents Documentation Index
 
-updated: 2026-12-03T22:16:37+07:00
+updated: 2026-12-03T22:21:35+07:00
 
 Agent-only documentation. Start at the repo root `AGENTS.md` (workflow rules), then the core documents below. Everything else is reference, history, or contract — navigate from here.
 
@@ -68,6 +68,7 @@ Findings that outlive a turn. The directory lists only files with `open` or `con
 | `issue-00011-uilibs-storybook-polish-leftovers.md` | considering (3 resolved, 2 considering) | Plan 00015 leftovers: the SPA's unhashed public files (resolved), the reduced-motion stylesheet walk (resolved, plan 00019), the CI edits (resolved, `Checks` green on PRs #30 to #32), three position stories skip the 390 px gate, and the Kanban Keyboard story flaked once in WebKit. |
 | `issue-00012-portext-editor-leftovers.md` | considering (2 considering) | Plan 00016 leftovers: a wrapped toolbar keeps an indent at a line break, and `portext-nodes.test.tsx` needs a 30 s test timeout. |
 | `issue-00014-portext-touch-device-checks.md` | considering (3 considering) | Plan 00020 leftovers that only a real iPhone or iPad can prove: moving a block without a keyboard, the iOS focus zoom, and full page under the iOS keyboard. |
+| `issue-00015-rust-ci-build-script-failure.md` | considering (1 considering) | One CI - Rust run failed in a build script (fs-err, exit 1, no output) under a warm kache store; watch for a second one. |
 
 ## Roadmap (`.agents/docs/roadmap/`)
 
