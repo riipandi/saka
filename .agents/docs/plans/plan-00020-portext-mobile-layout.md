@@ -1,0 +1,110 @@
+---
+status: in-progress
+created: 2026-12-03T19:37:40+07:00
+updated: 2026-12-03T19:37:40+07:00
+phases:
+    - id: 1
+      title: Frame containment gate and a tablet viewport
+      status: pending
+      note: —
+    - id: 2
+      title: Full width by default, everywhere
+      status: pending
+      note: —
+    - id: 3
+      title: Layout follows the editor, not the window
+      status: pending
+      note: —
+    - id: 4
+      title: Full page bar on tablets and phones
+      status: pending
+      note: —
+    - id: 5
+      title: Tables, gutter, sticky edge, and the dynamic viewport
+      status: pending
+      note: —
+    - id: 6
+      title: Touch text size and touch targets
+      status: pending
+      note: —
+    - id: 7
+      title: Story axes that fit a phone
+      status: pending
+      note: —
+    - id: 8
+      title: Docs sync, ledger close, handover
+      status: pending
+      note: —
+    - id: 9
+      title: Final validation and ship
+      status: pending
+      note: —
+---
+
+# Make Portext compose well on phones and tablets
+
+## Objective
+
+The owner asked (2026-12-03) for a full Portext audit focused on mobile responsiveness and for better composition at phone and tablet widths, with the "Content Widths Phone" story as the example bug, and for `contentWidth` to default to `full` and apply in every mode, zen included. `audit-00005-ui-portext-mobile.md` holds 15 findings (M-01 to M-15). After this plan every measured finding is fixed with a story that fails today, the story gate can see an element that leaves its frame and a tablet width, and the work ships as a minor release (the default width changes).
+
+## Current state (verified in the tree, 2026-12-03)
+
+The audit carries the `file:line` evidence; the roots in short:
+
+- M-01: `toolbarHasEnd: { paddingInlineEnd: 0 }` (`react/portext-editor.stylex.ts:199`) beats `fullPageBar.paddingInline` (`:185`), so the absolute zen and exit group covers the row's last button from 660 to about 1100 px.
+- M-02, M-03, M-04: the plain text label and the toolbar wrap read the window (`useMediaQuery('max-medium')`, `react/portext-editor.component.tsx:1041-1064`; `breakpoints.medium` in `portext-editor.stylex.ts:44-55`), not the editor; the header tab list cannot shrink (`:112-127`); a wrapped group wider than the frame overflows (`:56-57`).
+- M-05: the full page bar wraps to four rows on a phone (`:180-187`). M-06: a wide table scrolls the whole surface (`react/prose.stylex.ts:238-243`). M-07: editable text and dialog fields are 14 px (`prose.stylex.ts:41-44`). M-08: the drag handle gutter keeps 32 px on touch (`portext-editor.component.tsx:379`). M-09: the sticky toolbar end has no edge (`portext-editor.stylex.ts:197-207`). M-10: full page sizes on the layout viewport. M-12: touch targets are 28 px. M-13: `src/contracts/story-axes.tsx:15,24` keeps its label column on a phone.
+- M-14: the 390 px gate (`.storybook/preview.tsx:137-171`) measures only the document width at 390 px; ten Portext stories run at the 1200 px `desktop` viewport only.
+- `contentWidth` defaults to `narrow` (`portext-editor.component.tsx`, `PortextContentWidth`), and full page reads the same prop.
+
+## Decisions
+
+- **D1 (2026-12-03, owner): `contentWidth` defaults to `full` and applies the same in inline, full page, and zen.** Options stay `narrow`, `wide`, `full`. A host that wants a reading column in full page or zen sets `narrow`. This settles M-15 (no line cap in full page by default). Rejected: a separate default for full page and zen (proposed, the owner chose one rule).
+- **D2 (2026-12-03): layout switches follow the editor's width through container queries.** The frame gets `containerType: 'inline-size'`; the plain text label and the toolbar's wrap or scroll mode become `@container` rules at the same 660 px step (StyleX 0.19 supports `@container`, `stylex-authoring.md:190`). The label always renders, hidden by the container rule, with the button's `aria-label` kept; `useMediaQuery` leaves this path. Rejected: a `ResizeObserver` with state (a re-render per resize and the layout loop issue-00012 records), keeping the window query (the owner's bug).
+- **D3 (2026-12-03): the header tab list shrinks and scrolls** (`minWidth: 0`, `overflowX: 'auto'`, thin scrollbar) like the snippet tab list; the plain text button does not shrink. Rejected: wrapping tabs to a second line (a taller header for one tab).
+- **D4 (2026-12-03): the full page bar states its inline paddings as longhands** so no other style can drop the end reserve, and on a phone it keeps the inline toolbar's single scrolling row instead of wrapping. Rejected: dropping `toolbarHasEnd` in full page only (the longhand fix also guards future merges).
+- **D5 (2026-12-03): a wide table scrolls inside its own wrapper** (`overflowX: 'auto'`), as the viewer does and `prosemirror-tables` intends; axe's `scrollable-region-focusable` is checked in the gate, and the wrapper gets `tabIndex` only if axe asks for it. Rejected: the surface scrolling with a fade cue (the whole document pans).
+- **D6 (2026-12-03): under `(pointer: coarse)`, Portext's editable text and the base `Input` used by its dialogs are 16 px**, so iOS does not zoom on focus; the desktop scale is unchanged. Base `Input` changes library-wide on touch, which is the point: every input zooms today. Through existing `type` roles, no token edit. Rejected: `size='large'` on touch in Portext only (base `Input` would still zoom elsewhere).
+- **D7 (2026-12-03): under `(pointer: coarse)`, toolbar buttons, tabs, the floating toolbar's buttons, and Send step up to 36 px; the task checkbox gets a 24 px hit area without a bigger glyph.** Rejected: 44 px everywhere (a toolbar row taller than the text it formats), keeping 28 px (passes 24 px, mis-taps on phones).
+- **D8 (2026-12-03): on `(hover: none)` the drag handle gutter collapses**, since the handle cannot be dragged there; moving blocks stays on the keyboard and the context menu. The sticky toolbar end gets a start edge (a `borderControl` hairline or the frame background with a shadow token) so a half-covered button reads as covered. Full page sizes with `100dvh` where it used `100vh`.
+- **D9 (2026-12-03): M-11 (no touch path to move a block on iOS) and the device-only parts of M-07 and M-10 go to a new issue** with a device check as trigger; Chromium emulation cannot prove them.
+- **D10 (2026-12-03): the gate gains a 768 px `tablet` viewport and an `expectInsideFrame(frame)` play helper** that fails when an element inside the frame, not inside a scroller, crosses the frame's edge. The stories the audit names (`ContentWidthsPhone`, `ContentWidths`, `Wrapping`, `Views`, `FullPageOpen`, `FullPageToolbarOneRow`, `ZenOpen`, `Tables`) assert it at 390, 768, and 1024 where they apply. A story that cannot pass at a width says so in a comment with the reason.
+- **D11 (2026-12-03): `Axis` stacks its label above the cell below `medium`** and drops its 360 px cap, so a phone story is phone wide. No token edit; `Since` lines on new public items read `Since v0.9.0.`
+
+## Execution rules
+
+- **Branch: `fix/portext-mobile-layout`.** One commit per phase with the message below; the owner approved running every phase and shipping (2026-12-03).
+- **Phase work goes to the `executor` agent;** the main thread reviews captures at 360, 390, 768, 1024 in light and dark after phases 3, 4, and 6.
+- **No new dependency, no token edit.** Comments state reasons, never decision IDs or plan phases.
+- **Each fix starts with an assertion that fails today**, and every story passes axe in light and dark and the 390 px gate.
+- **E2E n/a:** no webapp route renders Portext.
+
+## Phases
+
+1. **Frame containment gate and a tablet viewport (D10).** Add the `tablet` viewport and `expectInsideFrame` with its own unit test. Each later phase wires the helper into the stories it fixes, first showing the assertion fail (recorded in that phase's note). Validation: the helper's unit test passes and fails on a fixture that crosses its frame; a dry run of the helper in `ContentWidthsPhone` at 768 reports the plain text button (recorded here, not committed as a failing story). Commit: `test(uilibs): check that portext parts stay inside the editor frame`.
+2. **Full width by default, everywhere (D1).** Default `contentWidth` to `full` in inline, full page, and zen; update the stories that relied on `narrow`, `portext.mdx`, and the prop's doc comment. Validation: portext stories light and dark; a test that an unset prop gives no column cap in full page and zen. Commit: `feat(uilibs): default the portext content width to full`.
+3. **Layout follows the editor, not the window (D2, D3).** M-02, M-03, M-04. Validation: `expectInsideFrame` passes in `ContentWidthsPhone`, `ContentWidths`, `Wrapping`, `Views` at 390, 768, 1024; the 390 px gate; captures. Commit: `fix(uilibs): lay out the portext header and toolbar by the editor width`.
+4. **Full page bar on tablets and phones (D4).** M-01, M-05. Validation: no toolbar button intersects the zen or exit button at 660, 768, 820, 1024; the phone bar is one row; captures. Commit: `fix(uilibs): keep the portext full page bar clear of its end buttons`.
+5. **Tables, gutter, sticky edge, and the dynamic viewport (D5, D8).** M-06, M-08, M-09, M-10 (the `dvh` part). Validation: `Tables` asserts the surface does not scroll sideways and the table wrapper does; axe clean; gutter width 0 under `hasTouch`; captures. Commit: `fix(uilibs): scroll wide portext tables in place and fit touch screens`.
+6. **Touch text size and touch targets (D6, D7).** M-07, M-12. Validation: under touch emulation the editable text and dialog inputs compute 16 px and the named controls 36 px (checkbox hit area 24 px); desktop unchanged; base `Input` stories pass; captures. Commit: `fix(uilibs): size portext text and controls for touch`.
+7. **Story axes that fit a phone (D11).** M-13. Validation: `ContentWidthsPhone` frame is within 16 px of the viewport width at 390; other `Axis` users still pass. Commit: `fix(uilibs): stack story axes on phones`.
+8. **Docs sync, ledger close, handover.** `portext.mdx`, `frontend.md` (container switch, gate helper, tablet viewport), `architecture.md` (D1, D2), `CHANGELOG.md` `[Unreleased]` (Changed: default width; Fixed: the layout bugs), the new issue per D9, audit-00005 completed and archived, handover-00023, index. Validation: `just format-check`, `just check-ui-docs`, issue counts. Commit: `docs: record the portext mobile layout work`.
+9. **Final validation and ship.** `just typecheck`, `pnpm lint`, `just test-ui` (Chromium), `storybook:build`, `check:docs:render`; ship: PR, CI (Firefox and WebKit), merge, release v0.9.0, tag on the merged main, delete stale branches; archive this plan in the release commit.
+
+## Test matrix
+
+| Area | Check |
+| --- | --- |
+| Containment | `expectInsideFrame` at 390, 768, 1024 in the named stories |
+| Full page bar | no overlap with zen and exit at 660 to 1024; one row on a phone |
+| Tables | surface does not scroll sideways; wrapper scrolls; axe clean |
+| Touch | 16 px editable and inputs, 36 px controls, 0 px gutter under touch emulation; desktop unchanged |
+| Default width | unset `contentWidth` is full in inline, full page, zen |
+| Cross browser | CI Chromium, Firefox, WebKit |
+| E2E | n/a (no route renders Portext) |
+
+## Explicitly out of scope
+
+- A touch gesture to move blocks and device-only checks (D9, filed as an issue).
+- issue-00012's separator indent (its own trigger).
+- Token changes.
