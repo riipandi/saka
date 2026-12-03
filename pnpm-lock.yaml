@@ -443,6 +443,9 @@ importers:
 
   .:
     devDependencies:
+      '@inlang/paraglide-js':
+        specifier: 'catalog:'
+        version: 3.2.2(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0))
       oxfmt:
         specifier: 'catalog:'
         version: 0.81.0

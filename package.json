@@ -9,6 +9,7 @@
         "lint:fix": "oxlint --fix packages"
     },
     "devDependencies": {
+        "@inlang/paraglide-js": "catalog:",
         "oxfmt": "catalog:",
         "oxlint": "catalog:",
         "tsrs": "catalog:"
