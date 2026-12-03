@@ -181,7 +181,7 @@ The `full` preset draws a block with its own React component (a node view) for c
 
 ### Code block
 
-A CodeMirror editor with a language picker and a copy button. `ArrowDown` and `ArrowUp` cross between the text and the code; on the last (or first) row of the text (a long line wraps over several rows) the key leaves for the next (or previous) block, and `Ctrl + Enter` leaves for the paragraph after the code, which is made when there is none (a read only editor keeps its document, so nothing leaves or is removed there). Focusing the text selects the block, so the toolbar and its actions follow it. `Mod + Z` goes through the editor's own history. The picker lists Plain text first, then every language, searchable by name and alias (`sh` finds Shell), and stores the canonical identifier. Grammars load on demand.
+A CodeMirror editor with a language picker and a copy button. `ArrowDown` and `ArrowUp` cross between the text and the code; on the last (or first) row of the text (a long line wraps over several rows) the key leaves for the next (or previous) block, and `Mod + Enter` leaves for the paragraph after the code, which is made when there is none (in a `compact` editor with `onSubmit` it sends instead, as it does everywhere; a read only editor keeps its document, so nothing leaves or is removed there). Focusing the text selects the block, so the toolbar and its actions follow it. `Mod + Z` goes through the editor's own history. The picker lists Plain text first, then every language, searchable by name and alias (`sh` finds Shell), and stores the canonical identifier. Grammars load on demand.
 
 <Canvas of={Nodes.CodeBlock} />
 
@@ -315,6 +315,33 @@ Every block, span, row, cell, link, and mention the editor creates gets a Portab
 />
 ```
 
+## Features
+
+`features` overrides these one at a time on top of `preset`; `snippets` stays off outside `full`.
+
+| Feature             | `minimal` | `compact` | `full` | What it switches                                                                       |
+| ------------------- | --------- | --------- | ------ | -------------------------------------------------------------------------------------- |
+| `slashMenu`         | off       | on        | on     | The `/` menu.                                                                          |
+| `markdownShortcuts` | on        | on        | on     | Markdown typed in the text (`#`, `-`, `1.`, `>`, backticks) becomes the block or mark. |
+| `bubbleMenu`        | off       | on        | on     | The link bubble.                                                                       |
+| `stats`             | off       | off       | on     | The footer with characters, words, and reading time.                                   |
+| `dragHandle`        | off       | off       | on     | The grip, and `Alt + Shift + ArrowUp` and `ArrowDown` to move a block.                 |
+| `tables`            | off       | off       | on     | Tables, the size grid, and column resizing.                                            |
+| `images`            | off       | off       | on     | The image block and its dialog.                                                        |
+| `embeds`            | off       | off       | on     | The embed block and its dialog.                                                        |
+| `callouts`          | off       | off       | on     | The callout block.                                                                     |
+| `codeBlocks`        | on        | on        | on     | The code block.                                                                        |
+| `taskLists`         | on        | off       | on     | Task list items.                                                                       |
+| `textAlign`         | off       | off       | on     | Alignment buttons.                                                                     |
+| `subSuperscript`    | off       | off       | on     | Subscript and superscript.                                                             |
+| `sourceView`        | on        | off       | on     | The markdown source view.                                                              |
+| `previewView`       | on        | off       | on     | The Preview view.                                                                      |
+| `mentions`          | off       | off       | off    | `@` opens the mention menu; needs `onMentionSearch`.                                   |
+| `snippets`          | off       | off       | off    | The HTML, CSS, and JavaScript block; only `full` offers it.                            |
+| `outputView`        | off       | off       | off    | The Output tab with the Portable Text JSON.                                            |
+| `floatingToolbar`   | off       | off       | on     | The format toolbar over a text selection.                                              |
+| `fullPage`          | off       | off       | on     | The toolbar button and props that cover the page for focused writing.                  |
+
 ## Accessibility
 
 The writing area is a `textbox` that is `aria-multiline`, named by the prop `aria-label` or `aria-labelledby` (one is required by type). Inside a `Field` it is named by the `FieldLabel` and described by the `FieldDescription` and `FieldError`, and `aria-invalid` follows the field. The toolbar is a named `toolbar`; every button is named and shows its shortcut in a tooltip and in `aria-keyshortcuts`. The `Keyboard` and `Open` stories walk the first rows of the table below; `SlashKeyboard`, `SlashSizes`, `CompactKeyboard`, and `BlockKeyboard` in the presets walk the rest.
@@ -322,19 +349,22 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | Key                                                | Action                                                                                                                                                                                                         |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Mod + B`                                          | Bolds the selection, or turns bold on for what is typed next.                                                                                                                                                  |
-| `Tab`, `Shift + Tab`                               | In a list item, moves it one level deeper or shallower. Elsewhere, leaves the editor.                                                                                                                          |
+| `Tab`, `Shift + Tab`                               | In a list item, moves it one level deeper or shallower; at the deepest level, `Tab` leaves the editor. In a table, moves to the next or previous cell. Elsewhere, leaves the editor.                           |
+| `Mod + Alt + 0` to `Mod + Alt + 6`                 | Sets the block to a paragraph (`0`) or heading 1 to 6; the same key again turns a heading back into a paragraph.                                                                                               |
+| `Mod + I`, `Mod + U`, `Mod + E`, `Mod + Shift + X` | Italic, underline, inline code, and strikethrough, as `Mod + B` does bold.                                                                                                                                     |
+| `Mod + Shift + 7`, `8`, `9`                        | Numbered, bulleted, and (with task lists on) task list. `Mod + Y` redoes, as `Mod + Shift + Z` does.                                                                                                           |
 | `Mod + K`                                          | Opens the link popover for the selection, or for the link under the cursor.                                                                                                                                    |
 | `Escape`                                           | Closes the link popover and returns focus to the writing area.                                                                                                                                                 |
 | `/`                                                | `compact`, `full`: at the start of a line or after a space, opens the slash menu.                                                                                                                              |
 | `ArrowDown`, `ArrowUp`                             | In the open slash menu, moves the highlight, and wraps.                                                                                                                                                        |
 | `Enter`, `Tab`                                     | In the open slash menu, makes the highlighted block. In `compact`, otherwise sends.                                                                                                                            |
 | `Escape`                                           | In the open slash menu, closes it and keeps the text.                                                                                                                                                          |
-| `Shift + Enter`                                    | `compact`: a new line.                                                                                                                                                                                         |
-| `Mod + Enter`                                      | `compact`: sends, in a list item and a code block too.                                                                                                                                                         |
+| `Shift + Enter`                                    | Every preset: a line break inside the block (in `compact`, the way to a new line, since Enter sends). Outside a text block it splits the block.                                                                |
+| `Mod + Enter`                                      | `compact` with `onSubmit`: sends, from a list item and a code block too.                                                                                                                                       |
 | `Alt + Shift + ArrowUp`, `Alt + Shift + ArrowDown` | `full`: moves the block the selection is in.                                                                                                                                                                   |
 | `ArrowLeft`, `ArrowRight`                          | On the view tabs, moves to the previous or next tab. `Enter` or `Space` selects it.                                                                                                                            |
 | `ArrowDown`, `ArrowUp`                             | In a code block or a snippet tab: on its last or first line, leaves for the next or previous block.                                                                                                            |
-| `Ctrl + Enter`                                     | In a code block or a snippet tab: leaves for the paragraph after it, which is made when there is none.                                                                                                         |
+| `Mod + Enter`                                      | In a code block or a snippet tab: leaves for the paragraph after it, which is made when there is none. In `compact` with `onSubmit`, sends instead.                                                            |
 | `Mod + Z`, `Mod + Shift + Z`                       | In a code block or a snippet tab: undo and redo through the editor's history.                                                                                                                                  |
 | `Backspace`                                        | In an empty code block: removes it.                                                                                                                                                                            |
 | `@`                                                | With `features.mentions` and `onMentionSearch`: opens the mention menu; the arrows, `Enter`, `Tab`, and `Escape` work as in the slash menu.                                                                    |
@@ -422,6 +452,8 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 ## Caveats
 
 - Full page mode is `position: fixed` at `zIndex.modal` (210), under the library's popups (`zIndex.popover`, 300). A host layer with a higher z-index can sit over it, and an ancestor with a `transform`, `filter`, or `contain` becomes its containing block, so it covers that ancestor, not the viewport. It sets `overflow: hidden` on `document.body` and restores the value it found, also when the editor unmounts.
+- Full page mode restyles the editor where it stands. It does not use the browser's Fullscreen API or a dialog, which would hide the menus (they open on `body`) or remount the editor and lose the selection and the history.
+- The editor holds several polite `role='status'` live regions: the menu and block-move announcements (`data-portext='announce-menu'` and `'announce-move'`), the copy button, the notice above the writing area, and the mention menu's status. A host that looks for a status in or around the editor should narrow its query.
 - Mentions need `onMentionSearch`: `features.mentions` alone does nothing, because the editor does not know where people come from.
 - `features.snippets` is off by default and only the `full` preset offers it. An `isolated` snippet runs the author's JavaScript in a sandboxed frame without `allow-same-origin`, and the editor reads the frame's height only from messages sent by that frame itself. Run the stored value through your own policy before you serve it as a page.
 - An `inline` snippet is sanitized to an allowlist: no `script`, `style`, `iframe`, event handler, or `javascript:` address. What it removes is gone from the value only when the author edits it.

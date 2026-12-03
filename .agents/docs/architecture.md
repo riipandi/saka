@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-11-30T08:48:20+07:00
+updated: 2026-12-03T08:00:47+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -649,6 +649,83 @@ Alternatives considered:
 
 - Keeping D17's fixed generator alone — kept as the default; the prop is optional.
 - Rebuilding the plugins when the generator changes — avoided: the generator is read through a ref.
+
+### An isolated snippet is drawn on a fixed light canvas
+
+Context (2026-12-03): the audit of Portext found a snippet's text black on a dark page. The frame has an opaque origin, so it cannot read the page's tokens, and the author's HTML usually names no colors.
+
+Decision (plan-00017 D2, 2026-12-03):
+
+- The snippet iframe's background is `fixedColors.white`, and `buildSnippetSrcdoc` writes `color-scheme: light` before the author's CSS (`core/sanitize.ts`). An `inline` snippet follows the page.
+
+Consequences:
+
+- (positive) HTML that sets no colors is readable in both themes, and the rule is one line in `srcdoc`.
+- (negative) a snippet is a light box on a dark page; author CSS can still set its own background and `color-scheme`.
+
+Alternatives considered:
+
+- Following the theme — rejected: the frame cannot read tokens, so author CSS would have to handle both schemes.
+- Keeping the frame transparent — rejected: black text on a dark viewer (the defect).
+
+### The slash and mention menus announce through a live region, not a combobox
+
+Context (2026-12-03): the textbox keeps focus while a menu is open, and a screen reader does not reliably announce a popup's opening, its result count, or its active option over a multiline `contenteditable`.
+
+Decision (plan-00017 D4, 2026-12-03):
+
+- A visually hidden polite live region (`data-portext="announce-menu"`) says the result count when the menu opens or its query changes, then the active option and its place (`Heading 2, 2 of 3`) when an arrow moves it (`react/menus/use-menu-announcement.ts`; `labels.slashResults`, `labels.mentionResults`, `labels.menuOption`). A second one (`announce-move`) says where a keyboard block move went. The textbox stays `role=textbox`.
+
+Consequences:
+
+- (positive) the menus are spoken without changing the textbox's role or its focus.
+- (negative) the editor holds more than one `role=status` node, so a host that looks for a status in or around it narrows its query; there is no real screen reader pass yet (`roadmap-00001`).
+
+Alternatives considered:
+
+- `role=combobox` with `aria-expanded` on the textbox — rejected: `aria-expanded` is not allowed on a textbox, and a multiline `contenteditable` combobox has poor screen reader support.
+- No change — rejected: the menus were silent.
+
+### A floating format toolbar takes no focus and the top toolbar stays
+
+Context (2026-12-03): the owner asked for a formatting popup on a text selection, with Bear notes as the reference.
+
+Decision (plan-00017 D19, 2026-12-03):
+
+- `features.floatingToolbar` (`full` on; `minimal` and `compact` off) shows a small `Toolbar` in a Popover above a non-empty text selection: the text style menu, Bold, Italic, Underline, Strikethrough, Code, and Link, each running the top toolbar's command. It hides while the pointer is still selecting, while a menu or dialog is open, and in a code editor.
+- It takes no focus when it appears. `Alt+F10` moves the focus into it (into the top toolbar when nothing is selected) and `Escape` returns it to the text. The link bubble leaves a link under a selection to the bar.
+
+Consequences:
+
+- (positive) formatting is at hand on the selection, and typing over a selection still types.
+- (negative) a keyboard user needs `Alt+F10` to reach the bar; the Popover's own Escape handling needed a capture listener to run first.
+
+Alternatives considered:
+
+- Replacing the top toolbar with it — rejected: inserts and lists need a fixed home.
+- Taking focus when it appears — rejected: typing over a selection would go to the toolbar.
+
+### Full page writing restyles the editor in place, with a toolbar centered across the page
+
+Context (2026-12-03): the owner asked for a focused writing mode like Bear's. The first capture then showed the toolbar, constrained to the text column, wrapping to two rows at 1440 px.
+
+Decision (plan-00017 D20, D23, 2026-12-03):
+
+- `fullPage`, `defaultFullPage`, `onFullPageChange`, and `features.fullPage` (`full` on). On, the editor root is `position: fixed` at `zIndex.modal`, the text is a centered column 44rem wide at `body1`, the page behind stops scrolling, and the frame is a `region` named by `labels.fullPageRegion`. Nothing remounts, so the selection, the history, and the focus stay. Exit is the toolbar's button, or `Escape` when no menu, dialog, or floating toolbar answers it.
+- The toolbar is a full-width bar with its buttons centered and the exit button at the inline end of the bar; it wraps only when the window is too narrow (one row at 1200 px and above).
+
+Consequences:
+
+- (positive) the same ProseMirror view serves both modes, and menus and popups render above the page.
+- (negative) a host layer with a higher z-index can sit over it, and an ancestor with a `transform` becomes its containing block (documented in Caveats); the first toolbar button no longer stands over the first letter of the text.
+
+Alternatives considered:
+
+- The Fullscreen API — rejected: popovers portal to `body`, outside the fullscreen element, so every menu would be invisible, and it needs a user gesture each time.
+- Moving the editor into a `Dialog` — rejected: a new parent remounts the ProseMirror view and loses selection and history.
+- Constraining the toolbar to the column (two rows on desktop, not Bear-like) — rejected (D23).
+- Widening the column (longer lines hurt reading) — rejected (D23).
+- A `measure` token for the column width — rejected (D21): a token is the owner's call and one use does not justify it.
 
 ### Storybook 11 and the headless CLI replace the MCP addon
 

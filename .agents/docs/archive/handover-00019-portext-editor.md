@@ -29,6 +29,8 @@ The phase commits on `feat/portext-editor`, in order:
 
 The docs commit does not exist yet. The phase 10 note in the archived plan says "see the docs commit", so that commit has to be made before the note points anywhere.
 
+Note (2026-12-03): the claim above is superseded; the docs commit is `cc975381`.
+
 ## Public API
 
 `import { PortextEditor, PortextViewer } from 'uilibs/portext'`. The editor takes `value` or `defaultValue`, `onChange`, `view` or `defaultView` with `onViewChange`, `preset` (`minimal`, `compact`, `full`), `features`, `keyGenerator`, `onUploadImage`, `onMentionSearch`, `onSubmit`, `actions`, `formattingVisible`, `placeholder`, `readOnly`, `disabled`, `size`, `labels`, `tooltips`, `tooltipDelay`, `onDegradation`, and one of `aria-label` or `aria-labelledby`. The viewer takes `value`, `size`, `labels`, and `renderMention`. The index also exports the schema, the converters, markdown, paste, presets, embed and sanitize helpers, the commands, and the plugins.

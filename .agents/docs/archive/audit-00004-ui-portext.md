@@ -1,9 +1,9 @@
 ---
 title: "Audit: Portext rich text editor and viewer"
-status: in_review
+status: completed
 created_at: 2026-12-03T06:11:42+07:00
-updated_at: 2026-12-03T06:11:42+07:00
-completed_at: null
+updated_at: 2026-12-03T08:00:23+07:00
+completed_at: 2026-12-03T08:00:23+07:00
 scope:
     type: feature
     feature: "Portext (PortextEditor, PortextViewer, core)"
@@ -31,13 +31,13 @@ findings:
     total: 32
     by_severity: { critical: 0, high: 0, medium: 13, low: 16, info: 3 }
     by_status:
-        { open: 7, fixed: 25, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 0, fixed: 30, deferred: 2, wont_fix: 0, false_positive: 0 }
     verified: 27
     unverified: 5
 cleanup_candidates: 6
 optimization_opportunities: 5
 open_questions: 0
-tests_added: 0
+tests_added: 77
 standards: [WCAG 2.2 AA, WAI-ARIA APG 1.2]
 generated_by: ui-audit
 ---
@@ -47,7 +47,7 @@ generated_by: ui-audit
 ## Executive summary
 
 - Portext is in good shape on security and on design-system use: every link, image, embed, paste, inline-HTML, and snippet path fails closed; every color, size, and duration comes from a token; every menu, popover, dialog, and toolbar is a `uilibs` component; editor and viewer share one `prose` sheet, so the same node looks the same in both. The defects sit in the CodeMirror code-block node view (keyboard and focus), in two round-trip edges of the core, in one type break after a dependency upgrade, and in performance on large documents.
-- 32 findings: 0 critical, 0 high, 13 medium, 16 low, 3 info. 27 verified (probe, gate, or exact read), 5 hypotheses.
+- 32 findings: 0 critical, 0 high, 13 medium, 16 low, 3 info. 27 verified (probe, gate, or exact read), 5 hypotheses. After plan-00017: 30 fixed, 2 deferred (F-29, F-31).
 - Fix first: F-01 (a read-only editor can be edited through a code block), F-07 (`just typecheck` is red in the viewer), F-02 (duplicate `_key` after duplicating an unknown block).
 
 The owner asked for recommendations instead of questions; each decision is recorded in `plan-00017-portext-remediation.md` ("Decisions").
@@ -96,17 +96,17 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-19 | low | styling | `react/prose.stylex.ts:85` | Headings hand-set type instead of `type.*` roles | verified | fixed |
 | F-20 | low | styling | `react/portext-editor.stylex.ts:175` | Style picker previews drift from the prose | verified | fixed |
 | F-21 | low | motion | `react/portext-menus.stylex.ts:126` | Drag handle transition has no reduced-motion branch | verified | fixed |
-| F-22 | low | docs | `react/portext.mdx:277` | Keyboard table misses and misstates keys | verified | open |
+| F-22 | low | docs | `react/portext.mdx:277` | Keyboard table misses and misstates keys | verified | fixed |
 | F-23 | low | rules | 67 comments under `src/portext` | Comments cite decision IDs and plan phases; no `Since v` | verified | fixed |
 | F-24 | low | i18n | `react/dialogs/image-dialog.tsx`, `react/labels.ts:539` | Literal placeholder, hardcoded keys, `undefined` erases a default | verified | fixed |
 | F-25 | low | a11y | `react/menus/drag-handle.tsx`, `core/commands/move-block.ts:44-58` | Keyboard block moves are not announced | verified | fixed |
 | F-26 | low | defect | `react/node-views/codemirror.ts:129-131,180-181` | `placeholder` and `editorClass` fixed despite the doc comment | verified | fixed |
 | F-27 | low | defect | `core/convert.ts:763` | A cleared document emits one empty keyed block, not `[]` | verified | fixed |
 | F-28 | info | product | `react/node-views/node-views.stylex.ts` (`snippetStyles.iframe`) | Snippet text is black on a dark viewer | unverified | fixed |
-| F-29 | info | a11y | `react/portext-viewer.component.tsx:504` | Every viewer table region is named "Table" | verified | open |
+| F-29 | info | a11y | `react/portext-viewer.component.tsx:504` | Every viewer table region is named "Table" | verified | deferred |
 | F-30 | low | tooling | `packages/uilibs/vite.config.ts:23-24` | Duplicate Storybook project name breaks the CLI test run | verified | fixed |
-| F-31 | info | security | `core/safe-url.ts:13-26`, `core/paste.ts` | Residual hardening notes | unverified | open |
-| F-32 | low | docs | `.agents/docs/index.md:85`, `handover-00019` | Ledger drift on the portext handover | verified | open |
+| F-31 | info | security | `core/safe-url.ts:13-26`, `core/paste.ts` | Residual hardening notes | unverified | deferred |
+| F-32 | low | docs | `.agents/docs/index.md:85`, `handover-00019` | Ledger drift on the portext handover | verified | fixed |
 
 ### F-01 Read-only editor edited through code block keys
 
@@ -299,6 +299,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-22 Keyboard table misses and misstates keys
 
+- **Status**: fixed. Evidence: `react/portext.mdx` keyboard table (`Shift + Enter` in every preset; `Mod + Alt + 0` to `6`, `Mod + I`, `Mod + U`, `Mod + E`, `Mod + Shift + X`, `Mod + Shift + 7`, `8`, `9`, `Mod + Y`, `Alt + F10`, `Mod + Shift + V` added; `Mod + Enter` with the compact rule) checked against `core/keymap.ts:48-90` and `react/node-views/code-keys.ts:143-147`; `just check-ui-docs` clean.
 - **Location**: `react/portext.mdx:270-280` against `core/keymap.ts:74-88`
 - **Problem**: `Shift+Enter` is bound in every preset (soft break), the table says `compact` only; `Mod+Alt+0…6` (text styles), `Mod+Y`, `Mod+U`, `Mod+E`, `Mod+Shift+X`, `Mod+Shift+7/8/9` are missing, and the style picker has no tooltip that lists them.
 - **Fix**: add the rows; fix the `Shift+Enter` scope; update the `Mod+Enter` row with D5.
@@ -343,6 +344,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-29 Every viewer table region is named "Table"
 
+- **Status**: deferred to the webapp consumer plan (plan-00017 D16): no page shows several tables yet. Trigger: a page that renders more than one viewer table, or the screen reader pass of `roadmap-00001`.
 - **Location**: `react/portext-viewer.component.tsx:504` (`labels.tableRegion` is one string)
 - **Fix**: none now; noted for the screen reader pass (several tables on one page are indistinguishable).
 
@@ -355,6 +357,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-31 Residual hardening notes
 
+- **Status**: deferred to the webapp consumer plan (plan-00017 D16): no page sets a CSP or loads pasted content yet. Trigger: the first page that renders Portext content from a user.
 - Pasted relative or protocol-relative image `src` is allowed (`core/paste.ts`, `core/safe-url.ts:13`): a tracking pixel or a same-origin GET.
 - A host `script-src` without `'unsafe-inline'` is inherited by `srcdoc` and breaks snippets and their height report.
 - `URL.parse` (`core/safe-url.ts:14,26`, `core/embed.ts:67`) needs a recent engine; check it against the browserslist.
@@ -362,6 +365,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-32 Ledger drift on the portext handover
 
+- **Status**: fixed. Evidence: the `index.md` row of `handover-00019` was corrected when this report was written; plan-00017 phase 11 added `handover-00020-portext-remediation.md` and moved `handover-00019` to `archive/` with a note that its "does not exist yet" claim is superseded by `cc975381`.
 - **Location**: `.agents/docs/index.md:85` lists `handover-00019-portext-editor.md` as `partial` with "the docs commit is not made"; the file says `status: done`, and `cc975381` is the docs commit. The handover body still says the commit "does not exist yet".
 - **Fix**: correct the index row and add a one-line note to the handover.
 
@@ -400,3 +404,4 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 - 2026-12-03T06:11:42+07:00: status draft -> in_review (report written; fix plan `plan-00017-portext-remediation.md` awaiting approval)
 - 2026-12-03T06:11:42+07:00: the `index.md` row of F-32 corrected with this report; the handover body note waits for plan-00017 phase 8
+- 2026-12-03T08:00:23+07:00: status in_review -> completed. Plan-00017 phases 1 to 10 fixed F-01 to F-21 and F-23 to F-28 and F-30; phase 11 fixed F-22 (keyboard table) and F-32 (ledger drift); F-29 and F-31 are deferred to the webapp consumer plan (D16). `tests_added` counts 48 unit and browser tests and 29 stories added from `cc8e0c9d` to the phase 11 commit; the report moved to `archive/`.
