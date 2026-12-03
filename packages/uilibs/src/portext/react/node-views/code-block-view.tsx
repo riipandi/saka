@@ -13,7 +13,7 @@ import { languageName, PortextLanguagePicker } from './language-picker'
 import { codeStyles as s } from './node-views.stylex'
 
 /**
- * The code block (D29): a CodeMirror editor in a node view, with its language and a copy button in
+ * The code block: a CodeMirror editor in a node view, with its language and a copy button in
  * a strip above the code. The node is an atom with its text in the `code` attribute, as Portable
  * Text has it, so each edit is one `setNodeMarkup` and the document's own history undoes it.
  */

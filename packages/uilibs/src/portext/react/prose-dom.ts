@@ -312,7 +312,7 @@ export const proseMarkViews = () => ({
 
 /**
  * The table of the editor: `prosemirror-tables`' own view (a wrapper that scrolls, a `<table>`, and
- * the `<colgroup>` that holds the widths, D28), with the prose classes on the wrapper and the table.
+ * the `<colgroup>` that holds the widths), with the prose classes on the wrapper and the table.
  * `portextPlugins` hands it to `columnResizing`.
  */
 export class ProseTableView extends TableView {

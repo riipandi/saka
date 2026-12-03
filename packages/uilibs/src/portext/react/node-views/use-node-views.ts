@@ -14,7 +14,7 @@ const fromChrome = (event: Event) => {
 }
 
 /**
- * The React node views of the editor (D9), by node type name. A code block and a snippet own every
+ * The React node views of the editor, by node type name. A code block and a snippet own every
  * event inside them: a CodeMirror editor handles its own keys, clicks, and paste, so ProseMirror
  * must not. An image and an embed leave the events alone, so a click selects the node.
  */

@@ -14,7 +14,7 @@ import { canonicalLanguage } from './languages'
 import { portextSchema } from './schema'
 import type { PortextValue } from './types'
 
-// Markdown is a view of the Portable Text value (D7): `@portabletext/markdown` converts between
+// Markdown is a view of the Portable Text value: `@portabletext/markdown` converts between
 // the two, and `convert.ts` takes PT to ProseMirror, so there is one path for the source view,
 // markdown paste, preview, and export. This file only fits that package to our schema:
 //
@@ -30,17 +30,17 @@ import type { PortextValue } from './types'
 //   with `style: 'blockquote'` (they are the lines of a quote); `finish` sets them to `normal`,
 //   the style the exporter writes them with.
 // - A `mention` exports as `@label` plain text and reports `mention-to-text`: markdown has no id.
-//   Import never makes one, because `@name` text carries no id (D25).
+//   Import never makes one, because `@name` text carries no id.
 // - A `snippet` is an object the package does not know by name, so it takes the package's own
 //   carrier fence, ```json:object, which `markdownToPortableText` reads back into the same object
 //   (checked against the installed 2.9.7: fields with backticks, fences, and newlines survive, and
-//   `applyMarkdownEdit` keeps its key). No fallback is needed (D31).
+//   `applyMarkdownEdit` keeps its key). No fallback is needed.
 //   For `applyMarkdownEdit`, a stored block that holds a mention is first given to the package
 //   with each mention written as the text it exports as (`mentionsToText`), for the same reason
 //   as the embed: its own serialize-and-parse round trip would otherwise change the block, and
 //   the package would drop every `_key` of the document. A block the edit left alone is put back
 //   as stored (`restoreMentions`), mentions included.
-// - A code block's `language` is a canonical identifier (D29): a fence name is resolved on import
+// - A code block's `language` is a canonical identifier: a fence name is resolved on import
 //   (`withCanonicalLanguages`). A stored block keeps the language it has, in whatever spelling,
 //   when the fence says the same language, so opening the source view rewrites nothing.
 // - Everything the package returns goes through `docToPt(ptToDoc(…))` (`finish`), so a value from
@@ -54,10 +54,13 @@ const stringOf = (value: unknown) => (typeof value === 'string' ? value : '')
 
 // ── Degradations ─────────────────────────────────────────────────────────────────────────────
 
-/** What a markdown import could not keep; the package's own report, passed through. */
+/**
+ * What a markdown import could not keep; the package's own report, passed through.
+ * Since v0.3.0.
+ */
 export type PortextMarkdownParseDegradation = Degradation
 
-/** What `toMarkdown` could not express. Match on `type`; `message` can change. */
+/** What `toMarkdown` could not express. Match on `type`; `message` can change. Since v0.3.0. */
 export interface PortextMarkdownDegradation {
   /**
    * - `text-align-dropped`: a block has `textAlign`, which markdown cannot hold.
@@ -213,12 +216,16 @@ const serializeOptions = {
 }
 
 // No `keyGenerator` here: `portableTextToMarkdown` has no such option and serializing makes no node.
+/** Since v0.3.0. */
 export interface ToMarkdownOptions {
   /** Called once per thing markdown cannot hold, in the order the value holds them. */
   onDegradation?: (degradation: PortextMarkdownDegradation) => void
 }
 
-/** The markdown of a PT value. Only what markdown can hold is written; the rest is reported. */
+/**
+ * The markdown of a PT value. Only what markdown can hold is written; the rest is reported.
+ * Since v0.3.0.
+ */
 export function toMarkdown(value: PortextValue, options: ToMarkdownOptions = {}): string {
   const { onDegradation } = options
   const markdown = portableTextToMarkdown(unmarkEdgeSpace(value), {
@@ -249,6 +256,7 @@ export function selectionToMarkdown(state: EditorState): string {
 
 // ── Parsing ──────────────────────────────────────────────────────────────────────────────────
 
+/** Since v0.3.0. */
 export interface FromMarkdownOptions extends PortextKeyOptions {
   /** Called once per construct the schema could not keep, in the order the package finds them. */
   onDegradation?: (degradation: PortextMarkdownParseDegradation) => void
@@ -402,7 +410,7 @@ function embedToParagraph(block: StoredBlock, options: PortextKeyOptions): Store
 
 /**
  * The PT value of a markdown text (GFM), in canonical form, with fresh `_key`s. Whatever the schema
- * cannot keep is reported through `onDegradation` and degrades to text.
+ * cannot keep is reported through `onDegradation` and degrades to text. Since v0.3.0.
  */
 export function fromMarkdown(markdown: string, options: FromMarkdownOptions = {}): PortextValue {
   return finish(
@@ -417,7 +425,7 @@ export function fromMarkdown(markdown: string, options: FromMarkdownOptions = {}
  * The PT value of `editedMarkdown`, where the blocks of `stored` that the edit left alone keep
  * their `_key`s: `editedMarkdown` is the `toMarkdown` of `stored` after the user changed it. A
  * rewritten paragraph keeps its block key, a split keeps it on the first part, and a merge on the
- * first source block.
+ * first source block. Since v0.3.0.
  */
 export function applyMarkdownEdit(
   stored: PortextValue,

@@ -142,7 +142,7 @@ describe('GFM → PT → markdown', () => {
       ['h1', 'The Da Vinci Code'],
       ['h2', 'The Louvre']
     ])
-    // Flat lists (D5): the kind and the level are attributes of each item.
+    // Flat lists: the kind and the level are attributes of each item.
     expect(
       blocks.slice(4, 11).map((block) => [plain(block), block.listItem, block.level, block.checked])
     ).toEqual([
@@ -417,7 +417,7 @@ describe('applyMarkdownEdit', () => {
   })
 })
 
-// ── Phase 9a: mentions, snippets, column widths, languages, key generators ───────────────────
+// ── Mentions, snippets, column widths, languages, key generators ───────────────────
 
 const counterKeys = () => {
   let count = 0

@@ -13,12 +13,16 @@ import { statsPlugin } from './stats'
 import { suggestPlugin, type PortextSuggestTrigger } from './suggest'
 import { trailingNodePlugin } from './trailing-node'
 
-/** The narrowest a table column can be dragged to, in CSS pixels. */
+/** The narrowest a table column can be dragged to, in CSS pixels. Since v0.3.0. */
 export const columnMinWidth = 48
 
-/** How wide the grab area on a column border is, in CSS pixels (the library's default is 5). */
+/**
+ * How wide the grab area on a column border is, in CSS pixels (the library's default is 5).
+ * Since v0.3.0.
+ */
 export const columnHandleWidth = 6
 
+/** Since v0.3.0. */
 export interface PortextPluginOptions extends PortextKeymapOptions, PortextKeyOptions {
   placeholder?: string
   /**
@@ -39,13 +43,13 @@ export interface PortextPluginOptions extends PortextKeymapOptions, PortextKeyOp
  * Every plugin an editor needs, in the order they must run: input rules and keys first (they may
  * handle the event), then history, the cursors, and the plugins that only hold state or decorate.
  * Stats, the suggestion state (`/` and `@`), and table editing are on only where the features say
- * so. `keyGenerator` makes every key the plugins and the commands they run create (D33).
+ * so. `keyGenerator` makes every key the plugins and the commands they run create.
  *
- * `columnResizing` (D28) goes before `tableEditing`, as the library asks: it handles the mouse on
+ * `columnResizing` goes before `tableEditing`, as the library asks: it handles the mouse on
  * a column border and draws the drag handle. It writes `colwidth` into the cells, which the
  * converter maps to the PT `columnWidths`. `tableEditing` (cell selection, arrow keys across
  * cells, cell-based paste, and the repair of a table that is not rectangular) goes last: it
- * handles mouse and arrow events broadly.
+ * handles mouse and arrow events broadly. Since v0.3.0.
  */
 export function portextPlugins(options: PortextPluginOptions): Plugin[] {
   const {

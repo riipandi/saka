@@ -13,7 +13,7 @@ import { isTableAlign } from './table-shape'
 
 // Paste: whatever the clipboard holds becomes Portable Text first, then a ProseMirror `Slice`
 // through `ptToDoc`, so a paste obeys the same schema, repair, and keys as any other value. This
-// file stays free of `prosemirror-view`: the view (phase 4) hands us the clipboard strings and
+// file stays free of `prosemirror-view`: the view hands us the clipboard strings and
 // inserts the slice.
 //
 // Which format wins, in order:
@@ -23,11 +23,12 @@ import { isTableAlign } from './table-shape'
 // 3. `text` as plain text: one paragraph per non-empty line.
 //
 // A table from HTML or markdown becomes a `table`; `fitTables` keeps its cells to text blocks and
-// drops any column widths (D28): a width belongs to the table it was set in.
+// drops any column widths: a width belongs to the table it was set in.
 //
 // A `<span data-mention-*>` that the editor's own DOM output carries (`pm-schema.ts`) becomes a
-// `mention` again (D25); `@name` text and HTML from elsewhere never does, because they carry no id.
+// `mention` again; `@name` text and HTML from elsewhere never does, because they carry no id.
 
+/** Since v0.3.0. */
 export interface PortextClipboard {
   /** `text/html` of the clipboard. */
   html?: string | null
@@ -56,7 +57,7 @@ const markdownInlineSignals = [
   /!?\[[^\]\n]+\]\([^)\s]+(?:[ \t]+"[^"\n]*")?\)/ // link or image
 ]
 
-/** Whether `text` reads as markdown rather than plain text (see the rules above). */
+/** Whether `text` reads as markdown rather than plain text (see the rules above). Since v0.3.0. */
 export function looksLikeMarkdown(text: string): boolean {
   return [...markdownLineSignals, ...markdownInlineSignals].some((signal) => signal.test(text))
 }
@@ -244,7 +245,7 @@ function sliceOfBlocks(
 /**
  * The slice to paste for `clipboard`, or `null` when it holds nothing the schema can keep (the
  * caller then lets the view do its default). A text block at either end of the slice is open, so
- * its text joins the paragraph around the cursor; a block object at an end is not.
+ * its text joins the paragraph around the cursor; a block object at an end is not. Since v0.3.0.
  */
 export function pasteToSlice(
   clipboard: PortextClipboard,

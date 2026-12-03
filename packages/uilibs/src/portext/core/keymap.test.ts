@@ -17,7 +17,7 @@ afterEach(destroyEditors)
 
 const bullet = (text: string, level = 1) => paragraph(text, { listItem: 'bullet', level })
 
-describe('portext compact keymap (D19)', () => {
+describe('portext compact keymap', () => {
   it('Enter in a paragraph calls submit once, and adds no line', () => {
     const onSubmit = vi.fn()
     const view = createEditor({ preset: 'compact', onSubmit, value: [paragraph('Lumos')] })
@@ -296,7 +296,7 @@ describe('portext block moving (Alt+Shift+Arrow)', () => {
     expect(view.state.selection.$from.node(1).type.name).toBe('table')
     expect(view.state.selection.$from.depth).toBeGreaterThan(1)
     press(view, 'ArrowDown', alt)
-    // A table that ends the document is followed by an empty paragraph (D21).
+    // A table that ends the document is followed by an empty paragraph.
     expect(shape(view)).toEqual(['normal:After', 'table', 'normal:'])
   })
 

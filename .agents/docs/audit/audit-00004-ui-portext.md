@@ -97,7 +97,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-20 | low | styling | `react/portext-editor.stylex.ts:175` | Style picker previews drift from the prose | verified | fixed |
 | F-21 | low | motion | `react/portext-menus.stylex.ts:126` | Drag handle transition has no reduced-motion branch | verified | fixed |
 | F-22 | low | docs | `react/portext.mdx:277` | Keyboard table misses and misstates keys | verified | open |
-| F-23 | low | rules | 67 comments under `src/portext` | Comments cite decision IDs and plan phases; no `Since v` | verified | open |
+| F-23 | low | rules | 67 comments under `src/portext` | Comments cite decision IDs and plan phases; no `Since v` | verified | fixed |
 | F-24 | low | i18n | `react/dialogs/image-dialog.tsx`, `react/labels.ts:539` | Literal placeholder, hardcoded keys, `undefined` erases a default | verified | fixed |
 | F-25 | low | a11y | `react/menus/drag-handle.tsx`, `core/commands/move-block.ts:44-58` | Keyboard block moves are not announced | verified | fixed |
 | F-26 | low | defect | `react/node-views/codemirror.ts:129-131,180-181` | `placeholder` and `editorClass` fixed despite the doc comment | verified | fixed |
@@ -305,6 +305,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-23 Comments cite decision IDs and plan phases; no `Since v`
 
+- **Status**: fixed. Evidence: `grep -rnE "\(D[0-9]{1,2}\)|\bD[0-9]{2}\b|plan 000|phase [0-9]" packages/uilibs/src/portext --include='*.ts' --include='*.tsx' | grep -vc test` prints 0 (the tests, stories, and fixtures lost their IDs and phase headings too); every item `index.ts` exports ends its doc comment with `Since v0.3.0.` (205 declarations, checked with the TypeScript program's export list), and the items added since end with `Since v0.6.0.`.
 - **Location**: 67 hits of `grep -rnE "\(D[0-9]{1,2}\)|\bD[0-9]{2}\b|plan 000|phase [0-9]"` under `packages/uilibs/src/portext` (for example `core/schema.ts:53`, `core/sanitize.ts:4`, `react/use-portext-view.ts:43,119`, `react/node-views/code-block-view.tsx:15`, `core/pm-schema.ts:228`); `grep -c "Since v"` is 0 in both components
 - **Problem**: `AGENTS.md` ("Comments") forbids decision IDs and plan references and asks public items to end with `Since v<x.y.z>.`; Portext shipped in 0.3.0 (`CHANGELOG.md:51`).
 - **Fix**: replace each ID with the reason it stands for (`architecture.md` holds them); add `Since v0.3.0.` to the doc comments of the exported components, hooks, and helpers in `index.ts`.
@@ -380,10 +381,10 @@ The owner asked for recommendations instead of questions; each decision is recor
 | --- | --- | --- | --- | --- | --- |
 | `codeStyles.hostFlush`, `tableMenuStyles.headerSwitch`, `noticeStyles` (`react/node-views/node-views.stylex.ts:70,274,258`) | dead | grep: no reference outside the definition | high | delete | done |
 | Duplicate style entries: `imageStyles.picture` = `prose.image`; `noticeStyles.root` = `portextEditorStyles.notice`; `pickerStyles.popup` = `portextEditorStyles.linkPopup`; `tableMenuStyles.menu` = `snippetStyles.menuPopup`; three `{maxWidth: var(--available-width), width: fit-content}` popups | dup | read | high | keep one, reuse it | done |
-| Label keys `format`, `snippetIsolatedHelp`, `snippetInlineHelp` (`react/labels.ts:237,239,284`) | dead | grep: never read (check `labels[name]` lookups in `context-menu.tsx` before deleting) | medium | delete with the defaults and docs rows | open |
-| `slashPlugin` export (`core/plugins/slash.ts:15`, `index.ts:54`) | dead | grep: no reference in the repo | high | drop from `index.ts` | open |
-| `export` on file-local helpers: `diffText`, `loadLanguage`, `pixelWidth`, `sliceFor`, `insertSlice`, `uploadAt`, `portextSchemaDefinition` | stale | used only in their own file | medium | drop the `export` keyword where no test imports it | open |
-| `PortextNodeEnv.size` (`react/node-views/env.tsx:13`) | dead | stored and compared, never read | high | delete | open |
+| Label keys `format`, `snippetIsolatedHelp`, `snippetInlineHelp` (`react/labels.ts:237,239,284`) | dead | grep: never read (check `labels[name]` lookups in `context-menu.tsx` before deleting) | medium | delete with the defaults and docs rows | done: `format` is read by the context menu now; `dragHandle`, `snippetIsolatedHelp`, and `snippetInlineHelp` are gone |
+| `slashPlugin` export (`core/plugins/slash.ts:15`, `index.ts:54`) | dead | grep: no reference in the repo | high | drop from `index.ts` | done |
+| `export` on file-local helpers: `diffText`, `loadLanguage`, `pixelWidth`, `sliceFor`, `insertSlice`, `uploadAt`, `portextSchemaDefinition` | stale | used only in their own file | medium | drop the `export` keyword where no test imports it | done (`portextSchemaDefinition` stays: `index.ts` exports the schema module whole) |
+| `PortextNodeEnv.size` (`react/node-views/env.tsx:13`) | dead | stored and compared, never read | high | delete | done |
 
 ## Decisions log
 

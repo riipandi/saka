@@ -93,7 +93,7 @@ function SnippetCode({ tab, value, onChange, autofocus, edge }: SnippetCodeProps
 }
 
 /**
- * The snippet block (D31): tabs HTML, CSS, JS, and Preview, a CodeMirror editor in each code tab,
+ * The snippet block: tabs HTML, CSS, JS, and Preview, a CodeMirror editor in each code tab,
  * and a menu with the two render modes and Delete. `inline` hides the CSS and JavaScript tabs (their
  * text stays in the node) and previews the sanitized HTML in the page; `isolated` previews all
  * three in a sandboxed frame (`PortextSnippetFrame`). The tab list scrolls sideways when it does not

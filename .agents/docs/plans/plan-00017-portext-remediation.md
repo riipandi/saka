@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T06:11:42+07:00
-updated: 2026-12-03T08:40:00+07:00
+updated: 2026-12-03T09:00:00+07:00
 phases:
     - id: 1
       title: Restore the portext gates (viewer types, Storybook CLI)
@@ -38,11 +38,11 @@ phases:
     - id: 9
       title: Large-document performance
       status: committed
-      note: the commit titled "perf(uilibs): make portext conversion and stats linear" (hash in git log). Benchmark (Node, esbuild bundle of the sources, script in /tmp/portext-bench outside the repo; best of 3, one run per number for the cold count): `ptToDoc` at 9,000 blocks 2,806 ms before and 38 ms after (D13 target 300); stats per change at 3,000 blocks 28.0 ms median before and 0.12 ms after (target 5), cold count 3,000 blocks 45 ms including conversion; `applyMarkdownEdit` at 2,000 blocks one conversion costs 105 to 214 ms by run (the code is unchanged), now paid once per pause, so a burst of 20 keystrokes runs 1 conversion instead of 20. The pre-check is `isDuplicateFree` per level (one Set pass); a level with a duplicate keeps the repair's own scan. `useSourceSession` converts 150 ms after the last keystroke (`sourceSyncDelay`), at once when the source closes (before the rich document takes the value) and on unmount, and drops the pending text when a new outside `value` reopens the source. Three tests in `react/portext-views.test.tsx` (burst, switch inside the pause, unmount inside the pause); the two source tests that read `onChange` at once now wait for the pause
+      note: 7a37f6c1. Benchmark (Node, esbuild bundle of the sources, script in /tmp/portext-bench outside the repo; best of 3, one run per number for the cold count): `ptToDoc` at 9,000 blocks 2,806 ms before and 38 ms after (D13 target 300); stats per change at 3,000 blocks 28.0 ms median before and 0.12 ms after (target 5), cold count 3,000 blocks 45 ms including conversion; `applyMarkdownEdit` at 2,000 blocks one conversion costs 105 to 214 ms by run (the code is unchanged), now paid once per pause, so a burst of 20 keystrokes runs 1 conversion instead of 20. The pre-check is `isDuplicateFree` per level (one Set pass); a level with a duplicate keeps the repair's own scan. `useSourceSession` converts 150 ms after the last keystroke (`sourceSyncDelay`), at once when the source closes (before the rich document takes the value) and on unmount, and drops the pending text when a new outside `value` reopens the source. Three tests in `react/portext-views.test.tsx` (burst, switch inside the pause, unmount inside the pause); the two source tests that read `onChange` at once now wait for the pause
     - id: 10
       title: Comment rules, exports, and dead code
-      status: pending
-      note: —
+      status: committed
+      note: the commit titled "refactor(uilibs): state portext comment reasons and drop unused exports" (hash in git log). The grep check prints 0; the tests, stories, and fixtures lost their decision IDs and phase headings as well. `Since v0.3.0.` was added to every declaration `index.ts` exports (205, found with the TypeScript program's export list; an item with no doc comment got `/** Since v0.3.0. */` alone); the items phases 4 to 8 added keep `Since v0.6.0.`. `slashPlugin` is deleted, not only dropped from `index.ts`, since nothing else used it. `export` is gone from `pixelWidth`, `codeTheme`, `diffText`, `uploadAt`, `sliceFor`, `insertSlice`, `loadLanguage`, and `ItemTooltip`; the prop interfaces of components stay exported (types cost nothing and a host may name them). `PortextNodeEnv.size` is deleted. Of the label keys only `dragHandle`, `snippetIsolatedHelp`, and `snippetInlineHelp` were dead (`format` is read by the context menu since phase 6); `labels[name]` in the context menu reads names that other code uses as well
     - id: 11
       title: Docs sync, ledger close, handover
       status: pending

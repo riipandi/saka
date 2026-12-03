@@ -194,7 +194,7 @@ export const prose = stylex.create({
     marginBlockStart: unit.x4
   },
   // A labelled box: what the editor draws for an image, an embed, or a type the schema does not
-  // know until phase 9, and what the viewer draws for a type it has no component for.
+  // know, and what the viewer draws for a type it has no component for.
   box: {
     borderColor: colors.borderNeutral,
     borderRadius: radius.medium,
@@ -235,7 +235,7 @@ export const prose = stylex.create({
   },
 
   // ── Table ────────────────────────────────────────────────────────────────────────────────
-  // Columns share the width equally until one is dragged (D28). `prosemirror-tables` draws a wrapper
+  // Columns share the width equally until one is dragged. `prosemirror-tables` draws a wrapper
   // (the box that scrolls) around the `<table>` (`ProseTableView` in `prose-dom.ts` hands each its
   // class) and writes the widths into a `<colgroup>`.
   // A wide table is scrolled by the writing area, which is a keyboard stop: a scroller of its own
@@ -286,7 +286,7 @@ export const prose = stylex.create({
   resizeCursor: { cursor: 'col-resize' },
 
   // ── Mentions ─────────────────────────────────────────────────────────────────────────────
-  // One atomic `@name` token (D25), in the editor and in the viewer.
+  // One atomic `@name` token, in the editor and in the viewer.
   mention: {
     backgroundColor: colors.backgroundPrimaryFaded,
     borderRadius: radius.small,

@@ -123,7 +123,7 @@ export const EveryBlock = meta.story({
   }
 })
 
-// ── Phase 9 content ───────────────────────────────────────────────────────────────────────────
+// ── Content of the later node types ───────────────────────────────────────────────────────────────────────────
 
 /**
  * What the editor of the full preset writes, read back: code with its language label and copy

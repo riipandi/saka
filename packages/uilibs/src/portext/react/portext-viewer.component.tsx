@@ -52,8 +52,14 @@ import { prose, proseSizes, proseTokens } from './prose.stylex'
 import { PortextSnippetFrame } from './snippet-frame'
 import { useLanguage } from './use-language'
 
+/** Since v0.3.0. */
 export type PortextViewerSize = 'small' | 'medium' | 'large'
 
+/**
+ * The viewer's props, and the attributes of a `div` on its root (`id`, `ref`, `aria-*`, `data-*`),
+ * which were added in v0.6.0.
+ * Since v0.3.0.
+ */
 export interface PortextViewerProps
   extends StyleProp, Omit<React.ComponentProps<'div'>, 'className' | 'style' | 'children'> {
   /** The Portable Text to draw. A block of a type the viewer does not know is drawn as a labelled box. */
@@ -584,7 +590,7 @@ const components: PortableTextComponents = {
  * Renders as a `div` and takes its attributes (`id`, `role`, `aria-*`, `data-*`, `ref`, handlers)
  * except `className`, `style`, and `children`. A block with a type this viewer does not know is
  * drawn as a box that names the type, and a link or image with an address that is not safe is
- * drawn without the address.
+ * drawn without the address. Since v0.3.0.
  */
 export function PortextViewer({
   value = [],

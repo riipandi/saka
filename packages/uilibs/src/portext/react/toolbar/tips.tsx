@@ -31,7 +31,7 @@ export function PortextTips({ enabled, delay, children }: PortextTipsProps) {
   )
 }
 
-export function ItemTooltip({ label, shortcut }: { label: string; shortcut?: Shortcut }) {
+function ItemTooltip({ label, shortcut }: { label: string; shortcut?: Shortcut }) {
   return (
     <TooltipContent>
       {label}

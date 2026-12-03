@@ -44,7 +44,7 @@ export interface UseSourceSessionOptions {
   onDegradation?: (degradations: PortextMarkdownDegradation[]) => void
   /** Puts a Portable Text value into the rich document without reporting it. */
   replace: (value: PortextValue) => void
-  /** The key generator the edited markdown is keyed with (D33). */
+  /** The key generator the edited markdown is keyed with. */
   keys?: PortextKeyOptions
 }
 

@@ -129,7 +129,7 @@ function calloutRule(options: PortextKeyOptions) {
 const run = (delimiter: string) =>
   String.raw`([^\s${delimiter}](?:[^${delimiter}]*[^\s${delimiter}])?)`
 
-/** The rules `features` allows; none when markdown shortcuts are off. */
+/** The rules `features` allows; none when markdown shortcuts are off. Since v0.3.0. */
 export function buildInputRules(
   features: PortextFeatures,
   options: PortextKeyOptions = {}
@@ -179,7 +179,7 @@ export function buildInputRules(
   return rules
 }
 
-/** The input rules plugin for `features`. */
+/** The input rules plugin for `features`. Since v0.3.0. */
 export const portextInputRules = (
   features: PortextFeatures,
   options: PortextKeyOptions = {}

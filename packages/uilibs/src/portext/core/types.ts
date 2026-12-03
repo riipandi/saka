@@ -11,6 +11,7 @@ import type {
   PortextTextAlign
 } from './schema'
 
+/** Since v0.3.0. */
 export interface PortextLinkMarkDef extends PortableTextMarkDefinition {
   _type: 'link'
   href: string
@@ -18,11 +19,15 @@ export interface PortextLinkMarkDef extends PortableTextMarkDefinition {
   blank?: boolean
 }
 
+/** Since v0.3.0. */
 export interface PortextSpan extends PortableTextSpan {
   _key: string
 }
 
-/** An inline object: one atomic `@name` token that keeps its `id` when the label changes. */
+/**
+ * An inline object: one atomic `@name` token that keeps its `id` when the label changes.
+ * Since v0.3.0.
+ */
 export interface PortextMention {
   _type: 'mention'
   _key: string
@@ -31,7 +36,7 @@ export interface PortextMention {
   kind?: string
 }
 
-/** What the mention menu offers; choosing it inserts a `PortextMention`. */
+/** What the mention menu offers; choosing it inserts a `PortextMention`. Since v0.3.0. */
 export interface PortextMentionItem {
   id: string
   label: string
@@ -40,6 +45,7 @@ export interface PortextMentionItem {
   description?: string
 }
 
+/** Since v0.3.0. */
 export interface PortextTextBlock extends PortableTextBlock<
   PortextLinkMarkDef,
   PortextSpan | PortextMention,
@@ -52,6 +58,7 @@ export interface PortextTextBlock extends PortableTextBlock<
   textAlign?: PortextTextAlign
 }
 
+/** Since v0.3.0. */
 export interface PortextCodeBlock {
   _type: 'code'
   _key: string
@@ -59,6 +66,7 @@ export interface PortextCodeBlock {
   code: string
 }
 
+/** Since v0.3.0. */
 export interface PortextImage {
   _type: 'image'
   _key: string
@@ -69,11 +77,13 @@ export interface PortextImage {
   height?: number
 }
 
+/** Since v0.3.0. */
 export interface PortextHorizontalRule {
   _type: 'horizontal-rule'
   _key: string
 }
 
+/** Since v0.3.0. */
 export interface PortextCallout {
   _type: 'callout'
   _key: string
@@ -81,18 +91,21 @@ export interface PortextCallout {
   content: PortextTextBlock[]
 }
 
+/** Since v0.3.0. */
 export interface PortextTableCell {
   _type: 'cell'
   _key: string
   value: PortextTextBlock[]
 }
 
+/** Since v0.3.0. */
 export interface PortextTableRow {
   _type: 'row'
   _key: string
   cells: PortextTableCell[]
 }
 
+/** Since v0.3.0. */
 export interface PortextTable {
   _type: 'table'
   _key: string
@@ -103,6 +116,7 @@ export interface PortextTable {
   rows: PortextTableRow[]
 }
 
+/** Since v0.3.0. */
 export interface PortextEmbed {
   _type: 'embed'
   _key: string
@@ -110,6 +124,7 @@ export interface PortextEmbed {
   provider?: string
 }
 
+/** Since v0.3.0. */
 export interface PortextSnippet {
   _type: 'snippet'
   _key: string
@@ -119,6 +134,7 @@ export interface PortextSnippet {
   mode: PortextSnippetMode
 }
 
+/** Since v0.3.0. */
 export type PortextBlock =
   | PortextTextBlock
   | PortextCodeBlock
@@ -129,4 +145,5 @@ export type PortextBlock =
   | PortextEmbed
   | PortextSnippet
 
+/** Since v0.3.0. */
 export type PortextValue = PortextBlock[]

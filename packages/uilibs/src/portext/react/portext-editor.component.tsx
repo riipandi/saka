@@ -100,16 +100,21 @@ function lockPageScroll() {
   }
 }
 
-/** The editor is always named: one of `aria-label` or `aria-labelledby` is required by type. */
+/**
+ * The editor is always named: one of `aria-label` or `aria-labelledby` is required by type.
+ * Since v0.3.0.
+ */
 export type PortextEditorName =
   | { 'aria-label': string; 'aria-labelledby'?: string }
   | { 'aria-label'?: string; 'aria-labelledby': string }
 
+/** Since v0.3.0. */
 export type PortextEditorSize = 'small' | 'medium' | 'large'
 
 /**
  * What the editor shows: `rich` the formatted text, `source` its markdown, `preview` the content as
  * `PortextViewer` draws it, `output` the generated Portable Text as JSON (`features.outputView`).
+ * Since v0.3.0.
  */
 export type PortextView = 'rich' | 'source' | 'preview' | 'output'
 
@@ -122,6 +127,7 @@ export interface PortextEditorHandle {
   focus: () => void
 }
 
+/** Since v0.3.0. */
 export type PortextEditorProps = PortextEditorName &
   StyleProp & {
     /** A handle for the host: `focus()` returns the cursor to the writing area. Since v0.6.0. */
@@ -264,7 +270,7 @@ function PortextEditorBody({
 }: BodyProps) {
   const labels = mergeLabels(defaultPortextEditorLabels, labelOverrides)
   const resolvedFeatures = resolveFeatures(preset, featureOverrides)
-  // Mentions need a source (D25): without `onMentionSearch` the feature is off.
+  // Mentions need a source: without `onMentionSearch` the feature is off.
   const features = {
     ...resolvedFeatures,
     mentions: resolvedFeatures.mentions && onMentionSearch !== undefined
@@ -445,7 +451,6 @@ function PortextEditorBody({
   React.useLayoutEffect(() => {
     envStore.set({
       labels,
-      size,
       editable,
       disabled,
       keys,
@@ -1055,6 +1060,7 @@ function PortextEditorBody({
 /**
  * Renders as a `Field` control: inside a `Field` the label names the textbox, the description and
  * error describe it, and `invalid` and `disabled` draw the frame as they do for an `Input`.
+ * Since v0.3.0.
  */
 export function PortextEditor({
   disabled,

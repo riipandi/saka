@@ -203,7 +203,7 @@ export interface PortextToolbarProps extends StyleProp {
   disabled: boolean
   /** The link control: the popover that Mod-K also opens. */
   link: React.ReactNode
-  /** The key options every node the toolbar inserts is keyed with (D33). */
+  /** The key options every node the toolbar inserts is keyed with. */
   keys: PortextKeyOptions
   /** An insert item that needs a dialog (an image, an embed) was chosen: the host opens it. */
   onDialog: (dialog: 'image' | 'embed') => void

@@ -284,7 +284,7 @@ export const slashGroupSizes = stylex.create({
 })
 
 /**
- * The items of the context menu, by the editor's `size` (D24): text one step under the editor's own
+ * The items of the context menu, by the editor's `size`: text one step under the editor's own
  * (12, 12, 14 px), and a row height, padding, and gap that grow with the size.
  */
 export const contextItemSizes = stylex.create({

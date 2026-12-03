@@ -2,8 +2,10 @@
 // the preset per feature; core reads the resolved object to decide which input rules, keys, and
 // plugins to build, and the React layer reads it to decide which controls to mount.
 
+/** Since v0.3.0. */
 export type PortextPreset = 'minimal' | 'compact' | 'full'
 
+/** Since v0.3.0. */
 export interface PortextFeatures {
   slashMenu: boolean
   markdownShortcuts: boolean
@@ -20,11 +22,11 @@ export interface PortextFeatures {
   subSuperscript: boolean
   sourceView: boolean
   previewView: boolean
-  /** `@` opens a mention menu (D25). Off everywhere by default: the consumer brings the search. */
+  /** `@` opens a mention menu. Off everywhere by default: the consumer brings the search. */
   mentions: boolean
-  /** An HTML, CSS, and JavaScript block (D31). Only the `full` preset offers it, and it starts off. */
+  /** An HTML, CSS, and JavaScript block. Only the `full` preset offers it, and it starts off. */
   snippets: boolean
-  /** A tab that shows the generated Portable Text (D32), read only. */
+  /** A tab that shows the generated Portable Text, read only. */
   outputView: boolean
   /**
    * A small formatting toolbar that floats above a text selection. Off in `minimal` and `compact`,
@@ -39,6 +41,7 @@ export interface PortextFeatures {
   fullPage: boolean
 }
 
+/** Since v0.3.0. */
 export const portextPresetFeatures = {
   // GitHub and GitLab: a short toolbar, Write/Preview tabs, and a way to the markdown source.
   minimal: {
@@ -117,7 +120,7 @@ const isFeatureName = (name: string): name is keyof PortextFeatures =>
 /**
  * The features of `preset`, with each feature in `overrides` replacing the preset's value. An
  * override that is `undefined` (a prop that was not passed) keeps the preset's value. `snippets`
- * stays off outside the `full` preset, whatever the override says (D31).
+ * stays off outside the `full` preset, whatever the override says. Since v0.3.0.
  */
 export function resolveFeatures(
   preset: PortextPreset = 'minimal',

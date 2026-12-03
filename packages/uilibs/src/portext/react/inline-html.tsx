@@ -8,7 +8,7 @@ import type { PortextViewerLabels } from './labels'
 import { isStyle, styleRoles, styleStyles } from './prose-maps'
 import { prose } from './prose.stylex'
 
-// The `inline` mode of a snippet (D31): the author's HTML, sanitized by `core/sanitize.ts`, drawn in
+// The `inline` mode of a snippet: the author's HTML, sanitized by `core/sanitize.ts`, drawn in
 // the page with the prose styles. A StyleX sheet cannot select a tag, so the sanitized markup is
 // not set as `innerHTML`: it is read into elements and each tag takes the class of its prose
 // style, as the viewer's own components do. The sanitizer already kept only an allowlist; the

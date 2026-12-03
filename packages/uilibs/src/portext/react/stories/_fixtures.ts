@@ -270,7 +270,7 @@ export const alignedValue: PortextValue = [
   block('Robert Langdon found the curator on the floor of the Grand Gallery.')
 ]
 
-// ── Phase 8: the full and compact presets ─────────────────────────────────────────────────────
+// ── The full and compact presets ─────────────────────────────────────────────────────
 
 /** The message of the compact composer: a Camerlengo line with two marks. */
 export const camerlengoMessage: PortextValue = [
@@ -302,7 +302,7 @@ export const diagramNote: PortextValue = [
   )
 ]
 
-// ── Phase 9: node views, mentions, snippets ───────────────────────────────────────────────────
+// ── Node views, mentions, snippets ───────────────────────────────────────────────────
 
 /** An inline mention, as `onMentionSearch` would have made it. */
 export const mention = (id: string, label: string, kind = 'person'): PortextMention => ({

@@ -33,7 +33,7 @@ export interface PortextTableMenuProps {
 }
 
 /**
- * The floating menu of a table (D28, D30): above the table's end while the cursor is in a cell, with
+ * The floating menu of a table: above the table's end while the cursor is in a cell, with
  * a Row menu, a Column menu, a header toggle, and a table menu (reset widths, delete). It is help for
  * the pointer; the keyboard path to the same actions is the context menu (Shift+F10), which draws
  * the same actions. A menu opened from it keeps it up while the focus is in the menu.

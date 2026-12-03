@@ -1,12 +1,15 @@
-// The embed provider allowlist (D11). A URL either belongs to a provider whose pages can be
+// The embed provider allowlist. A URL either belongs to a provider whose pages can be
 // embedded, or it does not; every URL that matches nothing stays a link. `embedFrame` builds what
-// an iframe for a match is made of; rendering it is the React layer's (phase 9b) and the
+// an iframe for a match is made of; rendering it is the React layer's and the
 // sanitizer's (`./sanitize`).
 
+/** Since v0.3.0. */
 export const portextEmbedProviders = ['youtube', 'vimeo', 'twitter', 'codepen', 'figma'] as const
 
+/** Since v0.3.0. */
 export type PortextEmbedProvider = (typeof portextEmbedProviders)[number]
 
+/** Since v0.3.0. */
 export interface PortextEmbedMatch {
   provider: PortextEmbedProvider
   /** The URL as given, trimmed: an embed exports as this exact string, so the text round-trips. */
@@ -60,7 +63,7 @@ const rules: readonly ProviderRule[] = [
 
 /**
  * The provider of an embeddable URL, or `null`. Only `http` and `https` URLs without credentials
- * match, so a `javascript:` or `data:` URL never does.
+ * match, so a `javascript:` or `data:` URL never does. Since v0.3.0.
  */
 export function matchEmbed(input: string | URL): PortextEmbedMatch | null {
   const text = typeof input === 'string' ? input.trim() : input.href
@@ -72,10 +75,15 @@ export function matchEmbed(input: string | URL): PortextEmbedMatch | null {
   return rule?.accepts(url) ? { provider: rule.provider, url: text } : null
 }
 
-/** The `sandbox` of every embed iframe: the provider's scripts run, on the provider's own origin. */
+/**
+ * The `sandbox` of every embed iframe: the provider's scripts run, on the provider's own origin.
+ * Since v0.3.0.
+ */
 export const embedSandbox = 'allow-scripts allow-same-origin allow-popups'
+/** Since v0.3.0. */
 export const embedReferrerPolicy = 'strict-origin-when-cross-origin'
 
+/** Since v0.3.0. */
 export interface PortextEmbedFrame {
   provider: PortextEmbedProvider
   /** The iframe `src`: the provider's player or embed page, never the URL that was matched. */
@@ -118,7 +126,7 @@ function frameSrc({ provider, url: text }: PortextEmbedMatch): string | null {
   }
 }
 
-/** What an iframe for `input` is made of, or `null` when no provider embeds it. */
+/** What an iframe for `input` is made of, or `null` when no provider embeds it. Since v0.3.0. */
 export function embedFrame(input: string | URL): PortextEmbedFrame | null {
   const match = matchEmbed(input)
   const src = match && frameSrc(match)

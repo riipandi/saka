@@ -5,7 +5,7 @@ import type { PortextSlashCategory, PortextSlashItemId } from '../core/slash-ite
 
 /**
  * Every string `PortextViewer` renders or names (`uilibs` imports no i18n): pass the ones to
- * change as `labels`. A name that depends on its item is a function.
+ * change as `labels`. A name that depends on its item is a function. Since v0.3.0.
  */
 export interface PortextViewerLabels {
   /** The name of the checkbox of a task item that is done. */
@@ -86,7 +86,7 @@ export type PortextDegradationType = PortextMarkdownDegradation['type']
 /**
  * Every string the editor renders or names (`uilibs` imports no i18n): pass the ones to change as
  * `labels`. A name that depends on its item is a function. The labels of `PortextViewer` are here
- * too, because the Preview tab draws one.
+ * too, because the Preview tab draws one. Since v0.3.0.
  */
 export interface PortextEditorLabels extends PortextViewerLabels {
   /** The name of the formatting toolbar. */
@@ -170,8 +170,6 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   /** The name of the link that opens the address in a new tab. */
   linkOpen: (href: string) => string
   linkEdit: string
-  /** The name of the grip that drags a block. */
-  dragHandle: string
   /**
    * Said, politely, after a keyboard move of a block: the direction and the place the block
    * now holds, `position` of `total`. Since v0.6.0.
@@ -267,9 +265,7 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   snippetMenu: string
   snippetOnThisPage: string
   snippetIsolated: string
-  snippetIsolatedHelp: string
   snippetInline: string
-  snippetInlineHelp: string
   snippetInlineNote: string
   snippetDelete: string
   /** The placeholder of the HTML, CSS, and JavaScript editors. */
@@ -483,7 +479,6 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   linkBubble: 'Link',
   linkOpen: (href) => href,
   linkEdit: 'Edit link',
-  dragHandle: 'Drag to move the block',
   blockMoved: (direction, position, total) => `Moved ${direction}, ${position} of ${total}`,
   slashResults: (count) =>
     count === 0 ? 'No block matches.' : `${count} ${count === 1 ? 'block' : 'blocks'} available`,
@@ -545,9 +540,7 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   snippetMenu: 'Snippet options',
   snippetOnThisPage: 'On this page',
   snippetIsolated: 'Isolated frame',
-  snippetIsolatedHelp: 'Runs HTML, CSS, and JavaScript in a sandbox.',
   snippetInline: 'Inline',
-  snippetInlineHelp: 'HTML only, sanitized, with the page’s styles.',
   snippetInlineNote:
     'Inline blocks use the page’s styles. Scripts, style tags, style attributes, and iframes other than YouTube and Vimeo are removed.',
   snippetDelete: 'Delete block',

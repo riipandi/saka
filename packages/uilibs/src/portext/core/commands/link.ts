@@ -4,6 +4,7 @@ import { markTypeOf } from '../pm-schema'
 import { isSafeLinkHref } from '../safe-url'
 import { activeLink } from '../toolbar-state'
 
+/** Since v0.3.0. */
 export interface PortextLinkAttrs {
   href: string
   title?: string | null
@@ -37,6 +38,7 @@ const hasInline = (state: EditorState, { from, to }: Range) => {
  * Links the selected text, or the whole link under a cursor (its attributes change and its key
  * stays). The link mark allows several on one text, so any link already in the range is removed
  * first. An `href` that is not `http`, `https`, `mailto`, `tel`, or relative is refused.
+ * Since v0.3.0.
  */
 export function setLink(
   { href, title, blank }: PortextLinkAttrs,
@@ -66,7 +68,7 @@ export function setLink(
   }
 }
 
-/** Removes the links from the selection, or the whole link under a cursor. */
+/** Removes the links from the selection, or the whole link under a cursor. Since v0.3.0. */
 export const unsetLink: Command = (state, dispatch) => {
   const type = markTypeOf(state.schema, 'link')
   const ranges = linkRanges(state).filter(({ from, to }) => state.doc.rangeHasMark(from, to, type))

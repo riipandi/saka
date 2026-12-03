@@ -4,10 +4,10 @@ import { highlightTree, tagHighlighter, tags as t, type Tag } from '@lezer/highl
 // kinds of token they hold out. Nothing here knows a color or a class: the viewer draws the ranges
 // as spans (`react/portext-viewer.component.tsx`) and the source view as CodeMirror decorations
 // (`react/source-view.tsx`), both with the same StyleX styles for each kind (`prose.stylex.ts`).
-// The parsers come from the caller, so core carries no language and phase 9 can add the languages of
+// The parsers come from the caller, so core carries no language and the editor can add any language of
 // `@codemirror/language-data` without touching this file.
 
-/** What a range of code is, from the Lezer tags the grammar gave it. */
+/** What a range of code is, from the Lezer tags the grammar gave it. Since v0.3.0. */
 export const portextTokenKinds = [
   'keyword',
   'string',
@@ -27,6 +27,7 @@ export const portextTokenKinds = [
   'invalid'
 ] as const
 
+/** Since v0.3.0. */
 export type PortextTokenKind = (typeof portextTokenKinds)[number]
 
 const kindTags: ReadonlyArray<readonly [PortextTokenKind, readonly Tag[]]> = [
@@ -63,7 +64,10 @@ const kindsOf = (classes: string) => [...new Set(classes.split(' ').filter(isKin
 /** A Lezer syntax tree, as `highlightTree` takes it. */
 export type PortextSyntaxTree = Parameters<typeof highlightTree>[0]
 
-/** A parser that gives a syntax tree for a text, as every `@lezer/*` and `@codemirror/lang-*` parser does. */
+/**
+ * A parser that gives a syntax tree for a text, as every `@lezer/*` and `@codemirror/lang-*` parser does.
+ * Since v0.3.0.
+ */
 export interface PortextCodeParser {
   parse: (input: string) => PortextSyntaxTree
 }
@@ -91,6 +95,7 @@ export function highlightRanges(
   )
 }
 
+/** Since v0.3.0. */
 export interface PortextCodeToken {
   text: string
   /** Empty for text that is not highlighted. */
@@ -103,6 +108,7 @@ const maxHighlightLength = 50_000
 /**
  * The tokens of `code`, which join back to exactly `code`. With no `parser` (a language nobody has
  * a grammar for yet) or a text over the length limit, the whole text is one plain token.
+ * Since v0.3.0.
  */
 export function highlightCode(code: string, parser?: PortextCodeParser): PortextCodeToken[] {
   if (!parser || code.length === 0 || code.length > maxHighlightLength) {

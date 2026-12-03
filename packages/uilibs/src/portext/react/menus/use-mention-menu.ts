@@ -7,6 +7,7 @@ import { getSuggestion } from '../../core/plugins/suggest'
 import type { PortextMentionItem } from '../../core/types'
 import type { PortextKeyHandler } from './use-slash-menu'
 
+/** Since v0.3.0. */
 export type PortextMentionSearch = (query: string) => Promise<PortextMentionItem[]>
 
 export interface UseMentionMenuOptions {
@@ -27,7 +28,7 @@ interface Answer {
 }
 
 /**
- * What the mention menu shows and how its keys work (D25). The `@` and its query are core's
+ * What the mention menu shows and how its keys work. The `@` and its query are core's
  * (`getSuggestion(state, '@')`); the items come from the consumer's async `search`.
  *
  * - **The latest request wins.** Every query starts a request with the next number; an answer that

@@ -18,7 +18,7 @@ export interface PortextOutputViewProps {
 const gutters = [lineNumbers(), foldGutter()]
 
 /**
- * The Output view (D32): the generated Portable Text as read only JSON, in CodeMirror with line
+ * The Output view: the generated Portable Text as read only JSON, in CodeMirror with line
  * numbers and folding, and a copy button. It is the value `onChange` emits, keys included. The text
  * can be focused, selected, and copied but not edited; it follows `value`, so an edit made in
  * another view shows the next time the tab is in front.

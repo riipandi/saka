@@ -1,8 +1,10 @@
 import type { Node } from 'prosemirror-model'
 import { Plugin, PluginKey, type EditorState } from 'prosemirror-state'
 
+/** Since v0.3.0. */
 export const wordsPerMinute = 200
 
+/** Since v0.3.0. */
 export interface PortextStats {
   /** Graphemes of text, spaces included, line breaks not. */
   characters: number
@@ -57,6 +59,7 @@ function countsOf(node: Node) {
   return counts
 }
 
+/** Since v0.3.0. */
 export function computeStats(doc: Node): PortextStats {
   let characters = 0
   let words = 0
@@ -74,9 +77,10 @@ export function computeStats(doc: Node): PortextStats {
   }
 }
 
+/** Since v0.3.0. */
 export const statsKey = new PluginKey<PortextStats>('portextStats')
 
-/** Keeps the stats of the document current; read them with `getStats`. */
+/** Keeps the stats of the document current; read them with `getStats`. Since v0.3.0. */
 export const statsPlugin = (): Plugin<PortextStats> =>
   new Plugin({
     key: statsKey,
@@ -86,5 +90,6 @@ export const statsPlugin = (): Plugin<PortextStats> =>
     }
   })
 
+/** Since v0.3.0. */
 export const getStats = (state: EditorState): PortextStats =>
   statsKey.getState(state) ?? computeStats(state.doc)

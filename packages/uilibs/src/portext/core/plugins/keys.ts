@@ -22,7 +22,7 @@ import { createKey, type PortextKeyOptions } from '../keys'
 // A key is never stamped in a block that did not change, except to make a duplicate unique, and the
 // block that changed gives way: a pasted copy of a block takes the fresh key, the original keeps its
 // own. A split leaves both halves with the same key; the first half keeps it. A new key comes from
-// `keyGenerator` (D33) and avoids the keys the changed blocks already hold, so a key that is stored
+// `keyGenerator` and avoids the keys the changed blocks already hold, so a key that is stored
 // is never given to a node that has none.
 //
 // The appended transaction is `addToHistory: false`, so it is not an undo step of its own: the
@@ -184,6 +184,7 @@ function stampBlocks(
   }
 }
 
+/** Since v0.3.0. */
 export const keyStampingPlugin = (options: PortextKeyOptions = {}): Plugin =>
   new Plugin({
     appendTransaction(transactions, oldState, newState) {

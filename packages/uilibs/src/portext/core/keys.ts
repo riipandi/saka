@@ -1,4 +1,7 @@
-/** Same convention as `@portabletext/editor`'s default key generator: hex from `crypto`. */
+/**
+ * Same convention as `@portabletext/editor`'s default key generator: hex from `crypto`.
+ * Since v0.3.0.
+ */
 export function randomKey(length = 12): string {
   const bytes = crypto.getRandomValues(new Uint8Array(Math.ceil(length / 2)))
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0'))
@@ -7,8 +10,9 @@ export function randomKey(length = 12): string {
 }
 
 /**
- * The option every core function that can create a node takes (D33). The name is the one
+ * The option every core function that can create a node takes. The name is the one
  * `@portabletext/markdown`, `@portabletext/html`, and `@portabletext/repair` use for the same job.
+ * Since v0.3.0.
  */
 export interface PortextKeyOptions {
   /** Makes a PT `_key`; the default is 12 hex characters from `crypto`. */
@@ -26,7 +30,7 @@ export interface PortextKeyPool {
 /**
  * A new `_key`: a non-empty string that is not in `taken`. An unusable or taken answer is asked for
  * again, and after `maxKeyAttempts` the call throws, because writing a duplicate would break the
- * value. This is the only place in `core/` that reaches the default generator.
+ * value. This is the only place in `core/` that reaches the default generator. Since v0.3.0.
  */
 export function createKey(
   { keyGenerator }: PortextKeyOptions = {},

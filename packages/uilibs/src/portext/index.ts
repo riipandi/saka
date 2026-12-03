@@ -51,7 +51,7 @@ export type { PortextPluginOptions } from './core/plugins'
 export { keyStampingPlugin } from './core/plugins/keys'
 export { listNumberingPlugin, numberListItems } from './core/plugins/list-numbering'
 export { placeholderPlugin } from './core/plugins/placeholder'
-export { dismissSlash, slashKey, slashPlugin } from './core/plugins/slash'
+export { dismissSlash, slashKey } from './core/plugins/slash'
 export type { PortextSlashState } from './core/plugins/slash'
 export {
   dismissSuggestion,

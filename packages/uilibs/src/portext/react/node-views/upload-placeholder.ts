@@ -4,7 +4,7 @@ import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view'
 import { classOf } from '../prose-maps'
 import { imageStyles } from './node-views.stylex'
 
-// The placeholder of an image that is uploading (D10; the idea of ProseMirror's upload example). A
+// The placeholder of an image that is uploading (the idea of ProseMirror's upload example). A
 // widget decoration holds the place in the document: it maps through every edit, so an upload that
 // finishes after the user kept typing still lands where it began. A rejected upload only removes
 // the widget; no node was ever inserted.
@@ -85,7 +85,7 @@ export function startUpload(view: EditorView, name: string) {
 }
 
 /** Where upload `id` is now, or `null` when its placeholder is gone. */
-export function uploadAt(state: EditorState, id: object) {
+function uploadAt(state: EditorState, id: object) {
   const found = uploadsKey
     .getState(state)
     ?.find(undefined, undefined, (spec) => spec.upload?.id === id)[0]

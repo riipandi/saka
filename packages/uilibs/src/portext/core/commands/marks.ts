@@ -27,7 +27,10 @@ function toggleScript(script: 'sub' | 'sup'): Command {
   }
 }
 
-/** Turns `decorator` on for the selection, or off when the selection already has it. */
+/**
+ * Turns `decorator` on for the selection, or off when the selection already has it.
+ * Since v0.3.0.
+ */
 export function toggleDecorator(decorator: PortextDecorator): Command {
   if (decorator === 'sub' || decorator === 'sup') return toggleScript(decorator)
   return (state, dispatch) => toggleMark(markTypeOf(state.schema, decorator))(state, dispatch)
@@ -36,7 +39,7 @@ export function toggleDecorator(decorator: PortextDecorator): Command {
 /**
  * Takes every decorator and link off the selected text (the context menu's "Clear formatting").
  * The `span` mark is identity, not formatting, and stays. False for a cursor and for text that has
- * nothing to clear, so a menu item can read `canRun`.
+ * nothing to clear, so a menu item can read `canRun`. Since v0.3.0.
  */
 export const clearFormatting: Command = (state, dispatch) => {
   const { selection } = state

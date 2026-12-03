@@ -20,9 +20,12 @@ import type { PortextFeatures } from './presets'
 // on, and the command that makes it. The words people read (the title and description) and the
 // icon belong to the React layer and its `labels`, so a translation needs nothing from here.
 
+/** Since v0.3.0. */
 export const portextSlashCategories = ['basic', 'media', 'advanced'] as const
+/** Since v0.3.0. */
 export type PortextSlashCategory = (typeof portextSlashCategories)[number]
 
+/** Since v0.3.0. */
 export type PortextSlashItemId =
   | 'paragraph'
   | 'h1'
@@ -40,6 +43,7 @@ export type PortextSlashItemId =
   | 'callout'
   | 'snippet'
 
+/** Since v0.3.0. */
 export interface PortextSlashItem {
   id: PortextSlashItemId
   category: PortextSlashCategory
@@ -67,7 +71,7 @@ const fits =
   (state) =>
     command(state)
 
-// The commands that create nodes take the key options (D33), so the list is built per editor.
+// The commands that create nodes take the key options, so the list is built per editor.
 const createSlashItems = (options: PortextKeyOptions): PortextSlashItem[] => [
   {
     id: 'paragraph',
@@ -194,12 +198,12 @@ const createSlashItems = (options: PortextKeyOptions): PortextSlashItem[] => [
   }
 ]
 
-/** Every item, with the default key generator. */
+/** Every item, with the default key generator. Since v0.3.0. */
 export const portextSlashItems: readonly PortextSlashItem[] = createSlashItems({})
 
 /**
  * The items `features` allow, in menu order. `options.keyGenerator` makes the keys of the nodes
- * the items insert; without it the default generator does.
+ * the items insert; without it the default generator does. Since v0.3.0.
  */
 export const slashItemsFor = (
   features: PortextFeatures,
@@ -244,7 +248,7 @@ function rankOf(
  * the title, the aliases, and the description: an exact title or alias first, then a prefix of
  * the title, an alias, or a word of the description, then a part of the title or an alias, and
  * last a part of the description. The order of the menu breaks a tie. An empty query finds
- * everything. `textOf` is the title and description the user reads.
+ * everything. `textOf` is the title and description the user reads. Since v0.3.0.
  */
 export function filterSlashItems(
   items: readonly PortextSlashItem[],
@@ -264,7 +268,7 @@ export function filterSlashItems(
 /**
  * Chooses `chosen` in the open slash menu: the `/` and its query are deleted and the block is made
  * as one history step, so one undo brings back the text that was typed. False when no menu is
- * open or the block cannot be made here; a dry run changes nothing.
+ * open or the block cannot be made here; a dry run changes nothing. Since v0.3.0.
  */
 export const runSlashItem =
   (chosen: PortextSlashItem): Command =>

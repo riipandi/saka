@@ -30,7 +30,7 @@ export interface PortextSnippetFrameProps {
 }
 
 /**
- * The `isolated` mode of a snippet (D31), in the editor and in the viewer: the author's HTML, CSS,
+ * The `isolated` mode of a snippet, in the editor and in the viewer: the author's HTML, CSS,
  * and JavaScript run in `<iframe sandbox='allow-scripts' srcdoc>`. The frame never gets
  * `allow-same-origin`, so its code has an opaque origin and cannot reach this page, its cookies, or
  * its storage. The frame says how tall it is by `postMessage`; a message counts only when its

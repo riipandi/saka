@@ -560,7 +560,7 @@ describe('portext DOM round trip: ptToDoc → render → parseDOM', () => {
   })
 })
 
-// ── Phase 9a: the DOM of mentions and snippets ───────────────────────────────────────────────
+// ── The DOM of mentions and snippets ───────────────────────────────────────────────
 
 const mentionBlock = (fields: object = {}) => ({
   _type: 'block',
@@ -681,7 +681,7 @@ describe('portext DOM: mentions and snippets', () => {
   })
 })
 
-describe('portext context menu commands (phase 9b)', () => {
+describe('portext context menu commands', () => {
   it('duplicates the block under the caret after itself and moves the caret to the copy', () => {
     const view = createEditor({ value: [paragraph('Sophie'), paragraph('Robert')] })
     select(view, 3)

@@ -533,6 +533,7 @@ function blockToNode(schema: Schema, block: Json): Node {
  * The parameter is `readonly unknown[]` because the repair accepts any shape: the output of
  * `@portabletext/markdown` and `@portabletext/html` goes in as it comes. A key the value holds is
  * never changed except to end a duplicate; the others come from `options.keyGenerator`.
+ * Since v0.3.0.
  */
 export function ptToDoc(
   value: readonly unknown[],
@@ -791,7 +792,7 @@ function isEmptyDoc(doc: Node): boolean {
  * The PT value of a document, in canonical form. A node whose `key` is `null`, or one that
  * repeats a sibling's (ProseMirror copies attributes when it splits a node), gets a new key from
  * `options.keyGenerator` on every call; a plugin that stamps keys into the document keeps them
- * stable. A key the document holds is never changed except to end a duplicate.
+ * stable. A key the document holds is never changed except to end a duplicate. Since v0.3.0.
  */
 export function docToPt(doc: Node, options: PortextKeyOptions = {}): PortextValue {
   if (isEmptyDoc(doc)) return []

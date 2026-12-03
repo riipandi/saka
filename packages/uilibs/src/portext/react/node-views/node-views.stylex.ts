@@ -314,7 +314,7 @@ export const gridStyles = stylex.create({
   footer: { alignItems: 'center', display: 'flex', gap: unit.x2, marginBlockStart: unit.x3 }
 })
 
-// The viewer's table (D28): the widths a table stores, as a `<colgroup>`.
+// The viewer's table: the widths a table stores, as a `<colgroup>`.
 export const tableStyles = stylex.create({
   fixed: (total: number) => ({ minWidth: `${total}px`, width: `${total}px` }),
   floor: (width: number) => ({ minWidth: `${width}px` }),

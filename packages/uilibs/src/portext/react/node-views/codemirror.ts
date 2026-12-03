@@ -31,7 +31,7 @@ import { useLatest } from '../use-portext-view'
 // token variables.
 
 /** The focus ring and padding CodeMirror draws itself, replaced: the frame draws the ring. */
-export const codeTheme = EditorView.theme({
+const codeTheme = EditorView.theme({
   '&.cm-focused': { outline: 'none' },
   '.cm-content': { padding: 0, caretColor: colors.foregroundNeutral },
   '.cm-line': { padding: 0 },
@@ -86,7 +86,7 @@ export const tokenHighlight = ViewPlugin.fromClass(
 const external = Annotation.define<boolean>()
 
 /** The smallest single change that turns `before` into `after` (a common prefix and suffix). */
-export function diffText(before: string, after: string) {
+function diffText(before: string, after: string) {
   let start = 0
   const shortest = Math.min(before.length, after.length)
   while (start < shortest && before.charCodeAt(start) === after.charCodeAt(start)) start += 1

@@ -25,7 +25,7 @@ export interface PortextImageDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   labels: PortextEditorLabels
-  /** Without an upload callback the dialog takes an address only (D10). */
+  /** Without an upload callback the dialog takes an address only. */
   canUpload: boolean
   /** A file the editor already has (a drop or a paste): the dialog opens with it chosen. */
   file: File | null
@@ -136,7 +136,7 @@ function ImageForm({ labels, canUpload, file: initial, onChoose, onClose }: Form
 }
 
 /**
- * The image dialog (D10): an address, or a file when the host can upload, and the alt text, which is
+ * The image dialog: an address, or a file when the host can upload, and the alt text, which is
  * required. It does not insert anything: it says what the user chose and the editor does the rest
  * (an upload placeholder for a file, `insertImage` for an address).
  */

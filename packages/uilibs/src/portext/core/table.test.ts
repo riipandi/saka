@@ -1183,7 +1183,7 @@ describe('portext table: markdown', () => {
   })
 })
 
-// ── Phase 9a: column widths (D28) ────────────────────────────────────────────────────────────
+// ── Column widths ────────────────────────────────────────────────────────────
 
 /** The `colwidth` of every cell, row by row: `[120]` for a width, `null` for none. */
 const colwidthsOf = (view: EditorView) =>

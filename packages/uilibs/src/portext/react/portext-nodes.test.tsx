@@ -9,7 +9,7 @@ import { PortextEditor, type PortextEditorProps } from './portext-editor.compone
 import { PortextViewer } from './portext-viewer.component'
 import { block, callout, table } from './stories/_fixtures'
 
-// What phase 9b adds to the React layer, driven the way a person drives it: real keys, real clicks,
+// The node views and menus of the React layer, driven the way a person drives it: real keys, real clicks,
 // and the clipboard and drop events a browser sends. Every expected value is written by hand.
 
 // These tests mount real editors and open real overlays. Alone each takes about a second; in the

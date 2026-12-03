@@ -51,7 +51,7 @@ const remember = (view: EditorView) => {
  * (it keeps atom blocks), otherwise `pasteToSlice`. `null` when the clipboard holds nothing the
  * schema keeps.
  */
-export function sliceFor(
+function sliceFor(
   view: EditorView,
   { html, text }: { html: string; text: string },
   keys: PortextKeyOptions,
@@ -63,7 +63,7 @@ export function sliceFor(
 }
 
 /** Replaces the selection with `slice`, as a paste does. */
-export function insertSlice(view: EditorView, slice: Slice) {
+function insertSlice(view: EditorView, slice: Slice) {
   view.dispatch(
     view.state.tr
       .replaceSelection(slice)

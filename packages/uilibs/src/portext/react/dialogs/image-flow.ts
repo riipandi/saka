@@ -4,7 +4,10 @@ import { createKey, type PortextKeyOptions } from '../../core/keys'
 import { isSafeImageSrc } from '../../core/safe-url'
 import { finishUpload, startUpload } from '../node-views/upload-placeholder'
 
-/** What `onUploadImage` resolves to: where the picture lives, and what it knows about it. */
+/**
+ * What `onUploadImage` resolves to: where the picture lives, and what it knows about it.
+ * Since v0.3.0.
+ */
 export interface PortextUploadedImage {
   url: string
   alt?: string
@@ -12,7 +15,10 @@ export interface PortextUploadedImage {
   height?: number
 }
 
-/** The callback that stores a file and says where it is (D10); `uilibs` does not know the backend. */
+/**
+ * The callback that stores a file and says where it is; `uilibs` does not know the backend.
+ * Since v0.3.0.
+ */
 export type PortextUploadImage = (file: File) => Promise<PortextUploadedImage>
 
 const wholePixels = (value: unknown) =>

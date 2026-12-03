@@ -10,12 +10,11 @@ import type { PortextEditorLabels } from '../labels'
  */
 export interface PortextNodeEnv {
   labels: PortextEditorLabels
-  size: 'small' | 'medium' | 'large'
   /** False while the editor is read only or disabled. */
   editable: boolean
   /** True while the editor is disabled: its node views leave the tab order. */
   disabled: boolean
-  /** The key generator every node a node view creates is keyed with (D33). */
+  /** The key generator every node a node view creates is keyed with. */
   keys: PortextKeyOptions
   /**
    * Sends the message: set in a compact editor with `onSubmit`, null elsewhere. A code block runs
@@ -49,7 +48,6 @@ export function createEnvStore(): PortextEnvStore {
       const changed =
         !current ||
         !shallowEqual(current.labels, next.labels) ||
-        current.size !== next.size ||
         current.editable !== next.editable ||
         current.disabled !== next.disabled ||
         current.keys.keyGenerator !== next.keys.keyGenerator ||
@@ -71,7 +69,7 @@ export function createEnvStore(): PortextEnvStore {
  */
 export const EnvContext = React.createContext<PortextEnvStore | null>(null)
 
-/** The editor's labels, size, and access, for a node view. Throws outside a `PortextEditor`. */
+/** The editor's labels and access, for a node view. Throws outside a `PortextEditor`. */
 export function useNodeEnv(): PortextNodeEnv {
   const store = React.use(EnvContext)
   if (!store) throw new Error('portext: a node view needs the editor that mounted it')

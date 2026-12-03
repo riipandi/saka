@@ -3,7 +3,10 @@ import { TextSelection, type Command } from 'prosemirror-state'
 import { createKey, type PortextKeyOptions } from '../keys'
 import { getSuggestion } from '../plugins/suggest'
 
-/** The mention to insert: what the consumer's search returns, less the line the menu shows. */
+/**
+ * The mention to insert: what the consumer's search returns, less the line the menu shows.
+ * Since v0.3.0.
+ */
 export interface PortextMentionAttrs {
   id: string
   label: string
@@ -15,6 +18,7 @@ export interface PortextMentionAttrs {
  * by the mention and a space, and the cursor goes after the space. One history step after
  * `closeHistory`, so one undo brings back the typed `@query`. False when no menu is open, the
  * item has no `id` or `label`, or the cursor is not in a text block; a dry run changes nothing.
+ * Since v0.3.0.
  */
 export const insertMention =
   ({ id, label, kind }: PortextMentionAttrs, options: PortextKeyOptions = {}): Command =>

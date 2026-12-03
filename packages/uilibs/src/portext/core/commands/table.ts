@@ -19,13 +19,13 @@ import { placeBlock } from './insert'
 // - a column's `align` is on every cell of it, and a new row copies it;
 // - header cells are the cells of the first rows and nothing else: a row inserted above or inside
 //   the header rows is a header row, one inserted below them is a body row.
-// - a column's width (D28) is the `colwidth` of its cells, and the converter reads it off the first
+// - a column's width is the `colwidth` of its cells, and the converter reads it off the first
 //   row: a column added gets cells with none (it takes its share), a column deleted takes its width
 //   with it, and a row added carries the widths of the columns, so a row above the first one does
 //   not lose them. The widths stay aligned with their columns.
 // Merging and splitting cells are not here: the PT table has no merged cells.
 //
-// The commands that create cells and rows are factories that take the key options (D33).
+// The commands that create cells and rows are factories that take the key options.
 //
 // Each command acts on the row, the column, or the rectangle of cells that holds the selection (a
 // cell selection acts on every row or column it spans), and is false outside a table.
@@ -41,6 +41,7 @@ const emptyCell = (
     type.schema.nodes.textblock!.create({ key: createKey(options) })
   )
 
+/** Since v0.3.0. */
 export interface PortextTableOptions extends PortextKeyOptions {
   /** Rows, the header row included; default 3. */
   rows?: number
@@ -53,6 +54,7 @@ export interface PortextTableOptions extends PortextKeyOptions {
 /**
  * Inserts an empty table (3×3 with a header row by default) as `placeBlock` places a block, and
  * puts the cursor in its first cell. A cursor inside a table inserts it after that table.
+ * Since v0.3.0.
  */
 export const insertTable =
   (tableOptions: PortextTableOptions = {}): Command =>
@@ -125,8 +127,9 @@ const addRow =
     return true
   }
 
-/** A row above the first row the selection spans, or below the last one. */
+/** A row above the first row the selection spans, or below the last one. Since v0.3.0. */
 export const addTableRowBefore = addRow('before')
+/** Since v0.3.0. */
 export const addTableRowAfter = addRow('after')
 
 const addColumn =
@@ -150,14 +153,18 @@ const addColumn =
     return true
   }
 
-/** A column left of the first column the selection spans, or right of the last one. */
+/**
+ * A column left of the first column the selection spans, or right of the last one.
+ * Since v0.3.0.
+ */
 export const addTableColumnBefore = addColumn('before')
+/** Since v0.3.0. */
 export const addTableColumnAfter = addColumn('after')
 
 /**
  * Delete the rows, or the columns, the selection spans; false when that is every one of them (the
  * command for that is `deleteWholeTable`). The library only refuses once it dispatches, so a dry
- * run (`canRun`) would say yes to the last row: the check is made here first.
+ * run (`canRun`) would say yes to the last row: the check is made here first. Since v0.3.0.
  */
 export const deleteTableRow: Command = (state, dispatch) => {
   if (!isInTable(state)) return false
@@ -166,6 +173,7 @@ export const deleteTableRow: Command = (state, dispatch) => {
   return deleteRow(state, dispatch)
 }
 
+/** Since v0.3.0. */
 export const deleteTableColumn: Command = (state, dispatch) => {
   if (!isInTable(state)) return false
   const { left, right, map } = selectedRect(state)
@@ -176,16 +184,18 @@ export const deleteTableColumn: Command = (state, dispatch) => {
 /**
  * Tab and Shift-Tab: the next cell, or the previous one, with its text selected. False in the
  * last cell going forward and the first going back, so the key goes on and focus can leave.
+ * Since v0.3.0.
  */
 export const goToNextTableCell: Command = goToNextCell(1)
+/** Since v0.3.0. */
 export const goToPreviousTableCell: Command = goToNextCell(-1)
 
-/** Deletes the table that holds the selection. */
+/** Deletes the table that holds the selection. Since v0.3.0. */
 export const deleteWholeTable: Command = deleteTable
 
 /**
  * Makes the first row a header row, or, when the table has header rows, makes all of them plain
- * rows.
+ * rows. Since v0.3.0.
  */
 export const toggleTableHeaderRow: Command = (state, dispatch) => {
   if (!isInTable(state)) return false
@@ -206,7 +216,7 @@ export const toggleTableHeaderRow: Command = (state, dispatch) => {
   return true
 }
 
-/** Aligns the columns the selection spans; `null` removes the alignment. */
+/** Aligns the columns the selection spans; `null` removes the alignment. Since v0.3.0. */
 export const setTableColumnAlign =
   (align: PortextTableAlign | null): Command =>
   (state, dispatch) => {
@@ -232,6 +242,7 @@ export const setTableColumnAlign =
  * Gives every column of the table that holds the selection its share again: the `colwidth` of
  * every cell goes. False outside a table and when no column has a width, so a menu item can read
  * `canRun`. This is the keyboard path of resizing, which is a pointer drag in the library.
+ * Since v0.3.0.
  */
 export const resetColumnWidths: Command = (state, dispatch) => {
   if (!isInTable(state)) return false

@@ -257,7 +257,7 @@ describe('looksLikeMarkdown', () => {
   })
 })
 
-// ── Phase 9a: mentions, column widths, the key generator ─────────────────────────────────────
+// ── Mentions, column widths, the key generator ─────────────────────────────────────
 
 const mentionsIn = (slice: ReturnType<typeof pasteToSlice>) => {
   const found: Array<Record<string, unknown>> = []

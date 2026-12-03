@@ -494,7 +494,7 @@ describe('portext convert: a document built by hand', () => {
   })
 })
 
-// ── Phase 9a: mentions, snippets, column widths, key generators ──────────────────────────────
+// ── Mentions, snippets, column widths, key generators ──────────────────────────────
 
 const counter = () => {
   let count = 0

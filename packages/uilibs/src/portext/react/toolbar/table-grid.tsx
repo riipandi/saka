@@ -17,7 +17,7 @@ import { portextMenuStyles as menus } from '../portext-menus.stylex'
 import { keepEditorFocus } from './keep-focus'
 import { Tip } from './tips'
 
-/** The grid's size: 10 by 10, 6 by 6 on a phone. The size a plain click inserts is 3 by 3 (D30). */
+/** The grid's size: 10 by 10, 6 by 6 on a phone. The size a plain click inserts is 3 by 3. */
 const sizes = { desktop: 10, mobile: 6 } as const
 const startSize = 3
 
@@ -34,7 +34,7 @@ interface Size {
 }
 
 /**
- * The toolbar's insert-table control (D30): a button that opens a popover with a grid of cells and a
+ * The toolbar's insert-table control: a button that opens a popover with a grid of cells and a
  * title that reads the size ("Table 4 × 3"). Hovering or moving with the arrow keys highlights the
  * top-left rectangle; a click or Enter inserts it. The grid is one `role='grid'` with roving focus
  * (one tab stop; each cell is named by its size), so it works from the keyboard and a screen

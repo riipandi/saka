@@ -525,7 +525,7 @@ describe('portext key stamping', () => {
   })
 })
 
-// ── Phase 9a: the `@` trigger, mentions, the trailing node, the key generator ───────────────
+// ── The `@` trigger, mentions, the trailing node, the key generator ───────────────
 
 const counterKeys = () => {
   let count = 0

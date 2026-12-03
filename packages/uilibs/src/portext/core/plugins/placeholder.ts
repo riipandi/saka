@@ -3,7 +3,7 @@ import { Decoration, DecorationSet } from 'prosemirror-view'
 
 /**
  * Marks the only block of an empty document with `data-placeholder` (the text) and `data-empty`,
- * for the stylesheet to draw. Core draws nothing and sets no class.
+ * for the stylesheet to draw. Core draws nothing and sets no class. Since v0.3.0.
  */
 export function placeholderPlugin(text: string): Plugin {
   return new Plugin({
