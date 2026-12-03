@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in the template, the server, the webapp, or the component library does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. Please search the open issues first, and report security problems privately (see SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Server (Rust, apps/ or crates/)
+        - Webapp (packages/webapp)
+        - Component library (packages/uilibs)
+        - Rich text editor (Portext)
+        - Generated project (cargo generate)
+        - Tooling, CI, or docs
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release tag or commit you are on.
+      placeholder: v0.9.0
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The smallest set of steps, code, or a failing test that shows it. For a UI bug, name the Storybook story or page, the screen width, and light or dark mode.
+      placeholder: |
+        1. Open the Rich Editor "Content Widths Phone" story at 390 px
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser and version for a UI bug, and the Rust, Node.js, and pnpm versions if relevant.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste error output (it is rendered as code), or drop screenshots here.
+      render: shell

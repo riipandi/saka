@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest a feature or an improvement.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Server (Rust, apps/ or crates/)
+        - Webapp (packages/webapp)
+        - Component library (packages/uilibs)
+        - Rich text editor (Portext)
+        - Generated project (cargo generate)
+        - Tooling, CI, or docs
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: The change you would like
+      description: What should happen instead. A sketch, an API shape, or a screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
