@@ -387,6 +387,9 @@ export const ReducedMotion = meta.story({
         await expect(scrollTo.mock.calls[0]?.[0]).toMatchObject({
           behavior: reduce ? 'auto' : 'smooth'
         })
+        // Previous stays disabled until the strip has reached slide 2; a smooth scroll on a slow
+        // page is still under way when the next click lands.
+        await waitFor(() => expect(statusOf(canvas)).toBe('Slide 2 of 6'))
         await userEvent.click(canvas.getByRole('button', { name: 'Previous slide' }))
         await waitFor(() => expect(statusOf(canvas)).toBe('Slide 1 of 6'))
       }
