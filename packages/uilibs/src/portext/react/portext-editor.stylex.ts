@@ -104,8 +104,6 @@ export const portextEditorStyles = stylex.create({
   resizable: { resize: 'vertical' },
   // The box the drag handle is placed in: the writing area and what is drawn over its gutter.
   writeArea: { position: 'relative' },
-  // The room the drag handle stands in, on the inline start of the writing area.
-  gutter: { paddingInlineStart: unit.x8 },
   // The editable element (the one with `role='textbox'`) fills the surface so a click below the
   // last line still lands in it.
   editable: { boxSizing: 'border-box', minHeight: '100%', outline: 'none' },
@@ -216,12 +214,18 @@ export const portextEditorStyles = stylex.create({
   // A sticky child stays inside the toolbar's content box, so the padding past it would show the
   // scrolled icons: the toolbar gives that padding to the button instead.
   toolbarHasEnd: { paddingInlineEnd: 0 },
+  // In a narrow editor the group has an edge on its start, so a button it half covers reads as
+  // covered and the row reads as scrolling; wrapped, it ends the last line and needs none.
   toolbarEnd: {
     backgroundColor: colors.backgroundPage,
+    borderInlineStartColor: colors.borderNeutralFaded,
+    borderInlineStartStyle: 'solid',
+    borderInlineStartWidth: { default: stroke.ring1, [containers.medium]: 0 },
     flexShrink: 0,
     insetInlineEnd: 0,
     marginInlineStart: 'auto',
     paddingInlineEnd: unit.x1,
+    paddingInlineStart: { default: unit.x1, [containers.medium]: 0 },
     position: 'sticky'
   },
   // Zen mode: the tabs are not drawn (a hidden header is out of the tab order and the tree).
@@ -271,6 +275,16 @@ export const portextEditorSizes = stylex.create({
   small: { paddingBlock: unit.x2, paddingInline: unit.x3 },
   medium: { paddingBlock: unit.x3, paddingInline: unit.x3 },
   large: { paddingBlock: unit.x3, paddingInline: unit.x4 }
+})
+
+/**
+ * The room the drag handle stands in, on the inline start of the writing area. Where there is no
+ * hover the handle is not drawn, so the gutter is the size's own padding again (`portextEditorSizes`).
+ */
+export const portextGutters = stylex.create({
+  small: { paddingInlineStart: { default: unit.x8, '@media (hover: none)': unit.x3 } },
+  medium: { paddingInlineStart: { default: unit.x8, '@media (hover: none)': unit.x3 } },
+  large: { paddingInlineStart: { default: unit.x8, '@media (hover: none)': unit.x4 } }
 })
 
 /** The least height of the surface, so an empty editor is a box and not a line. */

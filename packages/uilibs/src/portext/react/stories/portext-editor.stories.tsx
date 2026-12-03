@@ -353,6 +353,11 @@ export const Wrapping = meta.story({
       // It wraps: more than one line of 28 px buttons.
       await waitFor(() => expect(toolbar.getBoundingClientRect().height).toBeGreaterThan(48))
       await expect(getComputedStyle(toolbar).flexWrap).toBe('wrap')
+      // The end group is at the end of the last line, with no edge.
+      const end = within(toolbar)
+        .getByRole('button', { name: 'Zen mode' })
+        .closest('[role="group"]')!
+      await expect(getComputedStyle(end).borderInlineStartWidth).toBe('0px')
       for (const group of toolbar.querySelectorAll('[role="group"]')) {
         await expect(groupIsWhole(group)).toBe(true)
       }
@@ -449,6 +454,11 @@ export const NarrowBox = meta.story({
       name: 'Switch to plain text editing'
     })
     await expect(plain.getBoundingClientRect().width).toBe(28)
+    // The end group stays in view over the scrolled buttons, and an edge tells the row scrolls.
+    const end = within(cellOf(canvasElement, 'preset', 'full'))
+      .getByRole('button', { name: 'Zen mode' })
+      .closest<HTMLElement>('[role="group"]')!
+    await expect(getComputedStyle(end).borderInlineStartWidth).toBe('1px')
     // Four tabs need more than the box has: the list scrolls and its last tab can be reached.
     const full = within(cellOf(canvasElement, 'preset', 'full'))
     const list = full.getByRole('tablist')
@@ -459,6 +469,30 @@ export const NarrowBox = meta.story({
       const edge = list.getBoundingClientRect()
       return expect(tab.right).toBeLessThanOrEqual(edge.right + 1)
     })
+  }
+})
+
+/**
+ * A screen with no hover (a phone, a tablet in the hand) cannot drag the block handle, so the handle
+ * is not drawn and the gutter it stood in goes back to the text's own padding. A play cannot turn
+ * the media query on, so it reads the rules the editor ships.
+ */
+export const NoHover = meta.story({
+  render: () => <PortextEditor aria-label='Letter' preset='full' defaultValue={shortLetter} />,
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Letter')
+    const handle = frameOf(editor).querySelector<HTMLElement>('[data-portext-handle]')!
+    const gutter = mediaRules(editor, '(hover: none)').map((rule) => rule.style.paddingInlineStart)
+    await expect(gutter.filter(Boolean)).toHaveLength(1)
+    // The rule restores the padding the size gives the other side.
+    const probe = editor.parentElement!.appendChild(document.createElement('div'))
+    probe.style.paddingInlineStart = gutter.filter(Boolean)[0]!
+    await expect(getComputedStyle(probe).paddingInlineStart).toBe(
+      getComputedStyle(editor).paddingInlineEnd
+    )
+    probe.remove()
+    const handleRules = mediaRules(handle, '(hover: none)').map((rule) => rule.style.display)
+    await expect(handleRules).toContain('none')
   }
 })
 

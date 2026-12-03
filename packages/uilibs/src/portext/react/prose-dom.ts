@@ -319,6 +319,9 @@ export class ProseTableView extends TableView {
   constructor(node: Node, defaultCellMinWidth: number) {
     super(node, defaultCellMinWidth)
     this.dom.className = classOf('table-wrapper', prose.tableWrapper)
+    // The wrapper scrolls a table wider than the column. A cell is editable text, which is not a
+    // tab stop, so without this a keyboard has no way to pan a scroll box with no control in it.
+    this.dom.tabIndex = 0
     this.table.className = classOf('table', prose.table)
   }
 }

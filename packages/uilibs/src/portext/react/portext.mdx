@@ -182,7 +182,7 @@ The footer counts characters (spaces included), words (each CJK character is a w
 
 <Canvas of={Presets.Statistics} />
 
-The grip drags a block with ProseMirror's own drag and drop; a click on it selects the block. It is for the pointer and is hidden from assistive technology. The keyboard path is `Alt + Shift + ArrowUp` and `ArrowDown`, which move the block (or the blocks) the selection is in.
+The grip drags a block with ProseMirror's own drag and drop; a click on it selects the block. It is for the pointer and is hidden from assistive technology. On a screen with no hover (`(hover: none)`, a phone or a tablet in the hand) it is not drawn and the gutter it stood in is gone, so the text gets the room. The keyboard path is `Alt + Shift + ArrowUp` and `ArrowDown`, which move the block (or the blocks) the selection is in.
 
 <Canvas of={Presets.Handle} />
 
@@ -244,7 +244,7 @@ An `isolated` snippet draws on a light canvas in both themes: the frame has an o
 
 ### Tables
 
-Columns resize by dragging the border; the widths are stored as `columnWidths` and `Reset column widths` clears them. A floating bar over the table holds Row and Column menus, the header toggle, and more. The toolbar's table button opens a size grid (10 by 10, 6 by 6 on a phone) with a Header row switch.
+Columns resize by dragging the border; the widths are stored as `columnWidths` and `Reset column widths` clears them. A floating bar over the table holds Row and Column menus, the header toggle, and more. The toolbar's table button opens a size grid (10 by 10, 6 by 6 on a phone) with a Header row switch. A table wider than the column scrolls inside its own box (a tab stop, so the keyboard can pan it), and the text around it stays where it is.
 
 <Canvas of={Nodes.Tables} />
 

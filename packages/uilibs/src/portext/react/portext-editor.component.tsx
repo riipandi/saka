@@ -73,6 +73,7 @@ import {
   portextContentWidths,
   portextEditorSizes,
   portextEditorStyles as s,
+  portextGutters,
   portextSurfaceSizes
 } from './portext-editor.stylex'
 import { editableMarker } from './portext-marker.stylex'
@@ -375,7 +376,7 @@ function PortextEditorBody({
     fullPage ? proseSizes.large : proseSizes[size],
     fullPage ? s.fullPageColumn : portextEditorSizes[size],
     portextContentWidths[contentWidth],
-    features.dragHandle && !fullPage && s.gutter
+    features.dragHandle && !fullPage && portextGutters[size]
   ).className
 
   // The slash menu keeps the focus in the writing area, so it names its highlighted option on the

@@ -167,7 +167,8 @@ export const portextMenuStyles = stylex.create({
     borderRadius: radius.small,
     color: { default: colors.foregroundNeutralFaded, ':hover': colors.foregroundNeutral },
     cursor: 'grab',
-    display: 'flex',
+    // Nothing drags it where there is no hover; the gutter it stood in is gone too.
+    display: { default: 'flex', '@media (hover: none)': 'none' },
     height: unit.x6,
     insetInlineStart: unit.x1,
     justifyContent: 'center',

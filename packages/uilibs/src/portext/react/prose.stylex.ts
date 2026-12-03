@@ -238,9 +238,9 @@ export const prose = stylex.create({
   // Columns share the width equally until one is dragged. `prosemirror-tables` draws a wrapper
   // (the box that scrolls) around the `<table>` (`ProseTableView` in `prose-dom.ts` hands each its
   // class) and writes the widths into a `<colgroup>`.
-  // A wide table is scrolled by the writing area, which is a keyboard stop: a scroller of its own
-  // here would be a region with nothing focusable in it.
-  tableWrapper: { marginBlockEnd: unit.x3 },
+  // A table wider than the column scrolls inside its own box, as the viewer's does, so the text
+  // around it stays put while a thumb pans the table.
+  tableWrapper: { marginBlockEnd: unit.x3, overflowX: 'auto' },
   table: { borderCollapse: 'collapse', tableLayout: 'fixed', width: '100%' },
   cell: {
     borderColor: colors.borderNeutral,

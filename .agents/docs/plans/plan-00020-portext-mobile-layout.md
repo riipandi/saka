@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T19:37:40+07:00
-updated: 2026-12-03T19:51:52+07:00
+updated: 2026-12-03T19:55:49+07:00
 phases:
     - id: 1
       title: Frame containment gate and a tablet viewport
@@ -18,11 +18,11 @@ phases:
     - id: 4
       title: Full page bar on tablets and phones
       status: done
-      note: "Failing first: `FullPageBarWidths` (new; boxes of 660, 768, 820, 1024 px stand for the window) failed with `660: under the end buttons: expected [ 'Justify' ] to deeply equal []`; `FullPageOpen` at 390 px failed with `Expected: nowrap, Received: wrap`. After the fix all 106 Portext stories pass in light and dark (212 runs). `FullPageBarWidths` gives each editor its own `fullPageRegion` label, because four regions with one name fail axe `landmark-unique`. Captures in /tmp/portext-mobile/after/."
+      note: "Commit 4a0fc653. Failing first: `FullPageBarWidths` (new; boxes of 660, 768, 820, 1024 px stand for the window) failed with `660: under the end buttons: expected [ 'Justify' ] to deeply equal []`; `FullPageOpen` at 390 px failed with `Expected: nowrap, Received: wrap`. After the fix all 106 Portext stories pass in light and dark (212 runs). `FullPageBarWidths` gives each editor its own `fullPageRegion` label, because four regions with one name fail axe `landmark-unique`. Captures in /tmp/portext-mobile/after/."
     - id: 5
       title: Tables, gutter, sticky edge, and the dynamic viewport
-      status: pending
-      note: —
+      status: done
+      note: "Failing first: `Tables` failed with `Expected: auto, Received: visible` (the wrapper); `No Hover` (new, reads the shipped `(hover: none)` rules) with `Expected: 1, Received: 0`; `Narrow Box` with `Expected: 1px, Received: 0px` (end group edge). Then axe asked for a focusable scroller (D13). After: 943 tests pass (stories light and dark, unit). Live under touch emulation at 390 px: gutter 12 px and handle `display: none` (mouse: 32 px, `flex`); table wrapper 332/400, surface 356/356. No `vh` existed (D12)."
     - id: 6
       title: Touch text size and touch targets
       status: pending
@@ -70,6 +70,9 @@ The audit carries the `file:line` evidence; the roots in short:
 - **D9 (2026-12-03): M-11 (no touch path to move a block on iOS) and the device-only parts of M-07 and M-10 go to a new issue** with a device check as trigger; Chromium emulation cannot prove them.
 - **D10 (2026-12-03): the gate gains a 768 px `tablet` viewport and an `expectInsideFrame(frame)` play helper** that fails when an element inside the frame, not inside a scroller, crosses the frame's edge. The stories the audit names (`ContentWidthsPhone`, `ContentWidths`, `Wrapping`, `Views`, `FullPageOpen`, `FullPageToolbarOneRow`, `ZenOpen`, `Tables`) assert it at 390, 768, and 1024 where they apply. A story that cannot pass at a width says so in a comment with the reason.
 - **D11 (2026-12-03): `Axis` stacks its label above the cell below `medium`** and drops its 360 px cap, so a phone story is phone wide. No token edit; `Since` lines on new public items read `Since v0.9.0.`
+- **D12 (2026-12-03, executor): nothing in Portext used `100vh`, so the `dvh` part of D8 changes nothing.** Full page is `position: fixed` with `inset: 0`, which already follows the visible viewport; M-10 (the iOS keyboard) stays with the device issue of D9. Only the gutter, the sticky edge, and the table scroller of D5 and D8 were done.
+- **D13 (2026-12-03, executor): the table wrapper gets `tabIndex = 0` in `ProseTableView`.** Axe's `scrollable-region-focusable` failed on every story with a table once the wrapper scrolled (a cell's editable text is not focusable content), which D5 named as the case for it. Tab from the text reaches the wrapper and Shift+Tab returns to the textbox (checked live).
+- **D14 (2026-12-03, executor): the gutter is a style per size (`portextGutters`)**, because a `(hover: none)` branch cannot fall back to the size's own padding without restating it (small and medium 12 px, large 16 px).
 
 ## Execution rules
 
