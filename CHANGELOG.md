@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Portext: the floating format toolbar is evenly padded, and its text style button and the toolbar's Insert button are boxes with their glyph and chevron inside, as tall as the buttons beside them, where a square cut the two glyphs against its edges.
+- Portext: the search header of the slash and mention menus shows a caret after the query (it blinks, and stays solid under reduced motion), and the hint only while nothing is typed. The slash menu, the mention menu, and the language picker share one header: the same height, type, glyph, inset, and divider.
+- Portext: the language picker opens with the block's current language highlighted and in view (Plain text when it has none), so `Enter` keeps it and the arrows start from it; it opened with nothing highlighted, and the first arrow jumped to the top of the list. `Command` takes `selected` for a list that stands for a choice.
+- Portext: the key caps in a toolbar tooltip are smaller than the name and sit on its line with an even gap.
+
 ## [0.6.0] - 2026-12-03
 
 Adds a floating format toolbar and a full page writing mode to Portext, reshapes its context menu, and fixes the keyboard, focus, markdown, and performance problems an audit found.

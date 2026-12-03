@@ -94,3 +94,36 @@ export function openContextMenu(element: Element) {
     })
   )
 }
+
+/**
+ * What the three search headers (the slash menu, the mention menu, and the language picker) share
+ * at the editor's `medium` size: a 36 px control row, 14 px type, a 16 px glyph 20 px in from the
+ * popup's edge, and a 1 px divider under it.
+ */
+export const mediumSearchHeader = {
+  height: 36,
+  fontSize: 14,
+  glyph: 16,
+  inset: 20,
+  divider: 1
+}
+
+/**
+ * The header's measures, in the same shape as `mediumSearchHeader`. Layout sizes, not client
+ * rects: a popup that is still scaling in would skew a rect. The glyph is the row's first child, so
+ * the row's own inline padding is its inset.
+ */
+export function searchHeaderOf(row: HTMLElement) {
+  const divider = row.nextElementSibling
+  const text = row.querySelector('input') ?? row
+  return {
+    height: row.offsetHeight,
+    fontSize: Number.parseFloat(getComputedStyle(text).fontSize),
+    glyph: row.querySelector('svg')!.width.baseVal.value,
+    inset: Number.parseFloat(getComputedStyle(row).paddingInlineStart),
+    divider:
+      divider instanceof HTMLElement && divider.getAttribute('role') === 'separator'
+        ? divider.offsetHeight
+        : 0
+  }
+}

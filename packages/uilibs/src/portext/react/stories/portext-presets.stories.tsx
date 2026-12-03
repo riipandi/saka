@@ -28,9 +28,11 @@ import {
   chord,
   editorIn,
   expectActiveOption,
+  mediumSearchHeader,
   mod,
   moveKey,
   placeCursor,
+  searchHeaderOf,
   slashList,
   slashOptions,
   typeText
@@ -480,6 +482,10 @@ export const SlashOpen = meta.story({
       expect(screen.getByRole('dialog', { name: 'Insert a block' })).toBeVisible()
     )
     await expect(within(list).getByRole('option', { name: /^Heading 2/ })).toBeVisible()
+    // The header is the row the mention menu and the language picker have.
+    await expect(
+      searchHeaderOf(document.querySelector<HTMLElement>('[data-portext="slash-query"]')!)
+    ).toEqual(mediumSearchHeader)
     for (const heading of ['Basic blocks', 'Advanced']) {
       await expect(within(list).getByText(heading)).toBeVisible()
     }
@@ -487,6 +493,49 @@ export const SlashOpen = meta.story({
     await expectActiveOption(editor, /^Text/)
     await expect(editor).toHaveFocus()
     await expect(editor).toHaveAttribute('aria-controls', list.id)
+  }
+})
+
+/**
+ * The header mirrors what is typed after the `/` and shows a caret after it, so it reads as where
+ * the typing goes: the hint shows only while the query is empty, and the caret is hidden from
+ * assistive technology (the writing area is the textbox and owns the query). The caret blinks, and
+ * under reduced motion it stays solid.
+ */
+export const SlashCaret = meta.story({
+  render: () => slash('full'),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Letter')
+    typeText(editor, '/')
+    await slashList()
+    await waitFor(() =>
+      expect(screen.getByRole('dialog', { name: 'Insert a block' })).toBeVisible()
+    )
+    const caret = () => slashHeader()!.querySelector<HTMLElement>('span[aria-hidden="true"]')!
+    await expect(slashHeader()).toHaveTextContent('Type to search')
+    await expect(caret()).toBeInTheDocument()
+    await expect(caret().getBoundingClientRect().width).toBeGreaterThan(0)
+    // Before the hint, as a caret is before the placeholder of an input.
+    const hint = screen.getByText('Type to search')
+    await expect(caret().getBoundingClientRect().right).toBeLessThanOrEqual(
+      hint.getBoundingClientRect().left + 1
+    )
+    await expect(slashHeader()!.querySelector('input')).toBeNull()
+    await expect(editor).toHaveFocus()
+    // It blinks, and the shipped reduced motion rule stops it.
+    await expect(getComputedStyle(caret()).animationName).not.toBe('none')
+    await expect(
+      mediaRules(caret(), 'prefers-reduced-motion').map((rule) => rule.style.animationName)
+    ).toContain('none')
+
+    typeText(editor, 'hea')
+    await waitFor(() => expect(slashHeader()).toHaveTextContent('hea'))
+    await expect(slashHeader()).not.toHaveTextContent('Type to search')
+    const typed = screen.getByText('hea')
+    await expect(caret()).toBeInTheDocument()
+    await expect(caret().getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      typed.getBoundingClientRect().right - 1
+    )
   }
 })
 
@@ -547,6 +596,9 @@ export const SlashPlacement = meta.story({
     })
   }
 })
+
+/** The vertical middle of a box. */
+const middleOf = (box: DOMRect) => (box.top + box.bottom) / 2
 
 /** The text of the menu's header: the query, or the hint while there is none. */
 const slashHeader = () => document.querySelector('[data-portext="slash-query"]')
@@ -943,5 +995,79 @@ export const Tooltips = meta.story({
       })
     }
     await expect(screen.queryByText('Bold')).toBeNull()
+  }
+})
+
+/**
+ * A tooltip with a shortcut sets the name and the key caps on one line, centered: the caps are
+ * smaller than the name, no taller than its line, and evenly spaced.
+ */
+export const TooltipShortcut = meta.story({
+  globals: desktop,
+  render: () => (
+    <PortextEditor
+      aria-label='Letter'
+      preset='full'
+      tooltipDelay={0}
+      defaultValue={vaticanBlocks}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const frame = (await editorIn(canvasElement, 'Letter')).closest<HTMLElement>(
+      '[data-portext="editor"]'
+    )!
+    await userEvent.hover(within(frame).getByRole('button', { name: 'Strikethrough' }))
+    const label = await screen.findByText('Strikethrough')
+    await waitFor(() => expect(label).toBeVisible())
+    const group = label.querySelector('kbd')!
+    const caps = [...group.querySelectorAll('kbd')]
+    await expect(caps).toHaveLength(3)
+    const name = getComputedStyle(label)
+    for (const cap of caps) {
+      const style = getComputedStyle(cap)
+      await expect(Number.parseFloat(style.fontSize)).toBeLessThan(Number.parseFloat(name.fontSize))
+      await expect(cap.getBoundingClientRect().height).toBeLessThanOrEqual(
+        Number.parseFloat(name.lineHeight)
+      )
+    }
+    // The caps share the name's middle line.
+    const text = document.createRange()
+    text.selectNodeContents(label.firstChild!)
+    for (const cap of caps) {
+      await expect(middleOf(cap.getBoundingClientRect())).toBeCloseTo(
+        middleOf(text.getBoundingClientRect()),
+        0
+      )
+    }
+    // Even gaps between the caps.
+    const boxes = caps.map((cap) => cap.getBoundingClientRect())
+    await expect(boxes[1]!.left - boxes[0]!.right).toBeCloseTo(boxes[2]!.left - boxes[1]!.right, 0)
+  }
+})
+
+/**
+ * The Insert button has a glyph and a chevron and no text: its box is as tall as the buttons beside
+ * it, and its glyphs sit the same distance from either side, so its hover fill is symmetric.
+ */
+export const InsertButtonBox = meta.story({
+  globals: desktop,
+  render: () => <PortextEditor aria-label='Letter' preset='full' defaultValue={vaticanBlocks} />,
+  play: async ({ canvasElement }) => {
+    const frame = (await editorIn(canvasElement, 'Letter')).closest<HTMLElement>(
+      '[data-portext="editor"]'
+    )!
+    const insert = within(frame).getByRole('button', { name: 'Insert' })
+    const box = insert.getBoundingClientRect()
+    for (const name of ['Bold', 'Undo']) {
+      await expect(box.height).toBeCloseTo(
+        within(frame).getByRole('button', { name }).getBoundingClientRect().height,
+        0
+      )
+    }
+    const [plus, chevron] = [...insert.querySelectorAll('svg')].map((svg) =>
+      svg.getBoundingClientRect()
+    )
+    await expect(plus!.left - box.left).toBeCloseTo(box.right - chevron!.right, 0)
+    await expect(plus!.left - box.left).toBeGreaterThanOrEqual(8)
   }
 })

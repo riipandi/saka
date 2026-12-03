@@ -430,6 +430,7 @@ export function PortextToolbar({
                           endIcon={ChevronDown}
                           disabled={disabled}
                           aria-label={labels.insert}
+                          style={s.chevronTrigger}
                           onMouseDown={keepEditorFocus}
                         />
                       }
