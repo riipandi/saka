@@ -158,7 +158,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
     preset: 'minimal',
     defaultView: 'rich',
     size: 'medium',
-    contentWidth: 'narrow',
+    contentWidth: 'full',
     readOnly: false,
     disabled: false,
     tooltips: true,
@@ -442,8 +442,8 @@ const contentWidths = ['narrow', 'wide', 'full'] as const
 const columnWidth = { narrow: 704, wide: 1024 } as const
 
 /**
- * `contentWidth` sets how wide the text column of Write and Preview is: `narrow` (the default,
- * 44rem, about 70 characters a line), `wide` (64rem), or `full`, which fills the editor. The column
+ * `contentWidth` sets how wide the text column of Write and Preview is: `full` (the default, the
+ * whole editor), `wide` (64rem), or `narrow` (44rem, about 70 characters a line). A capped column
  * is centered; Source and Output, being code, always fill the editor.
  */
 export const ContentWidths = meta.story({
@@ -812,14 +812,15 @@ export const FullPage = meta.story({
     const editor = await editorIn(canvasElement, 'Chapter')
     typeText(editor, '!')
     const text = editor.textContent
+    // No width is the whole editor, inline and in full page alike.
+    await expect(getComputedStyle(editor).maxWidth).toBe('none')
     await userEvent.click(canvas.getByRole('button', { name: 'Full page' }))
     const region = await screen.findByRole('region', { name: regionName })
     await waitFor(() => expect(coversViewport(region)).toBe(true))
     await expect(document.body.style.overflow).toBe('hidden')
     await expect(editor.isConnected).toBe(true)
     await expect(editor.textContent).toBe(text)
-    // A column of body text, 44rem at most, centered.
-    await expect(getComputedStyle(editor).maxWidth).toBe('704px')
+    await expect(getComputedStyle(editor).maxWidth).toBe('none')
     await userEvent.click(within(region).getByRole('button', { name: 'Exit full page' }))
     await untilGone(() => screen.queryByRole('region', { name: regionName }))
     await expect(document.body.style.overflow).not.toBe('hidden')
@@ -1077,6 +1078,7 @@ export const Zen = meta.story({
     await expect(document.body.style.overflow).toBe('hidden')
     await expect(editor.isConnected).toBe(true)
     await expect(editor.textContent).toBe(text)
+    await expect(getComputedStyle(editor).maxWidth).toBe('none')
 
     // Every control is gone: the tabs, the toolbar, the footer, and the drag handle.
     await expect(within(region).queryByRole('tab')).toBeNull()
@@ -1114,7 +1116,7 @@ export const Zen = meta.story({
 })
 
 /**
- * Zen starts open. The column follows `contentWidth` (44rem by default, here the wide 64rem), the
+ * Zen starts open. The column follows `contentWidth` (the whole width by default, here the wide 64rem), the
  * exit button stays inside the viewport, and its fade is a transition that reduced motion drops.
  */
 export const ZenOpen = meta.story({

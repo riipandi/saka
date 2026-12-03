@@ -245,9 +245,9 @@ export type PortextEditorProps = PortextEditorName &
     /** The type and padding of the writing area; the toolbar stays dense. */
     size?: PortextEditorSize
     /**
-     * The width of the text column in the Write and Preview views, and in full page mode: `narrow`
-     * (default, 44rem), `wide` (64rem), or `full`. The column is centered; the Source and Output
-     * views always fill the editor. Since v0.7.0.
+     * The width of the text column in the Write and Preview views, in full page mode, and in zen:
+     * `full` (default, the whole editor), `wide` (64rem), or `narrow` (44rem). A capped column is
+     * centered; the Source and Output views always fill the editor. Since v0.7.0.
      */
     contentWidth?: PortextContentWidth
     /** Every string the editor renders or names, in English by default. */
@@ -308,7 +308,7 @@ function PortextEditorBody({
   placeholder,
   readOnly = false,
   size = 'medium',
-  contentWidth = 'narrow',
+  contentWidth = 'full',
   labels: labelOverrides,
   style,
   'aria-label': ariaLabel,

@@ -771,6 +771,23 @@ Alternatives considered:
 - Calling `onViewChange` on enter — rejected: a host would store a view the user never chose.
 - `Mod-Shift-F` (Chrome on macOS: always show toolbar in full screen), `Mod-Shift-Z` (redo), `Mod-Alt-Z` (AltGr), `F11` (browser full screen) as the default key — rejected. A generic `shortcuts` map for every command — rejected: no host asked, and the prop can widen later.
 
+### Portext content width defaults to the whole editor, in every mode
+
+Context (2026-12-03): the owner asked for `contentWidth` to default to `full` after an audit of the editor on phones and tablets (plan-00020).
+
+Decision (plan-00020 D1, 2026-12-03):
+
+- `contentWidth` is `full` unless set, and it means the same in inline, full page, and zen: no cap on the text column. A host that wants a reading column sets `narrow` (44rem) or `wide` (64rem), and gets it in all three modes. There is no separate default for full page or zen.
+
+Consequences:
+
+- (positive) the inline editor fills its host, and one rule covers the three modes.
+- (negative) in full page and zen the line length follows the window, about 120 characters at 1024 px and 170 at 1440 px at the 16 px size, until the host sets a cap.
+
+Alternatives considered:
+
+- A default of `narrow` for full page and zen only, or `wide` there — rejected by the owner: one rule is easier to state and to override.
+
 ### Storybook 11 and the headless CLI replace the MCP addon
 
 Context (2026-12-02): the owner upgraded every frontend dependency and asked for Storybook 11 (`storybook` and `@storybook/*` 11.0.1, was 10.6.8) with the official agent skills.
