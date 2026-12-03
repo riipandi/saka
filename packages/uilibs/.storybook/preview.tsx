@@ -1,11 +1,13 @@
+import addonPerformancePanel from '@github-ui/storybook-addon-performance-panel'
 import addonA11y from '@storybook/addon-a11y'
 import addonDocs from '@storybook/addon-docs'
 import { definePreview } from '@storybook/tanstack-react'
 import { FORCE_REMOUNT } from 'storybook/internal/core-events'
 import { addons } from 'storybook/preview-api'
 import { configure } from 'storybook/test'
-import { GlobalDecorator } from './decorator'
+import { focusZoomOffenders } from '../src/contracts/focus-zoom'
 import '../src/assets/globals.css'
+import { GlobalDecorator } from './decorator'
 import { ThemedDocsContainer } from './docs-container'
 import { STORYBOOK_THEME_GLOBAL } from './theme-global'
 
@@ -162,6 +164,20 @@ function assertNoHorizontalOverflow(
   )
 }
 
+// A text field under 16 px on a touch screen makes iOS zoom the page when it takes the focus, so
+// every story's visible fields are held to 16 px under `(pointer: coarse)`. A story that shows a
+// field on purpose below that opts out with `parameters: { focusZoom: 'allowed' }` and says why.
+function assertNoFocusZoom(parameters: Record<string, unknown>) {
+  if (!Reflect.get(globalThis, '__vitest_browser__')) return
+  if (parameters.focusZoom === 'allowed') return
+  const found = focusZoomOffenders(document.body)
+  if (found.length === 0) return
+  throw new Error(
+    `The story renders ${found.length} text field(s) under 16 px on a touch screen, which zooms iOS Safari on focus: ${found.join(', ')}. ` +
+      "Give the field `fontSize.body1` under `(pointer: coarse)` (see `inputSizes`), or set `parameters: { focusZoom: 'allowed' }` with a reason."
+  )
+}
+
 export default definePreview({
   parameters: {
     // The fluid canvas: a story's content is padded and never given a minimum width, so a 390 px
@@ -251,6 +267,7 @@ export default definePreview({
   afterEach: ({ parameters, globals }) => {
     console.error = nativeConsoleError
     assertNoHorizontalOverflow(parameters, globals)
+    assertNoFocusZoom(parameters)
     if (parameters.consoleErrors !== 'off' && consoleErrors.length > 0) {
       throw new Error(
         `The story logged ${consoleErrors.length} console error(s):\n${consoleErrors.join('\n')}`
@@ -264,5 +281,5 @@ export default definePreview({
       </GlobalDecorator>
     )
   ],
-  addons: [addonA11y(), addonDocs()]
+  addons: [addonA11y(), addonDocs(), addonPerformancePanel()]
 })

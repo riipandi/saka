@@ -11,7 +11,7 @@ import { block, cryptex, snippet } from './_fixtures'
 import { embeds, everyBlock, manuscript, shortLetter, unknownValue, unsafeValue } from './_fixtures'
 
 const meta = preview.meta({
-  title: 'Rich Editor/Viewer',
+  title: 'Rich Text Editor/Viewer',
   component: PortextViewer
 })
 

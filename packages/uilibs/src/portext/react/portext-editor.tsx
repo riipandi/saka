@@ -758,7 +758,13 @@ function PortextEditorBody({
     frame.addEventListener('keydown', onKey)
     return () => frame.removeEventListener('keydown', onKey)
   }, [frameKey, tabbed])
-  useVisualViewport(frameRef, fullPage, tabbed)
+  // The frame fits above the keyboard, but the line being typed can still sit at its bottom edge.
+  useVisualViewport(frameRef, fullPage, tabbed, (height, previous) => {
+    const editorView = viewRef.current
+    if (height < previous && editorView?.hasFocus()) {
+      editorView.dispatch(editorView.state.tr.scrollIntoView())
+    }
+  })
   React.useImperativeHandle(
     ref,
     () => ({

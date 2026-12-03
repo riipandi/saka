@@ -24,7 +24,7 @@ Built on [ProseMirror](https://prosemirror.net/docs/) and [prosemirror-adapter](
 - **Views:** a [Tabs](?path=/docs/base-components-tabs--docs) list, `Write` and `Preview`; the `full` preset adds `Source`. Every other preset has a [Button](?path=/docs/base-components-button--docs) that swaps the writing area for the markdown, "Switch to plain text editing". `features.previewView` and `features.sourceView` switch them off.
 - **Output view** (`features.outputView`): the Portable Text the editor emits, as read-only JSON in a [CodeMirror](https://codemirror.net) editor with line numbers, folding, and a copy button. It follows the edits made in Write.
 - **Source view:** the markdown of the content in a [CodeMirror](https://codemirror.net) editor, with a notice above it when markdown cannot hold something the content has.
-- **Preview:** the content as [PortextViewer](?path=/docs/rich-editor-viewer--docs) draws it.
+- **Preview:** the content as [PortextViewer](?path=/docs/rich-text-editor-viewer--docs) draws it.
 - **Toolbar:** a [Toolbar](?path=/docs/base-components-toolbar--docs) of the text style picker and the formatting buttons. Each button runs the command its shortcut runs. It is hidden while the editor is `readOnly`, and in the compact preset while Aa is off. What it holds depends on the preset:
   - `minimal`: style, bold, italic, strikethrough, inline code, link, bulleted, numbered, and task lists, quote, and code block.
   - `compact`: style, bold, italic, underline, strikethrough, inline code, link, bulleted and numbered lists, quote, code block, and divider.
@@ -230,7 +230,7 @@ The Insert menu, the slash menu, a drop, or a pasted file opens the image dialog
 
 ### Embed
 
-A YouTube, Vimeo, or other allowlisted address is an `iframe` (sandboxed, lazy, titled). Any other `http` or `https` address is a link card. The story is not drawn on this page, because a docs page that loaded the provider's player would load it on every render: open `Rich Editor/Nodes/Embed` in Storybook.
+A YouTube, Vimeo, or other allowlisted address is an `iframe` (sandboxed, lazy, titled). Any other `http` or `https` address is a link card. The story is not drawn on this page, because a docs page that loaded the provider's player would load it on every render: open `Rich Text Editor/Nodes/Embed` in Storybook.
 
 ### Callout
 
@@ -524,7 +524,8 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The browser's own context menu stays in a read only or disabled editor, in the source view, and inside code editors.
 - An `isolated` snippet is drawn on a light canvas whatever the theme (the frame cannot read the page's tokens); an `inline` snippet follows the page.
 - The Output view is the exact JSON of what `onChange` emits; it is read only and follows the Write edits.
-- Full page follows `window.visualViewport` for its height and top while it is on. A browser without it, or one that does not shrink it for the keyboard, keeps the frame at the layout viewport's size, and the keyboard can then cover the bottom of the page.
+- Full page follows `window.visualViewport` for its height and top while it is on. A browser without it, or one that does not shrink it for the keyboard, keeps the frame at the layout viewport's size, and the keyboard can then cover the bottom of the page. When the keyboard opens and the editor has focus, the caret is scrolled into view, so the line being typed stays above the keyboard.
+- Full page reads the visual viewport of the document the editor is in. An editor inside an iframe follows that iframe's viewport, which the keyboard does not shrink, so on iOS the browser pans the page that holds the iframe instead, and the toolbar can leave the screen while the caret stays visible. Panning the host page is the host's to handle; opened as the top-level document, the toolbar stays at the top and the caret stays above the keyboard.
 - A long press in the text opens the context menu on Android and shows the native selection callout on iOS; the More actions button is the same on both.
 - Tooltips need a hover-capable pointer: on a touch device `tooltips` has no effect.
 - A new `value` that is not what the editor last emitted replaces the document and clears its undo history. An edit never does.

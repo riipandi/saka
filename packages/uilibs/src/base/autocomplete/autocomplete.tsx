@@ -40,6 +40,7 @@ import {
   type ControlVariant,
   controlBase,
   controlSizes,
+  inputSizes,
   controlVariants
 } from '../../styles/control.stylex'
 import { highlightedItem, popupList } from '../../styles/popup.stylex'
@@ -73,6 +74,7 @@ export function AutocompleteInput({
       {...stylex.props(
         controlBase.root,
         controlSizes[size],
+        inputSizes[size],
         controlVariants[variant],
         s.input,
         style

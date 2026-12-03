@@ -232,3 +232,4 @@ Every part except `Combobox`, `ComboboxValue` and `ComboboxCollection` also take
 - The remove button of a chip is named from its children only when they are a string; otherwise it is named `Remove` unless you set `labels.remove`.
 - The dropdown and clear buttons inside `ComboboxInput` have `tabIndex={-1}`, so they are skipped by Tab.
 - The CSS variables are set on the positioner that `ComboboxContent` renders, so the popup and its children inherit them.
+- Under a coarse pointer (a phone or a tablet in the hand) the `small` and `medium` text of the input and of the chips field is 16 px, as `large` is, so iOS does not zoom the page when the field takes the focus; the height is the size's own.

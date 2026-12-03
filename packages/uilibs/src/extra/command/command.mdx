@@ -153,3 +153,4 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 - On the page, `Command` draws its own 1px `borderNeutral` edge; inside a `CommandDialog` it draws none, because the dialog's ring and `shadow.overlay` are the edge.
 - `CommandInput` draws no focus ring on purpose: the field is always focused while the palette is open, so the caret is the indicator.
 - `CommandShortcut` only shows text. It registers no hotkey; the story uses `@tanstack/react-hotkeys` for that.
+- Under a coarse pointer (a phone or a tablet in the hand) the search text of `CommandInput` is 16 px, so iOS does not zoom the page when the field takes the focus.

@@ -26,7 +26,8 @@ export default defineMain({
         }
       }
     },
-    '@storybook/addon-vitest'
+    '@storybook/addon-vitest',
+    '@github-ui/storybook-addon-performance-panel'
   ],
   framework: '@storybook/tanstack-react',
   // The manager's Allo and Reddit Mono faces (`manager-head.html`); the preview gets them through
@@ -66,7 +67,7 @@ export default defineMain({
     })
   },
   // Top-level groups, in the order the sidebar shows them (the guide pages lead, in `Documentation`); inside a group stories keep file order,
-  // except Data Components: the data grid's pages are separate files, so its Docs page and Playground are pinned first, and Table follows the grid. Foundations lists its flat pages before the ones with subgroups.
+  // except Data Components, which lists the data grid's docs page and each of its story files by name (they are separate files), then Table. Foundations lists its flat pages before the ones with subgroups.
   storySorts: [
     // Runs before the order below, which always puts a shorter title ('Visualizations', the chart
     // stories) ahead of a deeper one ('Visualizations/Charts'): the Charts docs page leads its group.
@@ -89,9 +90,20 @@ export default defineMain({
         'Base Components',
         'Extra Components',
         'Data Components',
-        ['Data Grid', ['Docs', 'Playground', '*'], 'Table'],
+        [
+          'Data Grid',
+          'DataGrid Playground',
+          'DataGrid Basics',
+          'DataGrid Columns',
+          'DataGrid Editing',
+          'DataGrid Footers',
+          'DataGrid Infinite',
+          'DataGrid Rows',
+          'DataGrid States',
+          'Table'
+        ],
         'Visualizations',
-        'Rich Editor',
+        'Rich Text Editor',
         'Foundations',
         ['*', 'Focus is visible', 'Right to left']
       ]

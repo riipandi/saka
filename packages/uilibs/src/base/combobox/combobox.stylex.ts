@@ -4,10 +4,21 @@ import { container } from '../../styles/tokens.stylex'
 import { unit, radius } from '../../styles/tokens.stylex'
 import { fontFamily, fontSize, fontLineHeight } from '../../styles/tokens.stylex'
 
-/** Minimum height and type of the chips field, at the same heights as `controlSizes`. */
+/**
+ * Minimum height and type of the chips field, at the same heights as `controlSizes`; the two smaller
+ * sizes step up to 16 px under a coarse pointer, as `inputSizes` does.
+ */
 export const comboboxChipsSizes = stylex.create({
-  small: { fontSize: fontSize.body2, lineHeight: fontLineHeight.body2, minHeight: unit.x8 },
-  medium: { fontSize: fontSize.body2, lineHeight: fontLineHeight.body2, minHeight: unit.x9 },
+  small: {
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 },
+    minHeight: unit.x8
+  },
+  medium: {
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 },
+    minHeight: unit.x9
+  },
   large: { fontSize: fontSize.body1, lineHeight: fontLineHeight.body1, minHeight: unit.x10 }
 })
 

@@ -27,7 +27,7 @@ import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
 const meta = preview.meta({
-  title: 'Data Components/Data Grid/Basics',
+  title: 'Data Components/DataGrid Basics',
   parameters: { layout: 'fullscreen' },
   decorators: [
     (Story) => (

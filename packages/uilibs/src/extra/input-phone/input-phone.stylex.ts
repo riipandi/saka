@@ -135,7 +135,8 @@ export const inputPhoneStyles = stylex.create({
     borderWidth: 0,
     color: colors.foregroundNeutral,
     fontFamily: fontFamily.body,
-    fontSize: fontSize.body2,
+    // 16 px under a coarse pointer: iOS zooms the page on a smaller field.
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
     height: unit.x8,
     outline: {
       default: 'none',

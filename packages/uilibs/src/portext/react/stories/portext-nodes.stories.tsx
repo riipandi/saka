@@ -26,7 +26,7 @@ import {
 // The node views of the full preset: the code block, images, embeds,
 // callouts, snippets, and tables. Menus, mentions, and the Output view are in
 // `portext-menus.stories.tsx`.
-const meta = preview.meta({ title: 'Rich Editor/Nodes' })
+const meta = preview.meta({ title: 'Rich Text Editor/Nodes' })
 
 const styles = stylex.create({
   column: { display: 'flex', flexDirection: 'column', gap: unit.x3, width: '100%' },

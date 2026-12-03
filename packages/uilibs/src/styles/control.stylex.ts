@@ -56,6 +56,21 @@ export const controlSizes = stylex.create({
   }
 })
 
+// A text field under 16 px makes iOS zoom the page when it takes the focus, and the zoom stays after
+// the focus leaves. Under a coarse pointer the two smaller sizes step up to the `large` type; the
+// height is the size's own. Compose after `controlSizes` on every part that takes typed text.
+export const inputSizes = stylex.create({
+  small: {
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 }
+  },
+  medium: {
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 }
+  },
+  large: {}
+})
+
 /**
  * Text-entry controls (Input, Select, Combobox, Autocomplete, NumberField, Textarea, …):
  * surface, `borderControl` edge (3:1 for WCAG 1.4.11), radius, type, and the
