@@ -199,6 +199,12 @@ The code block, the code block of `PortextViewer`, and the Output view are one f
 
 <Canvas of={Nodes.CodeFrames} />
 
+### Code line numbers
+
+`features.codeLineNumbers` draws a line number gutter in the code block, in the code tabs of a snippet, and in the Preview view (which is `PortextViewer` with its `codeLineNumbers` prop). It is off in every preset, because it is how a host shows code and not part of the content, and it is not stored in the Portable Text. The Output view always has numbers. Switching it while the editor is open changes the gutter only: the text and the selection of each code editor stay. In the viewer the numbers are hidden from assistive technology and cannot be selected, so Copy gives the code alone.
+
+<Canvas of={Nodes.CodeLineNumbers} />
+
 ### Image
 
 The Insert menu, the slash menu, a drop, or a pasted file opens the image dialog. It takes an address, or a file when `onUploadImage` is set, and always asks for alt text. A placeholder shows where the image will go while the upload runs; a rejected upload shows a notice and inserts no image.
@@ -349,6 +355,7 @@ Every block, span, row, cell, link, and mention the editor creates gets a Portab
 | `outputView`        | off       | off       | off    | The Output tab with the Portable Text JSON.                                            |
 | `floatingToolbar`   | off       | off       | on     | The format toolbar over a text selection.                                              |
 | `fullPage`          | off       | off       | on     | The toolbar button and props that cover the page for focused writing.                  |
+| `codeLineNumbers`   | off       | off       | off    | A line number gutter in code blocks, the code tabs of a snippet, and the Preview.      |
 
 ## Accessibility
 

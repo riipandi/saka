@@ -92,6 +92,17 @@ export const codeStyles = stylex.create({
   // The reset sets `code` in the system monospace stack, which would win over the `<pre>`'s own
   // font: the viewer's code takes the token's, as the editor's does.
   viewerCode: { fontFamily: fontFamily.monospace },
+  // With numbers the `<pre>` is a row of the gutter and the code, both on the block's line height.
+  // The gutter is not selectable, so a drag over the block copies the code alone; it scrolls with
+  // the code.
+  viewerPreNumbered: { display: 'flex' },
+  viewerNumbers: {
+    color: colors.foregroundNeutralFaded,
+    flexShrink: 0,
+    paddingInlineEnd: unit.x4,
+    textAlign: 'end',
+    userSelect: 'none'
+  },
   // The Output view's editor is as tall as its text up to a cap, then it scrolls.
   outputEditor: { maxHeight: `calc(${unit.x20} * 6)` }
 })

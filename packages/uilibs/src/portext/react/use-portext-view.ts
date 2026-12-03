@@ -123,12 +123,15 @@ export function usePortextView({
   )
   const hasSubmit = onSubmit !== undefined
 
-  const featuresKey = JSON.stringify(features)
+  // Line numbers are drawn by the node views from their env; no plugin reads them, and a new plugin
+  // set redraws every node view, which would drop the selection of each code editor.
+  const pluginFeatures = { ...features, codeLineNumbers: false }
+  const featuresKey = JSON.stringify(pluginFeatures)
   const plugins = React.useMemo(
     () => [
       ...portextPlugins({
         preset,
-        features,
+        features: pluginFeatures,
         placeholder,
         dropCursorClass: proseDropCursorClass(),
         keyGenerator: stableKeys.keyGenerator,

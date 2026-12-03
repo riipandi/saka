@@ -1,6 +1,7 @@
+import { EditorView } from '@codemirror/view'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
+import { expect, screen, spyOn, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { pressUntil } from '../../../contracts/keyboard'
@@ -68,6 +69,106 @@ export const CodeBlock = meta.story({
     await waitFor(() =>
       expect(window.getSelection()?.anchorNode?.textContent).toBe('Then she looked up.')
     )
+  }
+})
+
+// ── Code line numbers ─────────────────────────────────────────────────────────────────────────
+
+const numberedValue = [
+  block('Sophie Neveu typed the word.'),
+  cryptex,
+  snippet({ html: '<p>Hogwarts</p>\n<p>Gringotts</p>' })
+]
+
+function CodeLineNumbersDemo() {
+  const [numbered, setNumbered] = React.useState(false)
+  return (
+    <div {...stylex.props(styles.column)}>
+      <Button variant='outline' size='small' onClick={() => setNumbered((on) => !on)}>
+        {numbered ? 'Hide line numbers' : 'Show line numbers'}
+      </Button>
+      <PortextEditor
+        aria-label='Numbered chapter'
+        preset='full'
+        features={{ snippets: true, codeLineNumbers: numbered }}
+        defaultValue={numberedValue}
+      />
+      <PortextViewer value={[cryptex]} codeLineNumbers={numbered} />
+    </div>
+  )
+}
+
+/** The numbers an editor's gutter shows: CodeMirror also keeps a hidden element that sizes the gutter. */
+const numbersOf = (root: Element) =>
+  [...root.querySelectorAll('.cm-lineNumbers .cm-gutterElement')]
+    .filter((element) => getComputedStyle(element).visibility !== 'hidden')
+    .map((element) => element.textContent ?? '')
+
+/**
+ * `features.codeLineNumbers` draws a line number gutter in the code block and in the code tabs of
+ * a snippet, and `codeLineNumbers` does the same for the code block of `PortextViewer`. It is off by
+ * default. Turning it on or off while the editor is open changes the gutter only: the text and the
+ * selection stay. In the viewer the numbers are hidden from assistive technology and cannot be
+ * selected, so Copy gives the code alone.
+ */
+export const CodeLineNumbers = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' features={{ codeLineNumbers: true }} />
+<PortextViewer value={value} codeLineNumbers />`
+      }
+    }
+  },
+  render: () => <CodeLineNumbersDemo />,
+  play: async ({ canvasElement, canvas }) => {
+    await editorIn(canvasElement, 'Numbered chapter')
+    const codeEditor = await canvas.findByRole('textbox', { name: 'Code, JavaScript' })
+    const codeFrame = codeEditor.closest<HTMLElement>('.cm-editor')!
+    const viewerFrame = canvasElement.querySelector<HTMLElement>('pre[data-language]')!
+    const pre = viewerFrame
+    const gutterOf = () => pre.querySelector<HTMLElement>('[data-portext="line-numbers"]')
+
+    // Off by default, in the editor and in the viewer.
+    await expect(numbersOf(canvasElement)).toEqual([])
+    await expect(gutterOf()).toBeNull()
+
+    // A selection in the code, to prove it survives the toggle.
+    const cm = EditorView.findFromDOM(codeFrame)!
+    const text = cm.state.doc.toString()
+    cm.dispatch({ selection: { anchor: 2, head: 7 } })
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Show line numbers' }))
+    await waitFor(() => expect(numbersOf(codeFrame)).toEqual(['1', '2', '3']))
+    // The snippet's HTML tab has two lines.
+    const htmlCode = (await canvas.findByRole('textbox', { name: 'HTML code' })).closest(
+      '.cm-editor'
+    )!
+    await waitFor(() => expect(numbersOf(htmlCode)).toEqual(['1', '2']))
+    await expect(cm.state.doc.toString()).toBe(text)
+    await expect(cm.state.selection.main.from).toBe(2)
+    await expect(cm.state.selection.main.to).toBe(7)
+
+    // The viewer's gutter is decoration: hidden, unselectable, and left out of Copy.
+    const gutter = gutterOf()!
+    await expect(gutter).toHaveAttribute('aria-hidden', 'true')
+    await expect(gutter.textContent).toBe('1\n2\n3')
+    await expect(getComputedStyle(gutter).userSelect).toBe('none')
+    const write = spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    try {
+      await userEvent.click(
+        within(viewerFrame.parentElement!).getByRole('button', { name: 'Copy code' })
+      )
+      await waitFor(() => expect(write).toHaveBeenCalledWith(text))
+    } finally {
+      write.mockRestore()
+    }
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Hide line numbers' }))
+    await waitFor(() => expect(numbersOf(canvasElement)).toEqual([]))
+    await expect(gutterOf()).toBeNull()
+    await expect(cm.state.doc.toString()).toBe(text)
+    await expect(cm.state.selection.main.to).toBe(7)
   }
 })
 

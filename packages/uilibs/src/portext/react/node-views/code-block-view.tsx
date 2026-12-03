@@ -19,7 +19,7 @@ import { codeStyles as s } from './node-views.stylex'
  */
 export function CodeBlockView() {
   const { node, view, getPos, selected, setAttrs } = useNodeViewContext()
-  const { labels, editable, disabled, keys, submit } = useNodeEnv()
+  const { labels, editable, disabled, codeLineNumbers, keys, submit } = useNodeEnv()
   const submitRef = useLatest(submit)
   const language = typeof node.attrs.language === 'string' ? node.attrs.language : null
   const code = String(node.attrs.code ?? '')
@@ -39,6 +39,7 @@ export function CodeBlockView() {
     doc: code,
     editable: !disabled,
     readOnly: !editable,
+    lineNumbers: codeLineNumbers,
     language: support,
     onChange: (text) => setAttrs({ code: text }),
     extensions,

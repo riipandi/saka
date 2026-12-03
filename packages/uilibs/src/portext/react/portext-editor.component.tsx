@@ -468,6 +468,7 @@ function PortextEditorBody({
       labels,
       editable,
       disabled,
+      codeLineNumbers: features.codeLineNumbers,
       keys,
       submit: hasSubmit ? submitFromNode : null
     })
@@ -912,7 +913,12 @@ function PortextEditorBody({
           {preview.length === 0 ? (
             <div {...stylex.props(prose.empty, proseSizes[size])}>{labels.previewEmpty}</div>
           ) : (
-            <PortextViewer value={preview} size={size} labels={labels} />
+            <PortextViewer
+              value={preview}
+              size={size}
+              labels={labels}
+              codeLineNumbers={features.codeLineNumbers}
+            />
           )}
         </div>
       </div>

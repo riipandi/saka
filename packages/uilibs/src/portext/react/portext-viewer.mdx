@@ -41,6 +41,12 @@ The value is the one block of every type that the next example lists.
 
 <Canvas of={Stories.Playground} />
 
+### Code line numbers
+
+`codeLineNumbers` draws a gutter before the code of each code block. The numbers are hidden from assistive technology and cannot be selected, so a screen reader reads the code alone and the Copy button copies it without the gutter. The gutter scrolls with the code when a long line scrolls.
+
+<Canvas of={Stories.CodeLineNumbers} />
+
 ### Every block
 
 One block of every type, with a mark of every kind.
@@ -111,6 +117,7 @@ An `isolated` snippet runs the author's JavaScript, so it runs where it cannot r
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `value`                                           | `PortextValue`<br />The Portable Text to draw. A block of a type the viewer does not know is a labelled box.                                                                                          |
 | `size`                                            | `small`, `medium`, `large`<br />The type of the text, the same as the editor's. Default `medium`.                                                                                                     |
+| `codeLineNumbers`                                 | `boolean`<br />Draws a line number gutter in code blocks, as the editor's `features.codeLineNumbers` does. Default `false`.                                                                           |
 | `labels`                                          | `Partial<PortextViewerLabels>`<br />Every string the viewer renders or names, in English by default.                                                                                                  |
 | `renderMention`                                   | `(mention: { id: string; label: string; kind?: string }) => ReactNode`<br />Draws a mention in place of the chip, to link it to a profile.                                                            |
 | `id`, `role`, `aria-*`, `data-*`, `ref`, handlers | `React.ComponentProps<'div'>`<br />The root takes the attributes of a `div`, so a host can name, anchor, and measure it, except `className`, `style` (use `style` for StyleX styles), and `children`. |

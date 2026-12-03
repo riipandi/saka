@@ -39,6 +39,12 @@ export interface PortextFeatures {
    * Since v0.6.0.
    */
   fullPage: boolean
+  /**
+   * Line numbers in the code block and in the code tabs of a snippet, and in the Preview view.
+   * Off everywhere: it is how the host shows code, not part of the content. The Output view always
+   * has them. Since v0.7.0.
+   */
+  codeLineNumbers: boolean
 }
 
 /** Since v0.3.0. */
@@ -64,7 +70,8 @@ export const portextPresetFeatures = {
     snippets: false,
     outputView: false,
     floatingToolbar: false,
-    fullPage: false
+    fullPage: false,
+    codeLineNumbers: false
   },
   // Slack: formatting on top, an action bar below, and no task lists, tables, or media blocks.
   compact: {
@@ -87,7 +94,8 @@ export const portextPresetFeatures = {
     snippets: false,
     outputView: false,
     floatingToolbar: false,
-    fullPage: false
+    fullPage: false,
+    codeLineNumbers: false
   },
   // EmDash: everything.
   full: {
@@ -110,7 +118,8 @@ export const portextPresetFeatures = {
     snippets: false,
     outputView: false,
     floatingToolbar: true,
-    fullPage: true
+    fullPage: true,
+    codeLineNumbers: false
   }
 } as const satisfies Record<PortextPreset, PortextFeatures>
 
