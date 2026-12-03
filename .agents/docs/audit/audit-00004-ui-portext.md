@@ -84,8 +84,8 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-07 | medium | build | `react/portext-viewer.component.tsx:181-189,573-585` | 14 implicit-any errors break `just typecheck` | verified | fixed |
 | F-08 | medium | a11y | `react/portext-editor.component.tsx:265-266` | Slash and mention menus announce nothing | unverified | fixed |
 | F-09 | medium | performance | `react/portext-viewer.component.tsx:602-609` | Viewer remounts every block when `labels` changes identity | verified | fixed |
-| F-10 | medium | performance | `core/convert.ts:147-158` | `ptToDoc` is quadratic in block count | verified | open |
-| F-11 | medium | performance | `core/plugins/stats.ts:74` | Stats recount the whole document on every change | verified | open |
+| F-10 | medium | performance | `core/convert.ts:147-158` | `ptToDoc` is quadratic in block count | verified | fixed |
+| F-11 | medium | performance | `core/plugins/stats.ts:74` | Stats recount the whole document on every change | verified | fixed |
 | F-12 | medium | styling | `react/inline-html.tsx:90` | `code` inside `pre` gets the inline-code style | verified | fixed |
 | F-13 | medium | api | `react/portext-editor.component.tsx:93-170` | No `ref` or focus handle; viewer takes no `aria-*`/`id` | verified | fixed |
 | F-14 | low | defect | `react/node-views/code-keys.ts:102` | Compact Mod+Enter in a code block exits instead of sending | verified | fixed |
@@ -204,6 +204,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-10 `ptToDoc` is quadratic in block count
 
+- **Status**: fixed. Evidence: Node benchmark, 9,000 blocks: 2,806 ms before, 38 ms after (`repairNode` is told a level has no duplicate keys, so the repair's sibling scan is skipped; a level with a duplicate keeps the scan); `core/convert.test.ts` "a long document" (a 1 s bound and a duplicate and a missing key inside 3,000 blocks).
 - **Location**: `core/convert.ts:147-158` (`repairNode` calls `getStructuralCorrection` with all siblings per node)
 - **Evidence**: verified, Node benchmark: 29 ms at 1,000 blocks, 260 ms at 3,000, 2,718 ms at 9,000. Paid on mount, `replace`, paste, markdown `finish`, and through `sameContent` (`react/use-portext-view.ts:56-60,229-230`) on each render when a parent clones `value`.
 - **Fix**: a per-level pre-check (key set, types) that skips the structural call for clean nodes.
@@ -211,6 +212,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-11 Stats recount the whole document on every change
 
+- **Status**: fixed. Evidence: Node benchmark, 3,000 blocks: 28 ms per change before, 0.12 ms after (`WeakMap<Node, counts>` in `core/plugins/stats.ts`); `core/plugins.test.ts` "a long document".
 - **Location**: `core/plugins/stats.ts:74`
 - **Evidence**: verified, Node benchmark: 100 ms per change at 3,000 blocks (about 1.1 MB); one typed character through all plugins took 104 ms, dominated by stats.
 - **Fix**: cache counts per text block in a `WeakMap<Node, Counts>` (PM nodes are persistent), sum per change.

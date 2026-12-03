@@ -132,7 +132,8 @@ export type PortextEditorProps = PortextEditorName &
     defaultValue?: PortextValue
     /**
      * Called once per edit with the Portable Text of the result, every block and span keyed. In
-     * the source view an edit is converted from the markdown at once, so it is reported there too.
+     * the source view the markdown is converted and reported 150 ms after the last keystroke, and at
+     * once when the view switches or the editor unmounts.
      */
     onChange?: (value: PortextValue) => void
     /** The view in front, when the parent owns it. Pair it with `onViewChange`. */

@@ -13,6 +13,7 @@ import {
 } from './portext-editor.component'
 import { PortextViewer } from './portext-viewer.component'
 import { block, span, unknownBlock } from './stories/_fixtures'
+import { sourceSyncDelay } from './use-source-session'
 
 const roots: Array<{ root: Root; host: HTMLElement }> = []
 
@@ -22,7 +23,18 @@ function mount(element: React.ReactElement) {
   const root = createRoot(host)
   roots.push({ root, host })
   React.act(() => root.render(element))
-  return { host, rerender: (next: React.ReactElement) => React.act(() => root.render(next)) }
+  return {
+    host,
+    rerender: (next: React.ReactElement) => React.act(() => root.render(next)),
+    unmount: () => {
+      React.act(() => root.unmount())
+      roots.splice(
+        roots.findIndex((entry) => entry.root === root),
+        1
+      )
+      host.remove()
+    }
+  }
 }
 
 afterEach(() => {
@@ -88,7 +100,7 @@ function ControlledParent() {
 }
 
 describe('source view', () => {
-  it('reads what was typed in the source as fromMarkdown reads it, and keeps the keys of the paragraphs it left alone', () => {
+  it('reads what was typed in the source as fromMarkdown reads it, and keeps the keys of the paragraphs it left alone', async () => {
     const onChange = vi.fn<(value: PortextValue) => void>()
     const { host } = mount(editor({ onChange }))
     click(button(host, 'Switch to plain text editing'))
@@ -101,6 +113,7 @@ describe('source view', () => {
       '## The Priory of Sion\n\nSophie Neveu followed the cryptex.\n\nRobert Langdon found the curator.\n\nThe Teacher waits.'
     setSource(source, typed)
 
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalled())
     const emitted = onChange.mock.lastCall![0]
     // The same content as the text alone gives.
     expect(withoutKeys(emitted)).toEqual(withoutKeys(fromMarkdown(typed)))
@@ -156,6 +169,46 @@ describe('source view', () => {
     expect(emitted[0]!._key).toBe(letter[0]!._key)
   })
 
+  it('reports a burst of keystrokes once, after the pause, with the last text', async () => {
+    const onChange = vi.fn<(value: PortextValue) => void>()
+    const { host } = mount(editor({ onChange }))
+    click(button(host, 'Switch to plain text editing'))
+    const source = sourceView(host)!
+    for (const text of ['The Teacher', 'The Teacher wa', 'The Teacher waits.'])
+      setSource(source, text)
+    expect(onChange).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledTimes(1))
+    expect(spansOf(textBlockOf(onChange.mock.lastCall![0][0]).children)[0]!.text).toBe(
+      'The Teacher waits.'
+    )
+  })
+
+  it('keeps the last edit when the view switches before the pause is over', () => {
+    const onChange = vi.fn<(value: PortextValue) => void>()
+    const { host } = mount(editor({ onChange }))
+    click(button(host, 'Switch to plain text editing'))
+    setSource(sourceView(host)!, 'The Teacher waits.')
+    expect(onChange).not.toHaveBeenCalled()
+    click(button(host, 'Switch to rich text editing'))
+    // Reported on the switch, and in the rich text, with no wait.
+    expect(onChange).toHaveBeenCalledTimes(1)
+    const rich = host.querySelector<HTMLElement>('[role=textbox][contenteditable=true]')!
+    expect(rich.textContent).toBe('The Teacher waits.')
+  })
+
+  it('reports the last text when the editor unmounts inside the pause', () => {
+    const onChange = vi.fn<(value: PortextValue) => void>()
+    const { host, unmount } = mount(editor({ onChange }))
+    click(button(host, 'Switch to plain text editing'))
+    setSource(sourceView(host)!, 'The Teacher waits.')
+    expect(onChange).not.toHaveBeenCalled()
+    unmount()
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(spansOf(textBlockOf(onChange.mock.lastCall![0][0]).children)[0]!.text).toBe(
+      'The Teacher waits.'
+    )
+  })
+
   it('does not report a visit that changed nothing, and leaves an aligned paragraph aligned', async () => {
     const aligned: PortextValue = [block('The Louvre, midnight.', { textAlign: 'center' })]
     const onChange = vi.fn<(value: PortextValue) => void>()
@@ -183,10 +236,12 @@ describe('source view', () => {
     expect(textBlockOf(onChange.mock.lastCall![0][0]).textAlign).toBe('center')
   })
 
-  it('stays consistent with a controlled value: an edit comes back as `value` without reopening the text', () => {
+  it('stays consistent with a controlled value: an edit comes back as `value` without reopening the text', async () => {
     const { host } = mount(<ControlledParent />)
     const first = sourceView(host)!
     setSource(first, '## A new heading\n\nOne paragraph.')
+    // Once the typing pauses the edit is reported and comes back as `value`.
+    await new Promise((resolve) => setTimeout(resolve, sourceSyncDelay + 100))
     // The parent stored what the editor reported and passed it back: the same view, the same text.
     expect(sourceView(host)).toBe(first)
     expect(first.state.doc.toString()).toBe('## A new heading\n\nOne paragraph.')

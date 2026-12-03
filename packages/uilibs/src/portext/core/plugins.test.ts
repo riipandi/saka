@@ -1047,3 +1047,29 @@ describe('portext features: floating toolbar', () => {
     expect(resolveFeatures('minimal', { floatingToolbar: true }).floatingToolbar).toBe(true)
   })
 })
+
+describe('portext stats: a long document', () => {
+  const paragraphs = (count: number) =>
+    Array.from({ length: count }, (_, index) => paragraph(`Robert Langdon, riddle ${index}`))
+
+  it('counts what a fresh count would, after an edit in the middle', () => {
+    const view = createEditor({ value: paragraphs(300) })
+    const before = getStats(view.state)
+    const middle = view.state.doc.child(0).nodeSize * 150 + 2
+    view.dispatch(view.state.tr.insertText('Sophie Neveu ', middle))
+    const after = getStats(view.state)
+    expect(after).toEqual(computeStats(ptToDoc(docToPt(view.state.doc))))
+    expect(after.words).toBe(before.words + 2)
+  })
+
+  it('keeps a change in a 3,000 block document cheap: a block is counted once', () => {
+    const view = createEditor({ value: paragraphs(3000) })
+    const middle = view.state.doc.child(0).nodeSize * 1500 + 2
+    const start = performance.now()
+    for (let edit = 0; edit < 20; edit++) {
+      view.dispatch(view.state.tr.insertText('x', middle))
+    }
+    // Counting the whole document each time took about 28 ms a change here.
+    expect(performance.now() - start).toBeLessThan(200)
+  })
+})
