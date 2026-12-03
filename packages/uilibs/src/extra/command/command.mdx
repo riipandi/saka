@@ -23,7 +23,7 @@ import {
 } from 'uilibs/extra/command'
 ```
 
-Built on Base UI [Autocomplete](https://base-ui.com/react/components/autocomplete) in `inline open` mode, so the list renders in place with no popup. Props not listed here pass through.
+Built on Base UI [Autocomplete](https://base-ui.com/react/components/autocomplete) in `inline open` mode, so the list renders in place with no popup (a [Combobox](https://base-ui.com/react/components/combobox) in the same mode when `selected` is given). Props not listed here pass through.
 
 ## Anatomy
 
@@ -64,6 +64,12 @@ Built on Base UI [Autocomplete](https://base-ui.com/react/components/autocomplet
 
 <Canvas of={Stories.Playground} />
 
+### A choice, opened on the current item
+
+`selected` is the item that is chosen now. The list opens with it highlighted and scrolled into view, so `Enter` keeps it and the arrows move from it; the Portext language picker uses it. Without `selected`, nothing is highlighted until the arrows or typing set it.
+
+<Canvas of={Stories.Selected} />
+
 ### Groups
 
 Pass group objects that each hold their own `items`, and put a `CommandSeparator` between groups.
@@ -96,6 +102,12 @@ The input is a `combobox` and the list a `listbox` of `option`s. `CommandDialog`
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/styling--docs). On `Command` it styles the wrapping `div`, on `CommandInput` the wrapper around the field, on `CommandList` the list inside the scroll area, and on `CommandDialog` the dialog content.
+
+### Command
+
+| Prop       | Description                                                                                                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `selected` | `unknown` <br /> The chosen item, or `null` for a choice that is not in the list. It turns the root into a single-selection Base UI Combobox in the same `inline open` mode, and the list opens on that item. Default unset. |
 
 ### CommandDialog
 
@@ -135,6 +147,8 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 ## Caveats
 
 - `Command` sets `inline` and `open` itself and does not take them.
+- With `selected`, `value`, `defaultValue`, and `onValueChange` still mean the search text, as in Autocomplete, and the list's `autoHighlight` stays on unless it is `false` (`'always'` is not offered by the Combobox).
+- A selected item's row also takes `aria-selected` and `data-selected`.
 - A search matches the text from `itemToStringValue`, so include any keywords there.
 - On the page, `Command` draws its own 1px `borderNeutral` edge; inside a `CommandDialog` it draws none, because the dialog's ring and `shadow.overlay` are the edge.
 - `CommandInput` draws no focus ring on purpose: the field is always focused while the palette is open, so the caret is the indicator.

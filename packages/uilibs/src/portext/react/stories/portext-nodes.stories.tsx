@@ -13,7 +13,7 @@ import { PortextEditor } from '../portext-editor.component'
 import { PortextViewer } from '../portext-viewer.component'
 import { prose } from '../prose.stylex'
 import { block, callout, code, cryptex, resizedTable, snippet } from './_fixtures'
-import { editorIn, placeCursor } from './_helpers'
+import { editorIn, mediumSearchHeader, placeCursor, searchHeaderOf } from './_helpers'
 
 // The node views of the full preset: the code block, images, embeds,
 // callouts, snippets, and tables. Menus, mentions, and the Output view are in
@@ -256,12 +256,65 @@ export const LanguagePickerOpen = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'Language: JavaScript' }))
     const search = await screen.findByPlaceholderText('Search languages…')
     await waitFor(() => expect(search).toBeVisible())
+    // The search field is the row the slash and mention menus have: same height, type, glyph,
+    // inset, and divider.
+    await expect(searchHeaderOf(search.parentElement!)).toEqual(mediumSearchHeader)
     // A search matches the aliases: `sh` finds Shell, whose alias it is.
     await userEvent.type(search, 'sh')
     await expect(await screen.findByRole('option', { name: 'Shell' })).toBeVisible()
     await userEvent.clear(search)
     await waitFor(() => expect(screen.getAllByRole('option').length).toBeGreaterThan(20))
     await expect(screen.getAllByRole('option')[0]).toHaveTextContent('Plain text')
+  }
+})
+
+/** The highlighted row of the open picker, and whether it is inside the list's visible box. */
+const highlightedLanguage = async () => {
+  const dialog = screen.getByRole('dialog', { name: 'Language' })
+  const row = await waitFor(() => {
+    const found = dialog.querySelector<HTMLElement>('[role="option"][data-highlighted]')
+    if (!found) throw new Error('No highlighted language yet')
+    return found
+  })
+  const box = dialog.getBoundingClientRect()
+  const edge = dialog.querySelector('[role="separator"]')!.getBoundingClientRect().bottom
+  const at = row.getBoundingClientRect()
+  return {
+    name: row.textContent,
+    visible: at.top >= edge - 1 && at.bottom <= box.bottom + 1
+  }
+}
+
+/**
+ * The picker opens with the current language highlighted and in view, so `Enter` right after
+ * opening keeps it; a block with no language highlights "Plain text".
+ */
+export const LanguagePickerEnter = meta.story({
+  render: () => (
+    <>
+      <PortextEditor
+        aria-label='Chapter'
+        preset='full'
+        defaultValue={[code('javascript', "log('VITRU')")]}
+      />
+      <PortextEditor aria-label='Notes' preset='full' defaultValue={[code('', 'Cryptex')]} />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await canvas.findByRole('textbox', { name: 'Code, JavaScript' })
+    await userEvent.click(canvas.getByRole('button', { name: 'Language: JavaScript' }))
+    await screen.findByPlaceholderText('Search languages…')
+    await expect(await highlightedLanguage()).toEqual({ name: 'JavaScript', visible: true })
+    await userEvent.keyboard('{Enter}')
+    await untilGone(() => screen.queryByRole('dialog', { name: 'Language' }))
+    await expect(canvas.getByRole('button', { name: 'Language: JavaScript' })).toBeVisible()
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Language: Plain text' }))
+    await screen.findByPlaceholderText('Search languages…')
+    await expect(await highlightedLanguage()).toEqual({ name: 'Plain text', visible: true })
+    await userEvent.keyboard('{Enter}')
+    await untilGone(() => screen.queryByRole('dialog', { name: 'Language' }))
+    await expect(canvas.getByRole('button', { name: 'Language: Plain text' })).toBeVisible()
   }
 })
 

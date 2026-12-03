@@ -8,9 +8,11 @@ import {
   blockTexts,
   chord,
   editorIn,
+  mediumSearchHeader,
   openContextMenu,
   placeCursor,
   placeCursorInEmpty,
+  searchHeaderOf,
   selectContents,
   typeText
 } from './_helpers'
@@ -391,6 +393,65 @@ export const FloatingToolbar = meta.story({
   }
 })
 
+/** The box of a glyph, which is what the eye measures a button's padding by. */
+const glyphBox = (element: Element, end: 'first' | 'last' = 'first') =>
+  [...element.querySelectorAll('svg')].at(end === 'first' ? 0 : -1)!.getBoundingClientRect()
+
+/**
+ * The bar's padding is the same on every side, its glyphs are the same distance from either end,
+ * each separator sits the same distance from the glyphs on its two sides, and the text style
+ * trigger is as tall as an icon button with both of its glyphs inside its box.
+ */
+export const FloatingToolbarSpacing = meta.story({
+  render: () => richEditor(),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    selectContents(editor, editor.querySelector('strong')!)
+    const bar = await floatingBar()
+    await waitFor(() => expect(bar).toBeVisible())
+    const popup = bar.parentElement!
+    const pad = getComputedStyle(popup)
+    for (const side of ['Right', 'Bottom', 'Left'] as const) {
+      await expect(pad[`padding${side}`]).toBe(pad.paddingTop)
+    }
+    const buttons = [...bar.querySelectorAll<HTMLElement>('button')]
+    const first = buttons[0]!.getBoundingClientRect()
+    const last = buttons.at(-1)!.getBoundingClientRect()
+    const box = popup.getBoundingClientRect()
+    // The box padding: the buttons sit the same distance from all four edges.
+    await expect(first.left - box.left).toBeCloseTo(box.right - last.right, 0)
+    await expect(first.top - box.top).toBeCloseTo(box.bottom - first.bottom, 0)
+    await expect(first.left - box.left).toBeCloseTo(first.top - box.top, 0)
+    // The glyphs: as far from the left end as from the right.
+    await expect(glyphBox(buttons[0]!).left - box.left).toBeCloseTo(
+      box.right - glyphBox(buttons.at(-1)!, 'last').right,
+      0
+    )
+    const separators = [...bar.querySelectorAll<HTMLElement>('[role="separator"]')]
+    await expect(separators).toHaveLength(2)
+    for (const separator of separators) {
+      const line = separator.getBoundingClientRect()
+      const before = [...separator.previousElementSibling!.querySelectorAll('button')].at(-1)!
+      const after = separator.nextElementSibling!.querySelector('button')!
+      await expect(line.left - glyphBox(before, 'last').right).toBeCloseTo(
+        glyphBox(after).left - line.right,
+        0
+      )
+    }
+    const trigger = within(bar).getByRole('button', { name: 'Text style' })
+    const triggerBox = trigger.getBoundingClientRect()
+    await expect(triggerBox.height).toBeCloseTo(
+      within(bar).getByRole('button', { name: 'Bold' }).getBoundingClientRect().height,
+      0
+    )
+    for (const glyph of trigger.querySelectorAll('svg')) {
+      const inside = glyph.getBoundingClientRect()
+      await expect(inside.left).toBeGreaterThan(triggerBox.left)
+      await expect(inside.right).toBeLessThan(triggerBox.right)
+    }
+  }
+})
+
 /** Bold in the bar toggles the mark on the selection, as the top toolbar's Bold does. */
 export const FloatingToolbarBold = meta.story({
   render: () => richEditor(),
@@ -610,9 +671,12 @@ export const MentionsOpen = meta.story({
     typeText(editor, '@')
     const list = await screen.findByRole('listbox', { name: 'People' })
     await waitFor(() => expect(within(list).getAllByRole('option')).toHaveLength(people.length))
-    await waitFor(() =>
-      expect(screen.getByRole('dialog', { name: 'Mention someone' })).toBeVisible()
-    )
+    const popup = screen.getByRole('dialog', { name: 'Mention someone' })
+    await waitFor(() => expect(popup).toBeVisible())
+    // The header is the same row the slash menu and the language picker have.
+    await expect(
+      searchHeaderOf(popup.querySelector<HTMLElement>('[data-portext="slash-query"]')!)
+    ).toEqual(mediumSearchHeader)
   }
 })
 

@@ -27,6 +27,7 @@ import { portextStyles, type PortextDecorator, type PortextStyle } from '../../c
 import { activeLink, activeStyle, canRun, isMarkActive } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
 import { popupCollisionPadding } from '../popup'
+import { portextEditorStyles as e } from '../portext-editor.stylex'
 import { portextMenuStyles as s } from '../portext-menus.stylex'
 import { keepEditorFocus } from '../toolbar/keep-focus'
 import { PortextToolbarToggle } from '../toolbar/portext-toolbar'
@@ -149,6 +150,7 @@ export function PortextFloatingToolbar({
                             icon={Type}
                             endIcon={ChevronDown}
                             aria-label={labels.styleSelect}
+                            style={e.chevronTrigger}
                             onMouseDown={keepEditorFocus}
                           />
                         }

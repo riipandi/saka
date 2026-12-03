@@ -16,7 +16,7 @@ import { visuallyHidden } from '../../../styles/utils.stylex'
 import { findLanguage, languageId, listLanguages, type PortextLanguage } from '../../core/languages'
 import type { PortextEditorLabels } from '../labels'
 import { popupCollisionPadding } from '../popup'
-import { portextMenuStyles as menus } from '../portext-menus.stylex'
+import { portextMenuStyles as menus, searchHeaderSizes } from '../portext-menus.stylex'
 import { pickerStyles as s } from './node-views.stylex'
 
 /** Lower case, with accents taken off, so "c++" and "C++" are one search. */
@@ -81,8 +81,9 @@ export function PortextLanguagePicker({
     <Popover
       open={open}
       onOpenChange={setOpen}
-      // The list is long and alphabetical: the checked language is brought into view once the
-      // popup has opened, so the user sees where they are.
+      // The list is long and alphabetical. The checked language is highlighted on open (`selected`)
+      // and Base UI scrolls it just into view, against the popup's bottom edge under the fade; once
+      // the popup has opened it is centered, so the user sees where they are.
       onOpenChangeComplete={(opened) => {
         if (opened)
           popup.current?.querySelector('[data-current]')?.scrollIntoView({ block: 'center' })
@@ -117,11 +118,16 @@ export function PortextLanguagePicker({
         <PopoverTitle style={visuallyHidden.root}>{labels.language}</PopoverTitle>
         <Command
           items={entries}
+          selected={entries.find((entry) => entry.id === current) ?? null}
           itemToStringValue={(entry) => (isLanguage(entry) ? entry.name : '')}
           filter={(entry, query) => isLanguage(entry) && matches(entry, query)}
           style={menus.slashCommand}
         >
-          <CommandInput placeholder={labels.searchLanguage} aria-label={labels.searchLanguage} />
+          <CommandInput
+            placeholder={labels.searchLanguage}
+            aria-label={labels.searchLanguage}
+            style={searchHeaderSizes.medium}
+          />
           <Separator />
           <CommandEmpty>{labels.noLanguage}</CommandEmpty>
           <CommandList aria-label={labels.language}>

@@ -1,7 +1,9 @@
+import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../../base/tooltip'
 import { Kbd, KbdGroup } from '../../../extra/kbd'
 import { useMediaQuery } from '../../../hooks/use-media-query'
+import { portextEditorStyles as s } from '../portext-editor.stylex'
 import { keyCaps, type Shortcut } from './shortcuts'
 
 const TipsContext = React.createContext(true)
@@ -34,17 +36,18 @@ export function PortextTips({ enabled, delay, children }: PortextTipsProps) {
 function ItemTooltip({ label, shortcut }: { label: string; shortcut?: Shortcut }) {
   return (
     <TooltipContent>
-      {label}
-      {shortcut ? (
-        <>
-          {' '}
-          <KbdGroup aria-hidden>
+      <span {...stylex.props(s.tip)}>
+        {label}
+        {shortcut ? (
+          <KbdGroup aria-hidden style={s.tipKeys}>
             {keyCaps(shortcut).map((key) => (
-              <Kbd key={key}>{key}</Kbd>
+              <Kbd key={key} style={s.tipKey}>
+                {key}
+              </Kbd>
             ))}
           </KbdGroup>
-        </>
-      ) : null}
+        ) : null}
+      </span>
     </TooltipContent>
   )
 }

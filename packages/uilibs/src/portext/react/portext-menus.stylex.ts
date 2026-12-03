@@ -7,10 +7,17 @@ import {
   fontLineHeight,
   fontSize,
   fontWeight,
+  motionLoop,
   radius,
   stroke,
   unit
 } from '../../styles/tokens.stylex'
+
+// On for the first half of the loop, off for the second; `step-end` holds each value.
+const caretBlink = stylex.keyframes({
+  '0%, 49.9%': { opacity: 1 },
+  '50%, 100%': { opacity: 0 }
+})
 
 // The parts around the writing area that are not the toolbar: the slash menu, the link bubble, the
 // drag handle, the footer, and the compact action bar.
@@ -36,16 +43,40 @@ export const portextMenuStyles = stylex.create({
     minHeight: 0
   },
   // The header is the search field of a command dialog without the input: the text is typed in
-  // the writing area, and this shows it. It is a row, not a control.
-  slashHeader: {
+  // the writing area, and this shows it. It is a row, not a control. The language picker's real
+  // input takes `searchHeaderSizes` too, so the three search fields are one composition.
+  searchHeader: {
     alignItems: 'center',
     color: colors.foregroundNeutral,
     display: 'flex',
     flexShrink: 0
   },
-  slashHeaderIcon: { color: colors.foregroundNeutralFaded, flexShrink: 0 },
-  slashQuery: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  slashQueryEmpty: { color: colors.foregroundNeutralFaded },
+  searchHeaderIcon: { color: colors.foregroundNeutralFaded, flexShrink: 0 },
+  // The query and the caret share a row: the text can ellipsize without clipping the caret.
+  searchQueryRow: { alignItems: 'center', display: 'flex', minWidth: 0 },
+  searchQuery: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  searchPlaceholder: {
+    color: colors.foregroundNeutralFaded,
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap'
+  },
+  // Where the typing goes: a bar the height of the text's line, after the query. It blinks like
+  // the gap cursor's bar and stays solid under reduced motion.
+  searchCaret: {
+    animationDuration: motionLoop.spin,
+    animationIterationCount: 'infinite',
+    animationName: { default: caretBlink, '@media (prefers-reduced-motion: reduce)': 'none' },
+    animationTimingFunction: 'step-end',
+    backgroundColor: {
+      default: colors.foregroundNeutral,
+      '@media (forced-colors: active)': 'Highlight'
+    },
+    flexShrink: 0,
+    height: '1.25em',
+    width: stroke.ring2
+  },
   // A row is a grid of three columns: an icon in a fixed square, the text, and the markdown hint.
   // Its height is fixed per size, so every row is the same and nothing in it moves with its
   // content. The accent bar of `highlightedItem` is off: the highlight is the row's own fill, which
@@ -189,7 +220,7 @@ export const portextCompactSizes = stylex.create({
 
 /**
  * The sizes of the slash menu, by the editor's `size`: the header is a control row (`controlSizes`
- * height and type), the title of a block sits one step under the editor's text and its
+ * height and type, see `searchHeaderSizes`), the title of a block sits one step under the editor's text and its
  * description one step under the title (14, 14, 16 px text: 12, 12, 14 and 10, 10, 12), and the
  * icon, the item padding, and the width grow with the size.
  */
@@ -223,27 +254,33 @@ export const slashPopupSizes = stylex.create({
   large: { width: container.large }
 })
 
-export const slashHeaderSizes = stylex.create({
+/**
+ * The search header at each size: a control row (`controlSizes` height and type, 32, 36, 40 px) and
+ * the 16 px search glyph set in by the list's padding, a row's own padding, and the centring of its
+ * icon slot, so the glyph sits over the icons of the rows below (20 px at `medium`, as `Command`'s
+ * own field has it).
+ */
+export const searchHeaderSizes = stylex.create({
   small: {
     fontSize: fontSize.body2,
     gap: unit.x2,
     height: unit.x8,
     lineHeight: fontLineHeight.body2,
-    paddingInline: unit.x3
+    paddingInline: `calc(${unit.x1_5} + ${unit.x2} + ${unit.x0_5})`
   },
   medium: {
     fontSize: fontSize.body2,
     gap: unit.x3,
     height: unit.x9,
     lineHeight: fontLineHeight.body2,
-    paddingInline: unit.x3
+    paddingInline: `calc(${unit.x1_5} + ${unit.x3} + ${unit.x0_5})`
   },
   large: {
     fontSize: fontSize.body1,
     gap: unit.x3,
     height: unit.x10,
     lineHeight: fontLineHeight.body1,
-    paddingInline: unit.x4
+    paddingInline: `calc(${unit.x1_5} + ${unit.x4} + ${unit.x1})`
   }
 })
 

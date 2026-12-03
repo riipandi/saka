@@ -7,6 +7,7 @@ import {
   fontLineHeight,
   fontSize,
   fontWeight,
+  radius,
   stroke,
   unit,
   zIndex
@@ -66,6 +67,23 @@ export const portextEditorStyles = stylex.create({
     width: 'max-content'
   },
   styleItem: { whiteSpace: 'nowrap' },
+  // A trigger with a glyph and a chevron and no text (the style menu, Insert). `Button` squares a
+  // button that has no children, which left the two glyphs flush against its edges; it takes the
+  // padding of a button with text instead, so its glyphs sit the same distance from the box as a
+  // single glyph does in its neighbours, and its height stays the toolbar's 28 px.
+  chevronTrigger: { gap: unit.x0_5, paddingInline: unit.x2, width: 'auto' },
+  // A tooltip with a shortcut: the name, then the caps, centered on one line. A flex row sets the
+  // gap itself, where a space character would leave one that follows the font. The caps are
+  // smaller than the 12 px name (`tipKey`) so they read as a hint, not as a second label.
+  tip: { alignItems: 'center', display: 'flex', gap: unit.x2 },
+  tipKeys: { gap: unit.x0_5 },
+  tipKey: {
+    borderRadius: radius.xsmall,
+    fontSize: fontSize.caption2,
+    height: unit.x4,
+    minWidth: unit.x4,
+    paddingInline: unit.x1
+  },
   // The toolbar is one dense row; the style picker matches the 28 px toggles beside it.
   styleSelect: {
     fontSize: fontSize.body2,

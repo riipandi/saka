@@ -18,9 +18,9 @@ import { popupCollisionPadding } from '../popup'
 import type { PortextEditorSize } from '../portext-editor.component'
 import {
   portextMenuStyles as s,
+  searchHeaderSizes,
   slashDescriptionSizes,
   slashGroupSizes,
-  slashHeaderSizes,
   slashIconSizes,
   slashPopupSizes,
   slashShortcutSizes,
@@ -158,10 +158,24 @@ export function PortextSuggestMenu({
         style={[s.slashPopup, slashPopupSizes[size]]}
       >
         <Command items={groups} mode='none' highlightItemOnHover={false} style={s.slashCommand}>
-          <div {...stylex.props(s.slashHeader, slashHeaderSizes[size])} data-portext='slash-query'>
-            <Search size={iconSizes[size]} aria-hidden {...stylex.props(s.slashHeaderIcon)} />
-            <span {...stylex.props(s.slashQuery, query === '' && s.slashQueryEmpty)}>
-              {query === '' ? searchLabel : query}
+          <div
+            {...stylex.props(s.searchHeader, searchHeaderSizes[size])}
+            data-portext='slash-query'
+          >
+            <Search
+              size={glyphSize.medium}
+              strokeWidth={1.5}
+              aria-hidden
+              {...stylex.props(s.searchHeaderIcon)}
+            />
+            {/* The query is typed in the editor, which owns it for assistive technology; the caret
+                only shows the eye where the typing goes. */}
+            <span {...stylex.props(s.searchQueryRow)}>
+              {query === '' ? null : <span {...stylex.props(s.searchQuery)}>{query}</span>}
+              <span aria-hidden {...stylex.props(s.searchCaret)} />
+              {query === '' ? (
+                <span {...stylex.props(s.searchPlaceholder)}>{searchLabel}</span>
+              ) : null}
             </span>
           </div>
           <Separator />
