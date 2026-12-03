@@ -2,8 +2,8 @@
 
 [![(Rust)](https://img.shields.io/badge/rust-v1.100-orange.svg?logo=rust)](https://www.rust-lang.org/)
 [![Release SemVer](https://img.shields.io/github/v/release/riipandi/saka?logo=docker)](https://github.com/riipandi/saka/releases)
-[![CI Rust](https://github.com/riipandi/saka/actions/workflows/rust.yml/badge.svg)](https://github.com/riipandi/saka/actions/workflows/rust.yml)
-[![CI UI Library](https://github.com/riipandi/saka/actions/workflows/uilibs.yml/badge.svg)](https://github.com/riipandi/saka/actions/workflows/uilibs.yml)
+[![CI Rust](https://github.com/riipandi/saka/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/riipandi/saka/actions/workflows/ci-rust.yml)
+[![CI UI Library](https://github.com/riipandi/saka/actions/workflows/ci-ui-library.yml/badge.svg)](https://github.com/riipandi/saka/actions/workflows/ci-ui-library.yml)
 [![Contributing](https://img.shields.io/badge/Contributions-welcome-gray.svg)](https://github.com/riipandi/saka/graphs/contributors)
 
 ---

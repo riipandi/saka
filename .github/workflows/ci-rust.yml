@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+# The Rust gate: format, clippy, and tests, the cargo half of `just verify` (its recipes also run
+# pnpm and rumdl). Two caches, both written only by `main` so pull requests read a warm cache
+# without filling the repository's 10 GB quota with one-off entries:
+# - kache caches the compiler output (`RUSTC_WRAPPER`), in the GitHub Actions cache;
+# - `actions/cache` keeps the crates Cargo downloads (registry index, `.crate` files, git deps).
+# `cargo check` is not a separate step: clippy compiles every target and fails on a build error.
+name: CI - Rust
+
+on:
+  # A branch push is covered by its pull request run; only `main` runs on push.
+  push:
+    branches: [main]
+    paths: &paths
+      - 'apps/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.cargo/**'
+      - '.github/workflows/ci-rust.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Incremental artifacts are never reused on a fresh runner and kache does not cache them.
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  gate:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Installs the toolchain and components `rust-toolchain.toml` pins.
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup toolchain install
+
+      # First, before any cache: a format error fails in seconds.
+      - name: Check formatting (rustfmt)
+        run: cargo fmt --all --check
+
+      - name: Restore the downloaded crates (registry and git)
+        id: crates
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: cargo-crates-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-crates-${{ runner.os }}-
+
+      # Sets RUSTC_WRAPPER=kache for the job and restores its store. The PR comment needs
+      # `pull-requests: write`, which this workflow does not grant; the stats still go to the job
+      # summary.
+      - name: Set up the kache compiler cache
+        uses: kunobi-ninja/kache-action@v1
+        with:
+          pr-comment: false
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Lint every target with clippy, warnings as errors
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Run the workspace tests
+        run: cargo test --workspace --locked
+
+      - name: Save the downloaded crates (main only)
+        if: github.ref == 'refs/heads/main' && steps.crates.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ steps.crates.outputs.cache-primary-key }}

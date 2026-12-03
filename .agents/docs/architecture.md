@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-03T21:26:14+07:00
+updated: 2026-12-03T21:39:34+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -361,7 +361,7 @@ Decision (D1 to D9 of the plan, with the answers that changed a recommendation):
 - D4 to D7: waves and tracks ran in one checkout on disjoint file sets, with the tokens and shared styles changing serially first; the catalog and agent docs synced at wave close; validation was scoped per phase and full per wave.
 - D9 (owner): every size name is spelled out (`xsmall` to `xxlarge`), also the breakpoints and `Text`'s responsive keys.
 - Owner answers that differ from the recommendation: breakpoint names stay `small`-family (Q08); `fontLetterSpacing` stays and the typography roles read it (Q16); the unused color tokens were removed after a Reshaped check (Q14); the branch stayed `ui-polish` (Q05); Q61, Q49 to Q50, and Q53 to Q59 stayed "No" (no large Dialog, no Breadcrumb collapse, no controlled Pagination, no headless layer or responsive control props, which would reverse plan-00009 D1).
-- The gate: `just test-ui` (Chromium, light and dark, plus the `unit` project), Firefox and WebKit on every uilibs change in `.github/workflows/uilibs.yml`, the 390 px overflow gate, and `just check-ui-docs`; the Menubar stories carry `skip-webkit` (F-12, upstream).
+- The gate: `just test-ui` (Chromium, light and dark, plus the `unit` project), Firefox and WebKit on every uilibs change in `.github/workflows/ci-ui-library.yml`, the 390 px overflow gate, and `just check-ui-docs`; the Menubar stories carry `skip-webkit` (F-12, upstream).
 
 Consequences:
 
@@ -442,7 +442,7 @@ Decision (D1 to D5, D15 of the plan):
 - D3: `pressUntil` defaults to 10 s and the story projects' `testTimeout` is 30 s, because Vitest's browser default of 15 s cut a play with two failing waits into "Test timed out" (reproduced).
 - D4: the shared `stylexPlugin` sets `errorRecovery` outside production and `minify` in production, once for every package; the webapp's own branch is gone. The cold-server script was the red evidence (the first CSS collect threw); a cold Vitest story run never reproduced it in four tries, and five story runs beside a live `storybook dev` showed none, so the advice not to run both together is dropped. The webapp CSS fell from 92.3 KB to 69.3 KB (gzip 19.7 to 18.3 KB), `:dir()` kept, and `just size` now counts the entry CSS.
 - D5: no `retry` in the nightly engines: with 10 s waits and uploaded failure screenshots, a red nightly is read and not rerun. Trigger to revisit: a second nightly failure the screenshots do not explain.
-- D15: `actions/upload-artifact` and `actions/cache`, first-party and pinned by SHA, are approved; `include-hidden-files` is needed because `.vitest` is a dot directory.
+- D15: `actions/upload-artifact` and `actions/cache`, first-party, are approved (pinned by SHA then; by major tag since 2026-12-03, see "One UI library workflow runs the stories in three engines" D6); `include-hidden-files` is needed because `.vitest` is a dot directory.
 - Also in the wave: the per-story stylesheet fetch is replaced by a once-per-page match (measured 19% of story time over three files, above the plan's 10% bar); the static Storybook build leaves out the component manifests (18 MB to 16 MB, no builder paths in the binary), while `storybook dev` keeps serving `/mcp`; `expectDisabledLook` names the marks it checks; the viewport frame follows the dev sheet; story latency and failure rates are args.
 
 Consequences:
@@ -828,17 +828,19 @@ Context (2026-12-03): Firefox ran only nightly, so a Gecko difference reached `m
 
 Decisions:
 
-- D1: `.github/workflows/uilibs.yml` (workflow `UI library`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Its jobs: `Checks · types, docs, build`, `Stories · <engine> · <theme>` (Chromium, Gecko (Firefox), WebKit by light and dark, one runner each), `Unit · <engine>`, and the nightly `Stories · React Compiler · Chromium`.
-- D2: every engine runs the stories on every uilibs change, pull request or `main`. Six runners in parallel keep the wall time at the slowest engine (WebKit, about five minutes, measured on PRs #34 and #36), not the sum; Chromium jobs take two to three minutes.
+- D1: `.github/workflows/ci-ui-library.yml` (workflow `CI - UI Library`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Workflow and job names stay short (owner, 2026-12-03) and every step carries a descriptive name: jobs `Static checks`, `Stories (<engine>, <theme>)` (Chromium, Firefox, WebKit by light and dark, one runner each), `Unit tests (<engine>)`, and the nightly `Stories (React Compiler)`.
+- D2: every engine runs the stories on every uilibs change, pull request or `main`. Six runners in parallel keep the wall time at the slowest engine (Firefox about 5.5 minutes and WebKit about 4.5 on PR #38's first run), not the sum; Chromium jobs take two to three minutes. Chaining the stories behind the unit job was considered and rejected: it adds the unit job's 1.5 minutes to every green run to save free public-repo minutes on rare red ones.
 - D3: `unit` runs in Chromium on pull requests and `main` and in all three engines nightly, through a `fromJSON` matrix on the event (an `include` entry that matches no combination adds a job, so `include` cannot narrow it).
 - D4: browsers are cached per engine and Playwright version; Firefox and WebKit run `playwright install-deps` on a cache hit, because the cache holds the browser, not its system libraries. Setup steps are YAML anchors, so the engine steps are written once.
-- D5: the workflow file keeps its name, `uilibs.yml`, so the README badge and the run history stay.
+- D5: the workflow files are named by what they gate, `ci-ui-library.yml` and `ci-rust.yml` (owner, 2026-12-03; were `ci-ui-library.yml` and `ci-rust.yml`); the README badges point at the new names, and earlier runs stay listed under the old workflow entries in the Actions tab.
 
 Consequences:
 
 - (positive) a Gecko or WebKit difference fails the pull request that causes it, whatever file it touches.
 - (negative) about twice the runner minutes per uilibs pull request (six story runners instead of two, plus WebKit's apt step); the wall time does not grow.
-- (negative) no ruleset requires these checks today; one that does must name the jobs as GitHub shows them (`Stories · WebKit · dark`).
+- (negative) no ruleset requires these checks today; one that does must name the jobs as GitHub shows them (`Stories (WebKit, dark)`).
+- D6 (owner, 2026-12-03): actions are referenced by major tag (`actions/checkout@v7`, `actions/cache@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, `pnpm/action-setup@v6`, `kunobi-ninja/kache-action@v1`), each checked against its latest release, instead of a commit SHA. Trade-off: a moved tag runs new code without a diff here; GitHub's first-party tags and the pnpm and kache maintainers are trusted for that.
+- D7: the Rust workflow (`CI - Rust`, job `Lint and test`) drops the separate `cargo check` (clippy compiles every target), checks formatting before any cache restore, sets `CARGO_INCREMENTAL=0`, and adds a crate download cache (`actions/cache/restore` and `save`, keyed by `Cargo.lock`) beside kache; both caches save only on `main`.
 
 Rejected:
 
