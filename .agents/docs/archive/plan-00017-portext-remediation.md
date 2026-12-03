@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-03T06:11:42+07:00
-updated: 2026-12-03T08:01:10+07:00
+updated: 2026-12-03T13:21:33+07:00
 phases:
     - id: 1
       title: Restore the portext gates (viewer types, Storybook CLI)
@@ -49,8 +49,8 @@ phases:
       note: the commit titled "docs: record the portext remediation and close audit-00004" (hash in git log). `portext.mdx` gained a Features table, the keyboard rows of F-22, the compact `Mod + Enter` rule, and two Caveats (full page in place, the `role=status` regions); the audit is `completed` (30 fixed, F-29 and F-31 deferred, F-22 and F-32 fixed here) and in `archive/`, with `handover-00019` moved there; `handover-00020-portext-remediation.md` is the live handover; `issue-00012` stays (its toolbar line reference moved). `onPasteDenied` became `onNotice` in a component `index.ts` does not export, so the changelog does not list it. Validation in the report: `just check-ui-docs`, `storybook:build` with `check:docs:render` and its test, oxfmt, rumdl
     - id: 12
       title: Final validation and ship
-      status: in_progress
-      note: the first run found six blockers, fixed in 06d106a2 (D24, root lint resolves the paraglide plugin) and one `fix(uilibs): pass the portext stories and lint in every engine` commit (D25 to D27). Lint's 16 portext diagnostics (8 `no-unsafe-type-assertion`, 7 `consistent-function-scoping`, 1 `no-misused-promises`) are fixed with instance checks, `Reflect`, and helpers hoisted out of `describe`; `PortextViewerProps` extends `PartProps` (`style-prop.test.ts`); the full page End test was a test assumption (D26); the Firefox Code Frames gap was a real font mismatch in the viewer's code, fixed in the style (D27); the two WebKit context menu stories close their submenu (D25). Results after the fixes, from this tree - `pnpm lint` clean (nothing outside portext either); `just format-check` clean; `pnpm --filter uilibs typecheck | grep -c src/portext` 0; `just test-ui` Chromium 268 files and 2555 tests, Firefox 268 and 2555, WebKit 268 and 2555 with 4 skipped (the Menubar `skip-webkit` stories, light and dark); `just test-web` 6 files, 75 tests; `just check-ui-docs` clean. No failure remains, so no `main` worktree comparison was needed. Shipping (rebase, push, pull request, CI, release) is still to do
+      status: done
+      note: shipped in PR #27 (merge df40f803, CI green after one rerun of a WebKit job that hung in `playwright install`) and released as v0.6.0. The first run found six blockers, fixed in 06d106a2 (D24, root lint resolves the paraglide plugin) and b44ca998 (D25 to D27). Lint's 16 portext diagnostics (8 `no-unsafe-type-assertion`, 7 `consistent-function-scoping`, 1 `no-misused-promises`) are fixed with instance checks, `Reflect`, and helpers hoisted out of `describe`; `PortextViewerProps` extends `PartProps` (`style-prop.test.ts`); the full page End test was a test assumption (D26); the Firefox Code Frames gap was a real font mismatch in the viewer's code, fixed in the style (D27); the two WebKit context menu stories close their submenu (D25). Results after the fixes, from this tree - `pnpm lint` clean (nothing outside portext either); `just format-check` clean; `pnpm --filter uilibs typecheck | grep -c src/portext` 0; `just test-ui` Chromium 268 files and 2555 tests, Firefox 268 and 2555, WebKit 268 and 2555 with 4 skipped (the Menubar `skip-webkit` stories, light and dark); `just test-web` 6 files, 75 tests; `just check-ui-docs` clean. No failure remains, so no `main` worktree comparison was needed.
 ---
 
 # Fix the Portext audit findings and add a Bear-style writing mode — defects, API gaps, styling drift, large-document cost, seamless code frames, context menu, floating toolbar, full page
