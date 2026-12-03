@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Makes the Portext editor work on phones and tablets: its layout follows the width of the editor instead of the window, full page fits a small screen, and text and controls are sized for a finger.
+
+### Changed
+
+- Portext: `contentWidth` now defaults to `full` in the editor, in full page, and in zen. The text fills the editor unless you set `narrow` (44rem) or `wide` (64rem), which now apply the same way in all three.
+- Portext: on a touch screen (a coarse pointer) the text and the fields are 16 px, so iOS no longer zooms the page when you tap in, and the toolbar buttons, view tabs, floating toolbar, link bubble, table bar, and Send are 36 px tall instead of 28 px. The task box has a 24 px square to press. The base `Input` also uses 16 px text for its `small` and `medium` sizes on a coarse pointer; the desktop sizes are unchanged.
+- Portext: on a screen with no hover the block drag handle is not drawn and the gutter it stood in goes back to the text.
+
+### Fixed
+
+- Portext: the header and the toolbar follow the width of the editor, not the window. An editor in a card or a sidebar of a wide window no longer shows a text label and a three-row toolbar that stick out of its frame; it gets the one-row phone layout.
+- Portext: the view tabs scroll sideways when they do not fit, so the last tab (Output) is no longer cut off or pushed past the frame.
+- Portext: in full page on a tablet or a small laptop the toolbar buttons no longer sit under the zen and exit buttons, and on a phone the bar is one scrolling row instead of four wrapped rows.
+- Portext: a table wider than the text scrolls inside its own box, so the paragraphs around it stay put. The box is a tab stop, so the keyboard can scroll it.
+- Portext: a toolbar that scrolls sideways fades the next button out at the edge instead of cutting it in half, and the last button is whole when you scroll to the end. The full and zen buttons sit on a fill that fades in.
+
 ## [0.8.0] - 2026-12-03
 
 Adds a configurable key for Portext zen mode and lets `Escape` leave zen and full page from inside a code block.

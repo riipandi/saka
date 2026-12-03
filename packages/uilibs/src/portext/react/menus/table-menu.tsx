@@ -19,6 +19,7 @@ import { canRun } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
 import { tableMenuStyles as s } from '../node-views/node-views.stylex'
 import { popupCollisionPadding } from '../popup'
+import { portextEditorStyles as e } from '../portext-editor.stylex'
 import { portextMenuStyles as menus } from '../portext-menus.stylex'
 import { keepEditorFocus } from '../toolbar/portext-toolbar'
 import { tableAround, tableActions, type MenuAction } from './table-actions'
@@ -121,6 +122,7 @@ export function PortextTableMenu({ view, state, labels, keys, focused }: Portext
               variant='ghost'
               size='xsmall'
               endIcon={ChevronDown}
+              style={e.touchRow}
               onMouseDown={keepEditorFocus}
             >
               {labels.tableRow}
@@ -134,6 +136,7 @@ export function PortextTableMenu({ view, state, labels, keys, focused }: Portext
               variant='ghost'
               size='xsmall'
               endIcon={ChevronDown}
+              style={e.touchRow}
               onMouseDown={keepEditorFocus}
             >
               {labels.tableColumn}
@@ -141,6 +144,7 @@ export function PortextTableMenu({ view, state, labels, keys, focused }: Portext
           )}
           <Toggle
             size='xsmall'
+            style={e.touchRow}
             pressed={headerOn}
             onPressedChange={() => view && header.command(view.state, view.dispatch, view)}
             onMouseDown={keepEditorFocus}
@@ -159,6 +163,7 @@ export function PortextTableMenu({ view, state, labels, keys, focused }: Portext
               variant='ghost'
               size='xsmall'
               icon={MoreHorizontal}
+              style={e.touchSquare}
               aria-label={labels.tableMenu}
               onMouseDown={keepEditorFocus}
             />

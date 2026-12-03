@@ -713,6 +713,7 @@ Decision (plan-00017 D20, D23, 2026-12-03):
 
 - `fullPage`, `defaultFullPage`, `onFullPageChange`, and `features.fullPage` (`full` on). On, the editor root is `position: fixed` at `zIndex.modal`, the text is a centered column at `body1`, 44rem wide by default (`contentWidth` sets it), the page behind stops scrolling, and the frame is a `region` named by `labels.fullPageRegion`. Nothing remounts, so the selection, the history, and the focus stay. Exit is the toolbar's button, or `Escape` when no menu, dialog, or floating toolbar answers it.
 - The toolbar is a full-width bar with its buttons centered and the exit button at the inline end of the bar; it wraps only when the window is too narrow (one row at 1200 px and above).
+- (plan-00020 D4, 2026-12-03) The bar's side paddings are longhands, because the end one that `toolbarHasEnd` sets would otherwise win and the last buttons of a row ran under the exit group from 660 to about 1100 px; under 660 px of frame width the bar is the inline toolbar's single scrolling row with the end group sticky, not four wrapped rows.
 
 Consequences:
 
@@ -770,6 +771,38 @@ Alternatives considered:
 - Showing the exit button on pointer movement and keyboard focus only — rejected: a touch screen has neither.
 - Calling `onViewChange` on enter — rejected: a host would store a view the user never chose.
 - `Mod-Shift-F` (Chrome on macOS: always show toolbar in full screen), `Mod-Shift-Z` (redo), `Mod-Alt-Z` (AltGr), `F11` (browser full screen) as the default key — rejected. A generic `shortcuts` map for every command — rejected: no host asked, and the prop can widen later.
+
+### Portext content width defaults to the whole editor, and the layout follows the editor and the pointer
+
+Context (2026-12-03): the owner asked for `contentWidth` to default to `full` after an audit of the editor on phones and tablets (audit-00005, plan-00020). The audit found the layout reading the window instead of the editor, a full page bar that covered its own buttons, and nothing in the story gate that could see either.
+
+Decision (plan-00020 D1 to D8, D10, D13, D18 to D21, 2026-12-03):
+
+- `contentWidth` is `full` unless set, and it means the same in inline, full page, and zen: no cap on the text column. A host that wants a reading column sets `narrow` (44rem) or `wide` (64rem), and gets it in all three modes. There is no separate default for full page or zen.
+- The layout switches follow the editor's width, not the window's (plan-00020 D2, D3). The frame has `containerType: 'inline-size'`; the toolbar's wrap-or-scroll mode and the plain text button's label are `@container (min-width: 660px)` rules (`containers.medium` in `react/portext-editor.stylex.ts`, the same step as `breakpoints.medium`, compared in `styles/breakpoints.test.ts`). The label is always rendered and hidden by the container rule; the button keeps its `aria-label`. The header's tab list has `minWidth: 0` and scrolls sideways; the button never shrinks.
+- Full page and zen: the bar's side paddings are longhands (`toolbarHasEnd` sets the end one, and a shorthand loses to a longhand whatever the order), reserving `unit.x16` each side from 660 px of frame width; under it the bar is the inline toolbar's single scrolling row with the end group sticky (`fullPageEnd` restates `toolbarEnd`).
+- A scrolling toolbar fades instead of cutting. The end group is an opaque fill with a `unit.x4` gap that fades in from the row (a gradient of `backgroundPage`, mirrored for RTL); a row with no end group masks its last `unit.x4` and keeps that much end padding (`toolbarFade`). The trap: a mask covers the border box, so a bare mask also faded the row's bottom divider; the mask has a second, solid layer over the border strip. A hairline edge on the end group was tried first and rejected: it was drawn through the half-covered glyph. Wrapped from 660 px both are `none`.
+- A table wider than the column scrolls in its own wrapper (`prose.tableWrapper`), with `tabIndex = 0` set in `ProseTableView`: axe's `scrollable-region-focusable` found no focusable content in it, because a cell's editable text does not count.
+- On a coarse pointer (plan-00020 D6, D7, D8) the text a keyboard types into is 16 px (prose sizes small and medium, code content, the language search, and base `Input` small and medium), so iOS does not zoom on focus and leave the page zoomed; the dense controls (toolbar, tabs, floating toolbar, link bubble, table bar, Send) are 36 px; on `(hover: none)` the drag handle is not drawn and its gutter is the size's own padding. The desktop scale is unchanged.
+- The gate sees containers and tablets: the preview has a `tablet` viewport (768 px), `expectInsideFrame` fails on a part drawn past the frame's inline edges outside any box that scrolls or clips, and `expectToolbarReachable` checks the scrolling row itself (the sticky end group inside the frame, the last button whole and clear at the scroll end). A play cannot turn `(pointer: coarse)` or `(hover: none)` on, so `contracts/media-values.ts` reads the shipped rule and resolves its value.
+
+Consequences:
+
+- (positive) the inline editor fills its host, and one rule covers the three modes.
+- (positive) an editor in a card, a sidebar, or a dialog of a wide window gets the phone layout instead of a label and a wrapped toolbar sticking out of its frame; a phone gets a one-row bar in full page and sizes a finger can hit.
+- (negative) in full page and zen the line length follows the window, about 120 characters at 1024 px and 170 at 1440 px at the 16 px size, until the host sets a cap; the frame is an inline-size container, so its width cannot come from its contents (it is `width: 100%` already).
+- (negative) base `Input` and the shared prose sizes change on touch for every consumer; `PortextViewer` is 16 px on touch too.
+- (negative) the iOS zoom, the iOS keyboard over full page, and moving a block without a keyboard are not proved by Chromium emulation; `issue-00014-portext-touch-device-checks.md` holds them with a device as the trigger.
+
+Alternatives considered:
+
+- A default of `narrow` for full page and zen only, or `wide` there — rejected by the owner: one rule is easier to state and to override.
+- A `ResizeObserver` with state for the switch — rejected: a re-render per resize and the layout loop issue-00012 records. Keeping the window query — rejected: it is the defect.
+- Wrapping the tabs onto a second line in a narrow editor — rejected: a taller header for one tab.
+- `size='large'` on touch in Portext only — rejected: the base `Input` would still zoom elsewhere. 44 px controls — rejected: a toolbar row taller than the text it formats. Keeping 28 px — rejected: it passes the 24 px minimum and still mis-taps on a phone.
+- A hairline edge on the sticky end group — rejected: it slices a half-covered glyph. A mask on the bordered toolbar alone — rejected: it fades the divider.
+- A native checkbox with padding for the 24 px target — rejected: a checkbox ignores padding, and `::after` on an input is not drawn in every engine; the editor wraps the box in a 24 px square instead.
+- Replacing `100vh` with `100dvh` for full page — nothing used `vh`; the frame is `position: fixed; inset: 0`.
 
 ### Storybook 11 and the headless CLI replace the MCP addon
 

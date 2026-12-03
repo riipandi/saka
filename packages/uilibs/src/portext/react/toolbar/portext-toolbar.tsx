@@ -104,6 +104,7 @@ export function PortextToolbarToggle({
           render={
             <Toggle
               size='xsmall'
+              style={s.touchToggle}
               pressed={pressed}
               onPressedChange={onPress}
               disabled={disabled}
@@ -139,6 +140,7 @@ export function PortextToolbarAction({
               variant='ghost'
               size='xsmall'
               icon={icon}
+              style={s.touchSquare}
               disabled={disabled}
               aria-label={label}
               aria-keyshortcuts={shortcut ? ariaKeyShortcuts(shortcut) : undefined}
@@ -308,7 +310,7 @@ export function PortextToolbar({
       ref={ref}
       aria-label={labels.toolbar}
       disabled={disabled}
-      style={[s.toolbar, end ? s.toolbarHasEnd : null, style]}
+      style={[s.toolbar, end ? s.toolbarHasEnd : s.toolbarFade, style]}
       onKeyDown={(event) => {
         // Escape from a stop of the toolbar gives the focus back to the text; a key from a popup
         // that portals out of the toolbar is not the toolbar's to answer.

@@ -1,7 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { colors } from '../../styles/colors.stylex'
 import {
-  breakpoints,
   container,
   duration,
   fontFamily,
@@ -19,6 +18,11 @@ import { editableMarker } from './portext-marker.stylex'
 const narrowMeasure = `calc(${container.xxlarge} * 1.375)`
 const wideMeasure = `calc(${container.xxlarge} * 2)`
 
+// The editor's own width, at the same 660 px step as `breakpoints.medium`: the layout follows the
+// box the editor is in, not the window, so an editor in a card or a sidebar of a wide window gets
+// the phone layout. Needs the frame's `containerType`.
+export const containers = stylex.defineConsts({ medium: '@container (min-width: 660px)' })
+
 // The frame is a text-entry box (`controlBase.root` gives it the surface, the edge, the radius, and
 // the invalid and disabled states from the Field). The focus ring follows the writing area, not a
 // toolbar button, so `borderColor` and `outline` are restated with the marker; the two state
@@ -31,6 +35,7 @@ export const portextEditorStyles = stylex.create({
       '[data-invalid]:not([data-disabled])': colors.borderCritical,
       '[data-disabled]': colors.borderDisabled
     },
+    containerType: 'inline-size',
     display: 'flex',
     flexDirection: 'column',
     minWidth: 0,
@@ -41,17 +46,17 @@ export const portextEditorStyles = stylex.create({
     },
     width: '100%'
   },
-  // At mobile width (under the `medium` breakpoint) the toolbar is one row that scrolls sideways,
-  // so it never wraps and never leaves a separator at the end of a row; from `medium` up it wraps
-  // by whole group (a group is one flex item, so a wrap never lands inside it).
+  // In an editor under 660 px the toolbar is one row that scrolls sideways, so it never wraps and
+  // never leaves a separator at the end of a row; from 660 px up it wraps by whole group (a group
+  // is one flex item, so a wrap never lands inside it).
   toolbar: {
     borderBlockEndWidth: stroke.ring1,
     borderRadius: 0,
     borderWidth: 0,
     boxSizing: 'border-box',
-    flexWrap: { default: 'nowrap', [breakpoints.medium]: 'wrap' },
+    flexWrap: { default: 'nowrap', [containers.medium]: 'wrap' },
     minWidth: 0,
-    overflowX: { default: 'auto', [breakpoints.medium]: 'visible' },
+    overflowX: { default: 'auto', [containers.medium]: 'visible' },
     scrollbarWidth: 'thin',
     width: '100%'
   },
@@ -73,7 +78,25 @@ export const portextEditorStyles = stylex.create({
   // button that has no children, which left the two glyphs flush against its edges; it takes the
   // padding of a button with text instead, so its glyphs sit the same distance from the box as a
   // single glyph does in its neighbours, and its height stays the toolbar's 28 px.
-  chevronTrigger: { gap: unit.x0_5, paddingInline: unit.x2, width: 'auto' },
+  chevronTrigger: {
+    gap: unit.x0_5,
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
+    paddingInline: unit.x2,
+    width: 'auto'
+  },
+  // A finger needs more than 28 px: under a coarse pointer the dense controls step up to 36 px.
+  // Each shape has its own entry: a square icon button, a toggle (a minimum width), and a button
+  // with text (the height only).
+  touchSquare: {
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
+    width: { default: unit.x7, '@media (pointer: coarse)': unit.x9 }
+  },
+  touchToggle: {
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
+    minWidth: { default: unit.x7, '@media (pointer: coarse)': unit.x9 }
+  },
+  touchRow: { height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 } },
+  touchTab: { height: { default: unit.x8, '@media (pointer: coarse)': unit.x9 } },
   // A tooltip with a shortcut: the name, then the caps, centered on one line. A flex row sets the
   // gap itself, where a space character would leave one that follows the font. The caps are
   // smaller than the 12 px name (`tipKey`) so they read as a hint, not as a second label.
@@ -89,7 +112,7 @@ export const portextEditorStyles = stylex.create({
   // The toolbar is one dense row; the style picker matches the 28 px toggles beside it.
   styleSelect: {
     fontSize: fontSize.body2,
-    height: unit.x7,
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
     lineHeight: fontLineHeight.body2,
     paddingInline: unit.x2
   },
@@ -99,8 +122,6 @@ export const portextEditorStyles = stylex.create({
   resizable: { resize: 'vertical' },
   // The box the drag handle is placed in: the writing area and what is drawn over its gutter.
   writeArea: { position: 'relative' },
-  // The room the drag handle stands in, on the inline start of the writing area.
-  gutter: { paddingInlineStart: unit.x8 },
   // The editable element (the one with `role='textbox'`) fills the surface so a click below the
   // last line still lands in it.
   editable: { boxSizing: 'border-box', minHeight: '100%', outline: 'none' },
@@ -115,8 +136,8 @@ export const portextEditorStyles = stylex.create({
     borderBlockEndStyle: 'solid',
     borderBlockEndWidth: stroke.ring1,
     display: 'flex',
-    // The tabs and the plain text button share one row at every width: under `medium` the button is
-    // only its icon.
+    // The tabs and the plain text button share one row at every width: in a narrow editor the
+    // button is only its icon and the tab list scrolls.
     flexWrap: 'nowrap',
     gap: unit.x2,
     justifyContent: 'space-between',
@@ -125,7 +146,22 @@ export const portextEditorStyles = stylex.create({
     paddingInline: unit.x2
   },
   headerEnd: { justifyContent: 'flex-end', paddingBlockEnd: unit.x1 },
-  headerAction: { marginBlockEnd: unit.x1 },
+  // The button never shrinks: the tab list does. Its label shows from 660 px; under it the button
+  // is a square with only the icon (the name stays on the `aria-label`).
+  headerAction: {
+    flexShrink: 0,
+    height: { default: unit.x7, '@media (pointer: coarse)': unit.x9 },
+    marginBlockEnd: unit.x1,
+    paddingInline: { default: 0, [containers.medium]: unit.x2 },
+    width: {
+      default: unit.x7,
+      '@media (pointer: coarse)': unit.x9,
+      [containers.medium]: 'auto'
+    }
+  },
+  headerActionLabel: { display: { default: 'none', [containers.medium]: 'inline' } },
+  // The view tabs scroll sideways when they do not fit, so the last one is reached and none is cut.
+  tabList: { minWidth: 0, overflowX: 'auto', scrollbarWidth: 'thin' },
   previewSurface: { boxSizing: 'border-box', overflowY: 'auto' },
   // `Tabs` is a column with a gap; the frame has no gap between its header and its content.
   tabsRoot: { gap: 0, minWidth: 0 },
@@ -174,35 +210,62 @@ export const portextEditorStyles = stylex.create({
     paddingInline: unit.x6,
     width: '100%'
   },
-  // The bar is as wide as the page and its contents are centered in it, so on a desktop window the
-  // toolbar is one row; it wraps only when the window is too narrow. The sides reserve room for the
-  // zen and exit buttons, which stands at the end of the bar and never wraps under the rest.
+  // From 660 px the bar is as wide as the page with its contents centered, so on a desktop window
+  // the toolbar is one row and it wraps only when the window is narrower. The sides reserve room
+  // for the zen and exit buttons, which stand at the end of the bar and never wrap under the
+  // rest; the two paddings are longhands because `toolbarHasEnd` sets the end one and a shorthand
+  // would lose to it. Under 660 px it is the inline toolbar's one scrolling row, with the end
+  // buttons sticky: four wrapped rows would leave a phone little room to write.
   fullPageBar: {
     flexShrink: 0,
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    overflowX: 'visible',
-    paddingInline: unit.x16,
+    justifyContent: { default: 'flex-start', [containers.medium]: 'center' },
+    paddingInlineEnd: { default: 0, [containers.medium]: unit.x16 },
+    paddingInlineStart: { default: unit.x1, [containers.medium]: unit.x16 },
     position: 'relative'
   },
+  // From 660 px the end group floats over the reserved corner; under it, it is the sticky group of
+  // `toolbarEnd`, so each value restates what `toolbarEnd` has for the narrow case.
   fullPageEnd: {
-    backgroundColor: 'transparent',
-    insetBlockStart: unit.x1,
-    insetInlineEnd: unit.x1,
-    marginInlineStart: 0,
-    paddingInlineEnd: 0,
-    position: 'absolute'
+    insetBlockStart: { default: 'auto', [containers.medium]: unit.x1 },
+    insetInlineEnd: { default: 0, [containers.medium]: unit.x1 },
+    marginInlineStart: { default: 'auto', [containers.medium]: 0 },
+    paddingInlineEnd: { default: unit.x1, [containers.medium]: 0 },
+    position: { default: 'sticky', [containers.medium]: 'absolute' }
   },
   // The button that enters and leaves full page stays in view when the toolbar scrolls sideways.
   // A sticky child stays inside the toolbar's content box, so the padding past it would show the
   // scrolled icons: the toolbar gives that padding to the button instead.
   toolbarHasEnd: { paddingInlineEnd: 0 },
+  // A row that scrolls with nothing at its end: its last button fades out at the edge instead of
+  // being cut by it, and the row's end padding leaves that button whole and clear of the fade when
+  // scrolled all the way. Wrapped, nothing scrolls and both go. The mask has two layers: the fade
+  // over everything but the bottom border's strip, and a solid strip over the border, so the
+  // row's divider stays whole to its end (a mask covers the border box).
+  toolbarFade: {
+    maskImage: {
+      default: `linear-gradient(to right, black calc(100% - ${unit.x4}), transparent), linear-gradient(black, black)`,
+      ':dir(rtl)': `linear-gradient(to left, black calc(100% - ${unit.x4}), transparent), linear-gradient(black, black)`,
+      [containers.medium]: 'none'
+    },
+    maskPosition: 'top, bottom',
+    maskRepeat: 'no-repeat',
+    maskSize: `100% calc(100% - ${stroke.ring1}), 100% ${stroke.ring1}`,
+    paddingInlineEnd: { default: unit.x4, [containers.medium]: unit.x1 }
+  },
+  // In a narrow editor the end group is an opaque fill with a short gap on its start that fades in
+  // from the row, so a button it covers disappears under it and is never sliced by a line; wrapped,
+  // it ends the last line and has no fill.
   toolbarEnd: {
-    backgroundColor: colors.backgroundPage,
+    backgroundImage: {
+      default: `linear-gradient(to right, transparent, ${colors.backgroundPage} ${unit.x4})`,
+      ':dir(rtl)': `linear-gradient(to left, transparent, ${colors.backgroundPage} ${unit.x4})`,
+      [containers.medium]: 'none'
+    },
     flexShrink: 0,
     insetInlineEnd: 0,
     marginInlineStart: 'auto',
     paddingInlineEnd: unit.x1,
+    paddingInlineStart: { default: unit.x4, [containers.medium]: 0 },
     position: 'sticky'
   },
   // Zen mode: the tabs are not drawn (a hidden header is out of the tab order and the tree).
@@ -252,6 +315,16 @@ export const portextEditorSizes = stylex.create({
   small: { paddingBlock: unit.x2, paddingInline: unit.x3 },
   medium: { paddingBlock: unit.x3, paddingInline: unit.x3 },
   large: { paddingBlock: unit.x3, paddingInline: unit.x4 }
+})
+
+/**
+ * The room the drag handle stands in, on the inline start of the writing area. Where there is no
+ * hover the handle is not drawn, so the gutter is the size's own padding again (`portextEditorSizes`).
+ */
+export const portextGutters = stylex.create({
+  small: { paddingInlineStart: { default: unit.x8, '@media (hover: none)': unit.x3 } },
+  medium: { paddingInlineStart: { default: unit.x8, '@media (hover: none)': unit.x3 } },
+  large: { paddingInlineStart: { default: unit.x8, '@media (hover: none)': unit.x4 } }
 })
 
 /** The least height of the surface, so an empty editor is a box and not a line. */

@@ -37,7 +37,6 @@ import { Button } from '../../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../base/tabs'
 import { Toolbar } from '../../base/toolbar'
 import { Alert, AlertAction, AlertDescription } from '../../extra/alert'
-import { useMediaQuery } from '../../hooks/use-media-query'
 import { controlBase } from '../../styles/control.stylex'
 import type { StyleProp } from '../../styles/types'
 import { insertEmbed, insertSlash, moveBlockDown, moveBlockUp, submit } from '../core/commands'
@@ -74,6 +73,7 @@ import {
   portextContentWidths,
   portextEditorSizes,
   portextEditorStyles as s,
+  portextGutters,
   portextSurfaceSizes
 } from './portext-editor.stylex'
 import { editableMarker } from './portext-marker.stylex'
@@ -245,9 +245,9 @@ export type PortextEditorProps = PortextEditorName &
     /** The type and padding of the writing area; the toolbar stays dense. */
     size?: PortextEditorSize
     /**
-     * The width of the text column in the Write and Preview views, and in full page mode: `narrow`
-     * (default, 44rem), `wide` (64rem), or `full`. The column is centered; the Source and Output
-     * views always fill the editor. Since v0.7.0.
+     * The width of the text column in the Write and Preview views, in full page mode, and in zen:
+     * `full` (default, the whole editor), `wide` (64rem), or `narrow` (44rem). A capped column is
+     * centered; the Source and Output views always fill the editor. Since v0.7.0.
      */
     contentWidth?: PortextContentWidth
     /** Every string the editor renders or names, in English by default. */
@@ -308,7 +308,7 @@ function PortextEditorBody({
   placeholder,
   readOnly = false,
   size = 'medium',
-  contentWidth = 'narrow',
+  contentWidth = 'full',
   labels: labelOverrides,
   style,
   'aria-label': ariaLabel,
@@ -376,7 +376,7 @@ function PortextEditorBody({
     fullPage ? proseSizes.large : proseSizes[size],
     fullPage ? s.fullPageColumn : portextEditorSizes[size],
     portextContentWidths[contentWidth],
-    features.dragHandle && !fullPage && s.gutter
+    features.dragHandle && !fullPage && portextGutters[size]
   ).className
 
   // The slash menu keeps the focus in the writing area, so it names its highlighted option on the
@@ -1038,9 +1038,8 @@ function PortextEditorBody({
       </div>
     )
 
-  // Under the `medium` breakpoint the tabs and this button share one row, so the button shrinks to
-  // its icon: it keeps its name as an `aria-label` and shows it in a tooltip.
-  const narrow = useMediaQuery('max-medium')
+  // The label is always rendered and a container rule hides it in a narrow editor, so the button
+  // is only its icon there: it keeps its name as an `aria-label` and shows it in a tooltip.
   const plainTextLabel = current === 'source' ? labels.switchToRich : labels.switchToSource
   const plainTextButton = sourceButton ? (
     <Tip
@@ -1061,7 +1060,7 @@ function PortextEditorBody({
         />
       }
     >
-      {narrow ? undefined : plainTextLabel}
+      <span {...stylex.props(s.headerActionLabel)}>{plainTextLabel}</span>
     </Tip>
   ) : null
 
@@ -1074,7 +1073,7 @@ function PortextEditorBody({
           size='xsmall'
           icon={X}
           aria-label={labels.zenExit}
-          style={[s.zenExit, zenNear && s.zenExitShown]}
+          style={[s.zenExit, s.touchSquare, zenNear && s.zenExitShown]}
           onClick={() => changeZen(false)}
         />
       }
@@ -1128,22 +1127,22 @@ function PortextEditorBody({
   return (
     <Tabs value={tab} onValueChange={onTab} style={s.tabsRoot} render={<div {...frameProps} />}>
       <div {...stylex.props(s.header, zen && s.zenHidden)}>
-        <TabsList variant='borderless' size='small' aria-label={labels.views}>
-          <TabsTrigger value='write' disabled={disabled}>
+        <TabsList variant='borderless' size='small' aria-label={labels.views} style={s.tabList}>
+          <TabsTrigger value='write' disabled={disabled} style={s.touchTab}>
             {labels.write}
           </TabsTrigger>
           {hasPreview ? (
-            <TabsTrigger value='preview' disabled={disabled}>
+            <TabsTrigger value='preview' disabled={disabled} style={s.touchTab}>
               {labels.preview}
             </TabsTrigger>
           ) : null}
           {sourceTab ? (
-            <TabsTrigger value='source' disabled={disabled}>
+            <TabsTrigger value='source' disabled={disabled} style={s.touchTab}>
               {labels.source}
             </TabsTrigger>
           ) : null}
           {hasOutput ? (
-            <TabsTrigger value='output' disabled={disabled}>
+            <TabsTrigger value='output' disabled={disabled} style={s.touchTab}>
               {labels.output}
             </TabsTrigger>
           ) : null}

@@ -6,7 +6,9 @@ import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '../../../base/field'
 import { cellOf, controlSizeNames, expectDisabledLook } from '../../../contracts/control-sizes'
+import { expectHitArea } from '../../../contracts/hit-area'
 import { pressUntil } from '../../../contracts/keyboard'
+import { expectMediaValue } from '../../../contracts/media-values'
 import { mediaRules } from '../../../contracts/motion'
 import { untilGone } from '../../../contracts/overlay'
 import { Axis } from '../../../contracts/story-axes'
@@ -34,7 +36,14 @@ import {
   secondLetter,
   shortLetter
 } from './_fixtures'
-import { openContextMenu, placeCursor, slashList, typeText } from './_helpers'
+import {
+  expectInsideFrame,
+  expectToolbarReachable,
+  openContextMenu,
+  placeCursor,
+  slashList,
+  typeText
+} from './_helpers'
 
 // No `component`: the editor needs a name by type, so a story has no default args to infer from.
 const meta = preview.meta({ title: 'Rich Editor/Editor' })
@@ -55,6 +64,9 @@ const styles = stylex.create({
 /** The key `Mod` is on this platform, as user-event names it. */
 const mod = /Mac|iP(hone|[oa]d)/.test(navigator.platform) ? 'Meta' : 'Control'
 const chord = (key: string) => `{${mod}>}${key}{/${mod}}`
+
+/** A window wide enough for any layout that follows the window: the editor's own width is what is under test. */
+const desktop = { viewport: { value: 'desktop', isRotated: false } } as const
 
 const editorIn = (root: HTMLElement, name: string) => within(root).findByRole('textbox', { name })
 
@@ -158,7 +170,7 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
     preset: 'minimal',
     defaultView: 'rich',
     size: 'medium',
-    contentWidth: 'narrow',
+    contentWidth: 'full',
     readOnly: false,
     disabled: false,
     tooltips: true,
@@ -279,16 +291,12 @@ export const Variants = meta.story({
 
 // ── Wrapping ──────────────────────────────────────────────────────────────────────────────────
 
-const widths = [
-  ['xsmall', container.xsmall],
-  ['small', container.small],
-  ['medium', container.medium]
-] as const
+// Box widths in pixels around the 660 px step where the toolbar turns from one scrolling row into
+// a wrapped one. The full toolbar needs about 925 px for one row.
+const wrapWidths = ['600', '680', '760', '860'] as const
 
 const wrapStyles = stylex.create({
-  xsmall: { maxWidth: '100%', width: container.xsmall },
-  small: { maxWidth: '100%', width: container.small },
-  medium: { maxWidth: '100%', width: container.medium }
+  box: (width: number) => ({ maxWidth: '100%', width })
 })
 
 const middleOf = (element: Element) => {
@@ -308,8 +316,6 @@ const onBreak = (separator: Element) => {
   )
 }
 
-const tablet = { viewport: { value: 'desktop', isRotated: false } } as const
-
 /** Whether every button of a group is on one line: a wrap never lands inside a group. */
 const groupIsWhole = (group: Element) => {
   const items = [...group.querySelectorAll('button, [role="combobox"]')]
@@ -317,17 +323,18 @@ const groupIsWhole = (group: Element) => {
 }
 
 /**
- * From the `medium` breakpoint up the full toolbar wraps by whole group in a narrow box. A group
- * is never split across two lines. A separator that lands on a line break (the end of a line, or
- * the start of the next) is not drawn, so a line never ends with a stray rule; the separators
- * inside a line are drawn.
+ * The full toolbar follows the width of its editor, not the window (this runs in a 1200 px window).
+ * In a box under 660 px it is one row that scrolls; from 660 px up it wraps by whole group, and a
+ * group is never split across two lines. A separator that lands on a line break (the end of a
+ * line, or the start of the next) is not drawn, so a line never ends with a stray rule; the
+ * separators inside a line are drawn. Nothing is drawn past the editor's frame.
  */
 export const Wrapping = meta.story({
-  globals: tablet,
+  globals: desktop,
   render: () => (
-    <Axis axis='width' rows={widths.map(([name]) => name)} wide>
+    <Axis axis='width' rows={wrapWidths} wide>
       {(width) => (
-        <div {...stylex.props(wrapStyles[width])}>
+        <div {...stylex.props(wrapStyles.box(Number(width)))}>
           <PortextEditor aria-label={`Letter ${width}`} preset='full' defaultValue={shortLetter} />
         </div>
       )}
@@ -336,13 +343,31 @@ export const Wrapping = meta.story({
   play: async ({ canvasElement }) => {
     let broken = 0
     let drawn = 0
-    for (const [width] of widths) {
+    for (const width of wrapWidths) {
       const cell = within(cellOf(canvasElement, 'width', width))
-      await cell.findByRole('textbox', { name: `Letter ${width}` })
+      const editor = await cell.findByRole('textbox', { name: `Letter ${width}` })
       const toolbar = cell.getByRole('toolbar', { name: 'Formatting' })
+      expectInsideFrame(frameOf(editor))
+      if (Number(width) < 660) {
+        // One row that scrolls, with every separator drawn.
+        await expect(getComputedStyle(toolbar).flexWrap).toBe('nowrap')
+        await expect(getComputedStyle(toolbar).overflowX).toBe('auto')
+        await expect(toolbar.getBoundingClientRect().height).toBeLessThan(48)
+        await expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth)
+        for (const separator of toolbar.querySelectorAll('[role="separator"]')) {
+          await expect(getComputedStyle(separator).opacity).toBe('1')
+        }
+        continue
+      }
       // It wraps: more than one line of 28 px buttons.
       await waitFor(() => expect(toolbar.getBoundingClientRect().height).toBeGreaterThan(48))
       await expect(getComputedStyle(toolbar).flexWrap).toBe('wrap')
+      // The end group is at the end of the last line, with no fade or mask: nothing scrolls.
+      const end = within(toolbar)
+        .getByRole('button', { name: 'Zen mode' })
+        .closest('[role="group"]')!
+      await expect(getComputedStyle(end).backgroundImage).toBe('none')
+      await expect(getComputedStyle(toolbar).maskImage).toBe('none')
       for (const group of toolbar.querySelectorAll('[role="group"]')) {
         await expect(groupIsWhole(group)).toBe(true)
       }
@@ -359,15 +384,15 @@ export const Wrapping = meta.story({
         else drawn += 1
       }
     }
-    // The three widths put separators on both sides of the rule.
+    // The wrapped widths put separators on both sides of the rule.
     await expect(broken).toBeGreaterThan(0)
     await expect(drawn).toBeGreaterThan(0)
   }
 })
 
 /**
- * Under the `medium` breakpoint (a phone) the full toolbar is one row that scrolls sideways: it
- * never wraps, so no separator is ever at the end of a row, and the page does not grow wider.
+ * On a phone the full toolbar is one row that scrolls sideways: it never wraps, so no separator is
+ * ever at the end of a row, and the page does not grow wider.
  */
 export const Scrolling = meta.story({
   render: () => (
@@ -393,6 +418,139 @@ export const Scrolling = meta.story({
     await expect(toolbar.firstElementChild?.getAttribute('role')).not.toBe('separator')
     await expect(toolbar.lastElementChild?.getAttribute('role')).not.toBe('separator')
     // The tabs and the plain text button of a non-full preset share one row; see `Views`.
+  }
+})
+
+const viewPresets = ['minimal', 'full'] as const
+
+const narrowBox = stylex.create({
+  box: { maxWidth: '100%', width: container.small }
+})
+
+/**
+ * A narrow editor in a wide window: a sidebar, a card, a split pane. The layout follows the box,
+ * not the window, so it is the phone layout here too: the toolbar is one row that scrolls, the plain
+ * text button is only its icon, the tabs scroll instead of crossing the frame, and nothing is
+ * drawn past the frame.
+ */
+export const NarrowBox = meta.story({
+  globals: desktop,
+  render: () => (
+    <Axis axis='preset' rows={viewPresets} wide>
+      {(preset) => (
+        <div {...stylex.props(narrowBox.box)}>
+          <PortextEditor
+            aria-label={`Letter ${preset}`}
+            preset={preset}
+            features={preset === 'full' ? { outputView: true } : undefined}
+            defaultValue={shortLetter}
+          />
+        </div>
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const preset of viewPresets) {
+      const cell = within(cellOf(canvasElement, 'preset', preset))
+      const editor = await cell.findByRole('textbox', { name: `Letter ${preset}` })
+      expectInsideFrame(frameOf(editor))
+      const toolbar = cell.getByRole('toolbar', { name: 'Formatting' })
+      await expect(getComputedStyle(toolbar).flexWrap).toBe('nowrap')
+      await expect(toolbar.getBoundingClientRect().height).toBeLessThan(48)
+      await expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth)
+      expectToolbarReachable(frameOf(editor), toolbar)
+    }
+    // The minimal preset's button is its icon: a 28 px square that keeps its name.
+    const plain = within(cellOf(canvasElement, 'preset', 'minimal')).getByRole('button', {
+      name: 'Switch to plain text editing'
+    })
+    await expect(plain.getBoundingClientRect().width).toBe(28)
+    // The end group stays in view over the scrolled buttons, on an opaque fill that fades in over
+    // a short gap, so a button it covers disappears under it and is not cut by a line.
+    const end = within(cellOf(canvasElement, 'preset', 'full'))
+      .getByRole('button', { name: 'Zen mode' })
+      .closest<HTMLElement>('[role="group"]')!
+    await expect(getComputedStyle(end).backgroundImage).toContain('linear-gradient')
+    await expect(getComputedStyle(end).borderInlineStartWidth).toBe('0px')
+    // A row with nothing at its end fades its last button out at the edge instead of cutting it.
+    const minimalBar = within(cellOf(canvasElement, 'preset', 'minimal')).getByRole('toolbar', {
+      name: 'Formatting'
+    })
+    await expect(getComputedStyle(minimalBar).maskImage).toContain('linear-gradient')
+    // Only the buttons fade: a second, solid layer keeps the row's bottom divider whole to its end.
+    const mask = getComputedStyle(minimalBar)
+    await expect(mask.maskImage.match(/linear-gradient/g)).toHaveLength(2)
+    await expect(mask.maskSize).toContain(`100% ${mask.borderBottomWidth}`)
+    // Four tabs need more than the box has: the list scrolls and its last tab can be reached.
+    const full = within(cellOf(canvasElement, 'preset', 'full'))
+    const list = full.getByRole('tablist')
+    await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+    full.getByRole('tab', { name: 'Output' }).scrollIntoView({ inline: 'nearest' })
+    await waitFor(() => {
+      const tab = full.getByRole('tab', { name: 'Output' }).getBoundingClientRect()
+      const edge = list.getBoundingClientRect()
+      return expect(tab.right).toBeLessThanOrEqual(edge.right + 1)
+    })
+  }
+})
+
+/**
+ * A screen with no hover or a coarse pointer (a phone, a tablet in the hand): the block handle is
+ * not drawn and its gutter goes back to the text's padding, the text and the fields are 16 px so
+ * iOS does not zoom on focus, and the dense controls step up from 28 to 36 px (the task box has a
+ * 24 px square to press). A play cannot turn a media query on, so it reads the rules the editor ships.
+ */
+export const TouchScreen = meta.story({
+  render: () => (
+    <Axis axis='preset' rows={['full', 'compact'] as const} wide>
+      {(preset) => (
+        <PortextEditor
+          aria-label={`Letter ${preset}`}
+          preset={preset}
+          defaultValue={acceptanceLetter}
+        />
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    const full = within(cellOf(canvasElement, 'preset', 'full'))
+    const editor = await full.findByRole('textbox', { name: 'Letter full' })
+    const frame = frameOf(editor)
+    const handle = frame.querySelector<HTMLElement>('[data-portext-handle]')!
+    await expectMediaValue(handle, '(hover: none)', 'display', 'none')
+    // The gutter the handle stood in is the padding the other side has.
+    await expectMediaValue(
+      editor,
+      '(hover: none)',
+      'padding-inline-start',
+      getComputedStyle(editor).paddingInlineEnd
+    )
+    await expectMediaValue(editor, '(pointer: coarse)', 'font-size', '16px')
+    await expectMediaValue(editor, '(pointer: coarse)', 'line-height', '24px')
+    // Toolbar buttons, tabs, and the style picker are 36 px.
+    const bold = full.getByRole('button', { name: 'Bold' })
+    await expectMediaValue(bold, '(pointer: coarse)', 'height', '36px')
+    await expectMediaValue(bold, '(pointer: coarse)', 'min-width', '36px')
+    const redo = full.getByRole('button', { name: 'Redo' })
+    await expectMediaValue(redo, '(pointer: coarse)', 'height', '36px')
+    await expectMediaValue(redo, '(pointer: coarse)', 'width', '36px')
+    await expectMediaValue(
+      full.getByRole('tab', { name: 'Write' }),
+      '(pointer: coarse)',
+      'height',
+      '36px'
+    )
+    await expectMediaValue(full.getByRole('combobox'), '(pointer: coarse)', 'height', '36px')
+    // Send is 36 px in the compact preset.
+    const compact = within(cellOf(canvasElement, 'preset', 'compact'))
+    await compact.findByRole('textbox', { name: 'Letter compact' })
+    const send = compact.getByRole('button', { name: 'Send' })
+    await expectMediaValue(send, '(pointer: coarse)', 'height', '36px')
+    await expectMediaValue(send, '(pointer: coarse)', 'width', '36px')
+    // The task box is 16 px inside a 24 px square that takes the press.
+    const box = editor.querySelector('input[type="checkbox"]')!
+    await expectHitArea(box.parentElement!)
+    await expect(box.getBoundingClientRect().width).toBe(16)
   }
 })
 
@@ -442,12 +600,12 @@ const contentWidths = ['narrow', 'wide', 'full'] as const
 const columnWidth = { narrow: 704, wide: 1024 } as const
 
 /**
- * `contentWidth` sets how wide the text column of Write and Preview is: `narrow` (the default,
- * 44rem, about 70 characters a line), `wide` (64rem), or `full`, which fills the editor. The column
+ * `contentWidth` sets how wide the text column of Write and Preview is: `full` (the default, the
+ * whole editor), `wide` (64rem), or `narrow` (44rem, about 70 characters a line). A capped column
  * is centered; Source and Output, being code, always fill the editor.
  */
 export const ContentWidths = meta.story({
-  globals: tablet,
+  globals: desktop,
   parameters: {
     docs: {
       source: {
@@ -476,6 +634,7 @@ export const ContentWidths = meta.story({
       const editor = await editorIn(cell, `Letter ${width}`)
       const box = editor.getBoundingClientRect()
       const frameEl = frameOf(editor)
+      expectInsideFrame(frameEl)
       const frame = frameEl.getBoundingClientRect()
       if (width === 'full') {
         // The frame's own edge is a border, so the box inside it is `clientWidth` wide.
@@ -548,6 +707,11 @@ export const ContentWidthsPhone = meta.story({
     const sizes = new Set<number>()
     for (const width of contentWidths) {
       const editor = await editorIn(cellOf(canvasElement, 'width', width), `Letter ${width}`)
+      expectInsideFrame(frameOf(editor))
+      // The story is phone wide: the row's label is above the editor, not beside it.
+      await expect(frameOf(editor).getBoundingClientRect().width).toBeGreaterThanOrEqual(
+        window.innerWidth - 16
+      )
       await expect(editor.scrollWidth).toBeLessThanOrEqual(editor.clientWidth)
       const { right } = editor.getBoundingClientRect()
       await expect(right).toBeLessThanOrEqual(window.innerWidth)
@@ -812,14 +976,15 @@ export const FullPage = meta.story({
     const editor = await editorIn(canvasElement, 'Chapter')
     typeText(editor, '!')
     const text = editor.textContent
+    // No width is the whole editor, inline and in full page alike.
+    await expect(getComputedStyle(editor).maxWidth).toBe('none')
     await userEvent.click(canvas.getByRole('button', { name: 'Full page' }))
     const region = await screen.findByRole('region', { name: regionName })
     await waitFor(() => expect(coversViewport(region)).toBe(true))
     await expect(document.body.style.overflow).toBe('hidden')
     await expect(editor.isConnected).toBe(true)
     await expect(editor.textContent).toBe(text)
-    // A column of body text, 44rem at most, centered.
-    await expect(getComputedStyle(editor).maxWidth).toBe('704px')
+    await expect(getComputedStyle(editor).maxWidth).toBe('none')
     await userEvent.click(within(region).getByRole('button', { name: 'Exit full page' }))
     await untilGone(() => screen.queryByRole('region', { name: regionName }))
     await expect(document.body.style.overflow).not.toBe('hidden')
@@ -827,7 +992,10 @@ export const FullPage = meta.story({
   }
 })
 
-/** The editor starts over the page; the toolbar's last button is the way out. */
+/**
+ * The editor starts over the page; the toolbar's last button is the way out. On a phone the bar is
+ * the inline toolbar's one row that scrolls sideways, and the end buttons stay in view.
+ */
 export const FullPageOpen = meta.story({
   render: () => (
     <PortextEditor
@@ -844,27 +1012,91 @@ export const FullPageOpen = meta.story({
     const exit = within(region).getByRole('button', { name: 'Exit full page' })
     await expect(exit).toBeVisible()
     await expect(editor.closest('[data-portext="editor"]')).toBe(region)
-    // The toolbar wraps at every width: nothing in it is clipped or scrolled out, and the exit
-    // button is inside the viewport (the story gate runs this at 390 px).
+    expectInsideFrame(region)
     const bar = within(region).getByRole('toolbar', { name: 'Formatting' })
-    await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth)
-    const edge = bar.getBoundingClientRect()
+    await expect(getComputedStyle(bar).flexWrap).toBe('nowrap')
+    expectToolbarReachable(region, bar)
+    // One row of 28 px buttons with the toolbar's padding, not four.
+    await expect(bar.getBoundingClientRect().height).toBeLessThan(48)
+    // The exit and zen buttons are inside the viewport whatever the row has scrolled.
     const viewport = document.documentElement.clientWidth
-    for (const button of [
-      ...within(bar).getAllByRole('button'),
-      ...within(bar).queryAllByRole('combobox')
-    ]) {
-      const { left, right } = button.getBoundingClientRect()
-      await expect(left).toBeGreaterThanOrEqual(Math.max(edge.left, 0))
-      await expect(right).toBeLessThanOrEqual(Math.min(edge.right, viewport))
+    for (const name of ['Zen mode', 'Exit full page']) {
+      const { left, right } = within(bar).getByRole('button', { name }).getBoundingClientRect()
+      await expect(left).toBeGreaterThanOrEqual(0)
+      await expect(right).toBeLessThanOrEqual(viewport)
     }
     await expect(within(bar).getByRole('button', { name: 'Exit full page' })).toBe(exit)
   }
 })
 
+/** The boxes of `FullPageBarWidths`: a transform makes the fixed frame fill the box, not the window. */
+const fullPageBox = stylex.create({
+  box: (width: number) => ({
+    height: 360,
+    maxWidth: '100%',
+    position: 'relative',
+    transform: 'translateZ(0)',
+    width
+  })
+})
+
+const barWidths = ['660', '768', '820', '1024'] as const
+
+/**
+ * From 660 px the full page bar wraps and reserves room at both ends, so no toolbar button sits
+ * under the zen and exit buttons at any width on the way up to a desktop. Each box stands for a
+ * window of that width: the frame fills it, and the layout follows the frame.
+ */
+export const FullPageBarWidths = meta.story({
+  globals: desktop,
+  render: () => (
+    <Axis axis='width' rows={barWidths} wide>
+      {(width) => (
+        <div {...stylex.props(fullPageBox.box(Number(width)))}>
+          <PortextEditor
+            aria-label={`Chapter ${width}`}
+            preset='full'
+            defaultFullPage
+            // Four full page regions on one page each need a name of their own.
+            labels={{ fullPageRegion: `Full page ${width}` }}
+            defaultValue={shortLetter}
+          />
+        </div>
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const width of barWidths) {
+      const cell = within(cellOf(canvasElement, 'width', width))
+      await cell.findByRole('textbox', { name: `Chapter ${width}` })
+      const region = cell.getByRole('region', { name: `Full page ${width}` })
+      expectInsideFrame(region)
+      const bar = within(region).getByRole('toolbar', { name: 'Formatting' })
+      const end = within(bar).getByRole('button', { name: 'Zen mode' }).closest('[role="group"]')!
+      const reserved = end.getBoundingClientRect()
+      const covered = [
+        ...within(bar).getAllByRole('button'),
+        ...within(bar).queryAllByRole('combobox')
+      ]
+        .filter((button) => !end.contains(button))
+        .filter((button) => {
+          const box = button.getBoundingClientRect()
+          return (
+            box.right > reserved.left &&
+            box.left < reserved.right &&
+            box.bottom > reserved.top &&
+            box.top < reserved.bottom
+          )
+        })
+        .map((button) => button.getAttribute('aria-label'))
+      await expect(covered, `${width}: under the end buttons`).toEqual([])
+    }
+  }
+})
+
 /** On a desktop window the full page toolbar is one row, centered, with the exit button at the end of the bar. */
 export const FullPageToolbarOneRow = meta.story({
-  globals: tablet,
+  globals: desktop,
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -877,6 +1109,7 @@ export const FullPageToolbarOneRow = meta.story({
     await editorIn(canvasElement, 'Chapter')
     const region = await screen.findByRole('region', { name: regionName })
     await waitFor(() => expect(coversViewport(region)).toBe(true))
+    expectInsideFrame(region)
     const bar = within(region).getByRole('toolbar', { name: 'Formatting' })
     const buttons = [
       ...within(bar).getAllByRole('button'),
@@ -1077,6 +1310,7 @@ export const Zen = meta.story({
     await expect(document.body.style.overflow).toBe('hidden')
     await expect(editor.isConnected).toBe(true)
     await expect(editor.textContent).toBe(text)
+    await expect(getComputedStyle(editor).maxWidth).toBe('none')
 
     // Every control is gone: the tabs, the toolbar, the footer, and the drag handle.
     await expect(within(region).queryByRole('tab')).toBeNull()
@@ -1114,11 +1348,11 @@ export const Zen = meta.story({
 })
 
 /**
- * Zen starts open. The column follows `contentWidth` (44rem by default, here the wide 64rem), the
+ * Zen starts open. The column follows `contentWidth` (the whole width by default, here the wide 64rem), the
  * exit button stays inside the viewport, and its fade is a transition that reduced motion drops.
  */
 export const ZenOpen = meta.story({
-  globals: tablet,
+  globals: desktop,
   render: () => <ZenEditor defaultZen contentWidth='wide' />,
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -1438,8 +1672,6 @@ export const Controlled = meta.story({
 
 // ── Views ─────────────────────────────────────────────────────────────────────────────────────
 
-const viewPresets = ['minimal', 'full'] as const
-
 /** The text of the source view of the editor named `name`: the CodeMirror document. */
 const sourceOf = (root: HTMLElement, name: string) => {
   const content = within(root).getByRole('textbox', { name })
@@ -1487,7 +1719,7 @@ export const Views = meta.story({
     const full = within(cellOf(canvasElement, 'preset', 'full'))
 
     // Minimal: the rich text, then the preview, then the markdown text.
-    await minimal.findByRole('textbox', { name: 'Chapter minimal' })
+    expectInsideFrame(frameOf(await minimal.findByRole('textbox', { name: 'Chapter minimal' })))
     await expect(minimal.queryByRole('tab', { name: 'Source' })).toBeNull()
     await userEvent.click(minimal.getByRole('tab', { name: 'Preview' }))
     const panel = await minimal.findByRole('tabpanel', { name: 'Preview' })
@@ -1516,7 +1748,7 @@ export const Views = meta.story({
     await waitFor(() => expect(rich).toHaveFocus())
 
     // Full: the tabs are the views.
-    await full.findByRole('textbox', { name: 'Chapter full' })
+    expectInsideFrame(frameOf(await full.findByRole('textbox', { name: 'Chapter full' })))
     await userEvent.click(full.getByRole('tab', { name: 'Source' }))
     const fullSource = await waitFor(() =>
       sourceOf(cellOf(canvasElement, 'preset', 'full'), 'Chapter full')

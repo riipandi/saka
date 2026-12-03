@@ -12,6 +12,7 @@ import { isSafeLinkHref } from '../../core/safe-url'
 import { activeLink } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
 import { popupCollisionPadding } from '../popup'
+import { portextEditorStyles as e } from '../portext-editor.stylex'
 import { portextMenuStyles as s } from '../portext-menus.stylex'
 import { LinkForm } from '../toolbar/link-popover'
 import { keepEditorFocus } from '../toolbar/portext-toolbar'
@@ -118,6 +119,7 @@ export function PortextLinkBubble({
               variant='ghost'
               size='xsmall'
               icon={Pen}
+              style={e.touchSquare}
               aria-label={labels.linkEdit}
               onMouseDown={keepEditorFocus}
               onClick={() => setEditing(true)}
@@ -127,6 +129,7 @@ export function PortextLinkBubble({
               size='xsmall'
               color='critical'
               icon={Unlink}
+              style={e.touchSquare}
               aria-label={labels.linkRemove}
               onMouseDown={keepEditorFocus}
               onClick={() => {

@@ -14,7 +14,14 @@ import { PortextEditor } from '../portext-editor.component'
 import { PortextViewer } from '../portext-viewer.component'
 import { prose } from '../prose.stylex'
 import { block, callout, code, cryptex, resizedTable, snippet } from './_fixtures'
-import { editorIn, mediumSearchHeader, placeCursor, searchHeaderOf } from './_helpers'
+import {
+  editorIn,
+  expectInsideFrame,
+  frameOf,
+  mediumSearchHeader,
+  placeCursor,
+  searchHeaderOf
+} from './_helpers'
 
 // The node views of the full preset: the code block, images, embeds,
 // callouts, snippets, and tables. Menus, mentions, and the Output view are in
@@ -727,7 +734,11 @@ export const SnippetTabs = meta.story({
 
 // ── Tables ────────────────────────────────────────────────────────────────────────────────────
 
-/** A table whose first two columns were resized: the widths are stored, and the third takes the rest. */
+/**
+ * A table whose first two columns were resized: the widths are stored, and the third takes the rest.
+ * On a phone the table is wider than the column and scrolls inside its own box; the text around it
+ * stays where it is.
+ */
 export const Tables = meta.story({
   render: () => (
     <PortextEditor
@@ -740,7 +751,16 @@ export const Tables = meta.story({
     const editor = await editorIn(canvasElement, 'Chapter')
     const cols = [...editor.querySelectorAll<HTMLElement>('table colgroup col')]
     await waitFor(() => expect(cols.map((col) => col.style.width)).toEqual(['160px', '140px', '']))
-    await expect(getComputedStyle(editor.querySelector('table')!).tableLayout).toBe('fixed')
+    const table = editor.querySelector('table')!
+    await expect(getComputedStyle(table).tableLayout).toBe('fixed')
+    expectInsideFrame(frameOf(editor))
+    // The box around the table scrolls; the writing area does not scroll sideways with it.
+    const wrapper = table.parentElement!
+    await expect(getComputedStyle(wrapper).overflowX).toBe('auto')
+    await expect(wrapper.scrollWidth).toBeGreaterThan(wrapper.clientWidth)
+    let host = editor.parentElement!
+    while (getComputedStyle(host).overflowY === 'visible') host = host.parentElement!
+    await expect(host.scrollWidth).toBeLessThanOrEqual(host.clientWidth)
   }
 })
 

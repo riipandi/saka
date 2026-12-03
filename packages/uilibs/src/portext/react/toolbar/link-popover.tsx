@@ -131,6 +131,7 @@ export function PortextLinkControl({
                 render={
                   <Toggle
                     size='xsmall'
+                    style={s.touchToggle}
                     pressed={pressed}
                     disabled={disabled}
                     aria-label={labels.link}

@@ -124,7 +124,7 @@ function assertViewportApplied(
   const expected = typeof styles.width === 'string' ? Number.parseInt(styles.width, 10) : undefined
   if (expected === undefined) {
     throw new Error(
-      "The story has no viewport global the gate can read. Set `globals: { viewport: { value: 'phone' | 'desktop', isRotated: false } }` (an object, never a string)."
+      "The story has no viewport global the gate can read. Set `globals: { viewport: { value: 'phone' | 'tablet' | 'desktop', isRotated: false } }` (an object, never a string)."
     )
   }
   if (window.innerWidth !== expected) {
@@ -170,10 +170,12 @@ export default definePreview({
     layout: 'padded',
     // The viewport sizes: the toolbar lists them and the test run resolves the `viewport` global
     // against them (`initialGlobals` below). A story that needs room sets
-    // `globals: { viewport: { value: 'desktop', isRotated: false } }`.
+    // `globals: { viewport: { value: 'tablet' | 'desktop', isRotated: false } }`; `tablet` is the
+    // width between a phone and a laptop, where a layout built for one of them meets the other's room.
     viewport: {
       options: {
         phone: { name: 'Phone', styles: { width: '390px', height: '844px' }, type: 'mobile' },
+        tablet: { name: 'Tablet', styles: { width: '768px', height: '1024px' }, type: 'tablet' },
         desktop: { name: 'Desktop', styles: { width: '1200px', height: '900px' }, type: 'desktop' },
         // A phone turned on its side with the keyboard up: a tall popup must scroll in it.
         short: { name: 'Short', styles: { width: '390px', height: '320px' }, type: 'mobile' }

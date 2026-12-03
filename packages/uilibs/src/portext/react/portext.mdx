@@ -43,7 +43,7 @@ Built on [ProseMirror](https://prosemirror.net/docs/) and [prosemirror-adapter](
   - **Table:** resizable columns, a floating bar with Row, Column, and Header row, and the size grid.
 - **Link bubble** (`compact`, `full`): a Popover over the link the cursor is in, with its address, Edit, and Remove. Edit opens the same form the toolbar's Link button does. With the floating toolbar showing over a selection, the bubble leaves the link to it; the Link form then opens on the selected text.
 - **Floating toolbar** (`features.floatingToolbar`; `full` on, `minimal` and `compact` off): a small [Toolbar](?path=/docs/base-components-toolbar--docs) in a [Popover](?path=/docs/base-components-popover--docs) above a non-empty text selection, with the text style menu, Bold, Italic, Underline (not in `minimal`), Strikethrough, Code, and Link. Each button runs the command the top toolbar runs. It appears without taking the focus, so typing over the selection still types, and it steps aside while the pointer is still dragging the selection, while a menu or dialog is open, and inside a code editor. The Link button opens the link form on the selection.
-- **Full page** (`features.fullPage`; `full` on, `minimal` and `compact` off): the last button of the toolbar, with `fullPage`, `defaultFullPage`, and `onFullPageChange`. The editor is restyled in place, not moved into a dialog or the browser's fullscreen: the frame is fixed over the viewport, the toolbar stays on top as a bar as wide as the page, its buttons centered in one row on a desktop window and wrapping only when the window is too narrow, with the exit button at the end of the bar, and the text is a centered column at the body1 size, 44rem wide unless `contentWidth` says otherwise. The page behind stops scrolling. The text, the selection, the undo history, and the focus stay, because nothing remounts. The drag handle is hidden in this mode; `Alt + Shift + ArrowUp` and `ArrowDown` still move blocks.
+- **Full page** (`features.fullPage`; `full` on, `minimal` and `compact` off): the last button of the toolbar, with `fullPage`, `defaultFullPage`, and `onFullPageChange`. The editor is restyled in place, not moved into a dialog or the browser's fullscreen: the frame is fixed over the viewport, the toolbar stays on top as a bar as wide as the page, its buttons centered in one row on a desktop window and wrapping from 660 px down to the width of the toolbar, with the exit button at the end of the bar and room reserved for it at both sides; under 660 px (a phone) the bar is the inline toolbar's single row that scrolls sideways, with the exit and zen buttons kept in view, and the text column follows `contentWidth`: the whole width unless a host sets `narrow` (44rem) or `wide` (64rem). The page behind stops scrolling. The text, the selection, the undo history, and the focus stay, because nothing remounts. The drag handle is hidden in this mode; `Alt + Shift + ArrowUp` and `ArrowDown` still move blocks.
 - **Zen mode** (`features.zenMode`; `full` on, `minimal` and `compact` off): a toolbar button and a key (`zenShortcut`, `Mod + Shift + Enter` by default) beside full page, with `zen`, `defaultZen`, and `onZenChange`. It is full page with every control hidden: the view tabs, the top toolbar, the footer, and the drag handle are not drawn, and only the text is left, in the same column (`contentWidth`). The floating toolbar over a selection, the slash and mention menus, and the context menu keep working, and so does every key. A button at the top end of the page leaves; it is faded out and comes up when the pointer is near the top and when it has the focus, and it is always drawn where there is no hover. It always shows the Write view, and leaving returns to the view and the page state (inline or full page) the editor was entered from.
 - **Footer** (`full`): characters, words, and reading time in a [Text](?path=/docs/extra-components-text--docs) caption, from the stats plugin.
 - **Drag handle** (`full`): a grip in the gutter beside the block under the pointer.
@@ -75,7 +75,7 @@ The value is an array of Portable Text blocks (`PortextValue`). Every block, spa
 
 ### Content width
 
-`contentWidth` sets how wide the text column of Write and Preview is, and of full page mode: `narrow` (the default, 44rem, about 70 characters a line at the body size), `wide` (64rem), or `full`, which fills the editor. The column is centered in the frame, a click beside it still puts the cursor in the text, and the drag handle follows the column's edge. Source and Output are code, so they always fill the editor. On a phone the box is narrower than any of the three, so they come out the same.
+`contentWidth` sets how wide the text column of Write and Preview is, and of full page and zen: `full` (the default) fills the editor, `wide` is 64rem, and `narrow` is 44rem, about 70 characters a line at the body size. A host that wants a reading column in full page or zen sets `narrow`. A capped column is centered in the frame, a click beside it still puts the cursor in the text, and the drag handle follows the column's edge. Source and Output are code, so they always fill the editor. On a phone the box is narrower than any of the three, so they come out the same.
 
 <Canvas of={Stories.ContentWidths} />
 
@@ -117,13 +117,21 @@ The source view opens from `toMarkdown` of the content. What markdown cannot hol
 
 ### Wrapping and scrolling
 
-From 660 px up (the `medium` breakpoint) the toolbar wraps by whole group, never inside one, and does not draw a separator at the end or the start of a line.
+The layout follows the width of the editor, not the window: a card or a sidebar in a wide window gets the phone layout. When the editor is 660 px wide or more the toolbar wraps by whole group, never inside one, and does not draw a separator at the end or the start of a line.
 
 <Canvas of={Stories.Wrapping} />
 
-Under 660 px the toolbar is one row that scrolls sideways, so there is no row end to put a separator on. The tabs and the plain text button also share one row there: the button shrinks to its icon and keeps its name as the `aria-label` and the tooltip. Menus and popovers stay inside the viewport, and the slash menu scrolls past a height cap.
+Under 660 px the toolbar is one row that scrolls sideways, so there is no row end to put a separator on. The tabs and the plain text button also share one row there: the button shrinks to its icon and keeps its name as the `aria-label` and the tooltip, and the tabs scroll sideways when they do not fit. The end of the row fades instead of cutting a button in half, and the buttons you scroll to are whole when you reach the end. Menus and popovers stay inside the viewport, and the slash menu scrolls past a height cap.
 
 <Canvas of={Stories.Scrolling} />
+
+<Canvas of={Stories.NarrowBox} />
+
+### Touch screens
+
+Where the pointer is coarse or there is no hover (a phone, a tablet in the hand), three things change. The text and the fields are 16 px, because iOS zooms the page when a text field under 16 px takes the focus and the zoom stays after the focus leaves; this covers the writing area, the source view, code blocks, the link and image fields, and the language picker's search, and `PortextViewer` follows because its type is the same, so a preview matches the text it came from. The toolbar buttons, the view tabs, the floating toolbar, the link bubble, the table bar, the zen exit button, and Send are 36 px tall instead of 28 px, and the task box has a 24 px square to press around its 16 px box. The block handle is not drawn and the gutter it stood in goes back to the text.
+
+<Canvas of={Stories.TouchScreen} />
 
 ### Style picker
 
@@ -180,7 +188,7 @@ The footer counts characters (spaces included), words (each CJK character is a w
 
 <Canvas of={Presets.Statistics} />
 
-The grip drags a block with ProseMirror's own drag and drop; a click on it selects the block. It is for the pointer and is hidden from assistive technology. The keyboard path is `Alt + Shift + ArrowUp` and `ArrowDown`, which move the block (or the blocks) the selection is in.
+The grip drags a block with ProseMirror's own drag and drop; a click on it selects the block. It is for the pointer and is hidden from assistive technology. On a screen with no hover (`(hover: none)`, a phone or a tablet in the hand) it is not drawn and the gutter it stood in is gone, so the text gets the room. The keyboard path is `Alt + Shift + ArrowUp` and `ArrowDown`, which move the block (or the blocks) the selection is in.
 
 <Canvas of={Presets.Handle} />
 
@@ -242,7 +250,7 @@ An `isolated` snippet draws on a light canvas in both themes: the frame has an o
 
 ### Tables
 
-Columns resize by dragging the border; the widths are stored as `columnWidths` and `Reset column widths` clears them. A floating bar over the table holds Row and Column menus, the header toggle, and more. The toolbar's table button opens a size grid (10 by 10, 6 by 6 on a phone) with a Header row switch.
+Columns resize by dragging the border; the widths are stored as `columnWidths` and `Reset column widths` clears them. A floating bar over the table holds Row and Column menus, the header toggle, and more. The toolbar's table button opens a size grid (10 by 10, 6 by 6 on a phone) with a Header row switch. A table wider than the column scrolls inside its own box (a tab stop, so the keyboard can pan it), and the text around it stays where it is.
 
 <Canvas of={Nodes.Tables} />
 
@@ -438,6 +446,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The context menu is a `menu` named by `labels.contextMenu`. In a read only or disabled editor, in the source view, and inside a code editor the browser's own menu stays.
 - In forced colors the drop cursor, the column resize handle, a selected table cell, and the highlighted cell of the table size grid are drawn in the system `Highlight` color, because forced colors drop fills.
 - The drag handle's hover fade has no transition under reduced motion.
+- A table wider than the column scrolls in its own box, which is a tab stop so the keyboard can pan it; `Tab` from the text reaches it and `Shift + Tab` returns to the text.
 - The size grid is a `grid` named by `labels.tableGrid`; its cells are named by `labels.tableGridCell` (`N rows by M columns`), and the title (`labels.tableSize`) says the size.
 
 ## API reference
@@ -476,7 +485,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | `readOnly`                  | `boolean`<br />Shows the content and hides the toolbar. Default `false`.                                                                                                                                                                                                                                                                                                                                                      |
 | `disabled`                  | `boolean`<br />Dims the editor and takes it out of the tab order. A disabled `Field` does the same. Default `false`.                                                                                                                                                                                                                                                                                                          |
 | `size`                      | `small`, `medium`, `large`<br />The type and padding of the writing area. Default `medium`.                                                                                                                                                                                                                                                                                                                                   |
-| `contentWidth`              | `narrow`, `wide`, `full`<br />The width of the text column in the Write and Preview views and in full page mode: 44rem, 64rem, or the whole editor. The column is centered; Source and Output always fill the editor. Default `narrow`.                                                                                                                                                                                       |
+| `contentWidth`              | `narrow`, `wide`, `full`<br />The width of the text column in the Write and Preview views, in full page, and in zen: the whole editor, 64rem, or 44rem. A capped column is centered; Source and Output always fill the editor. Default `full`.                                                                                                                                                                                |
 | `tooltips`                  | `boolean`<br />Whether the buttons show a tooltip with their name and shortcut. `false` draws none and every button keeps its `aria-label`. There are never tooltips on touch input (no hover, or a coarse pointer). Default `true`.                                                                                                                                                                                          |
 | `tooltipDelay`              | `number`<br />Milliseconds before the first tooltip opens, so a pointer crossing the toolbar opens none. A tooltip closes at once, and while one is open or has just closed its neighbors open without the delay. Default `700`.                                                                                                                                                                                              |
 | `ref`                       | `Ref<PortextEditorHandle>`<br />A handle with `focus()`, which puts the cursor in the writing area in front. It does nothing in the Preview and Output views, or while disabled.                                                                                                                                                                                                                                              |
