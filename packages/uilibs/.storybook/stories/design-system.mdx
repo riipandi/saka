@@ -10,7 +10,7 @@ import {
 } from '../design-tokens'
 
 <Meta
-  title='Design System'
+  title='Documentation/Design System'
   parameters={{ viewMode: 'docs', previewTabs: { canvas: { hidden: true } } }}
 />
 
@@ -31,7 +31,7 @@ There are two kinds, and the difference decides what a theme can change:
 | Themed   | `stylex.defineVars`   | Yes                    | `colors`, `shadow`, `radius`, `duration`, `easing`, `fontFamily`, `fontFamilyVar`, `fontWeightVar`, `fontSize`, `fontLineHeight`, `fontLetterSpacing` |
 | Constant | `stylex.defineConsts` | No, fixed at build     | `unit`, `stroke`, `container`, `zIndex`, `viewport`, `breakpoints`, `fontWeight`, `fixedColors`, `motionLoop`                                         |
 
-Import a token from `uilibs/styles/<file>`, for example `import { colors } from 'uilibs/styles/colors.stylex'` and `import { unit, radius } from 'uilibs/styles/tokens.stylex'`. A style that writes a literal color, size, or duration instead is a defect: a theme change would not reach it. [Styling](?path=/docs/styling--docs) shows how to read a token in a style; [Theming](?path=/docs/theming--docs) shows how to replace one.
+Import a token from `uilibs/styles/<file>`, for example `import { colors } from 'uilibs/styles/colors.stylex'` and `import { unit, radius } from 'uilibs/styles/tokens.stylex'`. A style that writes a literal color, size, or duration instead is a defect: a theme change would not reach it. [Styling](?path=/docs/documentation-styling--docs) shows how to read a token in a style; [Theming](?path=/docs/documentation-theming--docs) shows how to replace one.
 
 The system has a light and a dark theme. The light values are the defaults. The dark values are a `stylex.createTheme` per variable group (`darkColors`, `darkShadows`) in `themes.ts`, which `ThemeProvider` switches on, so a component never checks which theme is active.
 
@@ -273,7 +273,7 @@ A look that more than one component shares is a StyleX recipe, not a copy. Compo
 
 ### Layout and direction
 
-- Use logical properties (`marginInlineStart`, `insetInlineEnd`, `paddingBlock`) so a layout follows `dir`. A transform has no logical form: use `mirrorInRtl` for a glyph that points along the reading direction. [Theming](?path=/docs/theming--docs#right-to-left) covers the rest.
+- Use logical properties (`marginInlineStart`, `insetInlineEnd`, `paddingBlock`) so a layout follows `dir`. A transform has no logical form: use `mirrorInRtl` for a glyph that points along the reading direction. [Theming](?path=/docs/documentation-theming--docs#right-to-left) covers the rest.
 
 ### Type
 

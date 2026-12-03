@@ -19,8 +19,9 @@ const syncManagerTheme = (mode: unknown) => {
   })
 }
 
-// The addon panel starts hidden (toggle it with `A`), and every group starts collapsed; a group opens on demand (a selected story still
-// expands its own group). These are the slugged ids of the top-level titles in `preview.tsx`.
+// The addon panel starts hidden (toggle it with `A`). `Documentation` (the guide pages) starts expanded and every other group starts
+// collapsed; a group opens on demand (a selected story still expands its own group). `collapsedRoots` lists the slugged ids of the
+// top-level titles in `main.ts` and `stories/`, minus `documentation`.
 addons.setConfig({
   layout: { showPanel: false, panelPosition: 'right' },
   sidebar: {

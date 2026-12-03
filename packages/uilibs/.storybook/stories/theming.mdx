@@ -1,11 +1,11 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks'
 import * as ProviderStories from '../../src/contracts/rtl.stories'
 
-<Meta title='Theming' parameters={{ viewMode: 'docs', previewTabs: { canvas: { hidden: true } } }} />
+<Meta title='Documentation/Theming' parameters={{ viewMode: 'docs', previewTabs: { canvas: { hidden: true } } }} />
 
 # Theming
 
-Every themed color, shadow, radius, type, and motion value is a StyleX variable, so a theme is a set of replacement values. The light values are the defaults. The dark values are a `stylex.createTheme` per variable group (colors and shadows) that `ThemeProvider` switches on. A few values are constants that no theme replaces; [Design System](?path=/docs/design-system--docs) lists which. A component never checks which theme is active.
+Every themed color, shadow, radius, type, and motion value is a StyleX variable, so a theme is a set of replacement values. The light values are the defaults. The dark values are a `stylex.createTheme` per variable group (colors and shadows) that `ThemeProvider` switches on. A few values are constants that no theme replaces; [Design System](?path=/docs/documentation-design-system--docs) lists which. A component never checks which theme is active.
 
 ## Setup
 
@@ -95,7 +95,7 @@ Import tokens from `uilibs/styles/`. Use a token instead of a literal value, so 
 | `unit`                                                                                            | Spacing in 4px steps, `x0_5` to `x20`. From `tokens.stylex`.                                                                                                                                                   |
 | `stroke`, `container`, `zIndex`, `breakpoints`                                                    | Ring widths, popup and panel widths, layers, and media queries. From `tokens.stylex`.                                                                                                                          |
 
-Tokens made with `defineVars` (`colors`, `shadow`, `radius`, the type scale, `duration`, `easing`) can be replaced by a theme. Tokens made with `defineConsts` (`unit`, `stroke`, `container`, `zIndex`, `viewport`, `breakpoints`, `fontWeight`, `fixedColors`, `motionLoop`) are fixed at build time. Every token and its value is on [Design System](?path=/docs/design-system--docs).
+Tokens made with `defineVars` (`colors`, `shadow`, `radius`, the type scale, `duration`, `easing`) can be replaced by a theme. Tokens made with `defineConsts` (`unit`, `stroke`, `container`, `zIndex`, `viewport`, `breakpoints`, `fontWeight`, `fixedColors`, `motionLoop`) are fixed at build time. Every token and its value is on [Design System](?path=/docs/documentation-design-system--docs).
 
 ### Color tokens
 
