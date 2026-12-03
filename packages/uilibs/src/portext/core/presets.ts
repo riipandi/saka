@@ -26,6 +26,11 @@ export interface PortextFeatures {
   snippets: boolean
   /** A tab that shows the generated Portable Text (D32), read only. */
   outputView: boolean
+  /**
+   * A small formatting toolbar that floats above a text selection. Off in `minimal` and `compact`,
+   * where the toolbar or the composer is the place for formatting. Since v0.6.0.
+   */
+  floatingToolbar: boolean
 }
 
 export const portextPresetFeatures = {
@@ -48,7 +53,8 @@ export const portextPresetFeatures = {
     previewView: true,
     mentions: false,
     snippets: false,
-    outputView: false
+    outputView: false,
+    floatingToolbar: false
   },
   // Slack: formatting on top, an action bar below, and no task lists, tables, or media blocks.
   compact: {
@@ -69,7 +75,8 @@ export const portextPresetFeatures = {
     previewView: false,
     mentions: false,
     snippets: false,
-    outputView: false
+    outputView: false,
+    floatingToolbar: false
   },
   // EmDash: everything.
   full: {
@@ -90,7 +97,8 @@ export const portextPresetFeatures = {
     previewView: true,
     mentions: false,
     snippets: false,
-    outputView: false
+    outputView: false,
+    floatingToolbar: true
   }
 } as const satisfies Record<PortextPreset, PortextFeatures>
 

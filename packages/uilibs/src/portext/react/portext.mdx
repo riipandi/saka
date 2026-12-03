@@ -41,7 +41,8 @@ Built on [ProseMirror](https://prosemirror.net/docs/) and [prosemirror-adapter](
   - **Callout:** a [Select](?path=/docs/base-components-select--docs) for the tone, and its own blocks.
   - **Snippet:** tabs for HTML, CSS, JS, and Preview, each with CodeMirror, and a ⋮ menu for the render mode and Delete.
   - **Table:** resizable columns, a floating bar with Row, Column, and Header row, and the size grid.
-- **Link bubble** (`compact`, `full`): a Popover over the link the cursor is in, with its address, Edit, and Remove. Edit opens the same form the toolbar's Link button does.
+- **Link bubble** (`compact`, `full`): a Popover over the link the cursor is in, with its address, Edit, and Remove. Edit opens the same form the toolbar's Link button does. With the floating toolbar showing over a selection, the bubble leaves the link to it; the Link form then opens on the selected text.
+- **Floating toolbar** (`features.floatingToolbar`; `full` on, `minimal` and `compact` off): a small [Toolbar](?path=/docs/base-components-toolbar--docs) in a [Popover](?path=/docs/base-components-popover--docs) above a non-empty text selection, with the text style menu, Bold, Italic, Underline (not in `minimal`), Strikethrough, Code, and Link. Each button runs the command the top toolbar runs. It appears without taking the focus, so typing over the selection still types, and it steps aside while the pointer is still dragging the selection, while a menu or dialog is open, and inside a code editor. The Link button opens the link form on the selection.
 - **Footer** (`full`): characters, words, and reading time in a [Text](?path=/docs/extra-components-text--docs) caption, from the stats plugin.
 - **Drag handle** (`full`): a grip in the gutter beside the block under the pointer.
 - **Action bar** (`compact`): under the writing area, the Aa toggle that shows and hides the formatting toolbar, your `actions`, a slash button, and Send.
@@ -265,6 +266,26 @@ Columns resize by dragging the border; the widths are stored as `columnWidths` a
 
 <Canvas of={Menus.ContextMenuDuplicate} />
 
+### Floating toolbar
+
+<Canvas of={Menus.FloatingToolbar} />
+
+<Canvas of={Menus.FloatingToolbarBold} />
+
+<Canvas of={Menus.FloatingToolbarStyle} />
+
+<Canvas of={Menus.FloatingToolbarLink} />
+
+<Canvas of={Menus.FloatingToolbarKeyboard} />
+
+<Canvas of={Menus.FloatingToolbarDrag} />
+
+<Canvas of={Menus.FloatingToolbarMenu} />
+
+<Canvas of={Menus.FloatingToolbarCode} />
+
+<Canvas of={Menus.FloatingToolbarOff} />
+
 ### Output
 
 <Canvas of={Menus.Output} />
@@ -285,28 +306,30 @@ Every block, span, row, cell, link, and mention the editor creates gets a Portab
 
 The writing area is a `textbox` that is `aria-multiline`, named by the prop `aria-label` or `aria-labelledby` (one is required by type). Inside a `Field` it is named by the `FieldLabel` and described by the `FieldDescription` and `FieldError`, and `aria-invalid` follows the field. The toolbar is a named `toolbar`; every button is named and shows its shortcut in a tooltip and in `aria-keyshortcuts`. The `Keyboard` and `Open` stories walk the first rows of the table below; `SlashKeyboard`, `SlashSizes`, `CompactKeyboard`, and `BlockKeyboard` in the presets walk the rest.
 
-| Key                                                | Action                                                                                                                                      |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Mod + B`                                          | Bolds the selection, or turns bold on for what is typed next.                                                                               |
-| `Tab`, `Shift + Tab`                               | In a list item, moves it one level deeper or shallower. Elsewhere, leaves the editor.                                                       |
-| `Mod + K`                                          | Opens the link popover for the selection, or for the link under the cursor.                                                                 |
-| `Escape`                                           | Closes the link popover and returns focus to the writing area.                                                                              |
-| `/`                                                | `compact`, `full`: at the start of a line or after a space, opens the slash menu.                                                           |
-| `ArrowDown`, `ArrowUp`                             | In the open slash menu, moves the highlight, and wraps.                                                                                     |
-| `Enter`, `Tab`                                     | In the open slash menu, makes the highlighted block. In `compact`, otherwise sends.                                                         |
-| `Escape`                                           | In the open slash menu, closes it and keeps the text.                                                                                       |
-| `Shift + Enter`                                    | `compact`: a new line.                                                                                                                      |
-| `Mod + Enter`                                      | `compact`: sends, in a list item and a code block too.                                                                                      |
-| `Alt + Shift + ArrowUp`, `Alt + Shift + ArrowDown` | `full`: moves the block the selection is in.                                                                                                |
-| `ArrowLeft`, `ArrowRight`                          | On the view tabs, moves to the previous or next tab. `Enter` or `Space` selects it.                                                         |
-| `ArrowDown`, `ArrowUp`                             | In a code block or a snippet tab: on its last or first line, leaves for the next or previous block.                                         |
-| `Ctrl + Enter`                                     | In a code block or a snippet tab: leaves for the paragraph after it, which is made when there is none.                                      |
-| `Mod + Z`, `Mod + Shift + Z`                       | In a code block or a snippet tab: undo and redo through the editor's history.                                                               |
-| `Backspace`                                        | In an empty code block: removes it.                                                                                                         |
-| `@`                                                | With `features.mentions` and `onMentionSearch`: opens the mention menu; the arrows, `Enter`, `Tab`, and `Escape` work as in the slash menu. |
-| `Mod + Shift + V`                                  | Pastes the text of the clipboard as plain text: one paragraph per line, markdown syntax kept as typed, no marks.                            |
-| `Shift + F10`, `ContextMenu`                       | Opens the context menu at the caret. `Escape` closes it and returns to the writing area.                                                    |
-| `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`  | In the table size grid: moves one cell. `Enter` or `Space` inserts the highlighted size.                                                    |
+| Key                                                | Action                                                                                                                                                                                                         |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Mod + B`                                          | Bolds the selection, or turns bold on for what is typed next.                                                                                                                                                  |
+| `Tab`, `Shift + Tab`                               | In a list item, moves it one level deeper or shallower. Elsewhere, leaves the editor.                                                                                                                          |
+| `Mod + K`                                          | Opens the link popover for the selection, or for the link under the cursor.                                                                                                                                    |
+| `Escape`                                           | Closes the link popover and returns focus to the writing area.                                                                                                                                                 |
+| `/`                                                | `compact`, `full`: at the start of a line or after a space, opens the slash menu.                                                                                                                              |
+| `ArrowDown`, `ArrowUp`                             | In the open slash menu, moves the highlight, and wraps.                                                                                                                                                        |
+| `Enter`, `Tab`                                     | In the open slash menu, makes the highlighted block. In `compact`, otherwise sends.                                                                                                                            |
+| `Escape`                                           | In the open slash menu, closes it and keeps the text.                                                                                                                                                          |
+| `Shift + Enter`                                    | `compact`: a new line.                                                                                                                                                                                         |
+| `Mod + Enter`                                      | `compact`: sends, in a list item and a code block too.                                                                                                                                                         |
+| `Alt + Shift + ArrowUp`, `Alt + Shift + ArrowDown` | `full`: moves the block the selection is in.                                                                                                                                                                   |
+| `ArrowLeft`, `ArrowRight`                          | On the view tabs, moves to the previous or next tab. `Enter` or `Space` selects it.                                                                                                                            |
+| `ArrowDown`, `ArrowUp`                             | In a code block or a snippet tab: on its last or first line, leaves for the next or previous block.                                                                                                            |
+| `Ctrl + Enter`                                     | In a code block or a snippet tab: leaves for the paragraph after it, which is made when there is none.                                                                                                         |
+| `Mod + Z`, `Mod + Shift + Z`                       | In a code block or a snippet tab: undo and redo through the editor's history.                                                                                                                                  |
+| `Backspace`                                        | In an empty code block: removes it.                                                                                                                                                                            |
+| `@`                                                | With `features.mentions` and `onMentionSearch`: opens the mention menu; the arrows, `Enter`, `Tab`, and `Escape` work as in the slash menu.                                                                    |
+| `Mod + Shift + V`                                  | Pastes the text of the clipboard as plain text: one paragraph per line, markdown syntax kept as typed, no marks.                                                                                               |
+| `Alt + F10`                                        | Moves the focus into the floating toolbar when a text is selected, otherwise into the top toolbar. The arrows move along it.                                                                                   |
+| `Escape`                                           | In the floating toolbar or the top toolbar: returns the focus to the writing area and leaves the selection. In the text, with the floating toolbar showing: puts the toolbar away until the selection changes. |
+| `Shift + F10`, `ContextMenu`                       | Opens the context menu at the caret. `Escape` closes it and returns to the writing area.                                                                                                                       |
+| `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`  | In the table size grid: moves one cell. `Enter` or `Space` inserts the highlighted size.                                                                                                                       |
 
 - `Mod` is `Command` on macOS and `Control` elsewhere. The other formatting keys are listed in each button's tooltip.
 - A toolbar button does not take focus from the writing area when it is pressed with a pointer, so the selection stays. With the keyboard, `Tab` moves to the toolbar and the arrows move along it.
@@ -323,6 +346,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The mention menu is a `dialog` named by `labels.mentionMenu` whose list is a `listbox`; its status (searching, nobody, failed) is a polite `status`.
 - The slash and mention menus keep the focus in the text, so a polite live region says how many options the menu offers when it opens and when the query changes, then the highlighted option and its place (`Heading 2, 2 of 3`) when an arrow moves it (`labels.slashResults`, `labels.mentionResults`, `labels.menuOption`).
 - A keyboard move of a block (`Alt + Shift + ArrowUp` or `ArrowDown`) says where the block went in a polite live region (`labels.blockMoved`). The drag handle is for the pointer and has no name.
+- The floating toolbar is a `toolbar` named by `labels.floatingToolbar`; every button is named and shows its shortcut, as in the top toolbar. It takes no focus when it appears, so a screen reader user keeps typing in the text: `Alt + F10` is the way in, and `Escape` the way out. Its popup carries no role of its own.
 - The context menu is a `menu` named by `labels.contextMenu`. In a read only or disabled editor, in the source view, and inside a code editor the browser's own menu stays.
 - In forced colors the drop cursor, the column resize handle, a selected table cell, and the highlighted cell of the table size grid are drawn in the system `Highlight` color, because forced colors drop fills.
 - The drag handle's hover fade has no transition under reduced motion.

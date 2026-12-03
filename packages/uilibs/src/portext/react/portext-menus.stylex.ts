@@ -111,6 +111,13 @@ export const portextMenuStyles = stylex.create({
   menuPopup: { minWidth: container.xsmall, width: 'max-content' },
   formPopup: { maxWidth: 'var(--available-width)', width: container.small },
 
+  // ── Floating toolbar ─────────────────────────────────────────────────────────────────────
+  // The popup supplies the edge and the padding, so the toolbar inside draws neither. It never
+  // wraps or scrolls (a scroll box would clip the focus ring of its buttons): its seven buttons fit
+  // the narrowest viewport.
+  floatingBar: { borderRadius: 0, borderWidth: 0, flexWrap: 'nowrap', padding: 0 },
+  floatingGroup: { flexShrink: 0 },
+
   // ── Link bubble ──────────────────────────────────────────────────────────────────────────
   bubble: { alignItems: 'center', display: 'flex', gap: unit.x1, minWidth: 0 },
   bubbleHref: {

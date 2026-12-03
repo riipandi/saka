@@ -1037,3 +1037,13 @@ describe('portext features: mentions, snippets, output view', () => {
     expect(view.state.selection).not.toBeInstanceOf(TextSelection)
   })
 })
+
+describe('portext features: floating toolbar', () => {
+  it('is on in the full preset only, and an override turns it on or off anywhere', () => {
+    expect(resolveFeatures('full').floatingToolbar).toBe(true)
+    expect(resolveFeatures('minimal').floatingToolbar).toBe(false)
+    expect(resolveFeatures('compact').floatingToolbar).toBe(false)
+    expect(resolveFeatures('full', { floatingToolbar: false }).floatingToolbar).toBe(false)
+    expect(resolveFeatures('minimal', { floatingToolbar: true }).floatingToolbar).toBe(true)
+  })
+})

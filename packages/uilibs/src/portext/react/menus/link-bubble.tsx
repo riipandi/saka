@@ -26,6 +26,8 @@ export interface PortextLinkBubbleProps {
   focused: boolean
   /** True while the toolbar's own link popover is open, so two popovers never show at once. */
   toolbarOpen: boolean
+  /** The floating toolbar is over the selection: the bubble leaves the link under it to the toolbar. */
+  selectionToolbar: boolean
   /** The host opened the editor (Mod-K) and the toolbar has no link button to hold it. */
   formOpen: boolean
   onFormOpenChange: (open: boolean) => void
@@ -45,13 +47,15 @@ export function PortextLinkBubble({
   keys,
   focused,
   toolbarOpen,
+  selectionToolbar,
   formOpen,
   onFormOpenChange
 }: PortextLinkBubbleProps) {
   const link = activeLink(state)
   const [editing, setEditing] = React.useState(false)
   const showForm = editing || formOpen
-  const open = view !== null && !toolbarOpen && (showForm || (focused && link !== null))
+  const open =
+    view !== null && !toolbarOpen && (showForm || (focused && link !== null && !selectionToolbar))
 
   // The box of the link, or of the selection when the form opens on text that is not a link yet.
   const range = React.useRef({ from: 0, to: 0 })

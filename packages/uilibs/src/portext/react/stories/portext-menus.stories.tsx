@@ -333,6 +333,206 @@ export const ContextMenuPastePlain = meta.story({
   }
 })
 
+// ── Floating toolbar ──────────────────────────────────────────────────────────────────────────
+
+const floatingBar = () => screen.findByRole('toolbar', { name: 'Format selection' })
+const noFloatingBar = () => screen.queryByRole('toolbar', { name: 'Format selection' })
+
+/** The top toolbar's Bold follows the selection, so it says the editor has read it. */
+const selectionRead = (canvas: ReturnType<typeof within>) =>
+  waitFor(() =>
+    expect(canvas.getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true')
+  )
+
+/**
+ * A text selection shows a small format bar above it, and the editor keeps the focus: typing over
+ * the selection still types. A caret hides the bar.
+ */
+export const FloatingToolbar = meta.story({
+  render: () => richEditor(),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    selectContents(editor, editor.querySelector('strong')!)
+    const bar = await floatingBar()
+    await waitFor(() => expect(bar).toBeVisible())
+    await expect(editor).toHaveFocus()
+    for (const name of [
+      'Text style',
+      'Bold',
+      'Italic',
+      'Underline',
+      'Strikethrough',
+      'Inline code',
+      'Link'
+    ]) {
+      await expect(within(bar).getByRole('button', { name })).toBeVisible()
+    }
+    await expect(within(bar).getByRole('button', { name: 'Bold' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    placeCursor(editor, editor.querySelector('p')!, 2)
+    await untilGone(noFloatingBar)
+  }
+})
+
+/** Bold in the bar toggles the mark on the selection, as the top toolbar's Bold does. */
+export const FloatingToolbarBold = meta.story({
+  render: () => richEditor(),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const link = editor.querySelector('a')!
+    selectContents(editor, link)
+    const bar = await floatingBar()
+    const bold = within(bar).getByRole('button', { name: 'Bold' })
+    await expect(bold).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(bold)
+    await waitFor(() =>
+      expect([...editor.querySelectorAll('strong')].map((node) => node.textContent)).toContain(
+        'letter'
+      )
+    )
+    await waitFor(() => expect(bold).toHaveAttribute('aria-pressed', 'true'))
+    await expect(editor).toHaveFocus()
+  }
+})
+
+/** The text style menu turns the block into a heading. */
+export const FloatingToolbarStyle = meta.story({
+  render: () => richEditor(),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    selectContents(editor, editor.querySelector('strong')!)
+    const bar = await floatingBar()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Text style' }))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Heading 1' }))
+    await waitFor(() => expect(editor.querySelector('h1')).not.toBeNull())
+  }
+})
+
+/** The bar stays away while the pointer is still dragging the selection, and shows when it is released. */
+export const FloatingToolbarDrag = meta.story({
+  render: () => richEditor(),
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    editor.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    selectContents(editor, editor.querySelector('strong')!)
+    await selectionRead(canvas)
+    await expect(noFloatingBar()).toBeNull()
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }))
+    await floatingBar()
+  }
+})
+
+/** The bar steps aside for the context menu, and comes back when the menu closes. */
+export const FloatingToolbarMenu = meta.story({
+  render: () => richEditor(),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const strong = editor.querySelector('strong')!
+    selectContents(editor, strong)
+    await floatingBar()
+    openContextMenu(strong)
+    await screen.findByRole('menu', { name: 'Editor actions' })
+    await untilGone(noFloatingBar)
+    await userEvent.keyboard('{Escape}')
+    await untilGone(() => screen.queryByRole('menu', { name: 'Editor actions' }))
+    await floatingBar()
+  }
+})
+
+/** In a code editor the selection belongs to the code, so no bar shows. */
+export const FloatingToolbarCode = meta.story({
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultValue={[block('Robert Langdon opened the cryptex.'), cryptex]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const code = await within(editor).findByRole('textbox', { name: /^Code/ })
+    selectContents(editor, editor.querySelector('p')!)
+    await floatingBar()
+    // The code editor takes the focus and the document selects the block: the bar goes.
+    code.focus()
+    await untilGone(noFloatingBar)
+    await userEvent.keyboard(chord('a'))
+    await waitFor(() => expect(code).toHaveFocus())
+    await expect(noFloatingBar()).toBeNull()
+  }
+})
+
+/** The presets without the feature draw no bar over a selection. */
+export const FloatingToolbarOff = meta.story({
+  render: () => <PortextEditor aria-label='Chapter' defaultValue={richLetter} />,
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    selectContents(editor, editor.querySelector('strong')!)
+    await selectionRead(canvas)
+    await expect(noFloatingBar()).toBeNull()
+  }
+})
+
+/**
+ * Alt+F10 moves the focus into the bar; the arrows move along it; Escape gives the focus back to
+ * the text and leaves the bar showing. With nothing selected Alt+F10 goes to the top toolbar. A
+ * second Escape in the text puts the bar away for that selection.
+ */
+export const FloatingToolbarKeyboard = meta.story({
+  render: () => richEditor(),
+  play: async ({ canvasElement, canvas }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    placeCursor(editor, editor.querySelector('p')!, 2)
+    await userEvent.keyboard('{Alt>}{F10}{/Alt}')
+    const top = canvas.getByRole('toolbar', { name: 'Formatting' })
+    await waitFor(() => expect(top).toContainElement(document.activeElement as HTMLElement))
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(editor).toHaveFocus())
+
+    selectContents(editor, editor.querySelector('strong')!)
+    const bar = await floatingBar()
+    await expect(editor).toHaveFocus()
+    await userEvent.keyboard('{Alt>}{F10}{/Alt}')
+    await waitFor(() => expect(bar).toContainElement(document.activeElement as HTMLElement))
+    const first = document.activeElement
+    await userEvent.keyboard('{ArrowRight}')
+    await waitFor(() => expect(document.activeElement).not.toBe(first))
+    await expect(bar).toContainElement(document.activeElement as HTMLElement)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(editor).toHaveFocus())
+    await expect(bar).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await untilGone(noFloatingBar)
+  }
+})
+
+/**
+ * The bar's Link button opens the link form on the selection. A caret inside a link keeps the link
+ * bubble, and no format bar.
+ */
+export const FloatingToolbarLink = meta.story({
+  render: () => richEditor(),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Chapter')
+    const anchor = editor.querySelector('a')!
+    placeCursor(editor, anchor, 2)
+    const bubble = await screen.findByRole('dialog', { name: 'Link' })
+    await waitFor(() => expect(bubble).toBeVisible())
+    await expect(noFloatingBar()).toBeNull()
+
+    selectContents(editor, editor.querySelector('strong')!)
+    const bar = await floatingBar()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Link' }))
+    const address = await screen.findByRole('textbox', { name: 'Link address' })
+    await waitFor(() => expect(address).toHaveFocus())
+    await untilGone(noFloatingBar)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(editor).toHaveFocus())
+  }
+})
+
 // ── Mentions ──────────────────────────────────────────────────────────────────────────────────
 
 // A search that never answers: the loading state stays on screen.

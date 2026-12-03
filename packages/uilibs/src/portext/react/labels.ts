@@ -91,6 +91,8 @@ export type PortextDegradationType = PortextMarkdownDegradation['type']
 export interface PortextEditorLabels extends PortextViewerLabels {
   /** The name of the formatting toolbar. */
   toolbar: string
+  /** The name of the small toolbar that floats above a text selection. Since v0.6.0. */
+  floatingToolbar: string
   /** The name of the text style picker. */
   styleSelect: string
   /** The name of a text style in the picker. */
@@ -426,6 +428,7 @@ const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
 export const defaultPortextEditorLabels: PortextEditorLabels = {
   ...defaultPortextViewerLabels,
   toolbar: 'Formatting',
+  floatingToolbar: 'Format selection',
   styleSelect: 'Text style',
   styleName: (style) => styleNames[style],
   bold: 'Bold',

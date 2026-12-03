@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T06:11:42+07:00
-updated: 2026-12-03T07:30:00+07:00
+updated: 2026-12-03T07:45:00+07:00
 phases:
     - id: 1
       title: Restore the portext gates (viewer types, Storybook CLI)
@@ -26,11 +26,11 @@ phases:
     - id: 6
       title: Context menu rework
       status: committed
-      note: the commit titled "feat(uilibs): reshape the portext context menu" (hash in git log). Insert runs `item.command` of `slashItemsFor` directly, because `runSlashItem` returns false unless a slash menu is open; it lists the blocks that are not a Turn into (code block, divider, image, embed, table, callout, snippet) and an image or embed opens its dialog. Table is one root submenu (rows, columns, header row, reset widths, delete) in place of the Row and Column pair, so the root stays short in a cell. Paste as plain text is bound to Mod+Shift+V through a remembered keydown in `pasteProps` (the paste event cannot tell it from Mod+V) and tested in `react/portext-api.test.tsx`; `onPasteDenied` became `onNotice(message)` so a failed Copy as Markdown reports too; the link bubble steps aside while the menu is open. Captures (paragraph, link, selection with Format open, Insert, table; light and dark; 390 and 1440 px) in /tmp/portext-phase6-8/ checked by the executor
+      note: 90573e68; Insert runs `item.command` of `slashItemsFor` directly, because `runSlashItem` returns false unless a slash menu is open; it lists the blocks that are not a Turn into (code block, divider, image, embed, table, callout, snippet) and an image or embed opens its dialog. Table is one root submenu (rows, columns, header row, reset widths, delete) in place of the Row and Column pair, so the root stays short in a cell. Paste as plain text is bound to Mod+Shift+V through a remembered keydown in `pasteProps` (the paste event cannot tell it from Mod+V) and tested in `react/portext-api.test.tsx`; `onPasteDenied` became `onNotice(message)` so a failed Copy as Markdown reports too; the link bubble steps aside while the menu is open. Captures (paragraph, link, selection with Format open, Insert, table; light and dark; 390 and 1440 px) in /tmp/portext-phase6-8/ checked by the executor
     - id: 7
       title: Floating format toolbar
-      status: pending
-      note: —
+      status: committed
+      note: the commit titled "feat(uilibs): add the portext floating format toolbar" (hash in git log). `useFloatingToolbar` decides when it shows (non-empty `TextSelection`, so a code editor, a node selection, and a cell selection hide it; editor or bar focused; not dragging, not blocked by a menu, dialog, or the link form, not dismissed). The Popover (`role=presentation`, `initialFocus={false}`) takes Escape before a bubbling handler would see it, so the bar listens on capture; the first Escape in the text puts the bar away for that selection and the second belongs to the page (full page mode will rely on it); `finalFocus` returns focus only when it was inside the bar. The link form opens on the selected text (link bubble) when the bar is on, and the bubble leaves a link under a selection to the bar. The style menu is a DropdownMenu radio group (the top toolbar's Select needs a wider row). Alt+F10 and Escape also work on the top toolbar. Captures (selection, style menu, focused bar; light and dark; 390 and 1440 px) in /tmp/portext-phase6-8/ checked by the executor
     - id: 8
       title: Full page writing mode
       status: pending

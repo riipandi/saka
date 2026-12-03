@@ -15,6 +15,7 @@
  *     <ActionBar />            Aa, the `actions` slot, the slash button, Send (compact)
  *     <SlashMenu />            a `Command` list in a `Popover` on the `/` (compact, full)
  *     <LinkBubble />           a popover over the link under the cursor (compact, full)
+ *     <FloatingToolbar />      the format bar over a text selection (`features.floatingToolbar`)
  *     <MentionMenu />          the `@` menu over `onMentionSearch` (`features.mentions`)
  *     <TableMenu />            row, column, and header actions while the cursor is in a table (full)
  *     <PortextContextMenu />   the right click and Shift+F10 menu of the writing area
@@ -29,6 +30,7 @@ import { Field as BaseField } from '@base-ui/react/field'
 import { FileText, Info } from '@keyline-icons/react'
 import { ProsemirrorAdapterProvider } from '@prosemirror-adapter/react'
 import * as stylex from '@stylexjs/stylex'
+import { TextSelection } from 'prosemirror-state'
 import * as React from 'react'
 import { Button } from '../../base/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../base/tabs'
@@ -52,11 +54,13 @@ import { PortextActionBar } from './menus/action-bar'
 import { textAnchor } from './menus/caret-anchor'
 import { PortextContextMenu, type ContextAnchor } from './menus/context-menu'
 import { PortextDragHandle } from './menus/drag-handle'
+import { PortextFloatingToolbar } from './menus/floating-toolbar'
 import { PortextLinkBubble } from './menus/link-bubble'
 import { PortextMentionMenu } from './menus/mention-menu'
 import { PortextSlashMenu } from './menus/slash-menu'
 import { PortextStatsFooter } from './menus/stats-footer'
 import { PortextTableMenu } from './menus/table-menu'
+import { focusToolbar, useFloatingToolbar } from './menus/use-floating-toolbar'
 import { useMentionMenu, type PortextMentionSearch } from './menus/use-mention-menu'
 import { useMenuAnnouncement } from './menus/use-menu-announcement'
 import { useEditorFocus, useSlashMenu, type PortextKeyHandler } from './menus/use-slash-menu'
@@ -461,9 +465,39 @@ function PortextEditorBody({
   const [context, setContext] = React.useState<{ open: boolean; anchor?: ContextAnchor }>({
     open: false
   })
+  const floatingBar = React.useRef<HTMLDivElement>(null)
+  const floating = useFloatingToolbar({
+    view,
+    state,
+    enabled: features.floatingToolbar && editable,
+    focused,
+    blocked:
+      context.open ||
+      slash.open ||
+      mention.open ||
+      linkOpen ||
+      imageDialog.open ||
+      embedOpen ||
+      current !== 'rich'
+  })
   React.useLayoutEffect(() => {
     menuKeys.current = (target, event) => {
       if (slash.handleKeyDown(target, event) || mention.handleKeyDown(target, event)) return true
+      const bare = !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.isComposing
+      if (event.key === 'F10' && event.altKey && bare) {
+        const bar = floating.shown
+          ? floatingBar.current
+          : writeArea.current?.querySelector('[role="toolbar"]')
+        if (!focusToolbar(bar)) return false
+        event.preventDefault()
+        return true
+      }
+      if (event.key === 'Escape' && !event.altKey && bare && floating.shown) {
+        // The first Escape puts the bar away for this selection; the text keeps the focus.
+        floating.dismiss()
+        event.preventDefault()
+        return true
+      }
       const up = event.key === 'ArrowUp'
       if (
         features.dragHandle &&
@@ -625,6 +659,12 @@ function PortextEditorBody({
       </>
     ) : null
 
+  // The link form opens on the selected text when the floating toolbar is over it, and where the
+  // top toolbar is hidden; otherwise it opens from the top toolbar's Link button.
+  const textSelected = state.selection instanceof TextSelection && !state.selection.empty
+  const linkOnText =
+    !toolbarShown || (features.bubbleMenu && features.floatingToolbar && textSelected)
+
   const write = (
     <>
       <div ref={writeArea} {...stylex.props(s.writeArea, current !== 'rich' && s.offscreen)}>
@@ -643,7 +683,7 @@ function PortextEditorBody({
                 labels={labels}
                 disabled={disabled}
                 keys={keys}
-                open={linkOpen}
+                open={linkOpen && !linkOnText}
                 onOpenChange={setLinkOpen}
               />
             }
@@ -762,9 +802,21 @@ function PortextEditorBody({
           keys={keys}
           focused={focused}
           // The context menu is already about the link under the caret, so the bubble steps aside.
-          toolbarOpen={context.open || (linkOpen && toolbarShown)}
-          formOpen={linkOpen && !toolbarShown}
+          toolbarOpen={context.open || (linkOpen && !linkOnText)}
+          formOpen={linkOpen && linkOnText}
+          selectionToolbar={floating.shown}
           onFormOpenChange={setLinkOpen}
+        />
+      ) : null}
+      {features.floatingToolbar && editable ? (
+        <PortextFloatingToolbar
+          view={view}
+          state={state}
+          preset={preset}
+          labels={labels}
+          floating={floating}
+          toolbarRef={floatingBar}
+          onLink={() => setLinkOpen(true)}
         />
       ) : null}
     </>

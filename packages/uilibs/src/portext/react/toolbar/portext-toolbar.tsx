@@ -298,7 +298,19 @@ export function PortextToolbar({
   const insertItems = slashItemsFor(features, keys).filter(({ id }) => insertIds.includes(id))
 
   return (
-    <Toolbar ref={ref} aria-label={labels.toolbar} disabled={disabled} style={[s.toolbar, style]}>
+    <Toolbar
+      ref={ref}
+      aria-label={labels.toolbar}
+      disabled={disabled}
+      style={[s.toolbar, style]}
+      onKeyDown={(event) => {
+        // Escape from a stop of the toolbar gives the focus back to the text; a key from a popup
+        // that portals out of the toolbar is not the toolbar's to answer.
+        if (event.key !== 'Escape' || !event.currentTarget.contains(event.target as Node)) return
+        event.preventDefault()
+        view?.focus()
+      }}
+    >
       <ToolbarGroup style={s.toolbarGroup}>
         <Field invalid={false} disabled={disabled} style={s.pickerField}>
           <Select
