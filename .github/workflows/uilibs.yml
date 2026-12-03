@@ -1,11 +1,15 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 
-# The uilibs gate: typecheck, the docs check, the Storybook build and the docs render guard in one
-# job, and the three test projects (every story with its axe check in light and dark, and the
-# unit project) in parallel, one runner each. Pushes and pull requests run it in Chromium when the library
-# changes; a nightly run repeats the stories and the unit tests in Firefox and WebKit, and runs the
-# stories once more in Chromium through the React Compiler, as the webapp ships the library.
-name: uilibs
+# The UI library gate, in one workflow:
+# - Checks: typecheck, the docs check, the Storybook build, and the docs render guard.
+# - Stories: every story with its axe check, in the three browser engines (Chromium, Gecko through
+#   Firefox, WebKit) and both themes, one runner each, so the wall time is the slowest engine
+#   (WebKit, about five minutes), not the sum. Every engine runs on every library change: a style
+#   or a component change shows an engine difference as often as a story change does.
+# - Unit: the `unit` project in Chromium on pull requests and `main`, and in every engine nightly
+#   (it touches cookies, storage, and CSS parsing, which differ by engine, but rarely changes).
+# - Nightly only: the stories once more through the React Compiler, as the webapp ships the library.
+name: UI library
 
 on:
   # A branch push is covered by its pull request run; only `main` runs on push.
@@ -29,29 +33,31 @@ permissions:
   contents: read
 
 concurrency:
-  group: uilibs-${{ github.workflow }}-${{ github.ref }}
+  group: uilibs-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   checks:
-    name: Checks
+    name: Checks · types, docs, build
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           cache: true
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - &node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
+      - &install
+        run: pnpm install --frozen-lockfile
 
-      - run: pnpm install --frozen-lockfile
       - run: pnpm --filter uilibs typecheck
       # Props tables and Playground controls against the code; reads source only, so no browser.
       - run: pnpm --filter uilibs check:docs
@@ -60,9 +66,8 @@ jobs:
       - run: pnpm --filter uilibs storybook:build
 
       # The docs render guard opens every docs page of the build in Chromium and toggles the theme
-      # (the story gate never opens a docs page). The browser download is cached by the Playwright
-      # version. Chromium's system libraries ship with the runner image (it has Google Chrome), so
-      # no `--with-deps`: that apt step took up to two minutes a job.
+      # (the story gate never opens a docs page). Chromium's system libraries ship with the runner
+      # image (it has Google Chrome), so no `--with-deps`: that apt step took up to two minutes.
       - id: playwright
         run: echo "version=$(pnpm --filter uilibs exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
       - id: browsers
@@ -76,115 +81,75 @@ jobs:
       - run: pnpm --filter uilibs check:docs:render:test
       - run: pnpm --filter uilibs check:docs:render
 
-  tests:
-    name: Tests (${{ matrix.project }})
-    if: github.event_name != 'schedule'
+  stories:
+    name: Stories · ${{ matrix.engine == 'firefox' && 'Gecko (Firefox)' || matrix.engine == 'webkit' && 'WebKit' || 'Chromium' }} · ${{ matrix.theme }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        project: [storybook, storybook-dark, unit]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+        engine: [chromium, firefox, webkit]
+        theme: [light, dark]
+    steps: &engine-steps
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          cache: true
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-
-      - run: pnpm install --frozen-lockfile
-
-      # The browser download is cached by the Playwright version; Chromium's system libraries ship
-      # with the runner image, as in `checks`.
+      # The browser download is cached per engine and Playwright version. Chromium's system
+      # libraries ship with the runner image; Firefox and WebKit need theirs from apt, on a cache
+      # hit too, because the cache holds only the browser.
       - id: playwright
         run: echo "version=$(pnpm --filter uilibs exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
       - id: browsers
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.engine }}
       - if: steps.browsers.outputs.cache-hit != 'true'
-        run: pnpm --filter uilibs exec playwright install chromium
+        run: pnpm --filter uilibs exec playwright install ${{ matrix.engine != 'chromium' && '--with-deps' || '' }} ${{ matrix.engine }}
+      - if: steps.browsers.outputs.cache-hit == 'true' && matrix.engine != 'chromium'
+        run: pnpm --filter uilibs exec playwright install-deps ${{ matrix.engine }}
 
-      - run: pnpm --filter uilibs exec vitest run --project ${{ matrix.project }}
+      # `webkit` skips the stories tagged `skip-webkit` (the Menubar `Playground`), see `vite.config.ts`.
+      - run: pnpm --filter uilibs exec vitest run --project ${{ matrix.project || (matrix.theme == 'dark' && 'storybook-dark' || 'storybook') }}
+        env:
+          STORYBOOK_TEST_BROWSER: ${{ matrix.engine }}
       # `.vitest` is a hidden directory, so the action needs `include-hidden-files`; without it the upload is empty.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: uilibs-failure-screenshots-${{ matrix.project }}
+          name: uilibs-failures-${{ github.job }}-${{ matrix.engine }}-${{ matrix.theme || 'unit' }}
           path: packages/uilibs/.vitest/attachments
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
 
-  engines:
-    name: Stories (${{ matrix.browser }})
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+  unit:
+    name: Unit · ${{ matrix.engine == 'firefox' && 'Gecko (Firefox)' || matrix.engine == 'webkit' && 'WebKit' || 'Chromium' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        browser: [firefox, webkit]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          cache: true
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter uilibs exec playwright install --with-deps ${{ matrix.browser }}
-      # Every project, as the push gate runs them in Chromium: the unit tests touch cookies, storage,
-      # and CSS parsing, which differ by engine. `webkit` skips the stories tagged `skip-webkit`
-      # (the Menubar `Playground`, F-12), see `vite.config.ts`.
-      - run: pnpm --filter uilibs exec vitest run
-        env:
-          STORYBOOK_TEST_BROWSER: ${{ matrix.browser }}
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: uilibs-failure-screenshots-${{ matrix.browser }}
-          path: packages/uilibs/.vitest/attachments
-          include-hidden-files: true
-          if-no-files-found: ignore
-          retention-days: 7
+        engine: ${{ fromJSON(github.event_name == 'schedule' && '["chromium","firefox","webkit"]' || '["chromium"]') }}
+        project: [unit]
+    steps: *engine-steps
 
   # `STORYBOOK_COMPILER=1` (`.storybook/main.ts`) compiles the library with the React Compiler and
   # makes it report every component it skips. A skipped component is not a failure: the job fails
   # only when a story does, and lists the skipped files in the run summary.
   compiler:
-    name: Stories (React Compiler)
+    name: Stories · React Compiler · Chromium
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          cache: true
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter uilibs exec playwright install --with-deps chromium
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm --filter uilibs exec playwright install chromium
       - run: |
           set -o pipefail
           pnpm --filter uilibs exec vitest run --project storybook --project storybook-dark 2>&1 | tee "$RUNNER_TEMP/compiler.log"
@@ -199,7 +164,7 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: uilibs-failure-screenshots-compiler
+          name: uilibs-failures-compiler
           path: packages/uilibs/.vitest/attachments
           include-hidden-files: true
           if-no-files-found: ignore
