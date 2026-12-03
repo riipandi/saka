@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-04T01:40:00+07:00
-updated: 2026-12-04T02:30:57+07:00
+updated: 2026-12-04T02:55:05+07:00
 phases:
     - id: 1
       title: A story gate for the iOS focus zoom, and every field at 16 px on touch
@@ -25,8 +25,8 @@ phases:
       note: "Commit `docs: close the touch device checks and the story group rename` (hash in `git log`). `frontend.md`: the focus zoom gate beside the overflow gate (helper, `assertNoFocusZoom`, opt-out, `inputSizes` in `control.stylex.ts`, the inherited-size and own-`fontSize` traps, Playwright `hasTouch` and `isMobile`), the `Rich Text Editor` group (D26's `Rich Editor` entry replaced, with the iframe caveat) and the flat `Data Components` group, the sidebar list on line 14; `portext.mdx` Caveats (the caret scrolled above the keyboard, the iframe); the touch size line on the pages of textarea, number-field, otp-field, autocomplete, combobox, command, and input-phone (input had it); `architecture.md` one record for D1, D2, D4 and the device run with the rejected alternatives; `CONTRIBUTING.md` how to check on a phone; `CHANGELOG.md` `[Unreleased]` Changed (16 px on touch, story groups) and Fixed (the caret above the keyboard). `issue-00014` archived (all four items terminal), `handover-00025` written and `handover-00024` archived, index rows updated. Also recorded: the owner-approved extra commit bd1c9aff `chore(uilibs): add the storybook performance panel` (`@github-ui/storybook-addon-performance-panel`, catalog entry, `main.ts` and preview addons, `frontend.md` and `CHANGELOG.md` Added). Not archived: the plan stays in progress until the release commit."
     - id: 6
       title: Final validation and ship
-      status: pending
-      note: ""
+      status: done
+      note: "Gates: `just test-ui` 275 files and 2642 tests after the last code commit, `just typecheck`, `pnpm lint`, `just format-check`, `just check-ui-docs` after the docs commit. PR #50 CI: `Stories (Firefox, light)` failed once on a slow runner (Carousel `Reduced Motion`, Portext `Image Upload Rejected`, neither touched by the PR); both passed three times locally in Firefox and on the job rerun, filed as issue-00016. Merged as d47e5bb0. Released as v0.11.0 through `release/v0.11.0`; this plan archives in that release commit."
 ---
 
 # Close issue-00014 on touch, and flatten the Data Components and Rich Text Editor story groups
