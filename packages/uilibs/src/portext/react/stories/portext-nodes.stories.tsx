@@ -4,10 +4,14 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { pressUntil } from '../../../contracts/keyboard'
+import { mediaRules } from '../../../contracts/motion'
 import { untilGone } from '../../../contracts/overlay'
 import { unit } from '../../../styles/tokens.stylex'
 import type { PortextUploadedImage } from '../dialogs/image-flow'
+import { gridStyles } from '../node-views/node-views.stylex'
 import { PortextEditor } from '../portext-editor.component'
+import { PortextViewer } from '../portext-viewer.component'
+import { prose } from '../prose.stylex'
 import { block, callout, code, cryptex, resizedTable, snippet } from './_fixtures'
 import { editorIn, placeCursor } from './_helpers'
 
@@ -64,6 +68,172 @@ export const CodeBlock = meta.story({
     await waitFor(() =>
       expect(window.getSelection()?.anchorNode?.textContent).toBe('Then she looked up.')
     )
+  }
+})
+
+// ── Code frames ───────────────────────────────────────────────────────────────────────────────
+
+/** The left edge of the text inside `element`, not of its box: padding does not count. */
+function textLeft(element: Element) {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  return range.getBoundingClientRect().left
+}
+
+/** The top of the text inside `element`. */
+function textTop(element: Element) {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  return range.getBoundingClientRect().top
+}
+
+interface Frame {
+  frame: HTMLElement
+  /** The start label of the strip: a language, or what the Output view shows. */
+  label: string
+  /** The first line of code, or the gutter that sits where the code starts. */
+  edge: Element
+  line: Element
+}
+
+/**
+ * What every code frame shares: a strip as tall as `unit.x8`, its label at the start and its copy
+ * button at the end, the label's text on the same edge as the code, and the same gap between the
+ * strip and the first line.
+ */
+async function measureFrame({ frame, label, edge, line }: Frame) {
+  const strip = frame.firstElementChild!
+  const stripBox = strip.getBoundingClientRect()
+  await expect(stripBox.height).toBe(32)
+  const name = within(frame).getByText(label)
+  const copy = within(frame).getByRole('button', { name: /^Copy/ })
+  const frameBox = frame.getBoundingClientRect()
+  await expect(name.getBoundingClientRect().right).toBeLessThan(copy.getBoundingClientRect().left)
+  await expect(copy.getBoundingClientRect().right).toBeLessThanOrEqual(frameBox.right)
+  await expect(frameBox.right - copy.getBoundingClientRect().right).toBeLessThan(16)
+  return {
+    inset: textLeft(name) - frameBox.left - (textLeft(edge) - frameBox.left),
+    gap: Math.round(textTop(line) - stripBox.bottom)
+  }
+}
+
+function CodeFramesDemo() {
+  return (
+    <div {...stylex.props(styles.column)}>
+      <PortextEditor
+        aria-label='Frame block'
+        preset='full'
+        features={{ snippets: true }}
+        defaultValue={[cryptex, snippet({ html: '<p>Hogwarts</p>' })]}
+      />
+      <PortextViewer value={[cryptex]} />
+      <PortextEditor
+        aria-label='Frame output'
+        preset='full'
+        features={{ outputView: true }}
+        defaultView='output'
+        defaultValue={[cryptex]}
+      />
+    </div>
+  )
+}
+
+/**
+ * The code block, the viewer's code block, and the Output view are one frame: a strip with the
+ * language (or what the view shows) at the start and copy at the end, the code on the strip's own
+ * edge, and the same room between them. The Output view fills its panel edge to edge.
+ */
+export const CodeFrames = meta.story({
+  globals: desktop,
+  render: () => <CodeFramesDemo />,
+  play: async ({ canvasElement, canvas }) => {
+    const codeEditor = await canvas.findByRole('textbox', { name: 'Code, JavaScript' })
+    const blockEl = codeEditor.closest<HTMLElement>('[data-portext-chrome]')!
+    const blockFrame = await measureFrame({
+      frame: blockEl,
+      label: 'JavaScript',
+      edge: codeEditor.querySelector('.cm-line')!,
+      line: codeEditor.querySelector('.cm-line')!
+    })
+
+    const pre = canvasElement.querySelector<HTMLElement>('pre[data-language]')!
+    const viewerFrame = await measureFrame({
+      frame: pre.parentElement!,
+      label: 'JavaScript',
+      edge: pre.querySelector('code')!,
+      line: pre.querySelector('code')!
+    })
+
+    const output = await canvas.findByRole('textbox', { name: 'Portable Text output' })
+    await waitFor(() => expect(output.querySelector('.cm-line')).not.toBeNull())
+    const outputFrameElement = canvasElement.querySelector<HTMLElement>('[data-portext="output"]')!
+    const outputFrame = await measureFrame({
+      frame: outputFrameElement,
+      label: 'Portable Text',
+      edge: outputFrameElement.querySelector('.cm-gutters')!,
+      line: output.querySelector('.cm-line')!
+    })
+
+    // The label stands on the code's edge (the gutter's, in the Output view) and the gap is one.
+    for (const frame of [blockFrame, viewerFrame, outputFrame]) {
+      await expect(Math.abs(frame.inset)).toBeLessThanOrEqual(1)
+    }
+    await expect(Math.abs(viewerFrame.gap - blockFrame.gap)).toBeLessThanOrEqual(1)
+    await expect(Math.abs(outputFrame.gap - blockFrame.gap)).toBeLessThanOrEqual(1)
+
+    // The Output view has no padded surface and no rounded box inside the panel.
+    const panel = outputFrameElement.closest<HTMLElement>('[role="tabpanel"]')!
+    const panelBox = panel.getBoundingClientRect()
+    const box = outputFrameElement.getBoundingClientRect()
+    await expect(box.left).toBe(panelBox.left)
+    await expect(box.width).toBe(panelBox.width)
+    await expect(getComputedStyle(outputFrameElement).borderRadius).toBe('0px')
+
+    // The viewer's code takes the keyboard; the frame draws the one ring and the code none.
+    pre.focus()
+    await expect(getComputedStyle(pre).outlineStyle).toBe('none')
+    await expect(getComputedStyle(pre.parentElement!).outlineStyle).toBe('solid')
+  }
+})
+
+// ── System modes ──────────────────────────────────────────────────────────────────────────────
+
+/** A throwaway element that carries a style's class, so the rules it matches can be read. */
+function carrying(className: string | undefined, attributes: string[] = []) {
+  const element = document.createElement('div')
+  element.className = className ?? ''
+  for (const name of attributes) element.setAttribute(name, '')
+  document.body.append(element)
+  return element
+}
+
+/**
+ * Forced colors drop background fills, so a state drawn by a fill alone disappears. Each of these
+ * has a `forced-colors: active` rule in the system `Highlight` color: the drop cursor, the column
+ * resize handle, a selected table cell, and the highlighted cell of the table size grid.
+ */
+export const SystemModes = meta.story({
+  render: () => (
+    <PortextEditor aria-label='Chapter' preset='full' defaultValue={[block('Quiet')]} />
+  ),
+  play: async () => {
+    const cases = [
+      stylex.props(prose.dropCursor),
+      stylex.props(prose.resizeHandle),
+      stylex.props(prose.selectedCell),
+      stylex.props(gridStyles.cell)
+    ]
+    for (const { className } of cases) {
+      const element = carrying(className, ['data-active'])
+      const rules = mediaRules(element, 'forced-colors')
+      await expect(
+        rules
+          .map((rule) => rule.style.cssText)
+          .join(' ')
+          .toLowerCase()
+      ).toContain('highlight')
+      element.remove()
+    }
   }
 })
 
@@ -334,6 +504,12 @@ export const Snippet = meta.story({
     await userEvent.click(within(tabs).getByRole('tab', { name: 'Preview' }))
     const frame = await canvas.findByTitle('HTML preview')
     await expect(frame).toHaveAttribute('sandbox', 'allow-scripts')
+    // Author HTML names no colors, so the frame is a light canvas whatever the theme: black text
+    // on a dark page would not be readable.
+    await expect(getComputedStyle(frame).backgroundColor).toMatch(
+      /^(rgb\(255, 255, 255\)|oklch\(1 0 0\)|lab\(100 0 0\))$/
+    )
+    await expect(getComputedStyle(frame).colorScheme).toBe('light')
 
     // Inline: only HTML and Preview, and the note says what is removed.
     await userEvent.click(canvas.getByRole('button', { name: 'Snippet options' }))

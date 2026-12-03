@@ -185,6 +185,10 @@ A CodeMirror editor with a language picker and a copy button. `ArrowDown` and `A
 
 <Canvas of={Nodes.LanguagePickerOpen} />
 
+The code block, the code block of `PortextViewer`, and the Output view are one frame: a strip with the language (or, in the Output view, "Portable Text") at the start and the copy button at the end, the code on the same edge as the label, and the same room between them. The Output view fills its panel edge to edge, with no padded surface around it.
+
+<Canvas of={Nodes.CodeFrames} />
+
 ### Image
 
 The Insert menu, the slash menu, a drop, or a pasted file opens the image dialog. It takes an address, or a file when `onUploadImage` is set, and always asks for alt text. A placeholder shows where the image will go while the upload runs; a rejected upload shows a notice and inserts no image.
@@ -210,6 +214,8 @@ The tone is a Select in the callout's header; the body is ordinary blocks.
 ### Snippet
 
 `features.snippets` (full preset only, off by default) turns on an HTML, CSS, and JavaScript block with tabs and a preview. The ⋮ menu chooses the render mode. `Isolated` (default) runs everything in a sandboxed frame; `Inline` keeps sanitized HTML only, hides the CSS and JS tabs, and draws it in the page's own styles.
+
+An `isolated` snippet draws on a light canvas in both themes: the frame has an opaque origin and cannot read the page's theme, so HTML that names no colors would otherwise be black on a dark page. Author CSS can still set its own background and `color-scheme`.
 
 <Canvas of={Nodes.Snippet} />
 
@@ -307,6 +313,8 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The slash and mention menus keep the focus in the text, so a polite live region says how many options the menu offers when it opens and when the query changes, then the highlighted option and its place (`Heading 2, 2 of 3`) when an arrow moves it (`labels.slashResults`, `labels.mentionResults`, `labels.menuOption`).
 - A keyboard move of a block (`Alt + Shift + ArrowUp` or `ArrowDown`) says where the block went in a polite live region (`labels.blockMoved`). The drag handle is for the pointer and has no name.
 - The context menu is a `menu` named by `labels.contextMenu`. In a read only or disabled editor, in the source view, and inside a code editor the browser's own menu stays.
+- In forced colors the drop cursor, the column resize handle, a selected table cell, and the highlighted cell of the table size grid are drawn in the system `Highlight` color, because forced colors drop fills.
+- The drag handle's hover fade has no transition under reduced motion.
 - The size grid is a `grid` named by `labels.tableGrid`; its cells are named by `labels.tableGridCell` (`N rows by M columns`), and the title (`labels.tableSize`) says the size.
 
 ## API reference
@@ -368,6 +376,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The image dialog needs alt text; an uploaded file is only added once `onUploadImage` resolves, and a rejection adds nothing.
 - Code blocks load a grammar chunk per language on demand: the first paint is plain text.
 - The browser's own context menu stays in a read only or disabled editor, in the source view, and inside code editors.
+- An `isolated` snippet is drawn on a light canvas whatever the theme (the frame cannot read the page's tokens); an `inline` snippet follows the page.
 - The Output view is the exact JSON of what `onChange` emits; it is read only and follows the Write edits.
 - A separator at a line break of a wrapped toolbar is not drawn but keeps its room, so a line can start a little in from the edge.
 - Tooltips need a hover-capable pointer: on a touch device `tooltips` has no effect.

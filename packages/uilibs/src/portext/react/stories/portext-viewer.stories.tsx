@@ -1,10 +1,13 @@
+import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { cellOf, controlSizeNames } from '../../../contracts/control-sizes'
 import { Axis } from '../../../contracts/story-axes'
+import { fontFamily, fontFamilyVar } from '../../../styles/tokens.stylex'
 import { PortextViewer, type PortextViewerProps } from '../portext-viewer.component'
+import { block, snippet } from './_fixtures'
 import { embeds, everyBlock, manuscript, shortLetter, unknownValue, unsafeValue } from './_fixtures'
 
 const meta = preview.meta({
@@ -221,15 +224,15 @@ export const Named = meta.story({
   parameters: {
     docs: {
       source: {
-        code: `<PortextViewer role='group' aria-label='Acceptance letter' id='letter' value={value} />`
+        code: `<PortextViewer role='note' aria-label='Acceptance letter' id='letter' value={value} />`
       }
     }
   },
   render: () => (
-    <PortextViewer role='group' aria-label='Acceptance letter' id='letter' value={shortLetter} />
+    <PortextViewer role='note' aria-label='Acceptance letter' id='letter' value={shortLetter} />
   ),
   play: async ({ canvas }) => {
-    const region = canvas.getByRole('group', { name: 'Acceptance letter' })
+    const region = canvas.getByRole('note', { name: 'Acceptance letter' })
     await expect(region).toHaveAttribute('id', 'letter')
     await expect(within(region).getByText(/Louvre/)).toBeVisible()
   }
@@ -263,6 +266,61 @@ export const Rerender = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'Render again' }))
     await expect(await canvas.findByText('1 renders')).toBeVisible()
     await expect(canvasElement.querySelector('iframe')).toBe(frame)
+  }
+})
+
+// ── Headings ──────────────────────────────────────────────────────────────────────────────────
+
+// A theme that retunes the title role. The headings compose the roles, so they follow it; the
+// paragraph does not use the role and stays.
+const familyOf = (element: HTMLElement) => getComputedStyle(element).fontFamily
+const retuned = stylex.createTheme(fontFamilyVar, { featured3: fontFamily.monospace })
+
+/**
+ * A heading composes the typography role of its level, so a theme that retunes a role retunes the
+ * headings with it.
+ */
+export const Headings = meta.story({
+  render: () => (
+    <div {...stylex.props(retuned)}>
+      <PortextViewer
+        value={[
+          block('Heading one', { style: 'h1' }),
+          block('Heading two', { style: 'h2' }),
+          block('A paragraph.')
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const one = await canvas.findByRole('heading', { level: 1 })
+    const two = canvas.getByRole('heading', { level: 2 })
+    await expect(familyOf(one)).toContain('monospace')
+    await expect(familyOf(two)).not.toContain('monospace')
+    await expect(familyOf(canvas.getByText('A paragraph.'))).not.toContain('monospace')
+    await expect(getComputedStyle(one).fontWeight).toBe('600')
+  }
+})
+
+/** `code` in a `pre` is the block's own text: it takes neither the box nor the smaller size of inline code. */
+export const InlineCode = meta.story({
+  render: () => (
+    <PortextViewer
+      value={[
+        snippet({
+          mode: 'inline',
+          html: '<p>Say <code>VITRU</code>.</p><pre><code>const word = "VITRU"</code></pre>'
+        })
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const inline = canvasElement.querySelector<HTMLElement>('p code')!
+    const pre = canvasElement.querySelector<HTMLElement>('pre')!
+    const inPre = pre.querySelector<HTMLElement>('code')!
+    await expect(getComputedStyle(inline).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+    await expect(getComputedStyle(inPre).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    await expect(getComputedStyle(inPre).fontSize).toBe(getComputedStyle(pre).fontSize)
   }
 })
 

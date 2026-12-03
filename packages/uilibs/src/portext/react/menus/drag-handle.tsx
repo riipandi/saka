@@ -45,6 +45,7 @@ function blockUnder(view: EditorView, event: MouseEvent) {
   return dom instanceof HTMLElement ? { pos, dom } : null
 }
 
+/** The grip's side in pixels: `unit.x6` in `portextMenuStyles.handle`, which the placement math here reads. */
 const handleSize = 24
 
 /**

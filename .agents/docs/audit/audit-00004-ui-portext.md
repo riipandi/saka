@@ -31,7 +31,7 @@ findings:
     total: 32
     by_severity: { critical: 0, high: 0, medium: 13, low: 16, info: 3 }
     by_status:
-        { open: 14, fixed: 18, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 7, fixed: 25, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 27
     unverified: 5
 cleanup_candidates: 6
@@ -86,23 +86,23 @@ The owner asked for recommendations instead of questions; each decision is recor
 | F-09 | medium | performance | `react/portext-viewer.component.tsx:602-609` | Viewer remounts every block when `labels` changes identity | verified | fixed |
 | F-10 | medium | performance | `core/convert.ts:147-158` | `ptToDoc` is quadratic in block count | verified | open |
 | F-11 | medium | performance | `core/plugins/stats.ts:74` | Stats recount the whole document on every change | verified | open |
-| F-12 | medium | styling | `react/inline-html.tsx:90` | `code` inside `pre` gets the inline-code style | verified | open |
+| F-12 | medium | styling | `react/inline-html.tsx:90` | `code` inside `pre` gets the inline-code style | verified | fixed |
 | F-13 | medium | api | `react/portext-editor.component.tsx:93-170` | No `ref` or focus handle; viewer takes no `aria-*`/`id` | verified | fixed |
 | F-14 | low | defect | `react/node-views/code-keys.ts:102` | Compact Mod+Enter in a code block exits instead of sending | verified | fixed |
 | F-15 | low | a11y | `core/commands/lists.ts:44-50` | Tab is trapped in a list item at the deepest level | verified | fixed |
 | F-16 | low | defect | `core/toolbar-state.ts:105-113` | A mention-only message counts as empty | verified | fixed |
-| F-17 | low | a11y | `react/prose.stylex.ts:292,295,357` | Background-only states without a forced-colors branch | unverified | open |
-| F-18 | low | styling | `react/portext-viewer.component.tsx:296` | Viewer code block ring clipped under the frame ring | unverified | open |
-| F-19 | low | styling | `react/prose.stylex.ts:85` | Headings hand-set type instead of `type.*` roles | verified | open |
-| F-20 | low | styling | `react/portext-editor.stylex.ts:175` | Style picker previews drift from the prose | verified | open |
-| F-21 | low | motion | `react/portext-menus.stylex.ts:126` | Drag handle transition has no reduced-motion branch | verified | open |
+| F-17 | low | a11y | `react/prose.stylex.ts:292,295,357` | Background-only states without a forced-colors branch | unverified | fixed |
+| F-18 | low | styling | `react/portext-viewer.component.tsx:296` | Viewer code block ring clipped under the frame ring | unverified | fixed |
+| F-19 | low | styling | `react/prose.stylex.ts:85` | Headings hand-set type instead of `type.*` roles | verified | fixed |
+| F-20 | low | styling | `react/portext-editor.stylex.ts:175` | Style picker previews drift from the prose | verified | fixed |
+| F-21 | low | motion | `react/portext-menus.stylex.ts:126` | Drag handle transition has no reduced-motion branch | verified | fixed |
 | F-22 | low | docs | `react/portext.mdx:277` | Keyboard table misses and misstates keys | verified | open |
 | F-23 | low | rules | 67 comments under `src/portext` | Comments cite decision IDs and plan phases; no `Since v` | verified | open |
 | F-24 | low | i18n | `react/dialogs/image-dialog.tsx`, `react/labels.ts:539` | Literal placeholder, hardcoded keys, `undefined` erases a default | verified | fixed |
 | F-25 | low | a11y | `react/menus/drag-handle.tsx`, `core/commands/move-block.ts:44-58` | Keyboard block moves are not announced | verified | fixed |
 | F-26 | low | defect | `react/node-views/codemirror.ts:129-131,180-181` | `placeholder` and `editorClass` fixed despite the doc comment | verified | fixed |
 | F-27 | low | defect | `core/convert.ts:763` | A cleared document emits one empty keyed block, not `[]` | verified | fixed |
-| F-28 | info | product | `react/node-views/node-views.stylex.ts` (`snippetStyles.iframe`) | Snippet text is black on a dark viewer | unverified | open |
+| F-28 | info | product | `react/node-views/node-views.stylex.ts` (`snippetStyles.iframe`) | Snippet text is black on a dark viewer | unverified | fixed |
 | F-29 | info | a11y | `react/portext-viewer.component.tsx:504` | Every viewer table region is named "Table" | verified | open |
 | F-30 | low | tooling | `packages/uilibs/vite.config.ts:23-24` | Duplicate Storybook project name breaks the CLI test run | verified | fixed |
 | F-31 | info | security | `core/safe-url.ts:13-26`, `core/paste.ts` | Residual hardening notes | unverified | open |
@@ -218,6 +218,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-12 `code` inside `pre` gets the inline-code style
 
+- **Status**: fixed. Evidence: story `InlineCode` (`react/stories/portext-viewer.stories.tsx`): `code` in a `pre` has no fill and the `pre`'s size; `code` in a paragraph keeps the inline style.
 - **Location**: `react/inline-html.tsx:90-93`
 - **Problem**: every `code` maps to `prose.inlineCode` (background, padding, `0.875em`), also inside `pre`, which is `prose.codeBlock`.
 - **Scenario**: an inline snippet `<pre><code>…</code></pre>` shows a box inside a box with smaller text.
@@ -261,6 +262,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-17 Background-only states without a forced-colors branch
 
+- **Status**: fixed. Evidence: story `SystemModes` (`react/stories/portext-nodes.stories.tsx`) reads the shipped rules with `mediaRules(…, 'forced-colors')` for the drop cursor, resize handle, selected cell, and active size-grid cell; each has a `Highlight` rule. No OS forced-colors pass yet (`roadmap-00001`).
 - **Location**: `react/prose.stylex.ts:292` (`selectedCell`), `:295` (`resizeHandle`), `:357` (`dropCursor`); `react/node-views/node-views.stylex.ts` (`gridStyles.cell` active)
 - **Problem**: forced colors drop backgrounds, so the drop cursor, the resize handle, the selected cells, and the active size-grid cell vanish. Only `prose.link` has a branch.
 - **Evidence**: unverified (no forced-colors emulation run).
@@ -268,24 +270,28 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-18 Viewer code block ring clipped under the frame ring
 
+- **Status**: fixed. Evidence: story `CodeFrames` focuses the viewer's `pre`: it has no outline and its frame has the solid ring.
 - **Location**: `react/portext-viewer.component.tsx:296` (`pre` composes `focusRing.root`, offset 0); parent `codeStyles.frame` has `overflow: hidden` and its own `:focus-within` ring (`react/node-views/node-views.stylex.ts:38-44`)
 - **Evidence**: unverified (not rendered).
 - **Fix**: drop `focusRing.root` from the `pre`; the frame ring shows focus.
 
 ### F-19 Headings hand-set type instead of `type.*` roles
 
+- **Status**: fixed. Evidence: story `Headings` (`react/stories/portext-viewer.stories.tsx`): a theme that retunes `fontFamilyVar.featured3` changes the heading 1 and leaves heading 2 and the paragraph; captures in light and dark at 390 and 1440 px.
 - **Location**: `react/prose.stylex.ts:85` onward (`h1`…`h6`)
 - **Problem**: font size, weight, and line height are set from raw tokens without `fontFamily.title`, letter spacing, or the weight variable; `stylex-authoring.md` asks a part that sets its own size to compose a `type.<role>`. No visible drift today (title and body share a font); a theme retune would skip headings.
 - **Fix**: compose the matching `type.*` roles, then the margins; check light and dark.
 
 ### F-20 Style picker previews drift from the prose
 
+- **Status**: fixed. Evidence: story `StylePickerOpen` (`react/stories/portext-presets.stories.tsx`): the previews of heading 4 and 5 are semibold, heading 5 is not faded, heading 6 is the paragraph's size and faded, the quote is not italic.
 - **Location**: `react/portext-editor.stylex.ts:175` (`stylePreviews`)
 - **Problem**: the blockquote preview is italic and faded (prose is neither); h5 is faded; h4 and h5 are medium weight (prose semibold); h6 uses `caption1` (prose `body2`). The comment says the previews are "drawn as it will look".
 - **Fix**: copy weight, color, and style from `prose`; keep only the scale reduced.
 
 ### F-21 Drag handle transition has no reduced-motion branch
 
+- **Status**: fixed. Evidence: story `Handle`: `mediaRules(handle, 'prefers-reduced-motion')` carries `transition-duration: 0s`; the size pairing is commented in `menus/drag-handle.tsx`.
 - **Location**: `react/portext-menus.stylex.ts:126`; also `react/menus/drag-handle.tsx:50` repeats `unit.x6` as `handleSize = 24`
 - **Fix**: add the `motion.reduce` branch; comment the size pairing.
 
@@ -328,6 +334,7 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 ### F-28 Snippet text is black on a dark viewer
 
+- **Status**: fixed. Evidence: `core/sanitize.test.ts` (the `srcdoc` pins `color-scheme: light` before the author CSS) and story `Snippet` (the frame is white with `color-scheme: light`, in light and dark); capture of the viewer in dark at 390 px.
 - **Location**: `snippetStyles.iframe` (`colorScheme: 'normal'`, transparent background) and `core/sanitize.ts:270-277` (no colors in `srcdoc`)
 - **Fix**: plan D2 (pin the snippet canvas to a light surface).
 
@@ -369,8 +376,8 @@ The owner asked for recommendations instead of questions; each decision is recor
 
 | Item | Type | Evidence of non-use | Confidence | Proposal | Status |
 | --- | --- | --- | --- | --- | --- |
-| `codeStyles.hostFlush`, `tableMenuStyles.headerSwitch`, `noticeStyles` (`react/node-views/node-views.stylex.ts:70,274,258`) | dead | grep: no reference outside the definition | high | delete | open |
-| Duplicate style entries: `imageStyles.picture` = `prose.image`; `noticeStyles.root` = `portextEditorStyles.notice`; `pickerStyles.popup` = `portextEditorStyles.linkPopup`; `tableMenuStyles.menu` = `snippetStyles.menuPopup`; three `{maxWidth: var(--available-width), width: fit-content}` popups | dup | read | high | keep one, reuse it | open |
+| `codeStyles.hostFlush`, `tableMenuStyles.headerSwitch`, `noticeStyles` (`react/node-views/node-views.stylex.ts:70,274,258`) | dead | grep: no reference outside the definition | high | delete | done |
+| Duplicate style entries: `imageStyles.picture` = `prose.image`; `noticeStyles.root` = `portextEditorStyles.notice`; `pickerStyles.popup` = `portextEditorStyles.linkPopup`; `tableMenuStyles.menu` = `snippetStyles.menuPopup`; three `{maxWidth: var(--available-width), width: fit-content}` popups | dup | read | high | keep one, reuse it | done |
 | Label keys `format`, `snippetIsolatedHelp`, `snippetInlineHelp` (`react/labels.ts:237,239,284`) | dead | grep: never read (check `labels[name]` lookups in `context-menu.tsx` before deleting) | medium | delete with the defaults and docs rows | open |
 | `slashPlugin` export (`core/plugins/slash.ts:15`, `index.ts:54`) | dead | grep: no reference in the repo | high | drop from `index.ts` | open |
 | `export` on file-local helpers: `diffText`, `loadLanguage`, `pixelWidth`, `sliceFor`, `insertSlice`, `uploadAt`, `portextSchemaDefinition` | stale | used only in their own file | medium | drop the `export` keyword where no test imports it | open |

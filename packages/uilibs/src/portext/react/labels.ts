@@ -322,6 +322,8 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   output: string
   /** The name of the read-only JSON of the Output view. */
   outputName: string
+  /** What the strip above the Output view says it shows, at its start. Since v0.6.0. */
+  outputTitle: string
   /** The name of the button that copies the JSON of the Output view. */
   copyOutput: string
 }
@@ -578,5 +580,6 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
 
   output: 'Output',
   outputName: 'Portable Text output',
+  outputTitle: 'Portable Text',
   copyOutput: 'Copy output'
 }

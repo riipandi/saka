@@ -66,6 +66,7 @@ import {
   isMarkActive
 } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
+import { popupCollisionPadding } from '../popup'
 import { portextEditorStyles as s, stylePreviews } from '../portext-editor.stylex'
 import { SubscriptGlyph, SuperscriptGlyph, slashIcons } from './glyphs'
 import { keepEditorFocus } from './keep-focus'
@@ -318,7 +319,7 @@ export function PortextToolbar({
             >
               <SelectValue placeholder={labels.styleSelect} />
             </SelectTrigger>
-            <SelectContent collisionPadding={8} style={s.stylePopup}>
+            <SelectContent collisionPadding={popupCollisionPadding} style={s.stylePopup}>
               {styleItems.map(({ value }) => (
                 <SelectItem key={value} value={value} style={s.styleItem}>
                   <span {...stylex.props(stylePreviews[value])}>{labels.styleName(value)}</span>
@@ -420,7 +421,7 @@ export function PortextToolbar({
             />
             <DropdownMenuContent
               align='start'
-              collisionPadding={8}
+              collisionPadding={popupCollisionPadding}
               finalFocus={() => view?.dom ?? true}
             >
               {insertItems.map(({ id, command, opens }) => (

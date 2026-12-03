@@ -16,6 +16,7 @@ import { isSafeLinkHref } from '../../core/safe-url'
 import { activeLink, canRun } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
 import { portextEditorStyles as s } from '../portext-editor.stylex'
+import { portextMenuStyles as menus } from '../portext-menus.stylex'
 import { keepEditorFocus } from './portext-toolbar'
 import { ariaKeyShortcuts } from './shortcuts'
 import { Tip } from './tips'
@@ -144,7 +145,7 @@ export function PortextLinkControl({
       >
         <Link size={glyphSize.xsmall} aria-hidden />
       </Tip>
-      <PopoverContent align='start' style={s.linkPopup} finalFocus={() => view?.dom ?? true}>
+      <PopoverContent align='start' style={menus.formPopup} finalFocus={() => view?.dom ?? true}>
         {view ? (
           <LinkForm
             view={view}

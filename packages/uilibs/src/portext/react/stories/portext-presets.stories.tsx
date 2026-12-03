@@ -6,6 +6,7 @@ import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { cellOf } from '../../../contracts/control-sizes'
 import { pressUntil } from '../../../contracts/keyboard'
+import { mediaRules } from '../../../contracts/motion'
 import { untilGone } from '../../../contracts/overlay'
 import { Axis } from '../../../contracts/story-axes'
 import { colors } from '../../../styles/colors.stylex'
@@ -380,6 +381,10 @@ export const Handle = meta.story({
     await expect(handle).toHaveAttribute('aria-hidden', 'true')
     // A tooltip on a hidden element names nothing to anyone: the grip carries no title.
     await expect(handle).not.toHaveAttribute('title')
+    // Reduced motion drops the hover fade.
+    await expect(
+      mediaRules(handle, 'prefers-reduced-motion').map((rule) => rule.style.transitionDuration)
+    ).toContain('0s')
 
     // It follows the pointer to the block under it.
     const block = editor.children[1]!
@@ -860,6 +865,18 @@ export const StylePickerOpen = meta.story({
       await expect(line.scrollWidth).toBeLessThanOrEqual(option.clientWidth)
     }
     await expect(within(list).getByRole('option', { name: 'Heading 1' })).toBeVisible()
+
+    // A preview shows what the block will look like: the weight, color, and style of the prose,
+    // at a smaller scale. The paragraph is the baseline.
+    const previewOf = (name: string) =>
+      getComputedStyle(within(within(list).getByRole('option', { name })).getByText(name))
+    const paragraph = previewOf('Paragraph')
+    await expect(previewOf('Heading 4').fontWeight).toBe('600')
+    await expect(previewOf('Heading 5').fontWeight).toBe('600')
+    await expect(previewOf('Heading 5').color).toBe(paragraph.color)
+    await expect(previewOf('Heading 6').fontSize).toBe(paragraph.fontSize)
+    await expect(previewOf('Heading 6').color).not.toBe(paragraph.color)
+    await expect(previewOf('Quote').fontStyle).toBe('normal')
   }
 })
 

@@ -259,7 +259,8 @@ export interface PortextSnippetCode {
 
 /**
  * The `srcdoc` of the sandboxed frame of an `isolated` snippet: the content security policy first
- * (a policy applies to what comes after it), then the height reporter, the author's CSS and HTML,
+ * (a policy applies to what comes after it), then the height reporter, a light color scheme, the
+ * author's CSS and HTML,
  * and the author's JavaScript last. The frame must be `sandbox='allow-scripts'` and never
  * `allow-same-origin`, so the code has an opaque origin and cannot reach the page, its cookies, or
  * its storage.
@@ -270,6 +271,9 @@ export function buildSnippetSrcdoc({ html, css, js }: PortextSnippetCode): strin
     '<html><head><meta charset="utf-8">',
     `<meta http-equiv="Content-Security-Policy" content="${snippetContentSecurityPolicy}">`,
     `<script>${heightScript}</script>`,
+    // A light canvas whatever the page's theme, so HTML that names no colors stays readable; the
+    // author's CSS comes after and can still choose otherwise.
+    '<meta name="color-scheme" content="light">',
     `<style>${inElement(css, 'style')}</style>`,
     '</head><body>',
     html,

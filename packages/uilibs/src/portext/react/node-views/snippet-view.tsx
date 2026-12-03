@@ -17,6 +17,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../base/tabs'
 import type { PortextSnippetMode } from '../../core/schema'
 import { PortextInlineHtml } from '../inline-html'
+import { popupCollisionPadding } from '../popup'
+import { portextMenuStyles as menus } from '../portext-menus.stylex'
 import { lastArrow } from '../prose-dom'
 import { prose } from '../prose.stylex'
 import { PortextSnippetFrame } from '../snippet-frame'
@@ -163,7 +165,11 @@ export function SnippetView() {
                     />
                   }
                 />
-                <DropdownMenuContent align='end' collisionPadding={8} style={s.menuPopup}>
+                <DropdownMenuContent
+                  align='end'
+                  collisionPadding={popupCollisionPadding}
+                  style={menus.menuPopup}
+                >
                   <DropdownMenuGroup>
                     <DropdownMenuLabel>{labels.snippetOnThisPage}</DropdownMenuLabel>
                     <DropdownMenuRadioGroup

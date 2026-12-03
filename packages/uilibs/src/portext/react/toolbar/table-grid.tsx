@@ -12,6 +12,8 @@ import { insertTable } from '../../core/commands'
 import type { PortextKeyOptions } from '../../core/keys'
 import type { PortextEditorLabels } from '../labels'
 import { gridStyles as s } from '../node-views/node-views.stylex'
+import { popupCollisionPadding } from '../popup'
+import { portextMenuStyles as menus } from '../portext-menus.stylex'
 import { keepEditorFocus } from './keep-focus'
 import { Tip } from './tips'
 
@@ -132,9 +134,9 @@ export function PortextTableGrid({ view, labels, keys, disabled }: PortextTableG
       </Tip>
       <PopoverContent
         align='start'
-        collisionPadding={8}
+        collisionPadding={popupCollisionPadding}
         finalFocus={() => view?.dom ?? true}
-        style={s.popup}
+        style={menus.fitPopup}
       >
         <PopoverTitle style={s.title}>{labels.tableSize(shown.rows, shown.columns)}</PopoverTitle>
         <div role='grid' aria-label={labels.tableGrid} {...stylex.props(s.grid)}>

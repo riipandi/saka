@@ -1,7 +1,6 @@
 import { useNodeViewContext } from '@prosemirror-adapter/react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { ButtonGroup, ButtonGroupText } from '../../../extra/button-group'
 import { LiveStatus, PortextCopyButton, useCopy } from '../copy-button'
 import { lastArrow } from '../prose-dom'
 import { useLanguage } from '../use-language'
@@ -64,26 +63,26 @@ export function CodeBlockView() {
   return (
     <FieldReset>
       <div {...stylex.props(s.frame)} data-portext-chrome=''>
-        <div {...stylex.props(s.strip)}>
-          <ButtonGroup size='small' aria-label={labels.codeBlock}>
-            {editable ? (
-              <PortextLanguagePicker
-                language={language}
-                labels={labels}
-                variant='faded'
-                onChange={(next) => setAttrs({ language: next })}
-                onClose={() => viewRef.current?.focus()}
-              />
-            ) : (
-              <ButtonGroupText style={s.label}>{name}</ButtonGroupText>
-            )}
-            <PortextCopyButton
-              label={labels.copyCode}
+        {/* A fieldset's own box has no place in a flex strip. */}
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
+        <div {...stylex.props(s.strip)} role='group' aria-label={labels.codeBlock}>
+          {editable ? (
+            <PortextLanguagePicker
+              language={language}
+              labels={labels}
               variant='faded'
-              copied={copy.copied}
-              onCopy={() => void copy.copy(code)}
+              onChange={(next) => setAttrs({ language: next })}
+              onClose={() => viewRef.current?.focus()}
             />
-          </ButtonGroup>
+          ) : (
+            <span {...stylex.props(s.label)}>{name}</span>
+          )}
+          <PortextCopyButton
+            label={labels.copyCode}
+            variant='faded'
+            copied={copy.copied}
+            onCopy={() => void copy.copy(code)}
+          />
           <LiveStatus status={copy.status} />
         </div>
         <div ref={hostRef} {...stylex.props(s.host)} />

@@ -18,6 +18,8 @@ import { headerRowCount } from '../../core/table-shape'
 import { canRun } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
 import { tableMenuStyles as s } from '../node-views/node-views.stylex'
+import { popupCollisionPadding } from '../popup'
+import { portextMenuStyles as menus } from '../portext-menus.stylex'
 import { keepEditorFocus } from '../toolbar/portext-toolbar'
 import { tableAround, tableActions, type MenuAction } from './table-actions'
 
@@ -83,10 +85,10 @@ export function PortextTableMenu({ view, state, labels, keys, focused }: Portext
       <DropdownMenuTrigger render={trigger} />
       <DropdownMenuContent
         align='start'
-        collisionPadding={8}
+        collisionPadding={popupCollisionPadding}
         aria-label={name}
         finalFocus={() => view?.dom ?? true}
-        style={s.menu}
+        style={menus.menuPopup}
       >
         {items}
       </DropdownMenuContent>
@@ -103,12 +105,12 @@ export function PortextTableMenu({ view, state, labels, keys, focused }: Portext
         side='top'
         align='end'
         sideOffset={4}
-        collisionPadding={8}
+        collisionPadding={popupCollisionPadding}
         padding={1}
         initialFocus={false}
         finalFocus={false}
         aria-label={labels.tableMenu}
-        style={s.popup}
+        style={menus.fitPopup}
       >
         <div {...stylex.props(s.bar)}>
           {menu(

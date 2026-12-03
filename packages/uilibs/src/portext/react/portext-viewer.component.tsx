@@ -27,7 +27,6 @@ import { LIST_NEST_MODE_HTML, nestLists, uriLooksSafe } from '@portabletext/tool
 import type { PortableTextListItemBlock } from '@portabletext/types'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { ButtonGroup, ButtonGroupText } from '../../extra/button-group'
 import type { StyleProp } from '../../styles/types'
 import { focusRing } from '../../styles/utils.stylex'
 import { highlightCode } from '../core/highlight'
@@ -46,6 +45,7 @@ import {
   isAlign,
   isCellAlign,
   isTone,
+  styleRoles,
   styleStyles
 } from './prose-maps'
 import { prose, proseSizes, proseTokens } from './prose.stylex'
@@ -158,6 +158,7 @@ function textBlock(style: keyof typeof tags) {
       <Tag
         {...stylex.props(
           prose.block,
+          styleRoles[style],
           styleStyles[style],
           alignOf(value),
           first && prose.first,
@@ -298,15 +299,13 @@ function CodeBlockView({
       {...stylex.props(codeStyles.frame, prose.nodeBlock, first && prose.first, last && prose.last)}
     >
       <div {...stylex.props(codeStyles.strip)}>
-        <ButtonGroup size='small'>
-          <ButtonGroupText style={codeStyles.label}>{name}</ButtonGroupText>
-          <PortextCopyButton
-            label={labels.copyCode}
-            variant='faded'
-            copied={copy.copied}
-            onCopy={() => void copy.copy(code)}
-          />
-        </ButtonGroup>
+        <span {...stylex.props(codeStyles.label)}>{name}</span>
+        <PortextCopyButton
+          label={labels.copyCode}
+          variant='faded'
+          copied={copy.copied}
+          onCopy={() => void copy.copy(code)}
+        />
         <LiveStatus status={copy.status} />
       </div>
       <pre
@@ -314,7 +313,7 @@ function CodeBlockView({
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         data-language={language}
-        {...stylex.props(focusRing.root, prose.codeBlock, codeStyles.viewerPre)}
+        {...stylex.props(prose.codeBlock, codeStyles.viewerPre)}
       >
         <code>
           {tokens.map((token, position) =>

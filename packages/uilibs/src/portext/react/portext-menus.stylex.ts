@@ -99,8 +99,15 @@ export const portextMenuStyles = stylex.create({
   // The trigger is the writing area: its text must stay selectable (the trigger part sets `none`).
   contextTrigger: { userSelect: 'text' },
 
+  // ── Shared popups ────────────────────────────────────────────────────────────────────────
+  // Each is never wider than the room beside the viewport's edge. `fitPopup` is as wide as its
+  // content (the link bubble, the table bar, the size grid), `menuPopup` as wide as its longest
+  // item, and `formPopup` a form's width (the link form, the language picker).
+  fitPopup: { maxWidth: 'var(--available-width)', width: 'fit-content' },
+  menuPopup: { minWidth: container.xsmall, width: 'max-content' },
+  formPopup: { maxWidth: 'var(--available-width)', width: container.small },
+
   // ── Link bubble ──────────────────────────────────────────────────────────────────────────
-  bubblePopup: { maxWidth: 'var(--available-width)', width: 'fit-content' },
   bubble: { alignItems: 'center', display: 'flex', gap: unit.x1, minWidth: 0 },
   bubbleHref: {
     maxWidth: container.xsmall,
@@ -123,7 +130,10 @@ export const portextMenuStyles = stylex.create({
     insetInlineStart: unit.x1,
     justifyContent: 'center',
     position: 'absolute',
-    transitionDuration: duration.fast,
+    transitionDuration: {
+      default: duration.fast,
+      '@media (prefers-reduced-motion: reduce)': '0s'
+    },
     transitionProperty: 'background-color, color',
     width: unit.x6
   },

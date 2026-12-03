@@ -61,6 +61,7 @@ import {
 } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
 import { pasteFromClipboard } from '../paste-handler'
+import { popupCollisionPadding } from '../popup'
 import type { PortextEditorSize } from '../portext-editor.component'
 import { contextItemSizes, portextMenuStyles as s } from '../portext-menus.stylex'
 import { SubscriptGlyph, SuperscriptGlyph } from '../toolbar/glyphs'
@@ -269,7 +270,7 @@ function ContextItems({
     groups.push([
       <ContextMenuSub key='turn'>
         <ContextMenuSubTrigger style={item}>{labels.turnInto}</ContextMenuSubTrigger>
-        <ContextMenuSubContent collisionPadding={8}>
+        <ContextMenuSubContent collisionPadding={popupCollisionPadding}>
           <ContextMenuRadioGroup
             value={activeStyle(state)}
             onValueChange={(next: PortextStyle) => run(setStyle(next))}
@@ -314,11 +315,13 @@ function ContextItems({
     groups.push([
       <ContextMenuSub key='row'>
         <ContextMenuSubTrigger style={item}>{labels.tableRow}</ContextMenuSubTrigger>
-        <ContextMenuSubContent collisionPadding={8}>{actions.row.map(entry)}</ContextMenuSubContent>
+        <ContextMenuSubContent collisionPadding={popupCollisionPadding}>
+          {actions.row.map(entry)}
+        </ContextMenuSubContent>
       </ContextMenuSub>,
       <ContextMenuSub key='column'>
         <ContextMenuSubTrigger style={item}>{labels.tableColumn}</ContextMenuSubTrigger>
-        <ContextMenuSubContent collisionPadding={8}>
+        <ContextMenuSubContent collisionPadding={popupCollisionPadding}>
           {actions.column.map(entry)}
         </ContextMenuSubContent>
       </ContextMenuSub>,
@@ -427,7 +430,7 @@ export function PortextContextMenu({
         <ContextMenuContent
           anchor={anchor}
           side={anchor ? 'bottom' : 'right'}
-          collisionPadding={8}
+          collisionPadding={popupCollisionPadding}
           aria-label={labels.contextMenu}
           finalFocus={() => view.dom}
           style={s.contextPopup}

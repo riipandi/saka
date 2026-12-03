@@ -11,7 +11,7 @@ import type { PortextKeyOptions } from '../../core/keys'
 import { isSafeLinkHref } from '../../core/safe-url'
 import { activeLink } from '../../core/toolbar-state'
 import type { PortextEditorLabels } from '../labels'
-import { portextEditorStyles as e } from '../portext-editor.stylex'
+import { popupCollisionPadding } from '../popup'
 import { portextMenuStyles as s } from '../portext-menus.stylex'
 import { LinkForm } from '../toolbar/link-popover'
 import { keepEditorFocus } from '../toolbar/portext-toolbar'
@@ -86,12 +86,12 @@ export function PortextLinkBubble({
         side='bottom'
         align='start'
         sideOffset={4}
-        collisionPadding={8}
+        collisionPadding={popupCollisionPadding}
         padding={showForm ? 4 : 1}
         aria-label={labels.linkBubble}
         initialFocus={showForm}
         finalFocus={() => view?.dom ?? true}
-        style={showForm ? e.linkPopup : s.bubblePopup}
+        style={showForm ? s.formPopup : s.fitPopup}
       >
         {view && showForm ? (
           <LinkForm view={view} initialHref={href} labels={labels} keys={keys} onDone={close} />

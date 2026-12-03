@@ -61,6 +61,7 @@ import { useMentionMenu, type PortextMentionSearch } from './menus/use-mention-m
 import { useMenuAnnouncement } from './menus/use-menu-announcement'
 import { useEditorFocus, useSlashMenu, type PortextKeyHandler } from './menus/use-slash-menu'
 import { EnvContext, createEnvStore, type PortextEnvStore } from './node-views/env'
+import { outputStyles } from './node-views/node-views.stylex'
 import { useNodeViews } from './node-views/use-node-views'
 import { PortextOutputView } from './output-view'
 import {
@@ -780,7 +781,7 @@ function PortextEditorBody({
 
   const outputPanel =
     output === null ? null : (
-      <div {...stylex.props(s.previewSurface, portextSurfaceSizes[size], portextEditorSizes[size])}>
+      <div {...stylex.props(outputStyles.panel, portextSurfaceSizes[size])}>
         <PortextOutputView value={output} labels={labels} />
       </div>
     )

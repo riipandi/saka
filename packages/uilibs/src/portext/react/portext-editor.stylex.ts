@@ -2,7 +2,6 @@ import * as stylex from '@stylexjs/stylex'
 import { colors } from '../../styles/colors.stylex'
 import {
   breakpoints,
-  container,
   fontFamily,
   fontLineHeight,
   fontSize,
@@ -120,7 +119,6 @@ export const portextEditorStyles = stylex.create({
   // The notice above the source text, set in from the frame's edge like the tabs.
   notice: { flexShrink: 0, padding: unit.x2 },
   linkForm: { display: 'flex', flexDirection: 'column', gap: unit.x3 },
-  linkPopup: { maxWidth: 'var(--available-width)', width: container.small },
   linkActions: {
     display: 'flex',
     gap: unit.x2,
@@ -144,9 +142,9 @@ export const portextSurfaceSizes = stylex.create({
 })
 
 /**
- * Each style in the picker is drawn as it will look, at a reduced scale: the headings step down
- * from the heading size of the editor (28 px for a heading 1) to the picker's own text, so the
- * list stays compact.
+ * Each style in the picker is drawn as it will look: the weight, color, and style of the prose
+ * (`prose.stylex.ts`), at a smaller scale. The headings step down from the heading size of the
+ * editor to the picker's own text, so the list stays compact.
  */
 export const stylePreviews = stylex.create({
   normal: {},
@@ -161,16 +159,12 @@ export const stylePreviews = stylex.create({
     lineHeight: fontLineHeight.body1
   },
   h3: { fontSize: fontSize.body2, fontWeight: fontWeight.semibold },
-  h4: { fontSize: fontSize.body2, fontWeight: fontWeight.medium },
-  h5: {
-    color: colors.foregroundNeutralFaded,
-    fontSize: fontSize.body2,
-    fontWeight: fontWeight.medium
-  },
+  h4: { fontSize: fontSize.body2, fontWeight: fontWeight.semibold },
+  h5: { fontSize: fontSize.body2, fontWeight: fontWeight.semibold },
   h6: {
     color: colors.foregroundNeutralFaded,
-    fontSize: fontSize.caption1,
+    fontSize: fontSize.body2,
     fontWeight: fontWeight.semibold
   },
-  blockquote: { color: colors.foregroundNeutralFaded, fontStyle: 'italic' }
+  blockquote: { color: colors.foregroundNeutralFaded }
 })

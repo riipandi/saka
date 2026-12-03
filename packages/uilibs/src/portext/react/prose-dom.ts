@@ -19,6 +19,7 @@ import {
   isCellAlign,
   isStyle,
   isTone,
+  styleRoles,
   styleStyles
 } from './prose-maps'
 import { prose } from './prose.stylex'
@@ -59,6 +60,7 @@ function textblockClass(node: Node, { first, last, endsList }: Position): string
   return classOf(
     key,
     prose.block,
+    styleRoles[style],
     styleStyles[style],
     kind && prose.item,
     kind && prose.marker,
