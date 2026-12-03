@@ -22,7 +22,7 @@ on:
       - '!packages/plugins/**/*.md'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
-      - '.github/workflows/uilibs.yml'
+      - '.github/workflows/ci-ui-library.yml'
   pull_request:
     paths: *paths
   schedule:

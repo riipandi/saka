@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs'
 /**
  * Opens every docs page of a built Storybook in Chromium, so a docs page that cannot render
  * fails a gate and not a reader. Run it after `pnpm --filter uilibs storybook:build` with
- * `pnpm --filter uilibs check:docs:render [dir]` (CI runs it in `.github/workflows/uilibs.yml`);
+ * `pnpm --filter uilibs check:docs:render [dir]` (CI runs it in `.github/workflows/ci-ui-library.yml`);
  * `dir` defaults to `apps/server/storybook`, the build the server embeds.
  *
  * The story gate (`vitest`) never opens a docs page, which is how a Docs page that embedded a

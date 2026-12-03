@@ -6,7 +6,7 @@ import { mergeConfig } from 'vite'
 
 // `STORYBOOK_COMPILER=1` runs the dev server, the build, and the story projects of the test run through
 // the React Compiler, as the webapp ships the library (`react({ compiler: true })`). It is off by
-// default: the plain run is the fast gate, and the nightly compiler leg (`uilibs.yml`) reports every
+// default: the plain run is the fast gate, and the nightly compiler leg (`ci-ui-library.yml`) reports every
 // component the compiler bails out of (`reportDiagnostics`), which the webapp build prints nowhere.
 const compiler = process.env.STORYBOOK_COMPILER === '1'
 

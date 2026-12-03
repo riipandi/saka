@@ -361,7 +361,7 @@ Decision (D1 to D9 of the plan, with the answers that changed a recommendation):
 - D4 to D7: waves and tracks ran in one checkout on disjoint file sets, with the tokens and shared styles changing serially first; the catalog and agent docs synced at wave close; validation was scoped per phase and full per wave.
 - D9 (owner): every size name is spelled out (`xsmall` to `xxlarge`), also the breakpoints and `Text`'s responsive keys.
 - Owner answers that differ from the recommendation: breakpoint names stay `small`-family (Q08); `fontLetterSpacing` stays and the typography roles read it (Q16); the unused color tokens were removed after a Reshaped check (Q14); the branch stayed `ui-polish` (Q05); Q61, Q49 to Q50, and Q53 to Q59 stayed "No" (no large Dialog, no Breadcrumb collapse, no controlled Pagination, no headless layer or responsive control props, which would reverse plan-00009 D1).
-- The gate: `just test-ui` (Chromium, light and dark, plus the `unit` project), Firefox and WebKit on every uilibs change in `.github/workflows/uilibs.yml`, the 390 px overflow gate, and `just check-ui-docs`; the Menubar stories carry `skip-webkit` (F-12, upstream).
+- The gate: `just test-ui` (Chromium, light and dark, plus the `unit` project), Firefox and WebKit on every uilibs change in `.github/workflows/ci-ui-library.yml`, the 390 px overflow gate, and `just check-ui-docs`; the Menubar stories carry `skip-webkit` (F-12, upstream).
 
 Consequences:
 
@@ -828,11 +828,11 @@ Context (2026-12-03): Firefox ran only nightly, so a Gecko difference reached `m
 
 Decisions:
 
-- D1: `.github/workflows/uilibs.yml` (workflow `UI Library CI`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Workflow and job names stay short (owner, 2026-12-03) and every step carries a descriptive name: jobs `Static checks`, `Stories (<engine>, <theme>)` (Chromium, Firefox, WebKit by light and dark, one runner each), `Unit tests (<engine>)`, and the nightly `Stories (React Compiler)`.
+- D1: `.github/workflows/ci-ui-library.yml` (workflow `UI Library CI`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Workflow and job names stay short (owner, 2026-12-03) and every step carries a descriptive name: jobs `Static checks`, `Stories (<engine>, <theme>)` (Chromium, Firefox, WebKit by light and dark, one runner each), `Unit tests (<engine>)`, and the nightly `Stories (React Compiler)`.
 - D2: every engine runs the stories on every uilibs change, pull request or `main`. Six runners in parallel keep the wall time at the slowest engine (Firefox about 5.5 minutes and WebKit about 4.5 on PR #38's first run), not the sum; Chromium jobs take two to three minutes. Chaining the stories behind the unit job was considered and rejected: it adds the unit job's 1.5 minutes to every green run to save free public-repo minutes on rare red ones.
 - D3: `unit` runs in Chromium on pull requests and `main` and in all three engines nightly, through a `fromJSON` matrix on the event (an `include` entry that matches no combination adds a job, so `include` cannot narrow it).
 - D4: browsers are cached per engine and Playwright version; Firefox and WebKit run `playwright install-deps` on a cache hit, because the cache holds the browser, not its system libraries. Setup steps are YAML anchors, so the engine steps are written once.
-- D5: the workflow file keeps its name, `uilibs.yml`, so the README badge and the run history stay.
+- D5: the workflow files are named by what they gate, `ci-ui-library.yml` and `ci-rust.yml` (owner, 2026-12-03; were `ci-ui-library.yml` and `ci-rust.yml`); the README badges point at the new names, and earlier runs stay listed under the old workflow entries in the Actions tab.
 
 Consequences:
 
