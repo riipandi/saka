@@ -148,9 +148,8 @@ export const Centered = meta.story({
   }
 })
 
-/** Each trigger sits in the middle of a stage, so every card opens on the side it names. */
+/** Each trigger stands where its popup has room, so every card opens on the side it names, on a phone too. */
 export const Sides = meta.story({
-  globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
     docs: {
       source: {

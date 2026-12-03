@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T23:10:01+07:00
-updated: 2026-12-03T23:56:02+07:00
+updated: 2026-12-04T00:07:22+07:00
 phases:
     - id: 1
       title: A tap opens the context menu on touch, and long press is the platform's
@@ -15,13 +15,14 @@ phases:
 
     - id: 3
       title: Portext browser tests inside the default timeout
-      status: committed
-      note: "The default is 15 s, not 5 s: the unit project is a browser project and Vitest sets `testTimeout` to 15e3 when `browser.enabled` (`vitest/dist/chunks/index.6pLw0FLK.js:9315`), so the five 30 s overrides now fall back to 15 s. First run without them (`just test-ui`, 273 files, 2628 tests): no timeout; the slowest unit tests were `portext-nodes` output view 12.8 s, table size grid arrows 9.6 s, copy button 9.2 s, mentions slow answer 8.0 s, `zen-shortcut` code block 5.9 s; each runs in under 0.7 s alone, so the time is load (every slow test waits on Playwright `userEvent` round trips while 10 browser pages share the machine). Trimmed in `portext-nodes.test.tsx`: the copy button and the Output and Write tab clicks use the element's own `click()` (`press`) instead of a real pointer round trip, and the table grid test sends `{ArrowLeft}{Enter}` as one keyboard call (the final 4 x 3 table still proves the Left step). After: three `just test-ui` runs in a row, each 273 files and 2628 tests, no timeout; the slowest unit test per run 13.4 s, 7.4 s, 9.9 s, always a keyboard-driven `portext-nodes` test (keyGenerator, grid, mentions), a different one each run, so a test still spikes past 5 s under full load though none comes near 15 s for long; going under 5 s there would mean replacing real key presses with dispatched events, which changes what those tests prove, so that is left to the owner."
+      status: done
+      note: "Commit feda48d1. The default is 15 s, not 5 s: the unit project is a browser project and Vitest sets `testTimeout` to 15e3 when `browser.enabled` (`vitest/dist/chunks/index.6pLw0FLK.js:9315`), so the five 30 s overrides now fall back to 15 s. First run without them (`just test-ui`, 273 files, 2628 tests): no timeout; the slowest unit tests were `portext-nodes` output view 12.8 s, table size grid arrows 9.6 s, copy button 9.2 s, mentions slow answer 8.0 s, `zen-shortcut` code block 5.9 s; each runs in under 0.7 s alone, so the time is load (every slow test waits on Playwright `userEvent` round trips while 10 browser pages share the machine). Trimmed in `portext-nodes.test.tsx`: the copy button and the Output and Write tab clicks use the element's own `click()` (`press`) instead of a real pointer round trip, and the table grid test sends `{ArrowLeft}{Enter}` as one keyboard call (the final 4 x 3 table still proves the Left step). After: three `just test-ui` runs in a row, each 273 files and 2628 tests, no timeout; the slowest unit test per run 13.4 s, 7.4 s, 9.9 s, always a keyboard-driven `portext-nodes` test (keyGenerator, grid, mentions), a different one each run, so a test still spikes past 5 s under full load though none comes near 15 s for long; going under 5 s there would mean replacing real key presses with dispatched events, which changes what those tests prove, so that is left to the owner."
 
     - id: 4
       title: Position stories at phone width
-      status: pending
-      note: ""
+      status: committed
+      note: "Failing first: with the `desktop` global dropped and the old stage, Popover `Placement` and PreviewCard `Sides` failed with `the popup is not on the right of its trigger: expected false to be true` (the flip of mui/base-ui#6167); Tooltip `Sides` and Sheet `Sides` already held all four sides at 390 px. After: `PlacementStage` is a column (`paddingBlock` 160 px, `rowGap` 80 px; 80 px of padding was not enough for the Popover's `top`, which flipped), the `right` cell at the start edge and the `left` cell at the end edge with `:dir(rtl)` swapping them (the sides are physical, so a logical `alignSelf` alone would put RTL triggers on the wrong edge), `top` and `bottom` centred. The three `desktop` globals are gone. Tooltip `Sides`, Popover `Placement`, PreviewCard `Sides`, and Sheet `Sides` plus `src/contracts` pass at 390 px in Chromium, WebKit, and Firefox, light and dark (110 tests per engine, the overflow gate included), and the two `contracts` unit tests pass. RTL has no story; a temporary `dir=rtl` line at the top of each of the three plays (reverted) passed in Chromium. A scratch probe measured `scrollWidth` 390 in all three engines, light, dark, LTR, and RTL (its popup finder was too loose to judge sides, so the sides rest on the story assertions)."
+
     - id: 5
       title: Kanban Keyboard story in WebKit
       status: pending

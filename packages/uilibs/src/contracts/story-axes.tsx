@@ -123,18 +123,20 @@ export function Axis<Row extends string, Column extends string = never>(
 }
 
 const stage = stylex.create({
+  // A column with room above and below for the popups of `top` and `bottom`.
   root: {
     alignItems: 'center',
     display: 'flex',
-    flexWrap: 'wrap',
-    gap: unit.x3,
-    justifyContent: 'center',
-    // Room on every side of the trigger row: a popup 14rem or less opens where it was asked to.
-    minHeight: '20rem',
-    paddingBlock: unit.x8,
+    flexDirection: 'column',
+    paddingBlock: `calc(${unit.x20} * 2)`,
     paddingInline: unit.x4,
+    rowGap: unit.x20,
     width: '100%'
-  }
+  },
+  // A popup that opens to the right needs its room on the right, so its trigger stands at the left
+  // edge of the stage; `left` is the mirror. The sides are physical, so the edge follows `dir`.
+  right: { alignSelf: { default: 'flex-start', ':dir(rtl)': 'flex-end' } },
+  left: { alignSelf: { default: 'flex-end', ':dir(rtl)': 'flex-start' } }
 })
 
 interface PlacementStageProps<Row extends string> {
@@ -146,11 +148,13 @@ interface PlacementStageProps<Row extends string> {
 }
 
 /**
- * The triggers of a position story (a tooltip, popover, or card side, a sheet edge), centred in a
- * stage that leaves room on every side. A popup flips when its side has no room, so a trigger in
- * a corner of the canvas never shows the position it names; in the middle it does. Use it on a
- * viewport that is wide enough for the popup (`desktop`), then prove the side with `expectPlacedOn`.
- * Cells carry `data-<axis>`, so `cellOf` finds them like an `Axis` cell.
+ * The triggers of a position story (a tooltip, popover, or card side, a sheet edge), one per row of a
+ * column that leaves room above and below. A popup flips when its side has no room, so a trigger
+ * in a corner of the canvas never shows the position it names. At a phone's width a 288 px popup
+ * has no room beside a centred trigger either, so the trigger of `right` stands at the left edge,
+ * the trigger of `left` at the right edge, and `top` and `bottom` in the middle: each popup opens
+ * where it was asked to at 390 px too. Prove the side with `expectPlacedOn`. Cells carry
+ * `data-<axis>`, so `cellOf` finds them like an `Axis` cell.
  */
 export function PlacementStage<Row extends string>({
   axis,
@@ -160,7 +164,11 @@ export function PlacementStage<Row extends string>({
   return (
     <div {...stylex.props(stage.root)}>
       {rows.map((row) => (
-        <div key={row} {...{ [`data-${axis}`]: row }}>
+        <div
+          key={row}
+          {...{ [`data-${axis}`]: row }}
+          {...stylex.props(row === 'right' && stage.right, row === 'left' && stage.left)}
+        >
           {children(row)}
         </div>
       ))}

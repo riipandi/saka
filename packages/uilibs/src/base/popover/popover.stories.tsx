@@ -121,9 +121,8 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
 
 const sides = ['top', 'right', 'bottom', 'left'] as const
 
-/** Each trigger sits in the middle of a stage, so every popover opens on the side it names. */
+/** Each trigger stands where its popup has room, so every popover opens on the side it names, on a phone too. */
 export const Placement = meta.story({
-  globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
     docs: {
       source: {
