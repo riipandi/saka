@@ -41,6 +41,8 @@ Before you open a pull request:
 - Update the docs the change touches (`DESIGN.md` and the Storybook pages for a token or a component's look), and add an entry under `[Unreleased]` in `CHANGELOG.md`.
 - Write commit messages as `type(scope): what changed`, for example `fix(uilibs): keep the focus ring inside a clipped popup`.
 
+Report a security problem privately, as [SECURITY.md](.github/SECURITY.md) describes, never in a public issue.
+
 AI agents follow `AGENTS.md` and the documents in `.agents/docs/`.
 
 <!-- References -->

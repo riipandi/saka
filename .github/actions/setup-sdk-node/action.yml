@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# Node.js and pnpm for any job that runs the frontend: Vite+ (`vp`) installs Node.js at the given
+# version and pnpm from `packageManager` in package.json, and caches the pnpm store keyed by the
+# lockfile, so the install below is a link step on a warm cache, not a download. `node_modules`
+# itself is not cached: in a pnpm workspace it is a tree of links into the store, and restoring
+# it would cost about what the link step does while taking far more cache space.
+name: setup-sdk-node
+description: Set up Node.js and pnpm through Vite+ and install the workspace dependencies
+
+inputs:
+  node-version:
+    description: Node.js version
+    required: false
+    default: '26'
+  install:
+    description: Run `pnpm install --frozen-lockfile` after the setup
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Vite+ with Node.js ${{ inputs.node-version }} and pnpm
+      uses: voidzero-dev/setup-vp@v1
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: true
+        cache-dependency-path: pnpm-lock.yaml
+        run-install: false
+
+    - name: Install workspace dependencies (frozen lockfile)
+      if: inputs.install == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile

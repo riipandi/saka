@@ -1,0 +1,32 @@
+name: 📚 Docs problem
+description: Something in the documentation is wrong, missing, or unclear.
+title: '[Docs]: '
+labels: [documentation, triage]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The file path, page, or URL.
+      placeholder: e.g. docs/deployment.md or a URL
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - It is incorrect or out of date
+        - Something is missing
+        - It is hard to follow
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Quote the text and say what it should say, or what you looked for and did not find.
+    validations:
+      required: true

@@ -1,0 +1,71 @@
+name: ✨ Feature request
+description: Suggest a new capability or an improvement to an existing one.
+title: '[Feature]: '
+labels: [enhancement, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem first and the solution second: a clear problem often has a simpler answer than the first idea.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched the open and closed issues and found no request like this.
+          required: true
+
+  - type: input
+    id: area
+    attributes:
+      label: Area
+      description: The part of the project this is about, in your own words.
+      placeholder: e.g. the server's login route, the settings page, the rich text editor toolbar
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, who it is for, and what gets in the way today.
+      placeholder: When I try to ..., I have to ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should happen instead. An API shape, a prop, a sketch, or a screenshot from another product helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Done when
+      description: How we will know the feature works. One checkable line each.
+      placeholder: |
+        - [ ] A user can ...
+        - [ ] The docs describe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to solve it, including doing it in your own project, and why they fall short.
+
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you open a pull request for it?
+      options:
+        - Yes, with some guidance
+        - Maybe
+        - No
+    validations:
+      required: false

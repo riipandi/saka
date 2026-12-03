@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# The Rust toolchain and its two caches for any job that runs cargo:
+# - `Swatinem/rust-cache` keeps what Cargo downloads (registry index, `.crate` files, git deps,
+#   installed binaries); `cache-targets: false` leaves `target/` to kache, so nothing is stored
+#   twice.
+# - kache (`RUSTC_WRAPPER`) caches each compiler invocation by content, so a change rebuilds only
+#   the crates it touches.
+# Both save only on `main` by default: pull requests restore the warm cache without filling the
+# repository's 10 GB quota with one-off entries. The toolchain itself is installed, not cached:
+# `rustup` takes about half a minute, and a cached toolchain with the components
+# `rust-toolchain.toml` pins would hold close to a gigabyte of the quota.
+name: setup-sdk-rust
+description: Install the pinned Rust toolchain and restore the crate and compiler caches
+
+inputs:
+  save-cache:
+    description: "Save the caches after the job; by default only on the default branch"
+    required: false
+    default: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install the toolchain pinned in rust-toolchain.toml
+      shell: bash
+      run: rustup toolchain install
+
+    - name: Restore the downloaded crates (registry, git, and binaries)
+      uses: Swatinem/rust-cache@v2
+      with:
+        cache-targets: false
+        save-if: ${{ inputs.save-cache }}
+
+    # Sets RUSTC_WRAPPER=kache for the rest of the job. The PR comment needs
+    # `pull-requests: write`, which the workflows do not grant; the stats go to the job summary.
+    - name: Set up the kache compiler cache
+      uses: kunobi-ninja/kache-action@v1
+      with:
+        pr-comment: false
+        save-cache: ${{ inputs.save-cache }}
