@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T17:28:31+07:00
-updated: 2026-12-03T17:50:43+07:00
+updated: 2026-12-03T17:55:23+07:00
 phases:
     - id: 1
       title: Configurable zen mode shortcut
@@ -21,8 +21,9 @@ phases:
       note: "Escape from a code block, a snippet tab, and a selection inside one failed first (3 of 3 new tests red), then passed once `Escape` moved into the frame's native listener with `defaultPrevented` as the guard (unit 9 of 9, portext 932 green); the fill preview threw `InvalidCharacterError` only under `NODE_ENV=development` (StyleX dev class names hold several tokens), reproduced with that variable, then fixed by splitting the name into tokens (unit test red before, 95 of 95 green after)."
     - id: 4
       title: Ledger triage, docs sync, handover
-      status: pending
-      note: —
+      status: done
+      note: "issue-00013 resolved and archived; issue-00011 walk and CI items resolved (the `Checks` job is green on PRs #30 to #32; #28 and #29 reported no `Checks` run), 3 resolved and 2 considering left; issue-00012 and issue-00001 untouched; the false \"0 errors\" claim corrected in the archived plan-00018 phase 6 note (handover-00021 never said it); CHANGELOG Added and Fixed (Escape from a code editor); handover-00022."
+
     - id: 5
       title: Final validation and ship
       status: pending

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Portext: a key for zen mode. `zenShortcut` takes a key in ProseMirror's notation, `Mod-Shift-Enter` by default (Command or Control, Shift, Enter): no browser binds it in the page, and it works from the text and from inside a code block. `false` turns it off, and the Zen mode button's tooltip shows the key.
+
+### Fixed
+
+- Portext: `Escape` leaves zen mode and full page from inside a code block or a snippet tab, as it does from the text. A code editor's own use of the key, collapsing a selection, still comes first.
+
 ## [0.7.0] - 2026-12-03
 
 Adds writing options to Portext: a content width, code line numbers, and a zen mode, and calms the focus ring of the Output view.
