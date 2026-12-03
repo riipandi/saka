@@ -47,6 +47,8 @@ jobs:
 
       - name: Set up Rust with the crate and compiler caches
         uses: ./.github/actions/setup-sdk-rust
+        with:
+          save-cache: 'true'
 
       - name: Check formatting (rustfmt)
         run: cargo fmt --all --check
