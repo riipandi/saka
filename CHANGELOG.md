@@ -27,6 +27,7 @@ Adds a floating format toolbar and a full page writing mode to Portext, reshapes
 ### Fixed
 
 - A read-only editor can no longer be changed through the keys of an empty code block.
+- Code in the viewer uses the same monospace font as the editor, so both line up.
 - Moving between code blocks with the arrow keys keeps the focus, one press on a wrapped line no longer leaves the block, and clicking into a code block makes the toolbar follow it.
 - In a compact editor, `Mod + Enter` sends from inside a code block, as the docs said.
 - Duplicating a block of an unknown type no longer repeats its key; bold text with a space at its edge exports clean markdown; `Tab` at the deepest list level moves the focus out of the editor; a message that holds only a mention can be sent; a cleared editor reports `[]`.
