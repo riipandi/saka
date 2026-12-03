@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import type {
   DataGridCellsChangeDetails,
   DataGridColumnCellEdit,
@@ -19,10 +19,18 @@ import {
   parseDataGridClipboardText,
   renderDataGridClipboardHtml,
   serializeDataGridClipboardText,
+  startDataGridFillSession,
   tileDataGridClipboardBlock
 } from './data-grid-cell-ops'
 import { mountTestTable, students } from './test-table'
 import type { Student } from './test-table'
+
+// StyleX's dev class names hold several tokens (`file__key hash`); a build holds one.
+vi.mock('./data-grid.stylex', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./data-grid.stylex')>()),
+  dataGridFillTargetClassName: 'fillTarget-dev x1fill',
+  dataGridFillTargetPinnedClassName: 'fillTargetPinned-dev x1pinned'
+}))
 
 describe('parseDataGridClipboardText', () => {
   it.each([
@@ -1041,5 +1049,42 @@ describe('buildDataGridFillDetails', () => {
     expect(result.details.changes).toEqual([])
     expect(result.details.rejected).toEqual([])
     expect(result.target.endColumnIndex).toBe(7)
+  })
+})
+
+describe('startDataGridFillSession preview', () => {
+  it('tints the cells under the drag with every token of a multi-class name, and clears them', () => {
+    const grid = mountTestTable<Student>({
+      data: students,
+      columns: [{ id: 'name', accessorKey: 'name', meta: { cellEdit: {} } }],
+      getRowId: (student) => student.id
+    })
+    grid.select(['harry', 'name'], ['harry', 'name'])
+    const viewport = document.createElement('div')
+    viewport.innerHTML = `<table><tbody>${students
+      .map(
+        ({ id, name }) =>
+          `<tr data-row-id="${id}"><td data-col-id="name" style="height:24px;width:160px">${name}</td></tr>`
+      )
+      .join('')}</tbody></table>`
+    document.body.append(viewport)
+
+    startDataGridFillSession({ table: grid.table(), viewport, onCellsChange: null })
+    const target = viewport.querySelector<HTMLElement>('tr[data-row-id="hermione"] td')!
+    const box = target.getBoundingClientRect()
+    document.dispatchEvent(
+      new MouseEvent('mousemove', {
+        clientX: box.left + box.width / 2,
+        clientY: box.top + box.height / 2
+      })
+    )
+    expect(target.getAttribute('data-cell-fill-target')).toBe('true')
+    expect([...target.classList]).toEqual(['fillTarget-dev', 'x1fill'])
+
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    expect(target.classList.length).toBe(0)
+
+    viewport.remove()
+    grid.unmount()
   })
 })

@@ -722,22 +722,38 @@ function PortextEditorBody({
   }
 
   const frameRef = React.useRef<HTMLDivElement>(null)
-  // A native listener on the frame, not `onKeyDown`: a code block's CodeMirror editor is drawn in
-  // a portal outside this component's React tree, so React never bubbles its keys to the frame.
-  // `defaultPrevented` is no guard either: ProseMirror prevents every Enter before it gets here.
-  const zenToggle = useLatest(() => changeZen(!zen))
-  const zenBlocked = useLatest(overlayOpen)
+  // Native listener on the frame (re-bound when `tabbed` swaps the frame element), not `onKeyDown`: a code block's or a snippet's CodeMirror editor
+  // is drawn in a portal outside this component's React tree, so React never bubbles its keys to
+  // the frame. `defaultPrevented` is no guard for the zen key: ProseMirror prevents every Enter
+  // before it gets here. For Escape it is the guard: a menu, the floating toolbar (its Escape puts
+  // it away first), or CodeMirror (collapsing a selection) has answered it already.
+  const frameKey = useLatest((event: KeyboardEvent) => {
+    if (event.repeat || event.isComposing) return
+    if (zenKeys && view && !overlayOpen && zenKeys(view, event)) {
+      event.preventDefault()
+      changeZen(!zen)
+      return
+    }
+    if (
+      !fullPage ||
+      event.key !== 'Escape' ||
+      event.defaultPrevented ||
+      overlayOpen ||
+      floating.shown
+    ) {
+      return
+    }
+    event.preventDefault()
+    if (zen) changeZen(false)
+    else changeFullPage(false)
+  })
   React.useEffect(() => {
     const frame = frameRef.current
-    if (!frame || !zenKeys || !view) return undefined
-    const onKey = (event: KeyboardEvent) => {
-      if (event.repeat || event.isComposing || zenBlocked.current || !zenKeys(view, event)) return
-      event.preventDefault()
-      zenToggle.current()
-    }
+    if (!frame) return undefined
+    const onKey = (event: KeyboardEvent) => frameKey.current(event)
     frame.addEventListener('keydown', onKey)
     return () => frame.removeEventListener('keydown', onKey)
-  }, [zenKeys, view, zenToggle, zenBlocked])
+  }, [frameKey, tabbed])
   React.useImperativeHandle(
     ref,
     () => ({
@@ -1071,27 +1087,6 @@ function PortextEditorBody({
     ref: frameRef,
     onFocus: fieldProps.onFocus as React.FocusEventHandler<HTMLDivElement> | undefined,
     onBlur: fieldProps.onBlur as React.FocusEventHandler<HTMLDivElement> | undefined,
-    onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
-      // Escape leaves full page unless something else has just answered it: a menu, a dialog, the
-      // floating toolbar (its Escape puts it away first), or the editor's own key handling.
-      if (
-        !fullPage ||
-        event.key !== 'Escape' ||
-        event.defaultPrevented ||
-        event.nativeEvent.isComposing
-      ) {
-        return
-      }
-      if (
-        !(event.target instanceof Node && event.currentTarget.contains(event.target)) ||
-        overlayOpen ||
-        floating.shown
-      )
-        return
-      event.preventDefault()
-      if (zen) changeZen(false)
-      else changeFullPage(false)
-    },
     // The exit button fades in while the pointer is in the top strip of the page.
     onPointerMove: zen
       ? (event: React.PointerEvent<HTMLDivElement>) =>

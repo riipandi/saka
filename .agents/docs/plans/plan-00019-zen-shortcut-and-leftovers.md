@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T17:28:31+07:00
-updated: 2026-12-03T17:45:59+07:00
+updated: 2026-12-03T17:50:43+07:00
 phases:
     - id: 1
       title: Configurable zen mode shortcut
@@ -15,6 +15,10 @@ phases:
       title: One reduced-motion stylesheet reader
       status: done
       note: "`mediaRules` already did what the walks did (every rule under a query that matches the element), so it was not extended; the toast, theme-switcher, and data-grid rows stories call it, and so does a fourth identical copy in `tabs.stories.tsx`, which the grep criterion caught; `just test-ui` 271 files, 2609 tests green."
+    - id: 3b
+      title: Escape from a code block and debug class names with spaces
+      status: done
+      note: "Escape from a code block, a snippet tab, and a selection inside one failed first (3 of 3 new tests red), then passed once `Escape` moved into the frame's native listener with `defaultPrevented` as the guard (unit 9 of 9, portext 932 green); the fill preview threw `InvalidCharacterError` only under `NODE_ENV=development` (StyleX dev class names hold several tokens), reproduced with that variable, then fixed by splitting the name into tokens (unit test red before, 95 of 95 green after)."
     - id: 4
       title: Ledger triage, docs sync, handover
       status: pending
@@ -48,6 +52,8 @@ The owner asked (2026-12-03) for a keyboard shortcut for Portext zen mode that a
 - **D5 (2026-12-03): issue items without a fix stay `considering` with their trigger.** The Kanban WebKit flake, the position stories' 390 px gate, the wrapped toolbar separator, and the 30 s test timeout have triggers that have not fired; forcing a fix without the trigger risks the layout loop or test churn their notes describe. The domain module location (issue-00001) is the owner's call and stays considering. The CI edits item resolves with the PR #28 to #32 runs as evidence.
 - **D6 (2026-12-03): the `v0.6.0` tag stays where it is.** The release is immutable; moving the tag would mean deleting a published release, and the trees are identical, so a checkout of either commit gives the same code. Recorded in the handover; no action.
 - **D7 (2026-12-03): new items get `Since v0.8.0.`** The shortcut is an addition, so the release is minor.
+- **D8 (2026-12-03): `Escape` leaves zen, then full page, from a code block or a snippet tab as from the text, and CodeMirror's own use of the key wins.** The leave handler was the frame's React `onKeyDown`, which never sees a portaled CodeMirror key, so it joins the zen key's native listener on the frame. `defaultPrevented` is the guard (an `Escape` that collapses a code editor's selection, a menu, or the floating toolbar answers first); the zen key keeps its own check because ProseMirror prevents every Enter. Rejected: a second capture-phase listener (it would run before CodeMirror and take its `Escape`), and a CodeMirror keymap entry per editor (two more places that must agree on what leaving means).
+- **D9 (2026-12-03): the fill preview splits a StyleX class name into tokens at the use site.** `stylex.props(...).className` holds several space-separated classes in development (`enableDevClassNames`) and an empty string for a style with no rules; `classList.add` and `remove` take one token each. Fixed in `data-grid-cell-ops.ts`, where the string meets the DOM, not in `data-grid.stylex.ts`, whose exports stay what `stylex.props` returns (the outline's `className = ...` assignment takes the string as is).
 
 ## Execution rules
 
@@ -61,6 +67,7 @@ The owner asked (2026-12-03) for a keyboard shortcut for Portext zen mode that a
 1. **Configurable zen mode shortcut.** `zenShortcut` prop per D1 with a `Since v0.8.0.` doc comment; the toolbar tooltip key caps; stories (default key enters and leaves, from text and from a code block; a custom key; `false` does nothing) and a browser test; `portext.mdx` props and keyboard table. Validation: portext stories light and dark green, `pnpm --filter uilibs exec vitest run --project unit` green, `pnpm lint`. Commit: `feat(uilibs): add a configurable portext zen mode shortcut`.
 2. **uilibs typecheck back to green.** Fix the 26 errors per D3. Validation: `pnpm --filter uilibs typecheck` exits 0; `just typecheck` exits 0; the touched story files pass `npx storybook tools test run <files>`. Commit: `fix(uilibs): clear the typecheck errors in stories and callbacks`.
 3. **One reduced-motion stylesheet reader.** Per D4. Validation: the three story files pass in light and dark; `grep -rn "instanceof CSSMediaRule" packages/uilibs/src --include=*.stories.tsx` is empty. Commit: `refactor(uilibs): read reduced-motion rules through one helper`.
+3b. **Two follow-ups.** Per D8 and D9, each with a test that fails first: `Escape` from a code block, a snippet tab, and a selection inside one; the fill preview with a multi-token class name. Validation: `pnpm --filter uilibs exec vitest run --project unit` on both files, `vitest run src/portext`, and the "Spreadsheet fill" story under `NODE_ENV=development`. Commit: `fix(uilibs): handle escape from a code block and debug class names with spaces`.
 4. **Ledger triage, docs sync, handover.** issue-00013 resolved (archive), issue-00011 items per D5 (mediaRules and CI items resolved), issue-00012 and issue-00001 unchanged; correct the "0 errors" claim in the archived plan-00018 phase 6 note and handover-00021; `CHANGELOG.md` `[Unreleased]` Added (zen shortcut) and Fixed (typecheck if user visible: no, so none); `frontend.md` if a trap was found; handover-00022; index rows. Validation: `just format-check`, `just check-ui-docs`, `grep -c '^- status'` matches each `count`. Commit: `docs: record the zen shortcut and the leftovers triage`.
 5. **Final validation and ship.** `just typecheck`, `pnpm lint`, `just test-ui` (Chromium; Firefox and WebKit through CI), `storybook:build` and `check:docs:render`; ship skill: PR, CI, merge, release v0.8.0, tag on the merged main, delete stale branches; archive this plan in the release commit.
 

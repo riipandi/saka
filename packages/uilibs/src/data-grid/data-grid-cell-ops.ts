@@ -12,10 +12,14 @@ import {
   dataGridGestureOutlineClassName
 } from './data-grid.stylex'
 
+// `classList` takes one token per argument, and a StyleX class name holds several in development
+// (`file__key hash`) and none for a style with no rules.
+const classTokens = (className: string) => className.split(/\s+/).filter(Boolean)
+
 /** Fill-drag tint classes, toggled imperatively alongside the attribute. */
 const dataGridFillTargetClassNames = {
-  base: dataGridFillTargetClassName,
-  pinned: dataGridFillTargetPinnedClassName
+  base: classTokens(dataGridFillTargetClassName),
+  pinned: classTokens(dataGridFillTargetPinnedClassName)
 }
 
 /** Where a finished edit sends the focused cell, or null to stay. */
@@ -940,7 +944,10 @@ function startDataGridFillSession<TData extends object>(options: {
   const clearPreview = () => {
     for (const cell of previewCells) {
       cell.removeAttribute('data-cell-fill-target')
-      cell.classList.remove(dataGridFillTargetClassNames.base, dataGridFillTargetClassNames.pinned)
+      cell.classList.remove(
+        ...dataGridFillTargetClassNames.base,
+        ...dataGridFillTargetClassNames.pinned
+      )
     }
     previewCells = []
     positionPreviewOutline()
@@ -966,9 +973,9 @@ function startDataGridFillSession<TData extends object>(options: {
         // StyleX counterpart of the source's `data-[cell-fill-target]:bg-primary/4`
         // and its pinned variant: the tint classes are toggled alongside the
         // attribute, which is written outside React.
-        cellElement.classList.add(dataGridFillTargetClassNames.base)
+        cellElement.classList.add(...dataGridFillTargetClassNames.base)
         if (cellElement.hasAttribute('data-pinned')) {
-          cellElement.classList.add(dataGridFillTargetClassNames.pinned)
+          cellElement.classList.add(...dataGridFillTargetClassNames.pinned)
         }
         previewCells.push(cellElement)
       }
