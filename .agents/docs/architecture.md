@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-03T21:39:34+07:00
+updated: 2026-12-03T21:57:24+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -831,7 +831,7 @@ Decisions:
 - D1: `.github/workflows/ci-ui-library.yml` (workflow `CI - UI Library`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Workflow and job names stay short (owner, 2026-12-03) and every step carries a descriptive name: jobs `Static checks`, `Stories (<engine>, <theme>)` (Chromium, Firefox, WebKit by light and dark, one runner each), `Unit tests (<engine>)`, and the nightly `Stories (React Compiler)`.
 - D2: every engine runs the stories on every uilibs change, pull request or `main`. Six runners in parallel keep the wall time at the slowest engine (Firefox about 5.5 minutes and WebKit about 4.5 on PR #38's first run), not the sum; Chromium jobs take two to three minutes. Chaining the stories behind the unit job was considered and rejected: it adds the unit job's 1.5 minutes to every green run to save free public-repo minutes on rare red ones.
 - D3: `unit` runs in Chromium on pull requests and `main` and in all three engines nightly, through a `fromJSON` matrix on the event (an `include` entry that matches no combination adds a job, so `include` cannot narrow it).
-- D4: browsers are cached per engine and Playwright version; Firefox and WebKit run `playwright install-deps` on a cache hit, because the cache holds the browser, not its system libraries. Setup steps are YAML anchors, so the engine steps are written once.
+- D4: browsers are cached per engine and Playwright version; Firefox and WebKit run `playwright install-deps` on a cache hit, because the cache holds the browser, not its system libraries. Setup steps are YAML anchors, so the engine steps are written once. Node.js and pnpm come from Vite+ (`voidzero-dev/setup-vp`) through the local composite action `.github/setup-sdk` (Node.js 26, pnpm from `packageManager`, the pnpm store cached by the lockfile), replacing `actions/setup-node` and `pnpm/action-setup` (owner, 2026-12-03), as the sibling Go template does.
 - D5: the workflow files are named by what they gate, `ci-ui-library.yml` and `ci-rust.yml` (owner, 2026-12-03; were `ci-ui-library.yml` and `ci-rust.yml`); the README badges point at the new names, and earlier runs stay listed under the old workflow entries in the Actions tab.
 
 Consequences:
@@ -839,7 +839,7 @@ Consequences:
 - (positive) a Gecko or WebKit difference fails the pull request that causes it, whatever file it touches.
 - (negative) about twice the runner minutes per uilibs pull request (six story runners instead of two, plus WebKit's apt step); the wall time does not grow.
 - (negative) no ruleset requires these checks today; one that does must name the jobs as GitHub shows them (`Stories (WebKit, dark)`).
-- D6 (owner, 2026-12-03): actions are referenced by major tag (`actions/checkout@v7`, `actions/cache@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, `pnpm/action-setup@v6`, `kunobi-ninja/kache-action@v1`), each checked against its latest release, instead of a commit SHA. Trade-off: a moved tag runs new code without a diff here; GitHub's first-party tags and the pnpm and kache maintainers are trusted for that.
+- D6 (owner, 2026-12-03): actions are referenced by major tag (`actions/checkout@v7`, `actions/cache@v6`, `actions/upload-artifact@v7`, `voidzero-dev/setup-vp@v1`, `kunobi-ninja/kache-action@v1`), each checked against its latest release, instead of a commit SHA. Trade-off: a moved tag runs new code without a diff here; GitHub's first-party tags and the pnpm and kache maintainers are trusted for that.
 - D7: the Rust workflow (`CI - Rust`, job `Lint and test`) drops the separate `cargo check` (clippy compiles every target), checks formatting before any cache restore, sets `CARGO_INCREMENTAL=0`, and adds a crate download cache (`actions/cache/restore` and `save`, keyed by `Cargo.lock`) beside kache; both caches save only on `main`.
 
 Rejected:
