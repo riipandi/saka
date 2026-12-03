@@ -9,3 +9,8 @@
 disable = ["MD013", "MD025", "MD033", "MD036", "MD041"]
 # Storybook's skills are installed and updated by `storybook upgrade`; `skills-lock.json` holds their hashes.
 exclude = [".agents/skills/component-docs", ".agents/skills/storybook-*", ".agents/skills/test-stories", ".agents/skills/ui-review", ".agents/skills/write-stories"]
+
+[per-file-ignores]
+# Storybook docs link to other docs pages as `?path=/docs/<page>--docs#<heading>`; rumdl reads that as an
+# anchor in the same file.
+"packages/uilibs/.storybook/stories/*.mdx" = ["MD051"]
