@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-03T17:28:31+07:00
-updated: 2026-12-03T17:55:23+07:00
+updated: 2026-12-03T18:07:07+07:00
 phases:
     - id: 1
       title: Configurable zen mode shortcut
@@ -26,8 +26,8 @@ phases:
 
     - id: 5
       title: Final validation and ship
-      status: pending
-      note: —
+      status: done
+      note: "Main had not moved, so no rebase. Gates before the push: `just test-ui` Chromium 271 files and 2613 tests, `just typecheck` 0, `pnpm lint`, `just format-check`, `storybook:build`, `check:docs:render` 85 of 85. PR #34 merged as f101c241 after CI passed (Checks, unit, storybook light and dark, WebKit light and dark). Released as v0.8.0 through `release/v0.8.0`; this plan archives in that release commit. The PR #32 body's typecheck claim was corrected with `gh pr edit`."
 ---
 
 # Add a configurable zen mode shortcut and clear the open uilibs leftovers

@@ -22,7 +22,7 @@ The ledger moved: `issue-00013` (resolved) and `handover-00021` (done) went to `
 
 ## What stayed open / the trap
 
-- Phase 5 is pending: final validation (`just typecheck`, `pnpm lint`, `just test-ui`, `storybook:build`, `check:docs:render`), then the `ship` skill (PR, CI, merge, release v0.8.0, archive plan-00019 in the release commit, delete stale branches).
+- Phase 5 is done: the gates passed, PR #34 merged after green CI (WebKit included), v0.8.0 released, plan-00019 archived, stale branches deleted.
 - Tag `v0.6.0` points at the release branch commit `8bc99480`, not the merge commit `b90a481e` (identical trees). The release is immutable, so GitHub refuses to delete or move the tag (`GH013`). The tag stays; nothing to do.
 - The remaining `considering` items (Kanban WebKit flake, three position stories at 390 px, the wrapped toolbar separator, the 30 s test timeout, the domain module location) have triggers that have not fired.
 - The fill preview error only shows in development: StyleX dev class names (`enableDevClassNames`) are several tokens; a build has one. `NODE_ENV=development pnpm --filter uilibs exec vitest run --project storybook <file>` shows such an error, and the default test run does not.
