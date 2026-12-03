@@ -4,7 +4,7 @@ created: 2026-12-03T08:01:00+07:00
 plan: plan-00017-portext-remediation
 ---
 
-# Handover: Portext audit fixed, floating toolbar and full page added, ship pending
+# Handover: Portext audit fixed, floating toolbar and full page shipped in v0.6.0
 
 ## What this session did
 
@@ -29,7 +29,7 @@ The ledger moved: `audit-00004-ui-portext.md` (completed) and `handover-00019-po
 
 ## What stayed open / the trap
 
-- Phase 12 of `plan-00017`: the test matrix over the tree, then the `ship` skill (rebase, full gate, push, PR, CI, merge, a minor release). The Firefox and WebKit run of the new stories and tests belongs to this phase.
+- Phase 12 of `plan-00017` closed after this handover was written: six blockers fixed (06d106a2, b44ca998; D24 to D27), `just test-ui` green in Chromium, Firefox, and WebKit, PR #27 merged (df40f803), released as v0.6.0; the plan is archived.
 - `issue-00012` (the wrapped toolbar indent, the 30 s timeout in `portext-nodes.test.tsx`) and `issue-00013` (26 type errors outside portext) are open, unchanged in intent.
 - F-29 (every viewer table region is named "Table") and F-31 (residual hardening notes) wait for the webapp consumer plan; no webapp page imports Portext yet, so the entry budget did not move.
 - A real screen reader pass and a forced-colors OS pass are still `roadmap-00001`; the announcements and the forced-colors branches are tested by reading the DOM and the shipped rules only.
