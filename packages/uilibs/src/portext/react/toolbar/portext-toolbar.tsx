@@ -209,6 +209,8 @@ export interface PortextToolbarProps extends StyleProp {
   onDialog: (dialog: 'image' | 'embed') => void
   /** A control at the end of the toolbar, kept in view when the toolbar scrolls: full page. */
   end?: React.ReactNode
+  /** Styles for the group that holds `end`. */
+  endStyle?: StyleProp['style']
 }
 
 const styleItems = portextStyles.map((value) => ({ value }))
@@ -246,6 +248,7 @@ export function PortextToolbar({
   keys,
   onDialog,
   end,
+  endStyle,
   style
 }: PortextToolbarProps) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -485,7 +488,9 @@ export function PortextToolbar({
           </ToolbarGroup>
         </>
       ) : null}
-      {end ? <ToolbarGroup style={[s.toolbarGroup, s.toolbarEnd]}>{end}</ToolbarGroup> : null}
+      {end ? (
+        <ToolbarGroup style={[s.toolbarGroup, s.toolbarEnd, endStyle]}>{end}</ToolbarGroup>
+      ) : null}
     </Toolbar>
   )
 }

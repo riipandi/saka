@@ -156,15 +156,24 @@ export const portextEditorStyles = stylex.create({
     paddingInline: unit.x6,
     width: '100%'
   },
-  // The bar is as wide as the page and its contents are as wide as the text column, so the first
-  // button stands over the first letter and the exit button over the end of the line. It wraps at
-  // every width (the exit button must never scroll out of view).
+  // The bar is as wide as the page and its contents are centered in it, so on a desktop window the
+  // toolbar is one row; it wraps only when the window is too narrow. The sides reserve room for the
+  // exit button, which stands at the end of the bar and never wraps under the rest.
   fullPageBar: {
     flexShrink: 0,
     flexWrap: 'wrap',
+    justifyContent: 'center',
     overflowX: 'visible',
-    paddingInlineEnd: `max(${unit.x2}, calc((100% - ${fullPageMeasure}) / 2 + ${unit.x6}))`,
-    paddingInlineStart: `max(${unit.x2}, calc((100% - ${fullPageMeasure}) / 2 + ${unit.x6}))`
+    paddingInline: unit.x12,
+    position: 'relative'
+  },
+  fullPageEnd: {
+    backgroundColor: 'transparent',
+    insetBlockStart: unit.x1,
+    insetInlineEnd: unit.x1,
+    marginInlineStart: 0,
+    paddingInlineEnd: 0,
+    position: 'absolute'
   },
   // The button that enters and leaves full page stays in view when the toolbar scrolls sideways.
   // A sticky child stays inside the toolbar's content box, so the padding past it would show the

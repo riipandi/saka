@@ -717,6 +717,41 @@ export const FullPageOpen = meta.story({
   }
 })
 
+/** On a desktop window the full page toolbar is one row, centered, with the exit button at the end of the bar. */
+export const FullPageToolbarOneRow = meta.story({
+  globals: tablet,
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultFullPage
+      defaultValue={acceptanceLetter}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await editorIn(canvasElement, 'Chapter')
+    const region = await screen.findByRole('region', { name: regionName })
+    await waitFor(() => expect(coversViewport(region)).toBe(true))
+    const bar = within(region).getByRole('toolbar', { name: 'Formatting' })
+    const buttons = [
+      ...within(bar).getAllByRole('button'),
+      ...within(bar).queryAllByRole('combobox')
+    ]
+    const tops = new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top)))
+    await expect([...tops]).toHaveLength(1)
+    const exit = within(bar).getByRole('button', { name: 'Exit full page' })
+    const edge = bar.getBoundingClientRect()
+    // The exit button ends the bar, not the text column.
+    await expect(edge.right - exit.getBoundingClientRect().right).toBeLessThan(24)
+    // The rest is centered: the space before the first button equals the space after the last
+    // one that is not the exit button.
+    const rest = buttons.filter((button) => button !== exit).map((b) => b.getBoundingClientRect())
+    const before = Math.min(...rest.map((box) => box.left)) - edge.left
+    const after = edge.right - Math.max(...rest.map((box) => box.right))
+    await expect(Math.abs(before - after)).toBeLessThan(96)
+  }
+})
+
 function ControlledFullPage({ onChange }: { onChange: (open: boolean) => void }) {
   const [open, setOpen] = React.useState(false)
   return (

@@ -747,12 +747,13 @@ function PortextEditorBody({
             keys={keys}
             onDialog={openDialog}
             end={fullPageButton}
+            endStyle={fullPage ? s.fullPageEnd : undefined}
             style={fullPage ? s.fullPageBar : undefined}
           />
         ) : fullPage ? (
           // A read only editor has no toolbar; leaving full page by pointer or touch still needs a button.
           <Toolbar aria-label={labels.toolbar} style={[s.toolbar, s.fullPageBar]}>
-            <div {...stylex.props(s.toolbarEnd)}>{fullPageButton}</div>
+            <div {...stylex.props(s.toolbarEnd, s.fullPageEnd)}>{fullPageButton}</div>
           </Toolbar>
         ) : null}
         {notice ? (
