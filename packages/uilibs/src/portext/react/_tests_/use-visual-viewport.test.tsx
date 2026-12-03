@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useVisualViewport } from '../use-visual-viewport'
 
 // Full page sizes to the part of the page the screen shows: with the on-screen keyboard up, the
@@ -9,18 +9,24 @@ import { useVisualViewport } from '../use-visual-viewport'
 const roots: Array<{ root: Root; host: HTMLElement }> = []
 const descriptor = Object.getOwnPropertyDescriptor(window, 'visualViewport')
 
-function Probe({ active }: { active: boolean }) {
+function Probe({
+  active,
+  onResize
+}: {
+  active: boolean
+  onResize?: (height: number, previous: number) => void
+}) {
   const ref = React.useRef<HTMLDivElement>(null)
-  useVisualViewport(ref, active)
+  useVisualViewport(ref, active, undefined, onResize)
   return <div ref={ref} data-probe />
 }
 
-function mount(active: boolean) {
+function mount(active: boolean, onResize?: (height: number, previous: number) => void) {
   const host = document.createElement('div')
   document.body.append(host)
   const root = createRoot(host)
   roots.push({ root, host })
-  React.act(() => root.render(<Probe active={active} />))
+  React.act(() => root.render(<Probe active={active} onResize={onResize} />))
   return { root, probe: host.querySelector<HTMLElement>('[data-probe]')! }
 }
 
@@ -81,5 +87,31 @@ describe('useVisualViewport', () => {
     useViewport(undefined)
     const { probe } = mount(true)
     expect(read(probe)).toEqual(['', ''])
+  })
+
+  it('tells the callback the new and the previous height when the height changes', () => {
+    const viewport = new FakeViewport()
+    viewport.height = 800
+    useViewport(viewport)
+    const onResize = vi.fn()
+    const { probe } = mount(true, onResize)
+    // The first read is not a resize.
+    expect(onResize).not.toHaveBeenCalled()
+
+    viewport.height = 400
+    React.act(() => void viewport.dispatchEvent(new Event('resize')))
+    expect(onResize).toHaveBeenCalledTimes(1)
+    expect(onResize).toHaveBeenLastCalledWith(400, 800)
+    // The callback runs after the properties are written.
+    expect(read(probe)[0]).toBe('400px')
+
+    // A scroll that leaves the height alone is not a resize.
+    viewport.offsetTop = 0
+    React.act(() => void viewport.dispatchEvent(new Event('scroll')))
+    expect(onResize).toHaveBeenCalledTimes(1)
+
+    viewport.height = 800
+    React.act(() => void viewport.dispatchEvent(new Event('resize')))
+    expect(onResize).toHaveBeenLastCalledWith(800, 400)
   })
 })

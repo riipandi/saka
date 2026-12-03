@@ -1,6 +1,7 @@
+import { EditorView } from 'prosemirror-view'
 import * as React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { PortextEditor, type PortextEditorProps } from '../portext-editor'
 import { block } from '../stories/_fixtures'
@@ -149,5 +150,68 @@ describe('full page switch', () => {
     const mod = /Mac|iP(hone|[oa]d)/.test(navigator.platform) ? 'Meta' : 'Control'
     await userEvent.keyboard(`{${mod}>}z{/${mod}}`)
     await vi.waitFor(() => expect(pm.textContent).not.toContain('cryptex.!'))
+  })
+})
+
+const scrollsIntoView = (dispatch: MockInstance<EditorView['dispatch']>) =>
+  dispatch.mock.calls.filter(([tr]) => tr.scrolledIntoView).length
+
+// With the on-screen keyboard up the visual viewport is shorter than the layout viewport. The frame
+// follows it, but the line being typed can still sit below the new bottom edge, so the editor asks
+// ProseMirror to scroll the selection into view.
+describe('full page keyboard', () => {
+  class FakeViewport extends EventTarget {
+    height = 800
+    offsetTop = 0
+  }
+  const descriptor = Object.getOwnPropertyDescriptor(window, 'visualViewport')
+  const useViewport = (viewport: FakeViewport) =>
+    Object.defineProperty(window, 'visualViewport', { value: viewport, configurable: true })
+  afterEach(() => {
+    vi.restoreAllMocks()
+    if (descriptor) Object.defineProperty(window, 'visualViewport', descriptor)
+    else Reflect.deleteProperty(window, 'visualViewport')
+  })
+
+  const resize = (viewport: FakeViewport, height: number) => {
+    viewport.height = height
+    React.act(() => void viewport.dispatchEvent(new Event('resize')))
+  }
+
+  const focusedEditor = async (viewport: FakeViewport) => {
+    useViewport(viewport)
+    // The view binds `dispatch` to itself when it is built, so the spy goes on before the editor.
+    const dispatch = vi.spyOn(EditorView.prototype, 'dispatch')
+    const { host } = mount(editor({ fullPage: true }))
+    const pm = await proseMirror(host)
+    pm.focus()
+    await vi.waitFor(() => expect(document.activeElement).toBe(pm))
+    dispatch.mockClear()
+    return { pm, dispatch }
+  }
+
+  it('scrolls the selection into view when the keyboard shrinks the viewport', async () => {
+    const viewport = new FakeViewport()
+    const { dispatch } = await focusedEditor(viewport)
+    resize(viewport, 400)
+    expect(scrollsIntoView(dispatch)).toBe(1)
+  })
+
+  it('leaves the scroll alone when the viewport grows', async () => {
+    const viewport = new FakeViewport()
+    viewport.height = 400
+    const { dispatch } = await focusedEditor(viewport)
+
+    resize(viewport, 800)
+    expect(scrollsIntoView(dispatch)).toBe(0)
+  })
+
+  it('leaves the scroll alone when the editor has no focus', async () => {
+    const viewport = new FakeViewport()
+    const { pm, dispatch } = await focusedEditor(viewport)
+    pm.blur()
+
+    resize(viewport, 400)
+    expect(scrollsIntoView(dispatch)).toBe(0)
   })
 })
