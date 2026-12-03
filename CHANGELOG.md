@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Storybook: a Performance panel (`@github-ui/storybook-addon-performance-panel`) shows frame timing, input latency, long tasks, layout shift, and React render times for the story on screen; toggle the addon panel with `A`.
 
+### Changed
+
+- Every text field (Input, Textarea, NumberField, OTPField, Autocomplete, Combobox, Command, InputPhone) uses 16 px text on a touch screen, so iOS Safari no longer zooms the page when one takes the focus. Desktop sizes do not change, and a Storybook check fails a story that renders a smaller field on touch.
+- Storybook: the data grid stories sit flat in Data Components (`DataGrid Basics`, `DataGrid Columns`, and so on, beside `Data Grid` and `Table`), and the Rich Editor group is now Rich Text Editor. Story links with the old ids need the new ones.
+
+### Fixed
+
+- Portext: in full page the caret stays above the on-screen keyboard when the keyboard opens, so the line being typed is not covered. An editor inside an iframe follows the iframe's own viewport, so the host page decides how it pans.
+
 ## [0.10.0] - 2026-12-04
 
 Portext gets a tap path to its context menu on touch screens and stops fighting the iOS long press, full page stays above the on-screen keyboard, and `uilibs` drops the `.component` file suffix and regroups its Storybook pages.

@@ -32,6 +32,8 @@ just dev                             # the server on http://127.0.0.1:3000 with 
 just storybook                       # the component library on http://localhost:6006
 ```
 
+To check a story on a phone, serve Storybook on your computer's network address and open it from the phone on the same network: `pnpm --filter uilibs storybook --host <your-lan-ip>`, then `http://<your-lan-ip>:6006`. `just storybook` listens on `127.0.0.1` only. Inside Storybook the story runs in an iframe, which iOS pans differently from a page; to see a full screen editor with the keyboard up, open the story on its own at `/iframe.html?id=<story-id>&viewMode=story`.
+
 Before you open a pull request:
 
 - Work on a branch, never on `main`.

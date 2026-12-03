@@ -792,7 +792,7 @@ Consequences:
 - (positive) an editor in a card, a sidebar, or a dialog of a wide window gets the phone layout instead of a label and a wrapped toolbar sticking out of its frame; a phone gets a one-row bar in full page and sizes a finger can hit.
 - (negative) in full page and zen the line length follows the window, about 120 characters at 1024 px and 170 at 1440 px at the 16 px size, until the host sets a cap; the frame is an inline-size container, so its width cannot come from its contents (it is `width: 100%` already).
 - (negative) base `Input` and the shared prose sizes change on touch for every consumer; `PortextViewer` is 16 px on touch too.
-- (negative) the iOS zoom and the iOS keyboard over full page are not proved by Chromium emulation; `issue-00014-portext-touch-device-checks.md` holds them with a device as the trigger (moving a block without a keyboard is the More actions button, see the touch menu record).
+- (negative) the iOS zoom and the iOS keyboard over full page are not proved by Chromium emulation; `issue-00014-portext-touch-device-checks.md` held them with a device as the trigger, and both resolved on the 2026-12-04 device run (see the record on 16 px text on touch; moving a block without a keyboard is the More actions button, see the touch menu record).
 
 Alternatives considered:
 
@@ -819,7 +819,7 @@ Consequences:
 
 - (positive) a person on a phone can reach every block action with a tap, and the platform's own text selection works again.
 - (negative) the long press in the text opens the menu on Android only; on iOS the button is the only way in. `context-menu-touch.test.tsx` proves the hold opens nothing through Base UI, because a story cannot sleep and emulation cannot send the native events.
-- (negative) full page under the keyboard is proved on a stubbed `visualViewport` and on desktop, not on a device: `issue-00014` keeps it, and the iOS focus zoom, `considering` until the owner's device run.
+- (negative) full page under the keyboard is proved on a stubbed `visualViewport` and on desktop, not on a device: `issue-00014` kept it, and the iOS focus zoom, until the owner's device run on 2026-12-04, which passed (see the record on 16 px text on touch).
 
 Alternatives considered:
 
@@ -907,3 +907,27 @@ Rejected:
 - Keeping the path-filtered WebKit workflow and adding a Firefox one — rejected: three files, and a component style change still skips the other engines.
 - One runner per engine running both themes back to back — rejected: it doubles the wall time of the slowest engine.
 - The Playwright container image with every browser preinstalled — rejected: its tag must track the locked Playwright version by hand, and the image pull costs about what the cached install does.
+
+### Every text field holds 16 px on touch, the caret follows the keyboard, and the story groups are flat
+
+Context (2026-12-04): the owner's iPhone run of plan-00021 left two checks open in `issue-00014-portext-touch-device-checks.md`: iOS Safari zooms the page when a focused field computes under 16 px, and full page under the on-screen keyboard. Plan-00020 had set 16 px under `(pointer: coarse)` on the Portext text, the code content, the language search, and base `Input` only; the other text-entry parts were not checked, and nothing would catch the next one. The owner also asked to drop the Data Grid subfolder in Data Components and to rename the Rich Editor group.
+
+Decision (plan-00022 D1, D2, D4, 2026-12-04):
+
+- A global story gate, beside the overflow gate. `focusZoomOffenders` (`src/contracts/focus-zoom.ts`) lists the visible text fields of a story whose size on a touch screen is under 16 px (the `font-size` of a `(pointer: coarse)` rule, else the computed size; a hidden part is skipped), and the preview's `afterEach` fails the story on any (`assertNoFocusZoom`, opt-out `parameters: { focusZoom: 'allowed' }`). The first run flagged 134 stories (67 in each theme), so every part that takes typed text now composes `inputSizes` (moved to `src/styles/control.stylex.ts`) or carries the coarse pair in its own size style: OTPField slots, NumberField, Autocomplete, Combobox and its chips, Textarea, Command's search input, InputPhone. Desktop sizes do not change.
+- `useVisualViewport` takes an optional `onResize(height, previous)`, called after it writes the two properties when the height changed (not on the first read or a scroll alone). `PortextEditorBody` passes a callback that dispatches `tr.scrollIntoView()` when the height shrank and the editor has focus, so ProseMirror brings the caret into the frame the keyboard left. The frame sizing is unchanged.
+- Data Components lists, flat and in this order: `Data Grid` (the docs page), `DataGrid Playground`, `Basics`, `Columns`, `Editing`, `Footers`, `Infinite`, `Rows`, `States`, `Table`; the Portext group is `Rich Text Editor`. Titles, `storySorts`, `collapsedRoots`, and every `?path=` link follow; story files stay where they were. The docs page kept its title, so its id and the links to it did not change.
+- Device run (the owner's iPhone 16, iOS 27, Safari, Storybook served on the Mac's LAN address, 2026-12-04): no zoom on focus in the editor, link field, image dialog, language search, Input, Textarea, Combobox, NumberField, or the data grid cell editor; a long press in the text shows only the native callout; More actions opens the menu, hides the key hints, and Move up moves the block and closes it; in full page opened as a top-level document the tabs and toolbar stay at the top and the caret line and stats footer stay above the keyboard.
+
+Consequences:
+
+- (positive) a new field under 16 px on touch fails its story instead of reaching a phone; a component that must differ says so in the story.
+- (negative) the gate reads the stylesheet's coarse rules, not a touch engine, and an own size equal to its parent's counts as inherited (a false pass, never a false failure). The check that a real touch context computes 16 px was done by hand with Playwright's `hasTouch` and `isMobile`.
+- (negative) an editor inside an iframe follows that iframe's `visualViewport`, which the keyboard does not shrink: iOS pans the top page instead, so Storybook's manager (every story is an iframe) moves its whole page and the toolbar leaves the screen while the caret stays visible. The hook does what it can in its own document; the host page's panning is the host's. Check full page on a phone from `/iframe.html?...&viewMode=story`.
+- (negative) story ids changed (`data-components-data-grid-basics--…` to `data-components-datagrid-basics--…`, `rich-editor-…` to `rich-text-editor-…`); an external bookmark of one breaks.
+
+Alternatives considered:
+
+- A gate over Portext fields only — rejected: a base field in a host zooms the same way. A device run only, without a gate — rejected: the next field regresses silently. `maximum-scale=1` in the viewport meta — rejected: it blocks pinch zoom, an accessibility failure.
+- Verifying the keyboard case without a change — rejected: the frame fits, but the line being typed can still sit on its bottom edge. Adjusting the sticky toolbar outside full page — rejected: wider than the issue, and the page scroll already brings the caret up there.
+- A manual iOS Simulator run — rejected: a simulated keyboard is weaker evidence than the phone. Automated touch through `idb` or `cua-driver` — rejected: a tool the owner did not approve.

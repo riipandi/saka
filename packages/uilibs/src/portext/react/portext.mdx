@@ -524,7 +524,8 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The browser's own context menu stays in a read only or disabled editor, in the source view, and inside code editors.
 - An `isolated` snippet is drawn on a light canvas whatever the theme (the frame cannot read the page's tokens); an `inline` snippet follows the page.
 - The Output view is the exact JSON of what `onChange` emits; it is read only and follows the Write edits.
-- Full page follows `window.visualViewport` for its height and top while it is on. A browser without it, or one that does not shrink it for the keyboard, keeps the frame at the layout viewport's size, and the keyboard can then cover the bottom of the page.
+- Full page follows `window.visualViewport` for its height and top while it is on. A browser without it, or one that does not shrink it for the keyboard, keeps the frame at the layout viewport's size, and the keyboard can then cover the bottom of the page. When the keyboard opens and the editor has focus, the caret is scrolled into view, so the line being typed stays above the keyboard.
+- Full page reads the visual viewport of the document the editor is in. An editor inside an iframe follows that iframe's viewport, which the keyboard does not shrink, so on iOS the browser pans the page that holds the iframe instead, and the toolbar can leave the screen while the caret stays visible. Panning the host page is the host's to handle; opened as the top-level document, the toolbar stays at the top and the caret stays above the keyboard.
 - A long press in the text opens the context menu on Android and shows the native selection callout on iOS; the More actions button is the same on both.
 - Tooltips need a hover-capable pointer: on a touch device `tooltips` has no effect.
 - A new `value` that is not what the editor last emitted replaces the document and clears its undo history. An edit never does.

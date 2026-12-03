@@ -115,3 +115,4 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 - Base UI ignores `aria-label` on the first slot, so `OTPField` turns a root `aria-label` into a visually hidden label that the first slot points at.
 - Slots are numbered by their order in the document, so render them in order inside the root.
 - A slot is as wide as the control is tall, and shrinks when the row is narrower than the slots.
+- Under a coarse pointer (a phone or a tablet in the hand) the `small` and `medium` text of a slot is 16 px, as `large` is, so iOS does not zoom the page when the field takes the focus; the height is the size's own.

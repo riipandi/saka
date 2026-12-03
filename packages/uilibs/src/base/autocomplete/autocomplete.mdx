@@ -170,3 +170,4 @@ Every part except `Autocomplete`, `AutocompleteCollection` and `AutocompleteValu
 - Name a standalone input with `aria-label` or a `FieldLabel`; a placeholder is not a name.
 - The CSS variables are set on the positioner that `AutocompleteContent` renders, so the popup and its children inherit them.
 - `AutocompleteContent` positions against the input unless you pass `anchor`.
+- Under a coarse pointer (a phone or a tablet in the hand) the `small` and `medium` text of the input is 16 px, as `large` is, so iOS does not zoom the page when the field takes the focus; the height is the size's own.
