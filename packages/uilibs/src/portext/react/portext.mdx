@@ -317,6 +317,10 @@ Columns resize by dragging the border; the widths are stored as `columnWidths` a
 
 <Canvas of={Menus.Output} />
 
+The text is read only, so a click in it shows a caret and a selection and draws no ring around the panel. A key shows one: a 2 px ring inside the panel in `borderControl`, which has a contrast of at least 3:1 on the panel in both themes (3.6:1 light, 3.8:1 dark). The focus of the code block and the snippet, which are editable, keeps the primary ring.
+
+<Canvas of={Menus.OutputFocus} />
+
 ### Keys
 
 Every block, span, row, cell, link, and mention the editor creates gets a Portable Text `_key` from `keyGenerator`, 12 random hex characters by default. Pass your own to match the keys your backend uses; keys already in the value are kept.
@@ -407,6 +411,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - A keyboard move of a block (`Alt + Shift + ArrowUp` or `ArrowDown`) says where the block went in a polite live region (`labels.blockMoved`). The drag handle is for the pointer and has no name.
 - In full page mode the frame is a `region` named by `labels.fullPageRegion`, and the toolbar's last button is named `labels.fullPageExit` (`labels.fullPageEnter` before). Focus stays where it was across the switch, and menus, the floating toolbar, and dialogs are drawn above the page.
 - The floating toolbar is a `toolbar` named by `labels.floatingToolbar`; every button is named and shows its shortcut, as in the top toolbar. It takes no focus when it appears, so a screen reader user keeps typing in the text: `Alt + F10` is the way in, and `Escape` the way out. Its popup carries no role of its own.
+- The Output text is a read only `textbox` named by `labels.outputName`. Its focus ring shows for the keyboard only (the last key or press decides, so a click shows none and the next key shows it), never for a pointer, because the caret and the selection already mark it.
 - The context menu is a `menu` named by `labels.contextMenu`. In a read only or disabled editor, in the source view, and inside a code editor the browser's own menu stays.
 - In forced colors the drop cursor, the column resize handle, a selected table cell, and the highlighted cell of the table size grid are drawn in the system `Highlight` color, because forced colors drop fills.
 - The drag handle's hover fade has no transition under reduced motion.

@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T15:05:00+07:00
-updated: 2026-12-03T16:30:00+07:00
+updated: 2026-12-03T17:00:00+07:00
 phases:
     - id: 1
       title: Content width option
@@ -10,11 +10,12 @@ phases:
     - id: 2
       title: Code block line numbers option
       status: committed
-      note: "Feature `codeLineNumbers` (off in every preset) reaches the node views through the env store; `useCodeMirror` takes `lineNumbers` and reconfigures a gutter compartment. The editor's Preview view passes the feature to `PortextViewer`. The feature is kept out of the plugin key in `use-portext-view.ts`: a new plugin set redraws every node view, which dropped the code editor's selection on a toggle (the story proves the selection survives). The viewer gutter is an `aria-hidden`, unselectable span in a flex `<pre>` that scrolls with the code (not sticky: a sticky gutter would need the padding reworked, and this is read only code). Editor and Output gutters share `codeTheme`: numbers end one `unit.x4` before the code and start on the frame inset. Stories `CodeLineNumbers` (nodes: editor, snippet, viewer, toggle; viewer: gutter geometry) and the viewer Playground control; captures /tmp/portext-writing/p2-*."
+      note: "commit 5d1718d0. Feature `codeLineNumbers` (off in every preset) reaches the node views through the env store; `useCodeMirror` takes `lineNumbers` and reconfigures a gutter compartment. The editor's Preview view passes the feature to `PortextViewer`. The feature is kept out of the plugin key in `use-portext-view.ts`: a new plugin set redraws every node view, which dropped the code editor's selection on a toggle (the story proves the selection survives). The viewer gutter is an `aria-hidden`, unselectable span in a flex `<pre>` that scrolls with the code (not sticky: a sticky gutter would need the padding reworked, and this is read only code). Editor and Output gutters share `codeTheme`: numbers end one `unit.x4` before the code and start on the frame inset. Stories `CodeLineNumbers` (nodes: editor, snippet, viewer, toggle; viewer: gutter geometry) and the viewer Playground control; captures /tmp/portext-writing/p2-*."
     - id: 3
       title: Calmer Output view focus indicator
-      status: pending
-      note: —
+      status: committed
+      note: "The Output frame sets `data-input` (`keyboard` by default, `pointer` after a pointerdown, `keyboard` after a key or when the focus leaves the frame) and `outputStyles.frame` draws the ring only for `keyboard`. The default is keyboard because the Tab that moves focus in is a keydown on the element it leaves. The ring is `stroke.ring2` inset in `colors.borderControl` (token first choice kept). Contrast on `backgroundNeutral`, from the resolved oklch lightness (an achromatic color has Y = L^3): light 0.58 on 0.94 = 3.59:1, dark 0.64 on 0.32 = 3.77:1; both clear 3:1. A key while the focus is on the copy button also shows the ring (focus-within), as it did before. Story `OutputFocus`; captures /tmp/portext-writing/p3-*."
+
     - id: 4
       title: Zen mode
       status: pending

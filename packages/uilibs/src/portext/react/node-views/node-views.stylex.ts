@@ -268,9 +268,19 @@ export const outputStyles = stylex.create({
     flexDirection: 'column',
     overflow: 'hidden'
   },
-  // The frame has no corners or ring of its own here: the editor's frame draws the corners, and the
-  // focus ring is drawn inside the panel.
-  frame: { borderRadius: 0, flexGrow: 1, outlineOffset: `calc(-1 * ${stroke.ring2})` },
+  // The frame has no corners of its own here: the editor's frame draws the corners. A press in the
+  // text draws no ring, because the caret and the selection already say where the focus is; a key
+  // draws one inside the panel in a neutral edge color, not the primary ring of an editable block,
+  // so a large read only panel is not outlined in the accent (`data-input` is set by the view).
+  frame: {
+    borderRadius: 0,
+    flexGrow: 1,
+    outline: {
+      default: 'none',
+      '[data-input="keyboard"]:focus-within': `${stroke.ring2} solid ${colors.borderControl}`
+    },
+    outlineOffset: `calc(-1 * ${stroke.ring2})`
+  },
   surface: { boxSizing: 'border-box', overflow: 'auto' }
 })
 

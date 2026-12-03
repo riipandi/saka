@@ -1,6 +1,7 @@
 import { expect, screen, spyOn, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../../.storybook/preview'
 import { untilGone } from '../../../contracts/overlay'
+import { colors } from '../../../styles/colors.stylex'
 import type { PortextLinkMarkDef, PortextValue } from '../../core/types'
 import { PortextEditor } from '../portext-editor.component'
 import { block, cryptex, findPeople, mention, people, resizedTable, span } from './_fixtures'
@@ -63,6 +64,62 @@ export const Output = meta.story({
     await expect(output).toHaveTextContent('"_type": "code"')
     await expect(output).toHaveAttribute('aria-readonly', 'true')
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Copy output' })).toBeVisible())
+  }
+})
+
+/**
+ * The Output text is read only, so a click in it shows a caret and a selection and draws no ring
+ * around the panel. A key does: a two pixel ring inside the panel, in a neutral edge color whose
+ * contrast on the panel is at least 3:1 in both themes. Tabbing back into the text shows it again.
+ */
+export const OutputFocus = meta.story({
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      features={{ outputView: true }}
+      defaultValue={[block('Robert Langdon opened the cryptex.'), cryptex]}
+    />
+  ),
+  play: async ({ canvasElement, canvas }) => {
+    await editorIn(canvasElement, 'Chapter')
+    const outputTab = canvas.getByRole('tab', { name: 'Output' })
+    await userEvent.click(outputTab)
+    const output = await canvas.findByRole('textbox', { name: 'Portable Text output' })
+    const frame = canvasElement.querySelector<HTMLElement>('[data-portext="output"]')!
+    await waitFor(() => expect(output).toHaveTextContent('Robert Langdon opened the cryptex.'))
+
+    // The color of the neutral edge token, as the browser resolves it.
+    const edge = document.createElement('span')
+    edge.style.color = colors.borderControl
+    frame.append(edge)
+    const edgeColor = getComputedStyle(edge).color
+    edge.remove()
+
+    // A click in the text: the caret is the mark, so the frame draws no outline.
+    await userEvent.click(output)
+    await expect(output).toHaveFocus()
+    await expect(frame).toHaveAttribute('data-input', 'pointer')
+    await expect(getComputedStyle(frame).outlineStyle).toBe('none')
+
+    // A key after the click draws the inset ring, in the neutral color.
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(() => expect(frame).toHaveAttribute('data-input', 'keyboard'))
+    const ring = getComputedStyle(frame)
+    await expect(ring.outlineStyle).toBe('solid')
+    await expect(ring.outlineWidth).toBe('2px')
+    await expect(ring.outlineColor).toBe(edgeColor)
+    await expect(Number.parseFloat(ring.outlineOffset)).toBeLessThan(0)
+
+    // Leaving and coming back by the keyboard shows it again, and a click then hides it.
+    outputTab.focus()
+    await waitFor(() => expect(frame.contains(document.activeElement)).toBe(false))
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(output).toHaveFocus()
+    await expect(getComputedStyle(frame).outlineStyle).toBe('solid')
+    await userEvent.click(output)
+    await waitFor(() => expect(getComputedStyle(frame).outlineStyle).toBe('none'))
   }
 })
 
