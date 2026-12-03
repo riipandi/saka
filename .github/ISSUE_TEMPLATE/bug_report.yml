@@ -1,5 +1,5 @@
 name: 🐛 Bug report
-description: Something in the template, the server, the webapp, or the component library does not work as documented.
+description: Something does not work as expected or as documented.
 title: '[Bug]: '
 labels: [bug, triage]
 body:
@@ -19,19 +19,12 @@ body:
         - label: I can reproduce it on the latest release or on `main`.
           required: true
 
-  - type: dropdown
+  - type: input
     id: area
     attributes:
       label: Area
-      description: Where the problem shows up.
-      options:
-        - Server (Rust, `apps/` or `crates/`)
-        - Webapp (`packages/webapp`)
-        - Component library (`packages/uilibs`)
-        - Rich text editor (Portext)
-        - Emails (`packages/emails`)
-        - Generated project (`cargo generate`)
-        - Tooling, CI, or docs
+      description: The part of the project this is about, in your own words.
+      placeholder: e.g. the server's login route, the settings page, the rich text editor toolbar
     validations:
       required: true
 
@@ -83,12 +76,11 @@ body:
       label: Steps to reproduce
       description: |
         The smallest set of steps, code, or a failing test that shows it.
-        For a UI bug, name the Storybook story or the page, the screen width, and light or dark mode.
+        For a UI bug, name the page or component, the screen width, and light or dark mode.
       placeholder: |
-        1. Run `just storybook` and open Rich Editor › Content Widths Phone
-        2. Set the viewport to 390 px, light mode
-        3. Tap "Switch to plain text editing"
-        4. See the button drawn past the editor's edge
+        1. Go to ...
+        2. Click ...
+        3. See ...
     validations:
       required: true
 

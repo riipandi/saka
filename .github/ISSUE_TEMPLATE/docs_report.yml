@@ -1,5 +1,5 @@
 name: 📚 Docs problem
-description: Something in the README, the docs, or a Storybook page is wrong, missing, or unclear.
+description: Something in the documentation is wrong, missing, or unclear.
 title: '[Docs]: '
 labels: [documentation, triage]
 body:
@@ -7,8 +7,8 @@ body:
     id: where
     attributes:
       label: Where
-      description: The file path, the Storybook page, or the URL.
-      placeholder: docs/deployment.md, or Storybook › Rich Editor › Editor
+      description: The file path, page, or URL.
+      placeholder: e.g. docs/deployment.md or a URL
     validations:
       required: true
 

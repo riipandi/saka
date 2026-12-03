@@ -20,12 +20,7 @@ Closes #
 
 ## Area
 
-- [ ] Server (Rust)
-- [ ] Webapp
-- [ ] Component library
-- [ ] Rich text editor (Portext)
-- [ ] Emails
-- [ ] Generated project, tooling, or CI
+<!-- The part of the project this touches, e.g. the server's auth module, the settings page, the button component. -->
 
 ## How it was tested
 

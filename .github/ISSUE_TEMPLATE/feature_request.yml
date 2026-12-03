@@ -16,18 +16,12 @@ body:
         - label: I searched the open and closed issues and found no request like this.
           required: true
 
-  - type: dropdown
+  - type: input
     id: area
     attributes:
       label: Area
-      options:
-        - Server (Rust, `apps/` or `crates/`)
-        - Webapp (`packages/webapp`)
-        - Component library (`packages/uilibs`)
-        - Rich text editor (Portext)
-        - Emails (`packages/emails`)
-        - Generated project (`cargo generate`)
-        - Tooling, CI, or docs
+      description: The part of the project this is about, in your own words.
+      placeholder: e.g. the server's login route, the settings page, the rich text editor toolbar
     validations:
       required: true
 
@@ -36,7 +30,7 @@ body:
     attributes:
       label: The problem
       description: What you are trying to do, who it is for, and what gets in the way today.
-      placeholder: When I build a settings page, I have to ...
+      placeholder: When I try to ..., I have to ...
     validations:
       required: true
 
@@ -54,9 +48,8 @@ body:
       label: Done when
       description: How we will know the feature works. One checkable line each.
       placeholder: |
-        - [ ] `PortextEditor` takes a `maxLength` prop
-        - [ ] Typing past the limit shows the counter in the critical color
-        - [ ] The limit is documented in the Storybook page
+        - [ ] A user can ...
+        - [ ] The docs describe ...
     validations:
       required: true
 
