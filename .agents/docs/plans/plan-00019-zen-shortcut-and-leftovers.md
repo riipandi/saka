@@ -1,0 +1,81 @@
+---
+status: in-progress
+created: 2026-12-03T17:28:31+07:00
+updated: 2026-12-03T17:28:31+07:00
+phases:
+    - id: 1
+      title: Configurable zen mode shortcut
+      status: pending
+      note: —
+    - id: 2
+      title: uilibs typecheck back to green
+      status: pending
+      note: —
+    - id: 3
+      title: One reduced-motion stylesheet reader
+      status: pending
+      note: —
+    - id: 4
+      title: Ledger triage, docs sync, handover
+      status: pending
+      note: —
+    - id: 5
+      title: Final validation and ship
+      status: pending
+      note: —
+---
+
+# Add a configurable zen mode shortcut and clear the open uilibs leftovers
+
+## Objective
+
+The owner asked (2026-12-03) for a keyboard shortcut for Portext zen mode that a host can configure, with a default that is safe in browsers, and for the fixes and improvements the open issues need. After this plan zen mode has a shortcut prop with a documented default, `pnpm --filter uilibs typecheck` is green (issue-00013), the reduced-motion stylesheet walk has one reader (issue-00011), every open issue item is either resolved with evidence or kept with a trigger, and the work ships as a minor release.
+
+## Current state (verified in the tree, 2026-12-03)
+
+- Zen mode (v0.7.0) has no key of its own. Keys live in `packages/uilibs/src/portext/core/keymap.ts:46-96` (`portextBindings`), a ProseMirror keymap on the text. `Escape` leaves zen through the editor frame's keydown handler (`react/portext-editor.component.tsx:1036-1045`). Toolbar tooltips show key caps through `react/toolbar/tips.tsx`.
+- `pnpm --filter uilibs typecheck` exits 2 with 26 errors in 14 files: 18 are stories missing a required prop that `args` supply (meter, otp-field, progress, aspect-ratio, badge-anchor, file-upload, image, step-dots, theme-scope), 7 are implicit-`any` callback parameters (`data-grid-column.tsx:570`, `data-grid-table-body.tsx:641`, `data-grid-table-dnd.tsx:383,929,934,941`, `input-phone.component.tsx:267`), and 1 is a prop type mismatch (`data-grid/stories/_mocks.tsx:179`). The v0.7.0 PR and plan-00018's phase 6 note said "uilibs typecheck 0 errors"; that ran `tsc -p .` in the package, which is not the package's `typecheck` script, so the claim was wrong.
+- `src/contracts/motion.ts:4` exports `mediaRules(element, query)`; `base/toast/toast.stories.tsx:325-340`, `theme/theme-switcher.stories.tsx:20-35`, and `data-grid/stories/data-grid-rows.stories.tsx:1172-1187` each keep their own walk over `document.styleSheets`.
+- `uilibs.yml`'s `Checks` job (Chromium install, `check:docs:render`) has run green on GitHub on PRs #28 to #32 (issue-00011 "CI edits unproven" item).
+- Tag `v0.6.0` points at the release branch commit `8bc99480`, not the merge commit `b90a481e` (identical trees). Its release is immutable (`gh release view v0.6.0 --json isImmutable` is `true`), so GitHub refuses to delete or move the tag (`GH013: Cannot delete this tag`, retried 2026-12-03).
+
+## Decisions
+
+- **D1 (2026-12-03): the zen shortcut is a prop, `zenShortcut?: string | false`, in ProseMirror key notation, default `'Mod-Shift-Enter'`.** `false` turns the key off. The key toggles zen (enter and leave); `Escape` still leaves. It works only where zen does (`features.zenMode`, not disabled), from anywhere inside the editor frame, including a code block's CodeMirror editor, so it is handled on the frame's keydown with `prosemirror-keymap`'s key matching (already a dependency), not in the text keymap alone. The zen toolbar button's tooltip shows the configured key caps; none when `false`. Why `Mod-Shift-Enter`: no browser binds it in page content on Chrome, Edge, Firefox, or Safari on macOS, Windows, or Linux; it uses neither `Ctrl+Alt` (AltGr on many European layouts types a character) nor `Option` letters (macOS types a character), nor a function key (F11 is browser full screen). Its kin `Mod-Enter` is the compact preset's send, and the compact preset has no zen. Rejected: `Mod-Shift-F` (Chrome on macOS: always show toolbar in full screen), `Mod-Shift-Z` (redo), `Mod-Alt-Z` (AltGr), `F11` (browser full screen), a generic `shortcuts` map for every command (no host asked; the prop can widen later). Cost: one prop and one label-free tooltip change.
+- **D2 (2026-12-03): no full page shortcut.** Only zen was asked for; full page keeps its button and `Escape`.
+- **D3 (2026-12-03): story type errors are fixed in the stories, not by loosening component types.** Each story whose `render` or JSX omits a required prop passes it from `args` or gives it a value; required props stay required. Implicit-`any` parameters get their real types from the library signatures. No `@ts-expect-error`, no `any`.
+- **D4 (2026-12-03): the three stylesheet walks become `mediaRules` calls.** If a walk needs something `mediaRules` does not give (all rules under a query, not one element's), `mediaRules` gains that in `contracts/motion.ts` once and the three stories use it.
+- **D5 (2026-12-03): issue items without a fix stay `considering` with their trigger.** The Kanban WebKit flake, the position stories' 390 px gate, the wrapped toolbar separator, and the 30 s test timeout have triggers that have not fired; forcing a fix without the trigger risks the layout loop or test churn their notes describe. The domain module location (issue-00001) is the owner's call and stays considering. The CI edits item resolves with the PR #28 to #32 runs as evidence.
+- **D6 (2026-12-03): the `v0.6.0` tag stays where it is.** The release is immutable; moving the tag would mean deleting a published release, and the trees are identical, so a checkout of either commit gives the same code. Recorded in the handover; no action.
+- **D7 (2026-12-03): new items get `Since v0.8.0.`** The shortcut is an addition, so the release is minor.
+
+## Execution rules
+
+- **Branch: `feat/portext-zen-shortcut-and-leftovers`.** One commit per phase with the message below; the owner approved running every phase and shipping (2026-12-03).
+- **Phase work goes to the `executor` agent.** No new dependency, no token edit. Comments state reasons, never decision IDs or plan phases.
+- **Every behavior has a failing-first test**; every story passes axe in light and dark and the 390 px gate.
+- **E2E n/a:** no webapp route renders Portext, and phases 2 and 3 change types and test code only.
+
+## Phases
+
+1. **Configurable zen mode shortcut.** `zenShortcut` prop per D1 with a `Since v0.8.0.` doc comment; the toolbar tooltip key caps; stories (default key enters and leaves, from text and from a code block; a custom key; `false` does nothing) and a browser test; `portext.mdx` props and keyboard table. Validation: portext stories light and dark green, `pnpm --filter uilibs exec vitest run --project unit` green, `pnpm lint`. Commit: `feat(uilibs): add a configurable portext zen mode shortcut`.
+2. **uilibs typecheck back to green.** Fix the 26 errors per D3. Validation: `pnpm --filter uilibs typecheck` exits 0; `just typecheck` exits 0; the touched story files pass `npx storybook tools test run <files>`. Commit: `fix(uilibs): clear the typecheck errors in stories and callbacks`.
+3. **One reduced-motion stylesheet reader.** Per D4. Validation: the three story files pass in light and dark; `grep -rn "instanceof CSSMediaRule" packages/uilibs/src --include=*.stories.tsx` is empty. Commit: `refactor(uilibs): read reduced-motion rules through one helper`.
+4. **Ledger triage, docs sync, handover.** issue-00013 resolved (archive), issue-00011 items per D5 (mediaRules and CI items resolved), issue-00012 and issue-00001 unchanged; correct the "0 errors" claim in the archived plan-00018 phase 6 note and handover-00021; `CHANGELOG.md` `[Unreleased]` Added (zen shortcut) and Fixed (typecheck if user visible: no, so none); `frontend.md` if a trap was found; handover-00022; index rows. Validation: `just format-check`, `just check-ui-docs`, `grep -c '^- status'` matches each `count`. Commit: `docs: record the zen shortcut and the leftovers triage`.
+5. **Final validation and ship.** `just typecheck`, `pnpm lint`, `just test-ui` (Chromium; Firefox and WebKit through CI), `storybook:build` and `check:docs:render`; ship skill: PR, CI, merge, release v0.8.0, tag on the merged main, delete stale branches; archive this plan in the release commit.
+
+## Test matrix
+
+| Area | Check |
+| --- | --- |
+| Zen shortcut | Story play: default key enters and leaves zen from text and from a code block; custom key; `false`; tooltip key caps; axe light and dark; 390 px |
+| Types | `pnpm --filter uilibs typecheck`, `just typecheck` exit 0 |
+| Motion helper | toast, theme-switcher, data-grid rows stories light and dark |
+| Cross browser | CI Chromium, Firefox, WebKit |
+| E2E | n/a (no route renders Portext) |
+
+## Explicitly out of scope
+
+- A generic shortcut map for every editor command; a full page shortcut (D2).
+- The considering items of issue-00011, issue-00012, and issue-00001 (D5).
+- Moving the `v0.6.0` tag (D6).
