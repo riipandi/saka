@@ -6,7 +6,8 @@ import { browserProject } from 'plugins/vitest'
 import { defineConfig, type Plugin } from 'vitest/config'
 
 // `STORYBOOK_TEST_BROWSER=firefox|webkit` runs the same stories and unit tests in another engine: CI
-// does it nightly, and it is the local check too (the default run is Chromium, and so is the CI push gate).
+// runs the stories in all three on every library change, and it is the local check too (the default
+// run is Chromium).
 const browser: 'chromium' | 'firefox' | 'webkit' =
   process.env.STORYBOOK_TEST_BROWSER === 'firefox' ||
   process.env.STORYBOOK_TEST_BROWSER === 'webkit'

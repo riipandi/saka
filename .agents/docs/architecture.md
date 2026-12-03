@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-03T16:40:56+07:00
+updated: 2026-12-03T21:26:14+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -361,7 +361,7 @@ Decision (D1 to D9 of the plan, with the answers that changed a recommendation):
 - D4 to D7: waves and tracks ran in one checkout on disjoint file sets, with the tokens and shared styles changing serially first; the catalog and agent docs synced at wave close; validation was scoped per phase and full per wave.
 - D9 (owner): every size name is spelled out (`xsmall` to `xxlarge`), also the breakpoints and `Text`'s responsive keys.
 - Owner answers that differ from the recommendation: breakpoint names stay `small`-family (Q08); `fontLetterSpacing` stays and the typography roles read it (Q16); the unused color tokens were removed after a Reshaped check (Q14); the branch stayed `ui-polish` (Q05); Q61, Q49 to Q50, and Q53 to Q59 stayed "No" (no large Dialog, no Breadcrumb collapse, no controlled Pagination, no headless layer or responsive control props, which would reverse plan-00009 D1).
-- The gate: `just test-ui` (Chromium, light and dark, plus the `unit` project), the Firefox and WebKit nightly in `.github/workflows/uilibs.yml`, the 390 px overflow gate, and `just check-ui-docs`; the Menubar stories carry `skip-webkit` (F-12, upstream).
+- The gate: `just test-ui` (Chromium, light and dark, plus the `unit` project), Firefox and WebKit on every uilibs change in `.github/workflows/uilibs.yml`, the 390 px overflow gate, and `just check-ui-docs`; the Menubar stories carry `skip-webkit` (F-12, upstream).
 
 Consequences:
 
@@ -448,7 +448,7 @@ Decision (D1 to D5, D15 of the plan):
 Consequences:
 
 - (positive) a slow WebKit runner no longer turns a settling popup into a flake by default, a CI failure leaves screenshots, the dev media-const error is gone for `uilibs`, and the CSS is no longer the one render-blocking asset the budget ignores.
-- (negative) a story that really fails takes up to 10 s to say so; the CI check names changed (`Checks`, `Tests (storybook)`, `Tests (storybook-dark)`, `Tests (unit)`), so required checks in GitHub must be re-pointed, and `Stories (webkit)` from the pull request workflow must not be required.
+- (negative) a story that really fails takes up to 10 s to say so; the CI check names changed (`Checks`, `Tests (storybook)`, `Tests (storybook-dark)`, `Tests (unit)`), so required checks in GitHub must be re-pointed, and `Stories (webkit)` from the pull request workflow must not be required. (Superseded 2026-12-03: one workflow runs all three engines; see "One UI library workflow runs the stories in three engines".)
 
 Alternatives considered:
 
@@ -821,3 +821,27 @@ Consequences:
 
 - (positive) agents read component docs and run the stories that a change affects without a dev server or an open port.
 - (negative) the Storybook skills are advice written for generic projects; where they differ from `frontend.md` the rules win, and a `storybook upgrade` may rewrite the generated `AGENTS.md` section.
+
+### One UI library workflow runs the stories in three engines
+
+Context (2026-12-03): Firefox ran only nightly, so a Gecko difference reached `main` before CI saw it (the v0.9.0 container queries and two-layer masks were checked in Firefox by hand). WebKit ran on pull requests from a second workflow, `uilibs-webkit.yml`, that fired only when a story, a contract, or the Storybook config changed, so a style change in a component file skipped it. The owner asked for one workflow with steps for Chromium, WebKit, and Gecko, fast and efficient, with informative names.
+
+Decisions:
+
+- D1: `.github/workflows/uilibs.yml` (workflow `UI library`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Its jobs: `Checks · types, docs, build`, `Stories · <engine> · <theme>` (Chromium, Gecko (Firefox), WebKit by light and dark, one runner each), `Unit · <engine>`, and the nightly `Stories · React Compiler · Chromium`.
+- D2: every engine runs the stories on every uilibs change, pull request or `main`. Six runners in parallel keep the wall time at the slowest engine (WebKit, about five minutes, measured on PRs #34 and #36), not the sum; Chromium jobs take two to three minutes.
+- D3: `unit` runs in Chromium on pull requests and `main` and in all three engines nightly, through a `fromJSON` matrix on the event (an `include` entry that matches no combination adds a job, so `include` cannot narrow it).
+- D4: browsers are cached per engine and Playwright version; Firefox and WebKit run `playwright install-deps` on a cache hit, because the cache holds the browser, not its system libraries. Setup steps are YAML anchors, so the engine steps are written once.
+- D5: the workflow file keeps its name, `uilibs.yml`, so the README badge and the run history stay.
+
+Consequences:
+
+- (positive) a Gecko or WebKit difference fails the pull request that causes it, whatever file it touches.
+- (negative) about twice the runner minutes per uilibs pull request (six story runners instead of two, plus WebKit's apt step); the wall time does not grow.
+- (negative) no ruleset requires these checks today; one that does must name the jobs as GitHub shows them (`Stories · WebKit · dark`).
+
+Rejected:
+
+- Keeping the path-filtered WebKit workflow and adding a Firefox one — rejected: three files, and a component style change still skips the other engines.
+- One runner per engine running both themes back to back — rejected: it doubles the wall time of the slowest engine.
+- The Playwright container image with every browser preinstalled — rejected: its tag must track the locked Playwright version by hand, and the image pull costs about what the cached install does.
