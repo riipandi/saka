@@ -24,7 +24,7 @@ export interface CommandProps extends PartProps<
    * The selected item, for a list that stands for a choice (a language picker): the list opens with
    * that item highlighted and scrolled into view, so `Enter` keeps it and the arrows move from it.
    * `null` is a choice that is not in the list. Leave it out for a list of commands, where nothing
-   * is highlighted until the arrows or typing set it.
+   * is highlighted until the arrows or typing set it. Since v0.6.1.
    */
   selected?: unknown
 }
