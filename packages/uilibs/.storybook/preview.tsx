@@ -1,3 +1,4 @@
+import addonPerformancePanel from '@github-ui/storybook-addon-performance-panel'
 import addonA11y from '@storybook/addon-a11y'
 import addonDocs from '@storybook/addon-docs'
 import { definePreview } from '@storybook/tanstack-react'
@@ -280,5 +281,5 @@ export default definePreview({
       </GlobalDecorator>
     )
   ],
-  addons: [addonA11y(), addonDocs()]
+  addons: [addonA11y(), addonDocs(), addonPerformancePanel()]
 })

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Storybook: a Performance panel (`@github-ui/storybook-addon-performance-panel`) shows frame timing, input latency, long tasks, layout shift, and React render times for the story on screen; toggle the addon panel with `A`.
+
 ## [0.10.0] - 2026-12-04
 
 Portext gets a tap path to its context menu on touch screens and stops fighting the iOS long press, full page stays above the on-screen keyboard, and `uilibs` drops the `.component` file suffix and regroups its Storybook pages.
