@@ -41,7 +41,7 @@ import {
 // The full and compact presets: the slash menu, the link bubble, the footer, the drag handle, and
 // the composer. The editor's own axes (`Playground`, `Variants`, `Sizes`, `States`) are in
 // `portext-editor.stories.tsx`.
-const meta = preview.meta({ title: 'Rich Editor/Presets' })
+const meta = preview.meta({ title: 'Rich Text Editor/Presets' })
 
 const styles = stylex.create({
   column: { display: 'flex', flexDirection: 'column', gap: unit.x3, width: '100%' },

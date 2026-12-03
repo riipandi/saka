@@ -30,7 +30,7 @@ addons.setConfig({
       'extra-components',
       'data-components',
       'visualizations',
-      'rich-editor',
+      'rich-text-editor',
       'foundations'
     ]
   }

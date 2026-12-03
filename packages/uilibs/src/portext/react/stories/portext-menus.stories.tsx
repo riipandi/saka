@@ -21,7 +21,7 @@ import {
 
 // The menus around the writing area and the Output view: the context menu,
 // the mention menu, and the generated Portable Text.
-const meta = preview.meta({ title: 'Rich Editor/Menus and output' })
+const meta = preview.meta({ title: 'Rich Text Editor/Menus and output' })
 
 const letter: PortextValue = [
   block('Harry Potter and Ron Weasley waited on platform nine and three-quarters.'),

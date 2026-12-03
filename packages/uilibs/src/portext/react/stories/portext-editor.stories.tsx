@@ -43,7 +43,7 @@ import {
 } from './_helpers'
 
 // No `component`: the editor needs a name by type, so a story has no default args to infer from.
-const meta = preview.meta({ title: 'Rich Editor/Editor' })
+const meta = preview.meta({ title: 'Rich Text Editor/Editor' })
 
 const styles = stylex.create({
   column: { display: 'flex', flexDirection: 'column', gap: unit.x3, width: '100%' },
