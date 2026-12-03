@@ -293,8 +293,9 @@ export const Variants = meta.story({
 // ── Wrapping ──────────────────────────────────────────────────────────────────────────────────
 
 // Box widths in pixels around the 660 px step where the toolbar turns from one scrolling row into
-// a wrapped one. The full toolbar needs about 925 px for one row.
-const wrapWidths = ['600', '680', '760', '860'] as const
+// a wrapped one. The full toolbar needs about 925 px for one row. 670 and 800 are widths where a
+// separator and its group land together at the start of a line.
+const wrapWidths = ['600', '670', '680', '760', '800', '860'] as const
 
 const wrapStyles = stylex.create({
   box: (width: number) => ({ maxWidth: '100%', width })
@@ -305,16 +306,32 @@ const middleOf = (element: Element) => {
   return (top + bottom) / 2
 }
 
-/** Whether the separator sits at the start or the end of a line of the wrapped toolbar. */
+/** Whether the separator's group starts a line of the wrapped toolbar. */
 const onBreak = (separator: Element) => {
-  const before = separator.previousElementSibling
-  const after = separator.nextElementSibling
-  return (
-    !before ||
-    !after ||
-    Math.abs(middleOf(separator) - middleOf(before)) >= 8 ||
-    Math.abs(middleOf(separator) - middleOf(after)) >= 8
+  const group = separator.parentElement!
+  const before = group.previousElementSibling
+  return !before || Math.abs(middleOf(group) - middleOf(before)) >= 8
+}
+
+/**
+ * The first group of every line of the wrapped toolbar, with the inline start of its content. The
+ * end group is pushed to the end of its line and is not one of them.
+ */
+const linesStarts = (toolbar: Element) => {
+  const style = getComputedStyle(toolbar)
+  const start =
+    toolbar.getBoundingClientRect().left +
+    parseFloat(style.borderInlineStartWidth) +
+    parseFloat(style.paddingInlineStart)
+  const groups = [...toolbar.children].filter(
+    (child) =>
+      child.matches('[role="group"]') &&
+      child.getBoundingClientRect().width > 0 &&
+      getComputedStyle(child).position !== 'sticky'
   )
+  return groups
+    .filter((group, at) => at === 0 || middleOf(group) - middleOf(groups[at - 1]!) >= 8)
+    .map((group) => [group, start] as const)
 }
 
 /** Whether every button of a group is on one line: a wrap never lands inside a group. */
@@ -326,9 +343,9 @@ const groupIsWhole = (group: Element) => {
 /**
  * The full toolbar follows the width of its editor, not the window (this runs in a 1200 px window).
  * In a box under 660 px it is one row that scrolls; from 660 px up it wraps by whole group, and a
- * group is never split across two lines. A separator that lands on a line break (the end of a
- * line, or the start of the next) is not drawn, so a line never ends with a stray rule; the
- * separators inside a line are drawn. Nothing is drawn past the editor's frame.
+ * group is never split across two lines. A separator sits in the gap before its group and takes no
+ * room, so a wrapped line starts flush with the toolbar; the separator of a group that starts a
+ * line is not drawn, and the separators inside a line are. Nothing is drawn past the editor's frame.
  */
 export const Wrapping = meta.story({
   globals: desktop,
@@ -371,6 +388,13 @@ export const Wrapping = meta.story({
       await expect(getComputedStyle(toolbar).maskImage).toBe('none')
       for (const group of toolbar.querySelectorAll('[role="group"]')) {
         await expect(groupIsWhole(group)).toBe(true)
+      }
+      // A line starts flush with the toolbar's content: no separator leaves room before its group.
+      for (const [group, start] of linesStarts(toolbar)) {
+        await expect(
+          Math.abs(group.getBoundingClientRect().left - start),
+          width
+        ).toBeLessThanOrEqual(1)
       }
       // The hook measures after layout, so the drawing settles a frame later.
       await waitFor(async () => {

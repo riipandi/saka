@@ -162,12 +162,13 @@ const middleOf = (element: Element) => {
 const sameLine = (a: Element, b: Element) => Math.abs(middleOf(a) - middleOf(b)) < 8
 
 /**
- * Which separators stand on a line break when the toolbar wraps, or at either end of it, in the
- * order they are drawn. A flex row has no selector for the first or last item of a line, so this
- * reads whether both neighbours of a separator share its line. The toolbar draws such a separator
- * transparent and hidden from assistive technology, and it keeps its room: giving the room back
- * could let a neighbour move up a line, which would put the separator inside a line again and
- * the toolbar would never settle.
+ * Which separators belong to a group that starts a line when the toolbar wraps, in the order they
+ * are drawn. A separator is the first child of the group it precedes and is drawn in the gap before
+ * that group, so on a wrapped line start it would hang outside the toolbar. A flex row has no
+ * selector for the first item of a line, so this reads whether the group shares its line with the
+ * group before it. The toolbar draws such a separator transparent and hidden from assistive
+ * technology. A separator takes no room of its own (the toolbar's column gap holds it), so hiding
+ * one moves nothing and the measure cannot loop.
  */
 function useSeparatorEdges(ref: React.RefObject<HTMLElement | null>) {
   const [edges, setEdges] = React.useState<boolean[]>([])
@@ -177,9 +178,9 @@ function useSeparatorEdges(ref: React.RefObject<HTMLElement | null>) {
     const update = () => {
       const next = [...toolbar.querySelectorAll<HTMLElement>('[role="separator"]')].map(
         (separator) => {
-          const before = separator.previousElementSibling
-          const after = separator.nextElementSibling
-          return !before || !after || !sameLine(separator, before) || !sameLine(separator, after)
+          const group = separator.parentElement
+          const before = group?.previousElementSibling
+          return !before || !sameLine(group, before)
         }
       )
       setEdges((previous) =>
@@ -266,7 +267,7 @@ export function PortextToolbar({
     return (
       <ToolbarSeparator
         aria-hidden={edge || undefined}
-        style={edge ? s.toolbarSeparatorEdge : undefined}
+        style={[s.toolbarSeparator, edge && s.toolbarSeparatorEdge]}
       />
     )
   }
@@ -354,8 +355,8 @@ export function PortextToolbar({
           </Select>
         </Field>
       </ToolbarGroup>
-      {separator()}
       <ToolbarGroup style={s.toolbarGroup}>
+        {separator()}
         {mark('strong', Bold, labels.bold, ['Mod', 'B'])}
         {mark('em', Italic, labels.italic, ['Mod', 'I'])}
         {compact ? mark('underline', Underline, labels.underline, ['Mod', 'U']) : null}
@@ -370,32 +371,30 @@ export function PortextToolbar({
         {link}
       </ToolbarGroup>
       {full && features.textAlign ? (
-        <>
+        <ToolbarGroup style={s.toolbarGroup}>
           {separator()}
-          <ToolbarGroup style={s.toolbarGroup}>
-            {aligns.map(([value, icon]) => (
-              <PortextToolbarToggle
-                key={value}
-                icon={icon}
-                label={labels.align(value)}
-                pressed={align === value}
-                disabled={unavailable(setAlign(value))}
-                onPress={() => run(setAlign(align === value ? null : value))}
-              />
-            ))}
-          </ToolbarGroup>
-        </>
+          {aligns.map(([value, icon]) => (
+            <PortextToolbarToggle
+              key={value}
+              icon={icon}
+              label={labels.align(value)}
+              pressed={align === value}
+              disabled={unavailable(setAlign(value))}
+              onPress={() => run(setAlign(align === value ? null : value))}
+            />
+          ))}
+        </ToolbarGroup>
       ) : null}
-      {separator()}
       <ToolbarGroup style={s.toolbarGroup}>
+        {separator()}
         {listToggle('bullet', List, labels.bulletList, ['Mod', 'Shift', '8'])}
         {listToggle('number', ListOrdered, labels.numberList, ['Mod', 'Shift', '7'])}
         {features.taskLists
           ? listToggle('task', ListChecks, labels.taskList, ['Mod', 'Shift', '9'])
           : null}
       </ToolbarGroup>
-      {separator()}
       <ToolbarGroup style={s.toolbarGroup}>
+        {separator()}
         <PortextToolbarToggle
           icon={Quote}
           label={labels.quote}
@@ -476,25 +475,23 @@ export function PortextToolbar({
         ) : null}
       </ToolbarGroup>
       {full ? (
-        <>
+        <ToolbarGroup style={s.toolbarGroup}>
           {separator()}
-          <ToolbarGroup style={s.toolbarGroup}>
-            <PortextToolbarAction
-              icon={Undo}
-              label={labels.undo}
-              shortcut={['Mod', 'Z']}
-              disabled={unavailable(undo)}
-              onPress={() => run(undo)}
-            />
-            <PortextToolbarAction
-              icon={Redo}
-              label={labels.redo}
-              shortcut={['Mod', 'Shift', 'Z']}
-              disabled={unavailable(redo)}
-              onPress={() => run(redo)}
-            />
-          </ToolbarGroup>
-        </>
+          <PortextToolbarAction
+            icon={Undo}
+            label={labels.undo}
+            shortcut={['Mod', 'Z']}
+            disabled={unavailable(undo)}
+            onPress={() => run(undo)}
+          />
+          <PortextToolbarAction
+            icon={Redo}
+            label={labels.redo}
+            shortcut={['Mod', 'Shift', 'Z']}
+            disabled={unavailable(redo)}
+            onPress={() => run(redo)}
+          />
+        </ToolbarGroup>
       ) : null}
       {onMoreActions ? (
         <ToolbarGroup style={[s.toolbarGroup, s.moreActions]}>
