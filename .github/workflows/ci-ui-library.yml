@@ -9,7 +9,7 @@
 # - Unit: the `unit` project in Chromium on pull requests and `main`, and in every engine nightly
 #   (it touches cookies, storage, and CSS parsing, which differ by engine, but rarely changes).
 # - Nightly only: the stories once more through the React Compiler, as the webapp ships the library.
-name: UI Library CI
+name: CI - UI Library
 
 on:
   # A branch push is covered by its pull request run; only `main` runs on push.

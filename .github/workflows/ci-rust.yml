@@ -6,7 +6,7 @@
 # - kache caches the compiler output (`RUSTC_WRAPPER`), in the GitHub Actions cache;
 # - `actions/cache` keeps the crates Cargo downloads (registry index, `.crate` files, git deps).
 # `cargo check` is not a separate step: clippy compiles every target and fails on a build error.
-name: Rust CI
+name: CI - Rust
 
 on:
   # A branch push is covered by its pull request run; only `main` runs on push.

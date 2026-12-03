@@ -828,7 +828,7 @@ Context (2026-12-03): Firefox ran only nightly, so a Gecko difference reached `m
 
 Decisions:
 
-- D1: `.github/workflows/ci-ui-library.yml` (workflow `UI Library CI`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Workflow and job names stay short (owner, 2026-12-03) and every step carries a descriptive name: jobs `Static checks`, `Stories (<engine>, <theme>)` (Chromium, Firefox, WebKit by light and dark, one runner each), `Unit tests (<engine>)`, and the nightly `Stories (React Compiler)`.
+- D1: `.github/workflows/ci-ui-library.yml` (workflow `CI - UI Library`) is the only uilibs workflow; `uilibs-webkit.yml` is removed. Workflow and job names stay short (owner, 2026-12-03) and every step carries a descriptive name: jobs `Static checks`, `Stories (<engine>, <theme>)` (Chromium, Firefox, WebKit by light and dark, one runner each), `Unit tests (<engine>)`, and the nightly `Stories (React Compiler)`.
 - D2: every engine runs the stories on every uilibs change, pull request or `main`. Six runners in parallel keep the wall time at the slowest engine (Firefox about 5.5 minutes and WebKit about 4.5 on PR #38's first run), not the sum; Chromium jobs take two to three minutes. Chaining the stories behind the unit job was considered and rejected: it adds the unit job's 1.5 minutes to every green run to save free public-repo minutes on rare red ones.
 - D3: `unit` runs in Chromium on pull requests and `main` and in all three engines nightly, through a `fromJSON` matrix on the event (an `include` entry that matches no combination adds a job, so `include` cannot narrow it).
 - D4: browsers are cached per engine and Playwright version; Firefox and WebKit run `playwright install-deps` on a cache hit, because the cache holds the browser, not its system libraries. Setup steps are YAML anchors, so the engine steps are written once.
@@ -840,7 +840,7 @@ Consequences:
 - (negative) about twice the runner minutes per uilibs pull request (six story runners instead of two, plus WebKit's apt step); the wall time does not grow.
 - (negative) no ruleset requires these checks today; one that does must name the jobs as GitHub shows them (`Stories (WebKit, dark)`).
 - D6 (owner, 2026-12-03): actions are referenced by major tag (`actions/checkout@v7`, `actions/cache@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, `pnpm/action-setup@v6`, `kunobi-ninja/kache-action@v1`), each checked against its latest release, instead of a commit SHA. Trade-off: a moved tag runs new code without a diff here; GitHub's first-party tags and the pnpm and kache maintainers are trusted for that.
-- D7: the Rust workflow (`Rust CI`, job `Lint and test`) drops the separate `cargo check` (clippy compiles every target), checks formatting before any cache restore, sets `CARGO_INCREMENTAL=0`, and adds a crate download cache (`actions/cache/restore` and `save`, keyed by `Cargo.lock`) beside kache; both caches save only on `main`.
+- D7: the Rust workflow (`CI - Rust`, job `Lint and test`) drops the separate `cargo check` (clippy compiles every target), checks formatting before any cache restore, sets `CARGO_INCREMENTAL=0`, and adds a crate download cache (`actions/cache/restore` and `save`, keyed by `Cargo.lock`) beside kache; both caches save only on `main`.
 
 Rejected:
 
