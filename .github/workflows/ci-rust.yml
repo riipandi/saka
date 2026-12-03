@@ -47,9 +47,6 @@ jobs:
 
       - name: Set up Rust with the crate and compiler caches
         uses: ./.github/actions/setup-sdk-rust
-        # Probe: save as main does, to prove the build-script fix before merging.
-        with:
-          save-cache: 'true'
 
       - name: Check formatting (rustfmt)
         run: cargo fmt --all --check
