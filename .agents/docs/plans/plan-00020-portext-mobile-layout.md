@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T19:37:40+07:00
-updated: 2026-12-03T20:27:36+07:00
+updated: 2026-12-03T20:30:39+07:00
 phases:
     - id: 1
       title: Frame containment gate and a tablet viewport
@@ -30,7 +30,7 @@ phases:
     - id: 7
       title: Story axes that fit a phone
       status: done
-      note: "Commit 80dc3d5c. Failing first: `ContentWidthsPhone` asserting its frame within 16 px of the window failed with `expected 279.15625 to be greater than or equal to 374`. After: the frame fills the 390 px window and the three editors still agree. `just test-ui` over the whole library: 272 files, 2625 tests, all pass (light, dark, unit). Captures in /tmp/portext-mobile/after/. Review polish after this phase (D18 to D20), commit `fix(uilibs): polish the portext scrolling toolbar on phones`: `NarrowBox` failed with `the last button ends at 363 when scrolled to the end, past 356`; the end group now fades in instead of drawing a hairline, and a row with no end group masks its last button. 214 Portext story runs pass in light and dark."
+      note: "Commit 80dc3d5c. Failing first: `ContentWidthsPhone` asserting its frame within 16 px of the window failed with `expected 279.15625 to be greater than or equal to 374`. After: the frame fills the 390 px window and the three editors still agree. `just test-ui` over the whole library: 272 files, 2625 tests, all pass (light, dark, unit). Captures in /tmp/portext-mobile/after/. Review polish after this phase (D18 to D20), commit `7cb38500` `fix(uilibs): polish the portext scrolling toolbar on phones` (then D21, `fix(uilibs): keep the portext frame edge solid under the toolbar fade`): `NarrowBox` failed with `the last button ends at 363 when scrolled to the end, past 356`; the end group now fades in instead of drawing a hairline, and a row with no end group masks its last button. 214 Portext story runs pass in light and dark."
     - id: 8
       title: Docs sync, ledger close, handover
       status: pending
@@ -79,6 +79,7 @@ The audit carries the `file:line` evidence; the roots in short:
 - **D18 (2026-12-03, coordinator review): the scrolling toolbar fades at its end instead of being cut.** A row with no end group (`minimal` and `compact`) masks its last 16 px and keeps 16 px of end padding, so the last button is whole and clear when scrolled to the end and the next one fades out at the edge. `expectToolbarReachable` asserts it, since `expectInsideFrame` leaves a scrolling row's buttons to the row.
 - **D19 (2026-12-03, coordinator review): the sticky end group is an opaque fill with a 16 px fade and gap, and has no hairline.** The edge drew through a half-covered glyph; the gradient from the row into `backgroundPage` (tokens only, mirrored for RTL) lets the covered button disappear under the group. It replaces the start edge of phase 5. Wrapped from 660 px both the fade and the mask are `none`.
 - **D20 (2026-12-03, coordinator review): no story had a side label column at 390 px.** The `TouchScreen` capture the review used was taken in phase 6, before `Axis` stacked its label (phase 7). A sweep of every Rich Editor story at 390 px (touch emulation) finds every frame 358 px wide (the padded canvas), except `NarrowBox`, whose 288 px box is the point of it, and no label column beside an editor.
+- **D21 (2026-12-03, coordinator review): the toolbar mask has a solid layer over the bottom border.** A mask covers the border box, so D18's fade also faded the row's bottom divider over its last 16 px. The mask is now two layers (`toolbarFade`): the gradient over the box minus the 1 px border strip, and a solid strip over the border, so only the buttons fade. `NarrowBox` asserts two `linear-gradient` layers and a `100% 1px` strip; it failed with `expected [ 'linear-gradient' ] to have a length of 2 but got 1`. Captured at 390 px, light and dark: the divider and the frame's right border are solid to the corner.
 
 ## Execution rules
 

@@ -238,13 +238,18 @@ export const portextEditorStyles = stylex.create({
   toolbarHasEnd: { paddingInlineEnd: 0 },
   // A row that scrolls with nothing at its end: its last button fades out at the edge instead of
   // being cut by it, and the row's end padding leaves that button whole and clear of the fade when
-  // scrolled all the way. Wrapped, nothing scrolls and both go.
+  // scrolled all the way. Wrapped, nothing scrolls and both go. The mask has two layers: the fade
+  // over everything but the bottom border's strip, and a solid strip over the border, so the
+  // row's divider stays whole to its end (a mask covers the border box).
   toolbarFade: {
     maskImage: {
-      default: `linear-gradient(to right, black calc(100% - ${unit.x4}), transparent)`,
-      ':dir(rtl)': `linear-gradient(to left, black calc(100% - ${unit.x4}), transparent)`,
+      default: `linear-gradient(to right, black calc(100% - ${unit.x4}), transparent), linear-gradient(black, black)`,
+      ':dir(rtl)': `linear-gradient(to left, black calc(100% - ${unit.x4}), transparent), linear-gradient(black, black)`,
       [containers.medium]: 'none'
     },
+    maskPosition: 'top, bottom',
+    maskRepeat: 'no-repeat',
+    maskSize: `100% calc(100% - ${stroke.ring1}), 100% ${stroke.ring1}`,
     paddingInlineEnd: { default: unit.x4, [containers.medium]: unit.x1 }
   },
   // In a narrow editor the end group is an opaque fill with a short gap on its start that fades in

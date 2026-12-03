@@ -477,6 +477,10 @@ export const NarrowBox = meta.story({
       name: 'Formatting'
     })
     await expect(getComputedStyle(minimalBar).maskImage).toContain('linear-gradient')
+    // Only the buttons fade: a second, solid layer keeps the row's bottom divider whole to its end.
+    const mask = getComputedStyle(minimalBar)
+    await expect(mask.maskImage.match(/linear-gradient/g)).toHaveLength(2)
+    await expect(mask.maskSize).toContain(`100% ${mask.borderBottomWidth}`)
     // Four tabs need more than the box has: the list scrolls and its last tab can be reached.
     const full = within(cellOf(canvasElement, 'preset', 'full'))
     const list = full.getByRole('tablist')
