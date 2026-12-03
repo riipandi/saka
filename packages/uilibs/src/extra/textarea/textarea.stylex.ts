@@ -3,17 +3,20 @@ import { colors } from '../../styles/colors.stylex'
 import { unit } from '../../styles/tokens.stylex'
 import { fontSize, fontLineHeight } from '../../styles/tokens.stylex'
 
-/** Minimum height and type of a textarea; the single-line scale of `controlSizes` does not apply. */
+/**
+ * Minimum height and type of a textarea; the single-line scale of `controlSizes` does not apply.
+ * The two smaller sizes step up to 16 px under a coarse pointer, as `inputSizes` does.
+ */
 export const textareaSizes = stylex.create({
   small: {
-    fontSize: fontSize.body2,
-    lineHeight: fontLineHeight.body2,
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 },
     minHeight: unit.x14,
     paddingInline: unit.x3
   },
   medium: {
-    fontSize: fontSize.body2,
-    lineHeight: fontLineHeight.body2,
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 },
     minHeight: unit.x16,
     paddingInline: unit.x3
   },

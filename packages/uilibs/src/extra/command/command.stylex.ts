@@ -97,9 +97,10 @@ export const commandStyles = stylex.create({
     color: colors.foregroundNeutral,
     flex: 1,
     fontFamily: fontFamily.body,
-    fontSize: fontSize.body2,
+    // 16 px under a coarse pointer: iOS zooms the page on a smaller field.
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
     height: '100%',
-    lineHeight: fontLineHeight.body2,
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 },
     minWidth: 0,
     outline: 'none',
     padding: 0,

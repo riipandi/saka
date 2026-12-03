@@ -1,12 +1,12 @@
 ---
 status: in-progress
 created: 2026-12-04T01:40:00+07:00
-updated: 2026-12-04T01:40:00+07:00
+updated: 2026-12-04T01:50:57+07:00
 phases:
     - id: 1
       title: A story gate for the iOS focus zoom, and every field at 16 px on touch
-      status: pending
-      note: ""
+      status: done
+      note: "Failing first: `focus-zoom.test.ts` (new, seven cases) failed to load with `Failed to fetch dynamically imported module .../focus-zoom.test.ts` (the helper did not exist); with the helper and the gate in the preview, `just test-ui` failed 134 tests (24 files, 67 stories in each of light and dark; 2503 passed) with `The story renders N text field(s) under 16 px on a touch screen, which zooms iOS Safari on focus: <input combobox 'Search languages...'> is 14px, ...`. Fields flagged and the fix for each: OTPField slots (all 10 stories, up to 16 slots) got `inputSizes` after `controlSizes` on the slot; NumberField's input (inherits the group) got it on the group; Autocomplete input and Combobox input got it after `controlSizes`; the Combobox chips field (`comboboxChipsSizes` small and medium, the chips input inherits) and Textarea (`textareaSizes` small and medium, also Input Group Textarea and the Textarea stories) got the coarse `fontSize` and `lineHeight` in the size style; Command's search input (`command.stylex` `input`, also the Dialog and the rtl and control-sizes foundations stories) got the coarse rule; the Portext language picker search is a Command input whose own `fontSize` overrode the coarse rule `searchHeaderSizes` sets on its wrapper, so the rule never reached the input: fixed by the Command input rule; InputPhone digits (inherit the container) got `inputSizes` on the container, the country search input a coarse rule in `inputPhoneStyles`. `inputSizes` moved from `base/input/input.stylex.ts` to `styles/control.stylex.ts` beside `controlSizes`. The helper resolves a field that inherits its size (`font-size: inherit`) through its parent's coarse rule (an own size equal to the parent's is read as inherited: a false pass, never a false failure; unit test). After: `just test-ui` 275 files, 2638 tests passed in 251 s (the baseline for the performance panel task); touched component stories in WebKit and Firefox 10 files, 98 tests each; real touch emulation (Playwright Chromium, hasTouch and isMobile, 390 px, light and dark) on Textarea, Input, OTPField, NumberField, InputPhone, Combobox (single and multiple), Autocomplete, and Command stories: every field computes 16 px, and the OTP slots keep their layout; desktop sizes unchanged (the `Input` `Sizes` story and the default `fontSize.body2` rules). `just typecheck`, `pnpm lint`, `just format-check`, `just check-ui-docs` clean. The commit hash goes in with the next commit."
     - id: 2
       title: The caret stays above the on-screen keyboard in full page
       status: pending

@@ -18,6 +18,7 @@ import {
   type ControlVariant,
   controlBase,
   controlSizes,
+  inputSizes,
   controlVariants
 } from '../../styles/control.stylex'
 import { glyphSize } from '../../styles/glyph'
@@ -131,6 +132,7 @@ export function OTPFieldSlot({
       {...stylex.props(
         controlBase.root,
         controlSizes[size],
+        inputSizes[size],
         controlVariants[variant],
         otpFieldSlotSizes[size],
         s.slot,

@@ -29,6 +29,7 @@ import {
   type ControlVariant,
   controlBase,
   controlSizes,
+  inputSizes,
   controlVariantsWithin
 } from '../../styles/control.stylex'
 import { glyphSize } from '../../styles/glyph'
@@ -96,6 +97,7 @@ export function NumberFieldGroup({
         controlBase.within,
         controlVariantsWithin[variant],
         controlSizes[size],
+        inputSizes[size],
         s.group,
         style
       )}

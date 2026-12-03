@@ -19,6 +19,7 @@ import {
   type ControlVariant,
   controlBase,
   controlSizes,
+  inputSizes,
   controlVariantsWithin
 } from '../../styles/control.stylex'
 import type { ControlSize, PartProps } from '../../styles/types'
@@ -207,6 +208,7 @@ function PhoneInputContainer({ style, ...props }: PartProps<React.ComponentProps
         controlBase.within,
         controlVariantsWithin[phone?.variant ?? 'outline'],
         controlSizes[phone?.size ?? 'medium'],
+        inputSizes[phone?.size ?? 'medium'],
         s.root,
         style
       )}

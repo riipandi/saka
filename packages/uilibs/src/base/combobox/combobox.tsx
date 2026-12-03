@@ -36,6 +36,7 @@ import {
   type ControlVariant,
   controlBase,
   controlSizes,
+  inputSizes,
   controlVariants,
   controlVariantsWithin
 } from '../../styles/control.stylex'
@@ -139,6 +140,7 @@ export function ComboboxInput({
         {...stylex.props(
           controlBase.root,
           controlSizes[size],
+          inputSizes[size],
           controlVariants[variant],
           s.input,
           showTrigger && showClear
