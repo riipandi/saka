@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, waitFor } from 'storybook/test'
 import { colors } from '../styles/colors.stylex'
-import { fontFamily, fontSize, fontWeight, unit } from '../styles/tokens.stylex'
+import { breakpoints, fontFamily, fontSize, fontWeight, unit } from '../styles/tokens.stylex'
 
 const styles = stylex.create({
   root: {
@@ -12,8 +12,17 @@ const styles = stylex.create({
     maxWidth: '100%',
     width: '100%'
   },
-  rootNarrow: { maxWidth: 360 },
-  row: { alignItems: 'flex-start', display: 'flex', flexWrap: 'wrap', gap: unit.x3 },
+  // A phone gets the whole width; the cap keeps a one-column axis from stretching on a wide canvas.
+  rootNarrow: { maxWidth: { default: '100%', [breakpoints.medium]: 360 } },
+  // Under `medium` the label stands above its cells, so a phone story is as wide as the phone; from
+  // `medium` up it is a column beside them.
+  row: {
+    alignItems: { default: 'stretch', [breakpoints.medium]: 'flex-start' },
+    display: 'flex',
+    flexDirection: { default: 'column', [breakpoints.medium]: 'row' },
+    flexWrap: { default: 'nowrap', [breakpoints.medium]: 'wrap' },
+    gap: { default: unit.x1, [breakpoints.medium]: unit.x3 }
+  },
   label: {
     color: colors.foregroundNeutralFaded,
     flexShrink: 0,
@@ -21,13 +30,13 @@ const styles = stylex.create({
     fontSize: fontSize.caption1,
     fontWeight: fontWeight.medium,
     // The label column is as wide as the longest value, so the cells line up across rows.
-    minWidth: '9ch',
-    paddingBlock: unit.x2
+    minWidth: { default: 0, [breakpoints.medium]: '9ch' },
+    paddingBlock: { default: 0, [breakpoints.medium]: unit.x2 }
   },
   cells: {
     alignItems: 'flex-start',
     display: 'flex',
-    flex: '1 1 0',
+    flex: { default: '0 0 auto', [breakpoints.medium]: '1 1 0' },
     flexWrap: 'wrap',
     gap: unit.x3,
     minWidth: 0

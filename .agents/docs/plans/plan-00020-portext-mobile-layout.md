@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-03T19:37:40+07:00
-updated: 2026-12-03T20:02:49+07:00
+updated: 2026-12-03T20:09:24+07:00
 phases:
     - id: 1
       title: Frame containment gate and a tablet viewport
@@ -26,11 +26,11 @@ phases:
     - id: 6
       title: Touch text size and touch targets
       status: done
-      note: "Failing first: `TouchScreen` (new) and `Input` `Sizes` failed with `font-size under (pointer: coarse): expected [] to include '16px'`. After: 959 tests pass (stories light and dark, unit). Live under touch emulation at 390 px: editable 16px/24px, Bold and Redo and Send 36x36, tab 36 high, style picker 36 high, task box 16 px in a 24 px square, image dialog inputs 16px; desktop unchanged (14px/20px, 28 px, tab 32 px). Only Base UI's hidden 1 px select input stays 14px. Captures in /tmp/portext-mobile/after/."
+      note: "Commit 014f17a4. Failing first: `TouchScreen` (new) and `Input` `Sizes` failed with `font-size under (pointer: coarse): expected [] to include '16px'`. After: 959 tests pass (stories light and dark, unit). Live under touch emulation at 390 px: editable 16px/24px, Bold and Redo and Send 36x36, tab 36 high, style picker 36 high, task box 16 px in a 24 px square, image dialog inputs 16px; desktop unchanged (14px/20px, 28 px, tab 32 px). Only Base UI's hidden 1 px select input stays 14px. Captures in /tmp/portext-mobile/after/."
     - id: 7
       title: Story axes that fit a phone
-      status: pending
-      note: —
+      status: done
+      note: "Failing first: `ContentWidthsPhone` asserting its frame within 16 px of the window failed with `expected 279.15625 to be greater than or equal to 374`. After: the frame fills the 390 px window and the three editors still agree. `just test-ui` over the whole library: 272 files, 2625 tests, all pass (light, dark, unit). Captures in /tmp/portext-mobile/after/."
     - id: 8
       title: Docs sync, ledger close, handover
       status: pending
@@ -75,6 +75,7 @@ The audit carries the `file:line` evidence; the roots in short:
 - **D14 (2026-12-03, executor): the gutter is a style per size (`portextGutters`)**, because a `(hover: none)` branch cannot fall back to the size's own padding without restating it (small and medium 12 px, large 16 px).
 - **D15 (2026-12-03, executor): the 36 px step also covers the link bubble and the table bar, the zen exit button, and the action bar's toggle and slash button; `proseSizes` is shared, so `PortextViewer` is 16 px on touch too.** M-12 names the bubbles and the table bar; D7 names the toolbar, tabs, floating toolbar, and Send. The viewer follows because one `proseSizes` is what keeps a preview looking like its text.
 - **D16 (2026-12-03, executor): the task box keeps its 16 px native input and the editor wraps it in a 24 px square** (`taskHit`) that forwards a press to the input. A native checkbox ignores padding, so no style can widen its hit area, and an `::after` on an input is not drawn in every engine. The viewer's box is display only and stays bare.
+- **D17 (2026-12-03, executor): the 360 px cap of a one-column `Axis` stays from `medium` up and goes below it**, instead of being dropped everywhere. Below `medium` the label stacks and the cells take the whole width, which is what a phone story needs; on a wide canvas the cap still keeps a one-column axis (an input, a button) from stretching across the page. The full uilibs run (2625 tests) shows no story depended on the cap on a phone.
 
 ## Execution rules
 

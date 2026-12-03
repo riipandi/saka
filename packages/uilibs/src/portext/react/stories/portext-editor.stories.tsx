@@ -688,6 +688,10 @@ export const ContentWidthsPhone = meta.story({
     for (const width of contentWidths) {
       const editor = await editorIn(cellOf(canvasElement, 'width', width), `Letter ${width}`)
       expectInsideFrame(frameOf(editor))
+      // The story is phone wide: the row's label is above the editor, not beside it.
+      await expect(frameOf(editor).getBoundingClientRect().width).toBeGreaterThanOrEqual(
+        window.innerWidth - 16
+      )
       await expect(editor.scrollWidth).toBeLessThanOrEqual(editor.clientWidth)
       const { right } = editor.getBoundingClientRect()
       await expect(right).toBeLessThanOrEqual(window.innerWidth)
