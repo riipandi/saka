@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-03
+
+Polishes the Portext menus: an evenly padded floating toolbar, a caret in the slash and mention search, one search header across menus, a language picker that opens on the current language, and proportional tooltip key caps.
+
 ### Fixed
 
 - Portext: the floating format toolbar is evenly padded, and its text style button and the toolbar's Insert button are boxes with their glyph and chevron inside, as tall as the buttons beside them, where a square cut the two glyphs against its edges.
@@ -147,7 +151,8 @@ Adds Portext, a Portable Text editor and viewer, a round of new components and R
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
-[Unreleased]: https://github.com/riipandi/saka/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/riipandi/saka/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/riipandi/saka/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/riipandi/saka/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/riipandi/saka/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/riipandi/saka/compare/v0.3.0...v0.4.0
