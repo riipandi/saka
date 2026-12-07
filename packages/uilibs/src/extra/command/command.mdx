@@ -149,6 +149,7 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 - `Command` sets `inline` and `open` itself and does not take them.
 - With `selected`, `value`, `defaultValue`, and `onValueChange` still mean the search text, as in Autocomplete, and the list's `autoHighlight` stays on unless it is `false` (`'always'` is not offered by the Combobox).
 - A selected item's row also takes `aria-selected` and `data-selected`.
+- Decide `selected` once: give it for the whole life of the component, `null` while nothing is chosen, or never. Moving it between `undefined` and a value swaps the Autocomplete root for the Combobox root, which remounts the list and loses the typed text and the scroll position.
 - A search matches the text from `itemToStringValue`, so include any keywords there.
 - On the page, `Command` draws its own 1px `borderNeutral` edge; inside a `CommandDialog` it draws none, because the dialog's ring and `shadow.overlay` are the edge.
 - `CommandInput` draws no focus ring on purpose: the field is always focused while the palette is open, so the caret is the indicator.

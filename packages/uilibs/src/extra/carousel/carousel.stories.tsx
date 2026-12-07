@@ -363,6 +363,33 @@ export const RightToLeft = meta.story({
   }
 })
 
+/** The direction is read when a key is pressed, so a page that flips `dir` after mount keeps working. */
+export const DirectionChange = meta.story({
+  name: 'Direction change',
+  parameters: {
+    docs: {
+      source: {
+        code: `<div dir={direction}>
+  <Carousel aria-label='Spells that change direction'>…</Carousel>
+</div>`
+      }
+    }
+  },
+  render: () => (
+    <div data-testid='wrapper' dir='ltr'>
+      <Carousel aria-label='Spells that change direction'>{slides}</Carousel>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    canvas.getByTestId('wrapper').setAttribute('dir', 'rtl')
+    const strip = canvas.getByRole('group', { name: 'Slides' })
+    strip.focus()
+    await waitFor(() => expect(strip).toHaveFocus())
+    await userEvent.keyboard('{ArrowLeft}')
+    await waitFor(() => expect(statusOf(canvas)).toBe('Slide 2 of 6'))
+  }
+})
+
 export const ReducedMotion = meta.story({
   render: () => <Carousel aria-label='Spells without motion'>{slides}</Carousel>,
   // Programmatic scrolling is smooth unless the user asks for reduced motion. The query is read at

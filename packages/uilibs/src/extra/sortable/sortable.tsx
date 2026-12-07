@@ -71,6 +71,7 @@ import {
   dragAccessibility,
   defaultDragLabels,
   nameOfElement,
+  selectorValue,
   useDraggableName,
   type DragLabels
 } from './drag-announcements'
@@ -233,7 +234,7 @@ function Sortable<T>({
 
   const nameOfItem = useCallback(
     (id: UniqueIdentifier) =>
-      nameOfElement(`[data-slot="sortable-item"][data-value="${String(id)}"]`, id),
+      nameOfElement(`[data-slot="sortable-item"][data-value="${selectorValue(id)}"]`, id),
     []
   )
 
@@ -410,7 +411,7 @@ function SortableItem({ value, style, render, disabled, ...props }: SortableItem
     }
 
     const el = document.querySelector<HTMLElement>(
-      `[data-slot="sortable-item"][data-value="${value}"][data-dragging="true"]`
+      `[data-slot="sortable-item"][data-value="${selectorValue(value)}"][data-dragging="true"]`
     )
 
     if (!el) return undefined

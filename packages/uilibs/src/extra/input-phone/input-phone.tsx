@@ -83,9 +83,9 @@ interface CountryEntry {
 interface CountrySelectProps {
   disabled?: boolean
   readOnly?: boolean
-  value: Country
+  value: Country | undefined
   options: CountryEntry[]
-  onChange: (country: Country) => void
+  onChange: (country: Country | undefined) => void
 }
 
 interface PhoneContextValue {
@@ -107,7 +107,7 @@ function FlagComponent({
   country,
   countryName,
   decorative
-}: BasePhoneInput.FlagProps & { decorative?: boolean }) {
+}: Omit<BasePhoneInput.FlagProps, 'country'> & { country?: Country; decorative?: boolean }) {
   const Flag = country ? flags[country] : undefined
   return (
     <span aria-hidden={decorative || undefined} {...stylex.props(s.flag)}>
@@ -141,9 +141,10 @@ function CountrySelect({
   return (
     <Combobox
       items={collection}
-      value={selectedCountry ?? null}
+      value={selectedCountry ?? ''}
       onValueChange={(next) => {
-        if (next) onChange(next)
+        // The International entry has the empty value and means no country.
+        if (next != null) onChange(next || undefined)
       }}
     >
       <ComboboxTrigger
@@ -172,17 +173,17 @@ function CountrySelect({
         </div>
         <ComboboxEmpty>{labels.noCountry}</ComboboxEmpty>
         <ComboboxList>
-          {(item: CountryEntry) =>
-            item.value ? (
-              <ComboboxItem key={item.value} value={item.value}>
-                <FlagComponent country={item.value} countryName={item.label} decorative />
-                <span {...stylex.props(s.countryLabel)}>{item.label}</span>
+          {(item: CountryEntry) => (
+            <ComboboxItem key={item.value ?? ''} value={item.value ?? ''}>
+              <FlagComponent country={item.value} countryName={item.label} decorative />
+              <span {...stylex.props(s.countryLabel)}>{item.label}</span>
+              {item.value && (
                 <span {...stylex.props(s.countryCode)}>
                   +{BasePhoneInput.getCountryCallingCode(item.value)}
                 </span>
-              </ComboboxItem>
-            ) : null
-          }
+              )}
+            </ComboboxItem>
+          )}
         </ComboboxList>
       </ComboboxContent>
     </Combobox>

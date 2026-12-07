@@ -700,6 +700,7 @@ export interface DataGridTableStyleSlots {
 
 export interface DataGridProps<TData extends object> extends StyleProp {
   table?: DataGridTableInstance<TData>
+  /** The records that match the current filter, not the unfiltered total; the pager's range and count come from it. */
   recordCount: number
   children?: ReactNode
   onRowClick?: (row: TData) => void

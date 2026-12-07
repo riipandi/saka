@@ -9,7 +9,7 @@ import type {
   SortingState
 } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
-import { expect, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import {
   DataGrid,
   DataGridContainer,
@@ -22,6 +22,7 @@ import {
 } from '../'
 import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
+import { Button } from '../../base/button'
 import { Card, CardContent } from '../../extra/card'
 import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
@@ -509,6 +510,66 @@ const plainColumns: ColumnDef<DataGridFeatures, IBook>[] = [
   { accessorKey: 'title', header: 'Title', size: 220 },
   { accessorKey: 'author', header: 'Author', size: 180 }
 ]
+
+/** `recordCount` is the filtered count: a filter that leaves fewer pages than the current one brings the pager back in range. */
+export const PaginationFiltered = meta.story({
+  name: 'Pagination, filtered',
+  parameters: {
+    docs: {
+      source: {
+        code: `const rows = onlyDanBrown ? data.filter((row) => row.author === 'Dan Brown') : data
+
+<DataGrid table={table} recordCount={rows.length}>
+  …
+  <DataGridPagination table={table} />
+</DataGrid>`
+      }
+    }
+  },
+  render: () => {
+    const [onlyAngels, setOnlyAngels] = useState(false)
+    const rows = useMemo(
+      () => (onlyAngels ? demoData.filter((row) => row.title === 'Angels & Demons') : demoData),
+      [onlyAngels]
+    )
+    const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 5 })
+    const table = useTable({
+      features: dataGridFeatures,
+      columns: plainColumns,
+      data: rows,
+      pageCount: Math.ceil(rows.length / pagination.pageSize),
+      // Server-side paging keeps the page where it is when the count shrinks; the pager must not follow.
+      autoResetPageIndex: false,
+      getRowId: (row: IBook) => row.id,
+      state: { pagination },
+      onPaginationChange: setPagination
+    })
+
+    return (
+      <DataGrid table={table} recordCount={rows.length}>
+        <div {...stylex.props(s.stack)}>
+          <Button variant='outline' onClick={() => setOnlyAngels(true)}>
+            Only Angels &amp; Demons
+          </Button>
+          <DataGridContainer>
+            <DataGridScrollArea table={table}>
+              <DataGridTable aria-label='Novels' table={table} />
+            </DataGridScrollArea>
+          </DataGridContainer>
+          <DataGridPagination table={table} />
+        </div>
+      </DataGrid>
+    )
+  },
+  play: async ({ canvas }) => {
+    const pager = within(await canvas.findByRole('navigation', { name: 'Pagination' }))
+    await userEvent.click(pager.getByRole('button', { name: 'Go to page 2' }))
+    await expect(await canvas.findByText('6 - 10 of 10')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Only Angels & Demons' }))
+    await waitFor(() => expect(canvas.getByText('1 - 1 of 1')).toBeVisible())
+    await expect(canvas.getByRole('cell', { name: 'Angels & Demons' })).toBeVisible()
+  }
+})
 
 /** `border` on the container draws an edge around the grid; the default has none. */
 export const ContainerBorder = meta.story({

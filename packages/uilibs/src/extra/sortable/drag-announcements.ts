@@ -62,6 +62,14 @@ function nameOfNode(element: HTMLElement | null | undefined, fallback: string, u
   return element?.getAttribute('aria-label') || text || fallback
 }
 
+/**
+ * An id as the value of an attribute selector. The global `CSS` is named explicitly because the
+ * Sortable and Kanban files import dnd-kit's `CSS`, which has no `escape`.
+ */
+export function selectorValue(id: UniqueIdentifier): string {
+  return globalThis.CSS.escape(String(id))
+}
+
 /** The name of the element a drag id points at: its `aria-label`, else its text, else the id. */
 export function nameOfElement(selector: string, id: UniqueIdentifier, useText = true): string {
   return nameOfNode(document.querySelector<HTMLElement>(selector), String(id), useText)

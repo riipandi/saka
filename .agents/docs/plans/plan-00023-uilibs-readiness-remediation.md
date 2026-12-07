@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T04:51:28+07:00
+updated: 2026-12-08T05:39:40+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -9,8 +9,8 @@ phases:
       note: 24 packages moved (react-hotkeys 0.35, paraglide 3.5, valibot 1.6, router 1.171, Storybook 11.0.3, oxc-transform-react 0.158, tsrs 7.1.0-rc.1); hotkeys 0.47 rejects Shift+symbol, so two bindings became physical [Slash]/[Comma] and the shortcut components resolve platform bindings; oxc-transform-react 0.158 exceeds plugin-react's optional peer range
     - id: 2
       title: Behavior defects (Calendar, selectors, InputPhone, FileUpload, edge cases)
-      status: pending
-      note: —
+      status: done
+      note: F-01, F-06, F-16, F-19, F-25 fixed, each with a play that failed first; Command is documented (decide `selected` once); the pager only reproduces with autoResetPageIndex false; FileUpload now empties the input after a read, so a native form submit sends no file
     - id: 3
       title: Theme boot from the shell; drop ThemeScript
       status: pending

@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T04:23:45+07:00
+updated_at: 2026-12-08T05:39:40+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,9 +36,9 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 36, fixed: 0, deferred: 0, wont_fix: 0, false_positive: 0 }
-    verified: 26
-    unverified: 10
+        { open: 31, fixed: 5, deferred: 0, wont_fix: 0, false_positive: 0 }
+    verified: 29
+    unverified: 7
 cleanup_candidates: 6
 optimization_opportunities: 3
 open_questions: 14
@@ -103,12 +103,12 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 
 | ID | Severity | Category | Location | Title | Evidence | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| F-01 | high | defect | `src/extra/calendar/calendar.tsx:110-112` | Calendar month and year dropdowns jump to January or 1900 | verified | open |
+| F-01 | high | defect | `src/extra/calendar/calendar.tsx:110-112` | Calendar month and year dropdowns jump to January or 1900 | verified | fixed |
 | F-02 | high | defect / docs | `src/theme/theme-script.tsx:1,113`, `theme.tsx:181` | Theme is never applied before first paint in the SPA; docs claim it is | verified (mechanism) | open |
 | F-03 | high | performance | `src/assets/fontface.css:5`, `apps/server/src/transport/spa.rs:20-23` | A 947 KB font is preloaded on every first visit, plus 720 KB of obliques, outside the budget | verified | open |
 | F-04 | medium | a11y (forced colors) | `src/styles/popup.stylex.ts:102-124` and others | Highlighted option, checked Radio, pressed Toggle, selected day, and grid selection vanish in forced colors | verified | open |
 | F-05 | medium | defect | `src/theme/theme-script.tsx:1` | `ThemeProvider` throws outside a `RouterProvider` in development builds | verified | open |
-| F-06 | medium | defect | `src/extra/sortable/sortable.tsx:236,413`, `src/extra/kanban/kanban.tsx:530-531` | Unescaped ids in CSS selectors crash drag | verified | open |
+| F-06 | medium | defect | `src/extra/sortable/sortable.tsx:236,413`, `src/extra/kanban/kanban.tsx:530-531` | Unescaped ids in CSS selectors crash drag | verified | fixed |
 | F-07 | medium | a11y | `src/base/field/field.tsx:152-156` | Default `FieldError` is not announced | verified | open |
 | F-08 | medium | a11y | `src/base/scroll-area/scroll-area.tsx:44-49` | ScrollArea viewport is a focusable, unnamed div that cannot be named | verified | open |
 | F-09 | medium | color | `src/styles/colors.stylex.ts` (`foregroundWarning`) | Light warning text is nearly the same color as primary (ΔE 2.9) | verified | open |
@@ -118,16 +118,16 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-13 | medium | privacy / supply chain | `src/assets/fontface.css:23` | Arabic face loads from jsDelivr on a floating tag; the header says self-hosted | verified | open |
 | F-14 | medium | DX / docs | `.storybook/stories/introduction.mdx:16` | Getting started omits the StyleX compiler, CSS entry, layers, `:dir()`, and fonts | verified | open |
 | F-15 | medium | rules drift | `packages/uilibs/AGENTS.md:10` vs `.agents/docs/frontend.md:40` | Contradiction on `layout: 'centered'` (53 story files) | verified | open |
-| F-16 | medium | defect | `src/extra/input-phone/input-phone.tsx:146,176,236` | `addInternationalOption` has no effect | unverified | open |
+| F-16 | medium | defect | `src/extra/input-phone/input-phone.tsx:146,176,236` | `addInternationalOption` has no effect | verified | fixed |
 | F-17 | medium | performance | `src/extra/input-phone/input-phone.tsx:14,111` | InputPhone bundles every flag (232 KB raw, 50 KB gzip) and renders about 250 SVGs | verified | open |
 | F-18 | medium | docs / tests | `input-phone.mdx`, `file-upload.mdx`, `alert.mdx`, `charts.mdx`, and others | Components with naming rules or keys lack an Accessibility section or a Keyboard or Open story | verified | open |
-| F-19 | medium | defect / a11y | `src/extra/file-upload/file-upload.tsx:80-106` | FileUpload leaves the input stale, omits dropped files from the form, and rejects silently | unverified | open |
+| F-19 | medium | defect / a11y | `src/extra/file-upload/file-upload.tsx:80-106` | FileUpload leaves the input stale, omits dropped files from the form, and rejects silently | verified | fixed |
 | F-20 | low | a11y (motion) | `sortable.tsx:379-381`, `kanban.tsx:138-160` | Reorder slide ignores `prefers-reduced-motion` | verified | open |
 | F-21 | low | i18n | `toast.tsx:157-196`, `calendar.tsx:238`, `data-grid-cell-editor.tsx:196,232`, `link-popover.tsx:73` | English strings outside `labels` | verified | open |
 | F-22 | low | a11y (names) | `kanban.tsx:660-700`, `data-grid-table-pager.tsx:113-148`, `badge.tsx:94-100`, `command.tsx:127`, `resizable.tsx:67-70` | Missing or generic accessible names | unverified | open |
 | F-23 | low | a11y / UX | `theme-switcher.tsx:46-72`, all `*.stylex.ts` | ThemeSwitcher name changes with state; read-only is never drawn | unverified | open |
 | F-24 | low | a11y (color only) | `data-grid-table.stylex.ts:306-345`, `alert.tsx` | Grid row and cell status and Alert tone rely on color | unverified | open |
-| F-25 | low | defect | `command.tsx:41-62`, `carousel.tsx:133`, `kanban.tsx:263`, `data-grid-table-pager.tsx:66-67` | Edge cases: Command remount, stale Carousel RTL, Kanban key order, pager count mismatch | unverified | open |
+| F-25 | low | defect | `command.tsx:41-62`, `carousel.tsx:133`, `kanban.tsx:263`, `data-grid-table-pager.tsx:66-67` | Edge cases: Command remount, stale Carousel RTL, Kanban key order, pager count mismatch | verified | fixed |
 | F-26 | low | performance | `portext/react/use-portext-view.ts:~160`, `portext/core/convert.ts:797-805` | Full `docToPt` on every transaction | verified | open |
 | F-27 | low | security | `portext/core/sanitize.ts:176-177,249-290`, `snippet-frame.tsx:68-74` | Snippet frame residuals; remote images without `referrerpolicy` | unverified | open |
 | F-28 | low | security | `theme.tsx:76-78`, `theme-script.tsx:34`, `data-grid-cell-ops.ts:67-74`, `link.tsx:63-67` | Unvalidated stored theme, unescaped key regex, spreadsheet formula copy, raw `href` | unverified | open |
@@ -150,6 +150,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Evidence:** verified. A scratch repro against react-day-picker 10.0.2 in Chromium showed month 5 becoming 0 and the year 2026 becoming 1900. No story picks an option; the plays only count comboboxes (`calendar.stories.tsx:242-253`).
 - **Fix:** Pass `{ target: { value }, currentTarget: { value } }`, or add `new Option(value, value, true, true)` before setting the value. Add a play that picks March and asserts the caption.
 - **Confidence:** high.
+- **Status:** fixed (plan-00023 phase 2). `selectChangeEvent` appends the option to its detached `<select>`; the `Caption dropdowns` story picks March and 2020 and asserts the caption, and failed before the fix (`January 2026`).
 
 ### F-02 Theme is never applied before first paint
 
@@ -208,6 +209,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Evidence:** verified in Chromium.
 - **Fix:** Wrap each interpolated value in `CSS.escape(String(id))`. There are four call sites.
 - **Confidence:** high.
+- **Status:** fixed (plan-00023 phase 2). `selectorValue` in `sortable/drag-announcements.ts` wraps all four sites (it calls `globalThis.CSS.escape`, because both files import dnd-kit's `CSS`, which has no `escape`). The `Quoted ids` stories of Sortable and Kanban lift an item and a column whose ids hold `"`, `\`, and `]`, and failed before the fix with the `SyntaxError`.
 
 ### F-07 Default `FieldError` is not announced
 
@@ -289,8 +291,9 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Location:** `input-phone.tsx:146`, where `if (next) onChange(next)` drops `''`; `:176`, where a falsy value renders `null`; `:236`.
 - **Problem:** The international entry has `value: undefined`, which becomes `''` and is filtered out at both points.
 - **Impact:** The documented prop `addInternationalOption` (`input-phone.mdx:57`) has no effect. The `International` story asserts nothing.
-- **Evidence:** unverified, from reading the code.
+- **Evidence:** verified in Chromium: the `International option` story found no such option.
 - **Fix:** Render the entry and map it to `onChange(undefined)`, or remove the prop.
+- **Status:** fixed (plan-00023 phase 2). The entry renders with the empty value and reports `undefined` through `onCountryChange`; the `International option` story selects it and asserts the callback and the trigger name, and failed before the fix.
 
 ### F-17 InputPhone flag weight
 
@@ -315,8 +318,9 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - Dropped files never reach `input.files`, so a native form submit omits them.
   - `inputAttributes.onChange` is overridden.
   - Files outside `accept` or `multiple` are dropped silently, with no reject callback and no live status.
-- **Evidence:** unverified, except the missing live region, which was observed.
+- **Evidence:** verified in Chromium: the input kept its value after a pick, a rejected drop was silent, and `inputAttributes.onChange` never ran.
 - **Fix:** Reset the value, add `onReject`, document that the form value comes from `onChange`, and add a polite status.
+- **Status:** fixed (plan-00023 phase 2). The input is emptied after each read, `onReject` and a polite `labels.rejected` status report turned-away files on a drop and on a pick, and `inputAttributes.onChange` runs first. The `Rejects files` and `Picked files` stories failed before the fix.
 
 ### F-20 to F-36 (short form)
 
@@ -346,6 +350,11 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - Carousel caches `rtl` until the slide count changes.
   - Kanban `Object.keys` reorders integer-like column ids.
   - The grid pager mixes the `recordCount` prop with the table's page count, which can produce "51–7 of 7".
+  - **Status:** fixed (plan-00023 phase 2).
+    - Command: `selected` must be decided once; the prop's doc comment and `command.mdx` say so (the smaller of the two options).
+    - Carousel: the key handler reads the direction when the key is pressed and `measure` refreshes the cached one; the `Direction change` story failed before.
+    - Kanban: `kanban.mdx` requires column ids that do not look like integers.
+    - Pager: the page is clamped to the last page of `recordCount`, and a state that stays past it is moved back (not while loading or empty); `recordCount` is documented as the filtered count. It only reproduces with `autoResetPageIndex: false` (server paging), since TanStack resets the page when client data changes; the `Pagination, filtered` story uses that and failed before.
 - **F-26 Portext conversion on every transaction.**
   - `docToPt` walks the whole document on every transaction: 1.47 ms at 1,000 blocks and 6.8 ms at 5,000 on Apple Silicon, roughly 4 to 6 times slower on phones.
   - Selection-only transactions also re-render the shell.
@@ -476,4 +485,5 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 
 - 2026-12-08T01:51:24+07:00: status set to draft. Six parallel passes ran: baseline, a11y, design system, correctness, performance and security, and docs and hygiene.
 - 2026-12-08T04:23:45+07:00: status in_review to approved; fix plan `plan-00023-uilibs-readiness-remediation.md` written, awaiting the per-phase go-ahead.
+- 2026-12-08T05:39:40+07:00: F-01, F-06, F-16, F-19, and F-25 fixed in plan-00023 phase 2, each proved by a play that failed first. F-16, F-19, and F-25 moved from unverified to verified.
 - 2026-12-08T02:10:01+07:00: status draft to in_review. Findings consolidated and deduplicated across the passes. The F-01 and F-02 mechanisms were spot-checked in source.

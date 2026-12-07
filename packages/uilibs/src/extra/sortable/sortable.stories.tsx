@@ -1314,6 +1314,63 @@ export const KeyboardAnnouncements = meta.story({
   }
 })
 
+/** An id with a quote or a backslash is still an id: a drag finds its item and names it. */
+export const QuotedIds = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<Sortable value={items} onValueChange={setItems} getItemValue={(item) => item.id}>
+  {items.map((item) => (
+    <SortableItem key={item.id} value={item.id} aria-label={item.title}>
+      {item.title}
+    </SortableItem>
+  ))}
+</Sortable>`
+      }
+    }
+  },
+  render: () => {
+    const [items, setItems] = useState([
+      { id: 'Harry "Nimbus" Potter', title: 'Nimbus 2000' },
+      { id: 'Ron\\Weasley', title: 'Chudley Cannons' },
+      { id: 'Hermione]Granger', title: 'Time-Turner' }
+    ])
+    return (
+      <div {...stylex.props(styles.page)}>
+        <Sortable
+          value={items}
+          onValueChange={setItems}
+          getItemValue={(item) => item.id}
+          style={styles.list}
+        >
+          {items.map((item) => (
+            <SortableItem key={item.id} value={item.id} aria-label={item.title}>
+              <div {...stylex.props(styles.row)}>
+                <span {...stylex.props(styles.rowTitle)}>{item.title}</span>
+              </div>
+            </SortableItem>
+          ))}
+        </Sortable>
+      </div>
+    )
+  },
+  play: async ({ canvas }) => {
+    const first = canvas.getAllByRole('button')[0]
+    if (!first) throw new Error('No sortable item')
+    first.focus()
+    await pressUntil(' ', () => expect(live()).toBe('Picked up Nimbus 2000.'), {
+      when: () => !lifted()
+    })
+    await pressUntil(
+      '{ArrowDown}',
+      () => expect(live()).toBe('Nimbus 2000 moved over Chudley Cannons.'),
+      { when: () => lifted() && !live().includes('moved over') }
+    )
+    await pressUntil(' ', () => expect(lifted()).toBe(false), { when: () => lifted() })
+    await untilOpaque('[data-slot="sortable-item"]')
+  }
+})
+
 /** Each handle is named after its item, so a list of controls tells the rows apart. */
 export const HandleNames = meta.story({
   parameters: {

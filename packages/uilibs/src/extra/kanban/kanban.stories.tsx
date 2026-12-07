@@ -1418,6 +1418,74 @@ export const Names = meta.story({
   }
 })
 
+/** A column or item id with a quote or a backslash still drags, and is announced by its name. */
+export const QuotedIds = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<Kanban
+  value={{ 'Wing "A"': [{ id: 'Harry "Nimbus" Potter', title: 'Nimbus 2000' }] }}
+  onValueChange={setValue}
+  getItemValue={(task) => task.id}
+>
+  <KanbanBoard>
+    <KanbanColumn value='Wing "A"' aria-label='Gryffindor'>
+      <KanbanColumnHandle />
+      <KanbanColumnContent value='Wing "A"'>
+        <KanbanItem value='Harry "Nimbus" Potter'>Nimbus 2000</KanbanItem>
+      </KanbanColumnContent>
+    </KanbanColumn>
+  </KanbanBoard>
+</Kanban>`
+      }
+    }
+  },
+  render: () => {
+    const [value, setValue] = useState<Record<string, Task[]>>({
+      'Wing "A"': [{ id: 'Harry "Nimbus" Potter', title: 'Nimbus 2000' }],
+      'Wing\\B': [{ id: 'Ron]Weasley', title: 'Chudley Cannons' }]
+    })
+    const names: Record<string, string> = { 'Wing "A"': 'Gryffindor', 'Wing\\B': 'Ravenclaw' }
+
+    return (
+      <div {...stylex.props(styles.page)}>
+        <Kanban value={value} onValueChange={setValue} getItemValue={(task) => task.id}>
+          <KanbanBoard>
+            {Object.entries(value).map(([id, tasks]) => (
+              <KanbanColumn key={id} value={id} aria-label={names[id]}>
+                <KanbanColumnHandle>
+                  <GripVertical size={16} />
+                </KanbanColumnHandle>
+                <KanbanColumnContent value={id}>
+                  {tasks.map((task) => (
+                    <KanbanItem key={task.id} value={task.id}>
+                      {task.title}
+                    </KanbanItem>
+                  ))}
+                </KanbanColumnContent>
+              </KanbanColumn>
+            ))}
+          </KanbanBoard>
+        </Kanban>
+      </div>
+    )
+  },
+  play: async ({ canvas }) => {
+    canvas.getByText('Nimbus 2000').focus()
+    await pressUntil(' ', () => expect(live()).toBe('Picked up Nimbus 2000.'), {
+      when: () => !lifted()
+    })
+    await pressUntil('{Escape}', () => expect(lifted()).toBe(false))
+
+    canvas.getByRole('button', { name: 'Reorder column Gryffindor' }).focus()
+    await pressUntil(' ', () => expect(live()).toBe('Picked up Gryffindor.'), {
+      when: () => !lifted()
+    })
+    await pressUntil('{Escape}', () => expect(lifted()).toBe(false))
+    await untilOpaque(SETTLED)
+  }
+})
+
 /** Items and column handles are the Tab stops: Space lifts one, the arrows move it, Space drops it, Escape puts it back. */
 export const Keyboard = meta.story({
   // The columns sit side by side from `medium` up, so ArrowRight reorders them; on a phone they

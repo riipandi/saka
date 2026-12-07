@@ -1,7 +1,7 @@
 import { Mic } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { expect, fn, userEvent } from 'storybook/test'
+import { expect, fn, userEvent, waitFor } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { Field, FieldError, FieldLabel } from '../../base/field'
@@ -350,8 +350,8 @@ export const OnChange = meta
       await userEvent.upload(input, file)
 
       await expect(input).toHaveAttribute('name', 'test-name')
-      await expect(input.files?.[0]).toBe(file)
-      await expect(input.files).toHaveLength(1)
+      // The input is emptied after the read: the files are `onChange`'s `value`.
+      await expect(input.files).toHaveLength(0)
 
       await expect(args.handleChange).toHaveBeenCalledTimes(1)
       await expect(args.handleChange).toHaveBeenCalledWith({
@@ -395,6 +395,60 @@ export const DropRespectsAccept = meta.story({
         value: [expect.objectContaining({ name: 'sirius.png' })]
       })
     )
+  }
+})
+
+/** A file outside `accept`, or beyond the first without `multiple`, is reported and announced. */
+export const RejectsFiles = meta.story({
+  name: 'Rejects files',
+  args: { name: 'permit', onChange: fn(), onReject: fn() },
+  render: (args) => (
+    <FileUpload
+      {...args}
+      name={args.name}
+      inputAttributes={{ accept: '.pdf' }}
+      style={styles.width}
+    >
+      Drop the permit here
+    </FileUpload>
+  ),
+  play: async ({ args, canvas, canvasElement }) => {
+    const area = canvasElement.querySelector('input[type="file"]')?.closest('label')?.parentElement
+    if (!area) throw new Error('Drop area not found')
+    const cursed = new File(['x'], 'cursed.exe', { type: 'application/x-msdownload' })
+    const permit = new File(['x'], 'permit.pdf', { type: 'application/pdf' })
+    const dataTransfer = new DataTransfer()
+    dataTransfer.items.add(cursed)
+    dataTransfer.items.add(permit)
+    area.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }))
+    await expect(args.onReject).toHaveBeenCalledWith([cursed])
+    await expect(args.onChange).toHaveBeenCalledWith(expect.objectContaining({ value: [permit] }))
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('1 file was not accepted.')
+    )
+  }
+})
+
+const attributeChange = fn()
+
+/** A picked file leaves the input empty, so picking the same file again is a change, and `inputAttributes.onChange` still runs. */
+export const PickedFiles = meta.story({
+  name: 'Picked files',
+  args: { name: 'permit', onChange: fn() },
+  render: ({ name, onChange }) => (
+    <FileUpload name={name} onChange={onChange} inputAttributes={{ onChange: attributeChange }}>
+      Pick the permit
+    </FileUpload>
+  ),
+  play: async ({ args, canvasElement }) => {
+    attributeChange.mockClear()
+    const input = canvasElement.querySelector('input[type="file"]')
+    if (!(input instanceof HTMLInputElement)) throw new Error('FileUpload input not rendered')
+    const permit = new File(['x'], 'permit.pdf', { type: 'application/pdf' })
+    await userEvent.upload(input, permit)
+    await expect(args.onChange).toHaveBeenCalledWith(expect.objectContaining({ value: [permit] }))
+    await expect(attributeChange).toHaveBeenCalledTimes(1)
+    await expect(input.value).toBe('')
   }
 })
 

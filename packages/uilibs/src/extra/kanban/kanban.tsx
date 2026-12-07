@@ -64,6 +64,7 @@ import {
   dragAccessibility,
   defaultDragLabels,
   nameOfElement,
+  selectorValue,
   useDraggableName,
   type DragLabels
 } from '../sortable/drag-announcements'
@@ -527,8 +528,8 @@ function Kanban<T>({
   const nameOfDraggable = useCallback(
     (id: UniqueIdentifier) =>
       isColumn(id)
-        ? nameOfElement(`[data-slot="kanban-column"][data-value="${id}"]`, id, false)
-        : nameOfElement(`[data-slot="kanban-item"][data-value="${String(id)}"]`, id),
+        ? nameOfElement(`[data-slot="kanban-column"][data-value="${selectorValue(id)}"]`, id, false)
+        : nameOfElement(`[data-slot="kanban-item"][data-value="${selectorValue(id)}"]`, id),
     [isColumn]
   )
 

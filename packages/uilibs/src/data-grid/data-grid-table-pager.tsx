@@ -61,11 +61,21 @@ function DataGridPagination<TData extends object>(
 
   const mergedProps: DataGridPaginationProps = { ...defaultProps, ...props }
 
-  const pageIndex = table.state.pagination.pageIndex
   const pageSize = table.state.pagination.pageSize
+  // `recordCount` is the count after any filter; a page past its last page (a filter that left
+  // fewer pages, server paging that keeps the page) is brought back, so the range never reads "51 - 7 of 7".
+  const lastPageIndex = Math.max(0, Math.ceil(recordCount / pageSize) - 1)
+  const pageIndex = Math.min(table.state.pagination.pageIndex, lastPageIndex)
   const from = recordCount === 0 ? 0 : pageIndex * pageSize + 1
   const to = Math.min((pageIndex + 1) * pageSize, recordCount)
   const pageCount = table.getPageCount()
+
+  // Not while loading or empty: server paging reports 0 until the page arrives, and that is not a
+  // reason to leave the page.
+  useEffect(() => {
+    if (isLoading || recordCount === 0) return
+    if (table.state.pagination.pageIndex > lastPageIndex) table.setPageIndex(lastPageIndex)
+  }, [table, isLoading, recordCount, lastPageIndex])
 
   // A supplied `info` keeps its placeholder-template contract; the default
   // routes through the label function, where word order is free.

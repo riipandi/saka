@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
-import { expect, userEvent } from 'storybook/test'
+import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { Field, FieldError, FieldLabel } from '../../base/field'
 import {
@@ -174,13 +174,28 @@ export const WithLabel = meta.story({
   )
 })
 
+/** The list ends with International, and picking it reports no country. */
 export const International = meta.story({
   name: 'International option',
-  render: () => (
+  args: { onCountryChange: fn() },
+  render: ({ onCountryChange }) => (
     <div {...stylex.props(styles.wrap)}>
-      <InputPhone defaultCountry='ID' placeholder='812 3456 7890' />
+      <InputPhone
+        defaultCountry='ID'
+        placeholder='812 3456 7890'
+        aria-label='Phone number'
+        onCountryChange={onCountryChange}
+      />
     </div>
-  )
+  ),
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: /^Select country, Indonesia/ }))
+    await userEvent.click(await screen.findByRole('option', { name: /International/ }))
+    await waitFor(() => expect(args.onCountryChange).toHaveBeenLastCalledWith(undefined))
+    await expect(
+      canvas.getByRole('combobox', { name: 'Select country, International' })
+    ).toBeVisible()
+  }
 })
 
 export const RestrictedCountries = meta.story({

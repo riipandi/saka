@@ -5,7 +5,7 @@ import * as React from 'react'
 import type { DayButton } from 'react-day-picker'
 import type { DateRange } from 'react-day-picker'
 import { arSA } from 'react-day-picker/locale'
-import { expect, userEvent, waitFor } from 'storybook/test'
+import { expect, screen, userEvent, waitFor } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button/button'
 import { buttonFills } from '../../base/button/button.stylex'
@@ -252,6 +252,28 @@ export const Layouts = meta.story({
         )
       }
     }
+  }
+})
+
+/** The month and year dropdowns move the calendar to what was picked, not to January 1900. */
+export const CaptionDropdowns = meta.story({
+  parameters: {
+    docs: {
+      source: { code: `<Calendar mode='single' captionLayout='dropdown' defaultMonth={jan} />` }
+    }
+  },
+  render: () => (
+    <Calendar mode='single' captionLayout='dropdown' defaultMonth={jan} labels={nav('dropdown')} />
+  ),
+  play: async ({ canvas }) => {
+    const caption = () => canvas.getByRole('status').textContent
+    await expect(caption()).toBe('January 2026')
+    await userEvent.click(canvas.getByRole('combobox', { name: /month/i }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Mar' }))
+    await waitFor(() => expect(caption()).toBe('March 2026'))
+    await userEvent.click(canvas.getByRole('combobox', { name: /year/i }))
+    await userEvent.click(await screen.findByRole('option', { name: '2020' }))
+    await waitFor(() => expect(caption()).toBe('March 2020'))
   }
 })
 

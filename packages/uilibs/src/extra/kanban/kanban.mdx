@@ -166,6 +166,7 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 ## Caveats
 
 - Item ids must be unique across every column, or dragging misbehaves.
+- Column ids must not look like integers (`'1'`, `'42'`). A JavaScript object lists integer-like keys first and in ascending order, so such columns would swap places whatever order `value` was built in; use a name or a prefix (`col-1`).
 - `KanbanColumn` takes no drag listeners itself; a column without a `KanbanColumnHandle` cannot be dragged.
 - `KanbanColumnContent` throws when its `value` is not a key of the root `value`.
 - `KanbanOverlay` renders nothing on the server and during hydration.
