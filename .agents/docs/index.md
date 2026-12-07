@@ -54,7 +54,7 @@ The Storybook skills are copies installed by `storybook automigrate skills` or `
 
 A plan is a contract: frontmatter `status`, decisions with rejected alternatives, phases with commits. Never start, resume, or continue one without the owner's explicit instruction. Completed plans archive flat to `.agents/docs/archive/`.
 
-No live plan.
+Live: `plan-00023-uilibs-readiness-remediation.md` (awaiting-approval, 2026-12-08: 13 phases fixing `audit-00006`; runs phase by phase on the owner's go-ahead).
 
 Archived: `plan-00022-touch-focus-zoom-keyboard-and-story-groups.md` (done 2026-12-04, shipped in v0.11.0), `plan-00021-portext-touch-menu-and-ui-leftovers.md` (done 2026-12-04, shipped in v0.10.0), `plan-00020-portext-mobile-layout.md` (done 2026-12-03, shipped in v0.9.0), `plan-00019-zen-shortcut-and-leftovers.md` (done 2026-12-03, shipped in v0.8.0), `plan-00018-portext-writing-options.md` (done 2026-12-03, shipped in v0.7.0), `plan-00017-portext-remediation.md` (done 2026-12-03, shipped in v0.6.0), `plan-00016-portext-editor.md` (done 2026-11-30), `plan-00015-uilibs-storybook-and-ui-polish.md` (done 2026-11-28), `plan-00014-uilibs-implementation-audit-remediation.md` (done 2026-11-27), `plan-00013-uilibs-grid-and-gate-leftovers.md` (done 2026-11-26), `plan-00012-uilibs-data-grid-audit-remediation.md` (done 2026-11-26), `plan-00001-uilibs-improvement.md`, `plan-00002-webapp-forms-formisch.md` (both done, 2026-11-20), `plan-00003-admin-sidebar-followups.md` (done, 2026-11-21), and `plan-00004-ui-audit-remediation.md`, `plan-00005-ui-leftovers-remediation.md`, `plan-00006-webapp-unit-tests.md`, `plan-00007-agent-docs-restructure.md`, `plan-00008-uilibs-stories-by-prop.md` (all done, 2026-11-22) `plan-00009-uilibs-reshaped-props-docs.md` (done 2026-11-24), and `plan-00010-uilibs-playground-controls.md` (done 2026-11-24) are in `.agents/docs/archive/`.
 
@@ -84,7 +84,7 @@ Session compactions, `handover-<nnnnn>-<topic>.md`, titled `# Handover: <summary
 
 ## Audits (`.agents/docs/audit/`)
 
-Point-in-time reviews written by the `deep-audit` or `ui-audit` skill. None is live. `audit-00005-ui-portext-mobile.md` (completed, 2026-12-03: 13 fixed, M-10 and M-11 deferred to `issue-00014`), `audit-00004-ui-portext.md` (completed, 2026-12-03: 30 fixed, F-29 and F-31 deferred to the webapp consumer plan), `audit-00001-uilibs.md` (completed, 2026-11-20: 25 findings fixed, F-26 deferred) and `audit-00002-ui-uilibs.md` (completed, 2026-11-25: 14 fixed, F-11 won't fix, F-12 deferred) are in `.agents/docs/archive/`.
+Point-in-time reviews written by the `deep-audit` or `ui-audit` skill. Live: `audit-00006-ui-uilibs-readiness.md` (approved, fix plan `plan-00023`; 2026-12-08: 36 findings, 3 high; readiness of `packages/uilibs` before adoption, with 14 owner questions). `audit-00005-ui-portext-mobile.md` (completed, 2026-12-03: 13 fixed, M-10 and M-11 deferred to `issue-00014`), `audit-00004-ui-portext.md` (completed, 2026-12-03: 30 fixed, F-29 and F-31 deferred to the webapp consumer plan), `audit-00001-uilibs.md` (completed, 2026-11-20: 25 findings fixed, F-26 deferred) and `audit-00002-ui-uilibs.md` (completed, 2026-11-25: 14 fixed, F-11 won't fix, F-12 deferred) are in `.agents/docs/archive/`.
 
 ## Archive (`.agents/docs/archive/`)
 
