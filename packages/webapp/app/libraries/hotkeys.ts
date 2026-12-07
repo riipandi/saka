@@ -11,20 +11,21 @@ import type { Messages } from '#/libraries/messages'
 // these does. A sequence (`['G', 'O']`) is pressed one key after another.
 export const appHotkeys = defineAppHotkeys({
   'palette.toggle': { hotkey: 'Mod+K', meta: { name: 'Open the command bar', group: 'General' } },
-  // Shift turns `/` into `?` on a US layout; like `settings.open`, it matches the physical Slash key.
-  // `sidebar.toggle` below is the same key without Shift; the two stay distinct chords.
+  // Shift turns `/` into `?` on a US layout and the library rejects `Shift` with a symbol, so the
+  // binding names the physical Slash key. `sidebar.toggle` below is the same key without Shift; the
+  // two stay distinct chords.
   'help.shortcuts': {
-    hotkey: 'Mod+Shift+/',
+    hotkey: 'Mod+Shift+[Slash]',
     meta: { name: 'Keyboard shortcuts', group: 'General' }
   },
   'sidebar.toggle': {
     hotkey: 'Mod+/',
     meta: { name: 'Expand or collapse the sidebar', group: 'General' }
   },
-  // Shift turns `,` into `<` on a US layout; the library falls back to the physical Comma key, so
-  // the shortcut works on every layout. It is the General counterpart of `G S`.
+  // Shift turns `,` into `<` on a US layout; the physical Comma key makes the shortcut work on every
+  // layout. It is the General counterpart of `G S`.
   'settings.open': {
-    hotkey: 'Mod+Shift+,',
+    hotkey: 'Mod+Shift+[Comma]',
     meta: { name: 'Open settings', group: 'General' }
   },
   'nav.overview': { hotkey: ['G', 'O'], meta: { name: 'Go to Overview', group: 'Navigation' } },

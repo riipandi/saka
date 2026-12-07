@@ -869,7 +869,7 @@ Decisions:
 - D2: the official skills are installed as copies in `.agents/skills/`, pinned in `skills-lock.json`, and the generated `storybook-skills` section of `AGENTS.md` stays so `storybook upgrade` maintains it. Since 2026-12-03 (owner) the copies are git-ignored like the TanStack links: they are upstream's files, `storybook automigrate skills` restores them from the lock, and committing them added churn on every Storybook upgrade. Rejected at first: ignoring them, because no package restores them; the CLI does.
 - D3: `typescript` is `npm:@typescript/typescript6@^6.0.2` in the catalog and a `uilibs` devDependency, because Storybook 11's server-side docgen needs `typescript` 5.9 or 6.x and rejects TypeScript 7. Type-checking stays with `tsrs`.
 - D4: the story order moved to `storySorts` in `main.ts` (`story-sort-to-main`); the manager's `layout` and `sidebar` keys were already nested, so `set-config-layout` had nothing to move. The Interactions toolbar workaround reads `renderOptions.autoplay` and `currentRender`, both unchanged in 11.0.1.
-- D5: `@vitejs/plugin-react` 6.3 accepts `oxc-transform-react` `>=0.152 <0.157`, so the catalog pins `^0.156.0`. oxlint 1.96's `typescript/consistent-return` stays on: the eight sites it flagged (the `return setError(...)` and `return resolve()` early-return idiom) were rewritten as a call and a bare `return`, with no disable comment; its three other new findings carry a disable at the site.
+- D5: `@vitejs/plugin-react` 6.3 accepts `oxc-transform-react` `>=0.152 <0.157`, so the catalog pinned `^0.156.0` (superseded by "Every webapp and uilibs dependency moves to its latest release" below). oxlint 1.96's `typescript/consistent-return` stays on: the eight sites it flagged (the `return setError(...)` and `return resolve()` early-return idiom) were rewritten as a call and a bare `return`, with no disable comment; its three other new findings carry a disable at the site.
 - D6: every story file is CSF 4 (`preview.meta()` and `meta.story()`, `definePreview` with the a11y and docs addons, `defineMain`), converted by Storybook's `csf-factories` codemod with relative imports (subpath imports would add an `imports` map and a second alias beside the banned `#/`), then reformatted by oxfmt; `type Story` and the `Meta` and `StoryObj` imports are gone, and `check-docs.ts` reads the `.story(` call. Rejected: a staged migration with CSF 3 and 4 side by side, which two story shapes in one tree would make permanent. Hand fixes: `CategoryBar` is a plain function with its own story, `FileUpload`'s consumer-handler story keeps its second mock at module scope, the table `Playground` needed `Table` to omit the native `align` attribute, as it already omits `border`, because the story-only `align` of the cells clashed with it.
 
 Consequences:
@@ -931,3 +931,18 @@ Alternatives considered:
 - A gate over Portext fields only — rejected: a base field in a host zooms the same way. A device run only, without a gate — rejected: the next field regresses silently. `maximum-scale=1` in the viewport meta — rejected: it blocks pinch zoom, an accessibility failure.
 - Verifying the keyboard case without a change — rejected: the frame fits, but the line being typed can still sit on its bottom edge. Adjusting the sticky toolbar outside full page — rejected: wider than the issue, and the page scroll already brings the caret up there.
 - A manual iOS Simulator run — rejected: a simulated keyboard is weaker evidence than the phone. Automated touch through `idb` or `cua-driver` — rejected: a tool the owner did not approve.
+
+### Every webapp and uilibs dependency moves to its latest release
+
+Context (2026-12-08): the owner asked for every dependency of `packages/webapp` and `packages/uilibs` at its latest release, majors and 0.x minors included, before the uilibs readiness fixes land, so each fix targets the updated APIs (plan-00023 D14).
+
+Decisions:
+
+- D1: the `pnpm-workspace.yaml` catalog and the two `package.json` files move together (`pnpm up --latest --filter webapp --filter uilibs`), with the lockfile. `pnpm outdated --filter webapp --filter uilibs` prints nothing. Notable moves: `@tanstack/react-hotkeys` 0.29.6 to 0.35.0, `@inlang/paraglide-js` 3.2.2 to 3.5.0, `valibot` 1.5.0 to 1.6.0, `@tanstack/react-router` 1.170.46 to 1.171.0, Storybook 11.0.1 to 11.0.3, `oxc-transform-react` 0.156.0 to 0.158.0, `tsrs` 7.1.0-beta.tsrs8 to 7.1.0-rc.1.
+- D2: `@tanstack/hotkeys` 0.47 rejects `Shift` with a symbol key, so `help.shortcuts` is `Mod+Shift+[Slash]` and `settings.open` is `Mod+Shift+[Comma]`: the same physical keys the library fell back to before, so the keys users press do not change. An app hotkey's binding may now be a per-platform object; `Shortcut`, `ariaKeyShortcuts`, and `useShortcutText` resolve it with `resolvePlatformHotkey`.
+- D3: `oxc-transform-react` 0.158.0 is outside `@vitejs/plugin-react` 6.3.1's optional peer range (`>=0.152.0 <0.157.0`), and 6.3.1 is its latest release, so `pnpm peers check` reports one unmet peer. The webapp build with the React Compiler, the story run in Chromium (both with and without `STORYBOOK_COMPILER=1`), and the E2E run pass on 0.158.0. Move back to `^0.156.0` if a plugin release or a Compiler fault says the range is real.
+
+Consequences:
+
+- (positive) every later phase of plan-00023 targets the current APIs.
+- (negative) one declared peer range is exceeded on purpose (D3) until `@vitejs/plugin-react` widens it.

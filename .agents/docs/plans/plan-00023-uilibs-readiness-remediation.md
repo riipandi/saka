@@ -1,12 +1,12 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T04:39:08+07:00
+updated: 2026-12-08T04:51:28+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
-      status: pending
-      note: —
+      status: done
+      note: 24 packages moved (react-hotkeys 0.35, paraglide 3.5, valibot 1.6, router 1.171, Storybook 11.0.3, oxc-transform-react 0.158, tsrs 7.1.0-rc.1); hotkeys 0.47 rejects Shift+symbol, so two bindings became physical [Slash]/[Comma] and the shortcut components resolve platform bindings; oxc-transform-react 0.158 exceeds plugin-react's optional peer range
     - id: 2
       title: Behavior defects (Calendar, selectors, InputPhone, FileUpload, edge cases)
       status: pending
