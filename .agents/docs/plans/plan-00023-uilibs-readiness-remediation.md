@@ -1,57 +1,61 @@
 ---
-status: awaiting-approval
+status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T04:23:45+07:00
+updated: 2026-12-08T04:39:08+07:00
 phases:
     - id: 1
-      title: Behavior defects (Calendar, selectors, InputPhone, FileUpload, edge cases)
+      title: Update every webapp and uilibs dependency to latest, majors included
       status: pending
       note: —
     - id: 2
-      title: Theme boot from the shell; drop ThemeScript
+      title: Behavior defects (Calendar, selectors, InputPhone, FileUpload, edge cases)
       status: pending
       note: —
     - id: 3
-      title: Forced colors, reduced-motion reorder, read-only look
+      title: Theme boot from the shell; drop ThemeScript
       status: pending
       note: —
     - id: 4
-      title: Names, live regions, labels
+      title: Forced colors, reduced-motion reorder, read-only look
       status: pending
       note: —
     - id: 5
-      title: Color tokens and contrast pairs
+      title: Names, live regions, labels
       status: pending
       note: —
     - id: 6
-      title: Change-callback names and defaults
+      title: Color tokens and contrast pairs
       status: pending
       note: —
     - id: 7
-      title: Fonts and the size budget in CI
+      title: Change-callback names and defaults
       status: pending
       note: —
     - id: 8
-      title: InputPhone flags and portext conversion cache
+      title: Fonts and the size budget in CI
       status: pending
       note: —
     - id: 9
-      title: Security and supply-chain hardening
+      title: InputPhone flags and portext conversion cache
       status: pending
       note: —
     - id: 10
-      title: Global CSS and cleanup candidates
+      title: Security and supply-chain hardening
       status: pending
       note: —
     - id: 11
-      title: Docs pages, rules, and test gaps
+      title: Global CSS and cleanup candidates
       status: pending
       note: —
     - id: 12
-      title: Docs sync, ledger close, handover
+      title: Docs pages, rules, and test gaps
       status: pending
       note: —
     - id: 13
+      title: Docs sync, ledger close, handover
+      status: pending
+      note: —
+    - id: 14
       title: Final validation
       status: pending
       note: —
@@ -118,7 +122,7 @@ The recommendation-based decisions are written out below so no phase guesses.
 - **D5 (2026-12-08): fonts.**
   - Switch to `allo-font/friendly`. Same family name, 384 KB, no `ROND` axis.
   - Obliques stay as `@font-face` rules, so the browser fetches one only when italic is used.
-  - Self-host the Arabic face with `@fontsource-variable/noto-sans-arabic` (OFL, no dependencies). The owner approved it through the recommendation; phase 7 confirms it at go-ahead.
+  - Self-host the Arabic face with `@fontsource-variable/noto-sans-arabic` (OFL, no dependencies). The owner approved it through the recommendation; phase 8 confirms it at go-ahead.
   - Add font bytes to `packages/webapp/scripts/entry-size.mjs`.
   - Rejected: a fonttools subset pipeline. It is a new build tool, which is more than this plan needs.
 - **D6 (2026-12-08): token policy.**
@@ -154,12 +158,17 @@ The recommendation-based decisions are written out below so no phase guesses.
   - `country-flag-icons` moves to `devDependencies`.
   - `@dnd-kit` stays and gets a roadmap entry; its unlock is an advisory or a React break.
 
+- **D14 (2026-12-08): every dependency of `packages/webapp` and `packages/uilibs` moves to its latest release, majors and 0.x minors included, before any fix lands.** The owner asked for it. It runs first so every later fix targets the updated APIs.
+  - Most versions come from the `catalog:` in `pnpm-workspace.yaml`. A catalog bump also moves `packages/emails`, `packages/e2e`, and `packages/plugins`, so their gates run too.
+  - A pre-release pin (`tsrs` `7.1.0-beta.tsrs8`) moves to the newest pre-release of the same line. `pnpm outdated` reports none of the direct dependencies a major behind on 2026-12-08; `@tanstack/react-hotkeys` goes from 0.29.6 to 0.35.0, which can break.
+  - Rejected: patch-only updates, which the owner declined.
+
 ## Shape and enforcement points
 
 | What | Where | The record |
 | --- | --- | --- |
 | Theme boot from the shell | `architecture.md` (theme section), `theming.mdx` | D3, D4; the client-only model |
-| Forced-colors states | `frontend.md:36`, each component's stories | a play or probe per state from phase 3 |
+| Forced-colors states | `frontend.md:36`, each component's stories | a play or probe per state from phase 4 |
 | Token values | `DESIGN.md`, `design-system.mdx`, `contrast.test.ts` | D6 values and the new pairs |
 | Callback names | `frontend.md` ("UI library"), each `<name>.mdx` | D10 |
 | Font budget | `frontend.md` (entry budget), `entry-size.mjs`, CI workflow | D5, D13 |
@@ -170,15 +179,15 @@ The recommendation-based decisions are written out below so no phase guesses.
 ## Execution rules
 
 - **One atomic commit per phase.** Each phase heading names its message. The owner's go-ahead for a phase authorizes that phase's commit and nothing else.
-- **Execution waits for the owner's explicit "continue with phase N".** After the last phase the agent stops and recommends the closing commit and the PR.
-- **Branch.** `fix/uilibs-readiness-remediation`, created from `docs/uilibs-readiness-audit` once that branch is merged or on the owner's word. Each phase goes to the `executor` agent, and `painter` reviews phases 3 and 5.
+- **Execution order.** On 2026-12-08 the owner authorized every phase, run in order, each with its own commit. After the last phase the agent stops and recommends the PR.
+- **Branch.** `fix/uilibs-readiness-remediation`, created from `docs/uilibs-readiness-audit` (the owner's word, 2026-12-08). Each phase goes to the `executor` agent, and `painter` reviews phases 4 and 6.
 - **No compatibility shims (early-stage rule).** A renamed prop or removed export updates every caller in `packages/webapp` and `uilibs` in the same phase.
 - **No new dependency beyond D5's Arabic font package.** Anything else stops the phase and asks.
 - **Per-phase validation runs before the commit.**
   - `pnpm lint`, `just typecheck`, `just check-ui-docs`, and `pnpm --filter uilibs test`, never with Storybook running.
   - Plus each phase's own check.
   - A phase that changes what renders gets a live check in Storybook in light and dark.
-- **E2E runs only where the shell or webapp changes.** That is phases 2, 6, and 7. Elsewhere it is recorded as n/a.
+- **E2E runs only where the shell or webapp changes.** That is phases 1, 3, 7, and 8. Elsewhere it is recorded as n/a.
 - **Stop and ask** when:
   - a finding turns out wrong in the tree (mark it `false_positive` in the audit with evidence);
   - a fix needs a token value outside D6;
@@ -186,11 +195,23 @@ The recommendation-based decisions are written out below so no phase guesses.
 
 ## Phases
 
-1. **Behavior defects** (F-01, F-06, F-16, F-19, F-25).
+1. **Update dependencies** (D14).
+   - What lands:
+     - `pnpm up --latest` for `packages/webapp` and `packages/uilibs`, through the catalog where a version lives there, with the lockfile.
+     - Every break the updates cause is fixed at the call site, following each package's changelog for the locked version. Examples: `@tanstack/react-hotkeys`, `@inlang/paraglide-js`, `valibot`, the TanStack router packages, Storybook 11.0.x, `tsrs`, and `oxc-transform-react`.
+     - Generated files are regenerated: the route tree and the paraglide output.
+   - Validation:
+     - `pnpm outdated --filter webapp --filter uilibs` prints nothing.
+     - `pnpm install --frozen-lockfile` passes.
+     - The full matrix passes in Chromium: lint, `just typecheck`, the story gate, `just test-web`, `just check-ui-docs`, `check:docs:render`, `just size`, and e2e.
+     - The `emails` gates pass (`just email-check`).
+   - Undo: revert the commit, which restores the lockfile.
+   - _Commit: `chore(deps): update webapp and uilibs dependencies to latest`._
+2. **Behavior defects** (F-01, F-06, F-16, F-19, F-25).
    - What lands:
      - Calendar's `selectChangeEvent` returns a target that carries the value.
      - `CSS.escape` wraps every id interpolated into a selector in Sortable and Kanban.
-     - InputPhone renders the International entry and maps it to `onChange(undefined)`. Phase 6 renames the callback.
+     - InputPhone renders the International entry and maps it to `onChange(undefined)`. Phase 7 renames the callback.
      - FileUpload resets `input.value` after reading, adds `onReject(files)` and a polite status line, and stops overriding `inputAttributes.onChange`.
      - Command keeps one root across a `selected` toggle, or its docs forbid the toggle, whichever is smaller.
      - Carousel reads the direction at use time.
@@ -200,7 +221,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - New plays: Calendar picks March and 2020 and asserts the caption; Sortable and Kanban drag an item whose id contains `"`; InputPhone selects International; FileUpload rejects a `.exe` on an `accept='.pdf'` zone and announces it; the pager is shown with a filter.
      - Each new play is written and run first, and fails, before its fix lands.
    - _Commit: `fix(uilibs): calendar dropdowns, selector escaping, and input edge cases`._
-2. **Theme boot from the shell** (F-02, F-05, theme parts of F-28, F-32).
+3. **Theme boot from the shell** (F-02, F-05, theme parts of F-28, F-32).
    - What lands:
      - The webapp build emits `theme-boot.js`: the IIFE from `themeScript` with `darkThemeClass` resolved, the stored value checked against the theme list, and the cookie key escaped.
      - `spa.rs` inlines it into the head before any stylesheet. `build.rs` writes an empty stub.
@@ -216,7 +237,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - The e2e Chromium project passes.
    - Undo: revert the commit. The shell script is additive, and the provider still applies the theme on mount.
    - _Commit: `fix(theme): boot the theme from the shell before first paint`._
-3. **Forced colors, reduced motion, read-only** (F-04, F-20, the read-only part of F-23).
+4. **Forced colors, reduced motion, read-only** (F-04, F-20, the read-only part of F-23).
    - What lands:
      - `forced-colors` branches using `Highlight`, `HighlightText`, and `CanvasText` for:
        - the shared highlighted item, the Combobox popup edge, the checked Radio dot, and pressed Toggle and ToggleGroup items;
@@ -230,7 +251,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - Re-running the audit's Chromium forced-colors screenshot probe (`/tmp/ui-a11y-audit`, recreated if gone) shows each state differing before and after.
      - `painter` reviews in light and dark.
    - _Commit: `fix(uilibs): draw selection states in forced colors and calm reorder motion`._
-4. **Names, live regions, labels** (F-07, F-08, F-21, F-22, the ThemeSwitcher part of F-23, F-24).
+5. **Names, live regions, labels** (F-07, F-08, F-21, F-22, the ThemeSwitcher part of F-23, F-24).
    - What lands:
      - The default `FieldError` is polite live (D9).
      - ScrollArea passes `aria-label` to the viewport and gets `role='region'` while it overflows.
@@ -246,7 +267,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - The type tests fail to compile an unnamed handle or icon-only button.
      - `just check-ui-docs` stays clean.
    - _Commit: `fix(uilibs): name every control and announce errors and status`._
-5. **Color tokens and contrast** (F-09, F-10, F-11, the scrim, outline, `theme-color`, and Calendar-surface parts of F-34).
+6. **Color tokens and contrast** (F-09, F-10, F-11, the scrim, outline, `theme-color`, and Calendar-surface parts of F-34).
    - What lands:
      - The D6 values in `colors.stylex.ts` and `themes.ts`.
      - Badge `highlighted` uses the highlighted tokens.
@@ -261,7 +282,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - `pnpm --filter uilibs rebrand` dry run on hues 20 and 150 prints the warning.
      - `painter` reviews in light and dark.
    - _Commit: `fix(styles): separate warning from primary and lift edges to 3:1`._
-6. **Callback names and defaults** (F-35).
+7. **Callback names and defaults** (F-35).
    - What lands:
      - `onValueChange` per D10 on InputPhone, FileUpload, Carousel, and LanguagePicker, with every caller in `uilibs` and `packages/webapp` updated.
      - `InputPassword` defaults to `current-password`, and the webapp sign-up field sets `new-password`.
@@ -272,7 +293,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - `grep -rn "onChange="` finds none of the four components outside native elements.
      - `just typecheck` and `just test-web` pass, and so does the e2e Chromium project.
    - _Commit: `refactor(uilibs): name change callbacks onValueChange`._
-7. **Fonts and the budget in CI** (F-03, F-12, F-13).
+8. **Fonts and the budget in CI** (F-03, F-12, F-13).
    - What lands:
      - `fontface.css` imports `allo-font/friendly`.
      - The preload key in `spa.rs` and the stub manifest key in `build.rs` follow the new file.
@@ -287,7 +308,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - The server probe shows the preload `href` resolves (200).
      - The e2e Chromium project passes.
    - _Commit: `perf(fonts): ship the friendly Allo cut and self-host Arabic`._
-8. **InputPhone flags and portext conversion** (F-17, F-26).
+9. **InputPhone flags and portext conversion** (F-17, F-26).
    - What lands:
      - InputPhone loads flags per country, lazily.
      - `docToPt` caches `blockToPt` per ProseMirror node in a `WeakMap`.
@@ -298,7 +319,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - Every existing portext conversion and round-trip test passes unchanged.
    - Undo: revert. The cache is internal, so no API changes.
    - _Commit: `perf(uilibs): lazy phone flags and cached portext conversion`._
-9. **Security and supply chain** (F-27, the rest of F-28, F-29, F-30).
+10. **Security and supply chain** (F-27, the rest of F-28, F-29, F-30).
    - What lands:
      - `referrerPolicy='no-referrer'` at the three remote-image sites.
      - Snippet frames get `loading='lazy'`.
@@ -314,7 +335,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - `pnpm install --frozen-lockfile` passes after the dependency move.
      - `pnpm audit --prod` stays clean.
    - _Commit: `fix(uilibs): harden author content and tidy dependencies`._
-10. **Global CSS and cleanup** (F-31, the remaining F-34 items, the cleanup table).
+11. **Global CSS and cleanup** (F-31, the remaining F-34 items, the cleanup table).
     - What lands:
       - The dead `reset.css` rules are deleted.
       - `globals.css` uses `100dvh` and gives the body the page background and neutral text.
@@ -328,7 +349,7 @@ The recommendation-based decisions are written out below so no phase guesses.
       - The story gate passes.
       - A grep shows no duplicate finder.
     - _Commit: `refactor(uilibs): drop dead CSS and duplicated story helpers`._
-11. **Docs, rules, test gaps** (F-14, F-15, F-18, the remaining F-32, F-33).
+12. **Docs, rules, test gaps** (F-14, F-15, F-18, the remaining F-32, F-33).
     - What lands:
       - A "Compile and import" section in `introduction.mdx`, covering the plugin, `globals.css`, layers, `:dir()`, and where providers mount.
       - D11 in both `AGENTS.md` files.
@@ -346,7 +367,7 @@ The recommendation-based decisions are written out below so no phase guesses.
       - `check:docs:render` passes.
       - `grep -rn "audit-0\|issue-0\|F-1[0-9]" packages/uilibs/src packages/uilibs/vite.config.ts` returns nothing.
     - _Commit: `docs(uilibs): getting started, accessibility sections, and test gaps`._
-12. **Docs sync, ledger close, handover.**
+13. **Docs sync, ledger close, handover.**
     - What lands:
       - `architecture.md` records D3, D4, D5, D10, D12.
       - `frontend.md` records D1, D6, D10, D12, D13.
@@ -356,9 +377,9 @@ The recommendation-based decisions are written out below so no phase guesses.
       - The `index.md` rows are updated, the handover is written, and this plan is archived.
     - Validation: the index agrees with the tree, and `grep -c '^- status'` matches the counts.
     - _Commit: `docs: close the uilibs readiness audit`._
-13. **Final validation.**
+14. **Final validation.**
     - The matrix below over the final tree.
-    - _Commit: none if green; the ledger note rides phase 12._
+    - _Commit: none if green; the ledger note rides phase 13._
 
 ## Test matrix
 
@@ -372,13 +393,13 @@ The recommendation-based decisions are written out below so no phase guesses.
 | Forced colors | the audit's Chromium screenshot probe over the five states | before and after differ |
 | Size | `pnpm --filter webapp build && just size`, also in CI | within the JS, CSS, and font budgets |
 | Server probe | `target/debug/saka-server serve`; first-frame theme probe; preload `href` returns 200 | dark first frame, 200 |
-| E2E | `just e2e-test` Chromium; Firefox, Safari, and Mobile Safari once at phase 13 | all pass (designed skips aside) |
+| E2E | `just e2e-test` Chromium; Firefox, Safari, and Mobile Safari once at phase 14 | all pass (designed skips aside) |
 | Rust | `just verify` for the `apps/server` change | green |
 | Dependencies | `pnpm audit --prod`, `pnpm install --frozen-lockfile` | clean |
 
 ## Explicitly out of scope
 
-- **A server CSP and security headers (F-36).** This is a cross-area server change. Phase 12 files it as an issue; the trigger is the first deploy beyond local dev.
+- **A server CSP and security headers (F-36).** This is a cross-area server change. Phase 13 files it as an issue; the trigger is the first deploy beyond local dev.
 - **Click-to-run snippets (F-27).** The trigger is untrusted authors in production.
 - **Virtualizing the InputPhone country list (F-17).** The trigger is a measured jank on a low-end phone.
 - **Replacing `@dnd-kit` (F-29).** It goes to the roadmap; the trigger is an advisory or a React incompatibility.
