@@ -1,0 +1,479 @@
+---
+title: "Audit: uilibs readiness before adoption"
+status: approved
+created_at: 2026-12-08T01:51:24+07:00
+updated_at: 2026-12-08T04:23:45+07:00
+completed_at: null
+scope:
+    type: feature
+    feature: "packages/uilibs (whole package)"
+    paths:
+        - packages/uilibs/src
+        - packages/uilibs/.storybook
+        - packages/uilibs/scripts
+    exclusions:
+        - packages/webapp routes (only its use of uilibs was read)
+        - real screen reader, real Windows High Contrast, physical devices (roadmap-00001 RI-1..RI-3)
+stack:
+    languages: [TypeScript, CSS]
+    frameworks: [React 19, Base UI, StyleX, Storybook 11, Vitest, TanStack Router/Table/Virtual/Charts, ProseMirror, CodeMirror, dnd-kit]
+    datastores: [localStorage, cookie (theme only)]
+repo:
+    branch: "docs/uilibs-readiness-audit"
+    commit: "49598b65"
+    working_tree_clean: true
+environment:
+    executed: [lint, typecheck, check-ui-docs, check-docs-test, story-a11y-gate-with-coverage, storybook-build, check-docs-render, dependency-scan, outdated, secret-scan, webapp-build, entry-size, visual-sample-chromium, forced-colors-emulation, reduced-motion-emulation, scratch-repros]
+    not_run: [firefox-webkit-visual, real-screen-reader, real-forced-colors-os, physical-devices, e2e-route-sweep]
+baseline:
+    build: pass
+    tests: pass
+    lint: pass
+    dependency_scan: pass
+    secret_scan: pass
+    race_detector: not_available
+findings:
+    total: 36
+    by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
+    by_status:
+        { open: 36, fixed: 0, deferred: 0, wont_fix: 0, false_positive: 0 }
+    verified: 26
+    unverified: 10
+cleanup_candidates: 6
+optimization_opportunities: 3
+open_questions: 14
+tests_added: 0
+standards: [WCAG 2.2 AA, OWASP Top 10:2021]
+generated_by: ui-audit
+---
+
+# Audit: uilibs readiness before adoption
+
+## Executive summary
+
+- Every gate passes: lint, typecheck, 2642 story and unit tests (axe in light and dark), and the docs render. Coverage is 87% of statements, and the dependency and secret scans are clean. The contracts in the docs hold: tokens, StyleX hygiene, focus trap and return, and reduced motion in CSS. The defects that remain are ones the gates cannot see. Forced-colors states fail, one Calendar interaction is broken, theme boot and font weight hurt first paint, and the docs a new page author needs are missing.
+- 36 findings: 0 critical, 3 high, 16 medium, 15 low, 2 info.
+- Fix first:
+  1. F-01, the Calendar month and year dropdowns. Picking either jumps the calendar to January 1900.
+  2. F-02, the theme is not applied before first paint. Dark users likely get a light flash, and the docs claim the opposite.
+  3. F-04, five interactive states that vanish under forced colors. One shared edit covers every popup option.
+
+## Scope and flow inventory
+
+- **Scope:** `packages/uilibs`: 34 `base`, 39 `extra`, `data-grid`, `charts`, `portext` (editor and viewer), `theme`, `hooks`, `styles`, `assets`, Storybook config, and scripts. That is about 61.8k lines of non-story TypeScript.
+- **Flows audited:**
+  - control in a form, then submit, then error, then focus
+  - overlay open, then keyboard, then close, then focus return
+  - date pick by grid and by dropdown
+  - drag reorder (sortable, kanban, grid rows)
+  - grid select, copy, edit, and paginate
+  - editor typing, paste, and convert to Portable Text
+  - theme boot, switch, and cross-tab sync
+  - font loading
+  - the consumer setup a new page author follows
+- **Trust boundaries:**
+  - author content into portext (HTML paste, markdown, snippet frame, embeds, images)
+  - user text into the data grid copy
+  - `localStorage` and cookie into theme
+  - files into FileUpload
+  - consumer `href` into Link
+- **Assumptions:**
+  - Client-only SPA: `packages/webapp/app/main.tsx:35` uses `createRoot`, and `crates/vixum` renders only the shell.
+  - `uilibs` is private and compiled from source.
+  - Settled decisions in `architecture.md` are not findings, and neither is anything audits 00001 to 00005 closed.
+
+## Baseline
+
+| Gate | Command | Result | Counts |
+| --- | --- | --- | --- |
+| Lint | `pnpm lint` | pass | no findings |
+| Types | `just typecheck` | pass | no diagnostics |
+| Docs props | `just check-ui-docs`, `check:docs:test` | pass | 78 pages, 112 story files, 6 known exceptions; 2 of 2 tests |
+| Story a11y gate with coverage | `pnpm --filter uilibs test:coverage` | pass | 275 files, 2642 tests, 0 failures, 0 flaky; 87.0% statements, 78.7% branches, 90.2% functions, 89.1% lines |
+| Storybook build and docs render | `storybook:build`, `check:docs:render`, `check:docs:render:test` | pass | 869 index entries, 85 of 85 docs |
+| Dependency scan | `pnpm audit --prod` | pass | no known vulnerabilities (23 in `packages/emails`, none in uilibs) |
+| Outdated | `pnpm outdated --filter uilibs` | 16 behind | none a major behind; `@tanstack/react-hotkeys` 0.29.6 to 0.34.1 is a 0.x minor |
+| Secret scan | grep over `src`, `.storybook`, `scripts` | pass | 0 hits |
+| Entry budget | `pnpm --filter webapp build`, `just size` | pass, little headroom | JS 469.7/480 KB raw, 147.8/152 KB gzip; CSS 66.5/68.9 KB raw, 18.3/18.6 KB gzip |
+| Visual sample | Playwright Chromium, 390 and 1440 px, light and dark, reduced motion, forced colors | 61 captures inspected | no page overflow, no console errors; defects in F-04 |
+
+Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `/tmp/ui-a11y-audit/`. None are committed.
+
+## Findings
+
+| ID | Severity | Category | Location | Title | Evidence | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-01 | high | defect | `src/extra/calendar/calendar.tsx:110-112` | Calendar month and year dropdowns jump to January or 1900 | verified | open |
+| F-02 | high | defect / docs | `src/theme/theme-script.tsx:1,113`, `theme.tsx:181` | Theme is never applied before first paint in the SPA; docs claim it is | verified (mechanism) | open |
+| F-03 | high | performance | `src/assets/fontface.css:5`, `apps/server/src/transport/spa.rs:20-23` | A 947 KB font is preloaded on every first visit, plus 720 KB of obliques, outside the budget | verified | open |
+| F-04 | medium | a11y (forced colors) | `src/styles/popup.stylex.ts:102-124` and others | Highlighted option, checked Radio, pressed Toggle, selected day, and grid selection vanish in forced colors | verified | open |
+| F-05 | medium | defect | `src/theme/theme-script.tsx:1` | `ThemeProvider` throws outside a `RouterProvider` in development builds | verified | open |
+| F-06 | medium | defect | `src/extra/sortable/sortable.tsx:236,413`, `src/extra/kanban/kanban.tsx:530-531` | Unescaped ids in CSS selectors crash drag | verified | open |
+| F-07 | medium | a11y | `src/base/field/field.tsx:152-156` | Default `FieldError` is not announced | verified | open |
+| F-08 | medium | a11y | `src/base/scroll-area/scroll-area.tsx:44-49` | ScrollArea viewport is a focusable, unnamed div that cannot be named | verified | open |
+| F-09 | medium | color | `src/styles/colors.stylex.ts` (`foregroundWarning`) | Light warning text is nearly the same color as primary (ΔE 2.9) | verified | open |
+| F-10 | medium | contrast | `badge.stylex.ts:19`, `colors.stylex.ts:46`, `data-grid.stylex.ts:578-595` | Badge `highlighted`, `borderWarning`, and grid column checkbox fall below WCAG | verified | open |
+| F-11 | medium | contrast | `colors.stylex.ts:33` (`backgroundTrack`) | Progress, Meter, and Slider tracks are 1.2:1 against the page | verified | open |
+| F-12 | medium | performance | `packages/webapp/scripts/entry-size.mjs`, `.github/workflows/` | Entry has about 2% headroom and the budget is not enforced in CI | verified | open |
+| F-13 | medium | privacy / supply chain | `src/assets/fontface.css:23` | Arabic face loads from jsDelivr on a floating tag; the header says self-hosted | verified | open |
+| F-14 | medium | DX / docs | `.storybook/stories/introduction.mdx:16` | Getting started omits the StyleX compiler, CSS entry, layers, `:dir()`, and fonts | verified | open |
+| F-15 | medium | rules drift | `packages/uilibs/AGENTS.md:10` vs `.agents/docs/frontend.md:40` | Contradiction on `layout: 'centered'` (53 story files) | verified | open |
+| F-16 | medium | defect | `src/extra/input-phone/input-phone.tsx:146,176,236` | `addInternationalOption` has no effect | unverified | open |
+| F-17 | medium | performance | `src/extra/input-phone/input-phone.tsx:14,111` | InputPhone bundles every flag (232 KB raw, 50 KB gzip) and renders about 250 SVGs | verified | open |
+| F-18 | medium | docs / tests | `input-phone.mdx`, `file-upload.mdx`, `alert.mdx`, `charts.mdx`, and others | Components with naming rules or keys lack an Accessibility section or a Keyboard or Open story | verified | open |
+| F-19 | medium | defect / a11y | `src/extra/file-upload/file-upload.tsx:80-106` | FileUpload leaves the input stale, omits dropped files from the form, and rejects silently | unverified | open |
+| F-20 | low | a11y (motion) | `sortable.tsx:379-381`, `kanban.tsx:138-160` | Reorder slide ignores `prefers-reduced-motion` | verified | open |
+| F-21 | low | i18n | `toast.tsx:157-196`, `calendar.tsx:238`, `data-grid-cell-editor.tsx:196,232`, `link-popover.tsx:73` | English strings outside `labels` | verified | open |
+| F-22 | low | a11y (names) | `kanban.tsx:660-700`, `data-grid-table-pager.tsx:113-148`, `badge.tsx:94-100`, `command.tsx:127`, `resizable.tsx:67-70` | Missing or generic accessible names | unverified | open |
+| F-23 | low | a11y / UX | `theme-switcher.tsx:46-72`, all `*.stylex.ts` | ThemeSwitcher name changes with state; read-only is never drawn | unverified | open |
+| F-24 | low | a11y (color only) | `data-grid-table.stylex.ts:306-345`, `alert.tsx` | Grid row and cell status and Alert tone rely on color | unverified | open |
+| F-25 | low | defect | `command.tsx:41-62`, `carousel.tsx:133`, `kanban.tsx:263`, `data-grid-table-pager.tsx:66-67` | Edge cases: Command remount, stale Carousel RTL, Kanban key order, pager count mismatch | unverified | open |
+| F-26 | low | performance | `portext/react/use-portext-view.ts:~160`, `portext/core/convert.ts:797-805` | Full `docToPt` on every transaction | verified | open |
+| F-27 | low | security | `portext/core/sanitize.ts:176-177,249-290`, `snippet-frame.tsx:68-74` | Snippet frame residuals; remote images without `referrerpolicy` | unverified | open |
+| F-28 | low | security | `theme.tsx:76-78`, `theme-script.tsx:34`, `data-grid-cell-ops.ts:67-74`, `link.tsx:63-67` | Unvalidated stored theme, unescaped key regex, spreadsheet formula copy, raw `href` | unverified | open |
+| F-29 | low | supply chain | `pnpm-workspace.yaml:12`, `@dnd-kit/*` | `minimumReleaseAge: 0`; dnd-kit unmaintained since 2024-12; no update bot | verified | open |
+| F-30 | low | hygiene | `packages/uilibs/package.json`, `introduction.mdx:24` | `country-flag-icons` is a runtime dependency used only by a story; reddit-mono is missing from the install list | verified | open |
+| F-31 | low | CSS | `src/assets/reset.css:91-100`, `globals.css:20-25` | Invalid `:where(::placeholder)` rules; `100vh`; no body color or background | verified | open |
+| F-32 | low | tests | `src/theme/*`, `scripts/rebrand.ts`, `src/portext`, `data-grid-footers.stories.tsx` | Theme runtime, rebrand, and portext RTL untested; low-coverage files | verified | open |
+| F-33 | low | docs hygiene | various | Comments cite audit IDs; `StoryObj`; 64 Canvas without snippet; stale counts and budgets | verified | open |
+| F-34 | low | design | various tokens and stylex files | Smaller visual consistency items | unverified | open |
+| F-35 | info | API | various | Inconsistent change-callback names and surprising defaults | verified | open |
+| F-36 | info | security (cross-area) | `crates/vixum/src/lib.rs:172-175` | No CSP or security headers; `UIProvider` nonce unused | verified | open |
+
+### F-01 Calendar month and year dropdowns jump to January or 1900
+
+- **Category:** defect
+- **Location:** `packages/uilibs/src/extra/calendar/calendar.tsx:110-112`, used at `:160`.
+- **Problem:** `selectChangeEvent` sets `target.value` on a fresh `<select>` that has no `<option>`. The browser ignores the assignment and `value` stays `''`. react-day-picker reads `Number(e.target.value)` (`DayPicker.js:205-212`).
+- **Scenario:** With `captionLayout='dropdown'`, choosing "March" moves the calendar to January. Choosing "2020" moves it to January 1900, clamped by `startMonth`.
+- **Impact:** Every date picker that uses the dropdowns.
+- **Evidence:** verified. A scratch repro against react-day-picker 10.0.2 in Chromium showed month 5 becoming 0 and the year 2026 becoming 1900. No story picks an option; the plays only count comboboxes (`calendar.stories.tsx:242-253`).
+- **Fix:** Pass `{ target: { value }, currentTarget: { value } }`, or add `new Option(value, value, true, true)` before setting the value. Add a play that picks March and asserts the caption.
+- **Confidence:** high.
+
+### F-02 Theme is never applied before first paint
+
+- **Category:** defect, docs.
+- **Location:** `src/theme/theme-script.tsx:1,113`; `src/theme/theme.tsx:181-183`; `.storybook/stories/theming.mdx:30,227`; `packages/webapp/app/routes/-boundaries.tsx:26-29`; `apps/server/stub/head.html`.
+- **Problem:**
+  - `ThemeScript` renders TanStack `ScriptOnce`, which returns `null` on the client. `isServer` is `false` at build time in the client build.
+  - The app is client-only, and the shell has no theme script.
+  - The theme is applied in a passive `useEffect`, after the first paint.
+- **Scenario:** A user with `dark` stored, or with a stored theme that differs from the system setting, reloads the page. The first frame paints with the light default tokens.
+- **Impact:** Every load for those users. `theming.mdx` and the webapp comment promise the opposite. `theme-script.tsx` is dead weight in the entry, about 1.2 KB, and has 17% coverage.
+- **Evidence:** verified that the script never renders: the built `main-*.js` contains no script body. The visible flash was not measured.
+- **Fix:** Owner decision (Q3). The recommended fix inlines the `themeScript` IIFE in `apps/server/stub/head.html` at build time and drops `ScriptOnce`, which also fixes F-05. The cheaper alternative is to apply the theme in `useLayoutEffect`, which still leaves a one-frame flash.
+- **Confidence:** high on the mechanism.
+
+### F-03 Font weight on first visit
+
+- **Category:** performance.
+- **Location:** `src/assets/fontface.css:5` imports the full `allo-font`; `apps/server/src/transport/spa.rs:20-23` preloads `AlloVariable.woff2`.
+- **Problem:** The preloaded file is 946,988 B, about 6.4 times the gzipped entry JS. It carries the unused `ROND` axis. Nine oblique faces add about 720 KB. Fonts are not part of `entry-size.mjs`, so `just size` cannot see them. `allo-font/friendly` uses the same family name and is 384 KB.
+- **Scenario:** On a 400 kbps link the preload competes with the 148 KB of JS and takes about 19 s. `font-display: swap` has no size-matched fallback, so layout shift is likely (hypothesis).
+- **Fix:** Switch to `allo-font/friendly`, which saves about 563 KB. Load obliques only where Portext needs italic. Add font bytes to the budget. Owner decision (Q6).
+- **Confidence:** high, measured.
+
+### F-04 Interactive states vanish under forced colors
+
+- **Category:** a11y, WCAG 1.4.11 and 2.4.7.
+- **Location and states:**
+  - `src/styles/popup.stylex.ts:102-124`: the highlighted option or item in Select, Combobox, Autocomplete, the menus, and Command. The Combobox popup also loses its edge (`combobox.stylex.ts:143`).
+  - `src/base/radio/radio.stylex.ts:37-48`: the checked dot.
+  - `src/base/toggle/toggle.stylex.ts:30-70`: pressed Toggle and ToggleGroup items.
+  - `src/extra/calendar/calendar.stylex.ts:114-134`: the selected day and range.
+  - `src/data-grid/data-grid.stylex.ts:125-260`: cell selection and the focused cell. The active page button (`data-grid-table.stylex.ts:928`) and the FileUpload drag-over state lose their cue the same way.
+- **Problem:** Each state is drawn only by `backgroundColor` or `box-shadow`, and forced colors repaint both to Canvas. `frontend.md:36` already requires an outline or a system color. Tabs, Progress, Switch, Slider, and Step-dots follow it; these do not.
+- **Evidence:** verified in Chromium with `forcedColors: 'active'`. Element screenshots before and after each state change were byte-identical, and the same runs without forced colors differed. The highlight bar computed to `rgb(255,255,255)` on a white canvas.
+- **Scope note:** This is not roadmap RI-2. That item parks a real-OS pass; these defects show in emulation.
+- **Fix:** Add `'@media (forced-colors: active)'` branches that use `Highlight` or `CanvasText`, either as an outline or as the fill. Add a forced-colors check to the story gate for these states. The axe gate cannot see them.
+- **Confidence:** high.
+
+### F-05 `ThemeProvider` throws outside a `RouterProvider` in development
+
+- **Location:** `src/theme/theme-script.tsx:1`; `package.json:56`, where `@tanstack/react-router` is a hard dependency used only for `ScriptOnce`.
+- **Problem:** Under the `development` export condition, `ScriptOnce` reads `router.isServer` on a `null` router.
+- **Evidence:** verified with a scratch bundle using `--conditions=development`, which threw `Cannot read properties of null (reading 'isServer')`.
+- **Impact:** Any non-router host in dev or in Vitest.
+- **Fix:** Removed together with F-02.
+- **Confidence:** high.
+
+### F-06 Unescaped ids in CSS selectors
+
+- **Location:** `src/extra/sortable/sortable.tsx:236`, `:413` (a layout effect at drag start); `src/extra/kanban/kanban.tsx:530-531`.
+- **Problem:** `[data-value="${value}"]` is built without `CSS.escape`. The data grid already escapes (`data-grid-cell.tsx`).
+- **Scenario:**
+  - An item id such as `Harry "Nimbus" Potter` makes `querySelector` throw `SyntaxError` at drag start.
+  - An id that contains a backslash selects the wrong element.
+- **Evidence:** verified in Chromium.
+- **Fix:** Wrap each interpolated value in `CSS.escape(String(id))`. There are four call sites.
+- **Confidence:** high.
+
+### F-07 Default `FieldError` is not announced
+
+- **Location:** `src/base/field/field.tsx:152-156`. Only the `errors=` branch, at `:141`, adds `role='alert'`.
+- **Scenario:** With `validationMode='onBlur'` or `'onChange'`, a screen reader user tabs away and the error appears without being announced. On submit, focus moves to the invalid input, so that path is covered.
+- **Evidence:** verified in `form--submit-flow`: the document had no live region.
+- **Fix:** Add `aria-live='polite'` (or `role='alert'`) to the default branch. The default policy is Q10.
+- **Confidence:** high.
+
+### F-08 ScrollArea viewport cannot be named
+
+- **Location:** `src/base/scroll-area/scroll-area.tsx:44-49`. Props go to `Root`, never to `Viewport`.
+- **Problem:** The viewport is `<div tabindex="0">` with no role and no name.
+- **Scenario:** A keyboard user's Tab lands on a silent stop.
+- **Comparison:** `Table` solves the same problem with `role='region'` and `labels.region`.
+- **Fix:** Add an `aria-label` pass-through to the viewport, and `role='region'` while it overflows.
+- **Confidence:** high, verified.
+
+### F-09 Warning text and primary text look the same in light mode
+
+- **Values:** `foregroundPrimary` is `#a44a2a`. `foregroundWarning` is `oklch(0.52 0.22 80)`, which clips to `#a74e00` in Chromium, Firefox, and WebKit.
+- **Distance:** OKLab ΔE ×100 is 2.9, where about 2 is just noticeable. In dark mode it is 7.9.
+- **Impact:** Alert, Badge, Toast, and Button variants for warning and primary are hard to tell apart. Status then leans on the icon or label alone.
+- **Fix:** Token decision (Q7). Lower the chroma and shift the hue of the light `foregroundWarning`.
+- **Confidence:** high, measured.
+
+### F-10 Contrast misses in three places
+
+- **Badge `highlighted`:** `badge.stylex.ts:19` uses `opacity: 0.8`. Solid badges then drop to 3.57 (primary), 3.51 (critical), and 3.24 (positive) in light mode, and 4.02 (critical) in dark mode. Fix: use the existing `background*Highlighted` tokens, as Button does.
+- **Light `borderWarning`:** `oklch(0.78 0.22 80)`, which is `#ffa100`. It reaches 2.03:1 on white and 1.88:1 on its faded fill. It is used by outline Button, Badge, Alert, Toast, and Toggle. The test checks only `borderControl`, although `DESIGN.md` says "a test checks every pair". Needed value: `oklch(0.65 0.22 80)` (`#d47800`) or darker.
+- **Data grid column-visibility checkbox:** `data-grid.stylex.ts:578-580,595` uses `borderNeutralFaded`, 1.20:1, then `opacity: 0.5` on top. Its comment says it matches Checkbox, which uses `borderControl`.
+- **Evidence:** measured.
+- **Fix:** Add `border<Role>` pairs to `contrast.test.ts`. Token values are the owner's decision.
+
+### F-11 Progress, Meter, and Slider tracks barely show
+
+- **Location:** `colors.stylex.ts:33`, `backgroundTrack`.
+- **Measurements:** 1.19:1 in light and 1.21:1 in dark against the page.
+- **Problem:** The test checks the fill against the track, not the track against the page.
+- **Scenario:** At 0% or 30%, nothing shows where the bar ends.
+- **Fix:** Design policy (Q7). Either add a `borderControl` hairline or darken the track.
+
+### F-12 Entry budget headroom and CI
+
+- **Measurements:** JS is 97.9% of the raw limit and 97.2% of the gzip limit. CSS is 96.5% of the raw limit and 98.4% of the gzip limit.
+- **Problem:** No workflow in `.github/workflows/` builds the webapp or runs the size check; `shape.md:59` says it is not part of `verify`. One root-route import can break the budget without anyone noticing.
+- **Fix:** Add a CI job that runs `pnpm --filter webapp build && pnpm --filter webapp size`.
+
+### F-13 Arabic face from a CDN
+
+- **Location:** `src/assets/fontface.css:23` loads `https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-arabic:vf@5/...`.
+- **Problems:**
+  - The URL follows a floating major tag, and no integrity check is possible for fonts.
+  - The file header claims fonts are self-hosted.
+  - Every page with Arabic text makes a third-party request that exposes the reader's IP.
+  - A strict `font-src 'self'` policy (F-36) falls back silently.
+- **Fix:** Self-host the face. `@fontsource-variable/noto-sans-arabic` is a new dependency and needs approval. Committing a subset file is the alternative.
+
+### F-14 Getting started is incomplete
+
+- **Location:** `.storybook/stories/introduction.mdx:16` says only "let your bundler compile its StyleX".
+- **Missing:**
+  - The `plugins/stylex` options (`packages/plugins/src/stylex.ts:14-31`: layers before `reset`, `DirSelector`).
+  - The `uilibs/assets/globals.css` import.
+  - The `:dir()` requirement.
+  - Where `Toaster`, `TooltipProvider`, and `ThemeProvider` mount.
+  - The reddit-mono package (F-30).
+- **Impact:** Without these, RTL breaks silently and style order is undefined.
+- **Fix:** Add a "Compile and import" section.
+
+### F-15 Contradiction on `layout: 'centered'`
+
+- **The two rules:** `packages/uilibs/AGENTS.md:10` bans it. `.agents/docs/frontend.md:40` allows it for compact controls, and `.storybook/decorator.tsx:38-43` implements that allowance.
+- **Impact:** 53 story files follow `frontend.md`, so every audit run against `AGENTS.md` flags them.
+- **Fix:** The owner picks one rule (Q12) and the other text changes.
+
+### F-16 InputPhone international option never shows
+
+- **Location:** `input-phone.tsx:146`, where `if (next) onChange(next)` drops `''`; `:176`, where a falsy value renders `null`; `:236`.
+- **Problem:** The international entry has `value: undefined`, which becomes `''` and is filtered out at both points.
+- **Impact:** The documented prop `addInternationalOption` (`input-phone.mdx:57`) has no effect. The `International` story asserts nothing.
+- **Evidence:** unverified, from reading the code.
+- **Fix:** Render the entry and map it to `onChange(undefined)`, or remove the prop.
+
+### F-17 InputPhone flag weight
+
+- **Location:** `input-phone.tsx:14` imports `react-phone-number-input/flags` wholesale; `:111` indexes it dynamically.
+- **Cost:** 232 KB raw and 50 KB gzip, on top of the library's 49 KB gzip. The Storybook chunk is 446 KB.
+- **Second problem:** The country popup renders about 250 SVG items without virtualization.
+- **Fix:** Lazy per-country flags, or virtualize the list.
+
+### F-18 Missing Accessibility sections and stories
+
+- **Sections:** The naming rules sit under Caveats instead of `## Accessibility` in `input-phone`, `input-group`, `textarea`, `file-upload`, `step-dots`, `alert` (`announce`), `loader-text`, `table`, `icon`, `spinner`, and `image`. The `image` page never mentions `alt`.
+- **Stories:**
+  - `input-phone` has a popup but no `Open` or `Keyboard` story.
+  - `charts.mdx` lists 7 keys, but no `Keyboard` story exists; only Tab is asserted.
+- **Fix:** Add the sections and stories. Extend `scripts/check-docs.ts` to require the section and the stories so the gap cannot reopen.
+
+### F-19 FileUpload state and feedback
+
+- **Location:** `file-upload.tsx:90-106`.
+- **Problems:**
+  - `event.target.value` is never reset, so re-picking a removed file fires no change.
+  - Dropped files never reach `input.files`, so a native form submit omits them.
+  - `inputAttributes.onChange` is overridden.
+  - Files outside `accept` or `multiple` are dropped silently, with no reject callback and no live status.
+- **Evidence:** unverified, except the missing live region, which was observed.
+- **Fix:** Reset the value, add `onReject`, document that the form value comes from `onChange`, and add a polite status.
+
+### F-20 to F-36 (short form)
+
+- **F-20 Reorder slides ignore reduced motion.**
+  - dnd-kit's inline `transition: transform 200ms` beats the StyleX reduce branch, and `dropAnimation` is unconditional.
+  - Verified with emulated `reducedMotion: 'reduce'`.
+  - Fix: drop the transition when `matchMedia` reports reduce, and pass `dropAnimation={null}`.
+- **F-21 English strings outside `labels`.**
+  - The Toast viewport name is Base UI's hard-coded "Notifications".
+  - Calendar `labels` is react-day-picker's function map, and its aria names stay English under `locale`.
+  - `DataGridSelectionBar` has `'Clear'` and `${count} selected`.
+  - The portext link placeholder is `https://hogwarts.edu`, a real domain banned by `rules.md`.
+- **F-22 Names.**
+  - Kanban columns have no `role='group'`, so a card has no column context.
+  - The grid pager has two identical "…" buttons.
+  - Badge dismiss reads a generic "Dismiss" (ComboboxChip uses "Remove <text>").
+  - `CommandInput` and the InputPhone search are named by their placeholder only.
+  - `ResizableHandle` and icon-only `Button` do not require a name by type.
+- **F-23 State without a stable name or cue.**
+  - ThemeSwitcher's `aria-label` changes with state and the result is never announced.
+  - No `[data-readonly]` style exists anywhere, so read-only Checkbox, Radio, and Switch look live.
+- **F-24 Color carries meaning.**
+  - Grid `dirty`, `new`, and `invalid` are tints or a 5 px triangle, with no `aria-invalid` and no text.
+  - Alert tone has no non-color cue without `icon`, and the docs do not warn.
+- **F-25 Edge cases.**
+  - Command swaps `Autocomplete.Root` for `Combobox.Root` when `selected` moves between `undefined` and a value, which remounts the subtree.
+  - Carousel caches `rtl` until the slide count changes.
+  - Kanban `Object.keys` reorders integer-like column ids.
+  - The grid pager mixes the `recordCount` prop with the table's page count, which can produce "51–7 of 7".
+- **F-26 Portext conversion on every transaction.**
+  - `docToPt` walks the whole document on every transaction: 1.47 ms at 1,000 blocks and 6.8 ms at 5,000 on Apple Silicon, roughly 4 to 6 times slower on phones.
+  - Selection-only transactions also re-render the shell.
+  - Fix: a per-node `WeakMap` cache.
+- **F-27 Snippet frame residuals.**
+  - The sandbox itself is sound.
+  - An author's snippet can still loop forever, navigate the frame to a phishing page, and run offscreen (no `loading='lazy'`).
+  - Remote images carry no `referrerPolicy='no-referrer'` (`sanitize.ts:176-177`, `inline-html.tsx:52`, `portext-viewer.tsx:371-381`).
+  - Severity depends on Q9.
+- **F-28 Smaller security notes.**
+  - A stored theme value is not checked against `themes`; with `attribute='class'`, a value containing a space throws at `theme-utils.ts:37`.
+  - The cookie regex in `theme-script.tsx:34` is unescaped.
+  - Grid copy does not neutralize `=`, `+`, `-`, or `@` at the start of a cell.
+  - `Link` and Breadcrumb pass `href` through as given (document `isSafeLinkHref`).
+  - FileUpload and portext image intake trust the client MIME type; the server must validate.
+- **F-29 Supply chain.**
+  - `pnpm-workspace.yaml:12` sets `minimumReleaseAge: 0`; pnpm's default is 1440.
+  - `@dnd-kit/*` was last published between 2023-11 and 2024-12, with one maintainer.
+  - No Dependabot or Renovate configuration exists.
+  - All 46 runtime dependencies are MIT or OFL-1.1, and no install scripts run.
+- **F-30 Install list.**
+  - `country-flag-icons` is imported only by `data-grid/stories/_mocks.tsx:3`; it belongs in devDependencies.
+  - `@fontsource-variable/reddit-mono` is missing from the install list in `introduction.mdx`.
+- **F-31 Global CSS.**
+  - `reset.css:91-100` puts a pseudo-element inside `:where()`, so the rule compiles to `:where(){…}` and never applies. It also references a non-existent `--color-text-secondary` and a literal `#9ca3af`.
+  - `globals.css:23` uses `100vh`, which overflows on iOS.
+  - No body background or text color is set, so bare pages use browser defaults.
+- **F-32 Test gaps.**
+  - Only theme storage is tested; `theme-script.tsx` is at 17% coverage and `theme-utils.ts` at 50%.
+  - No parity test between `themeScript` and `applyTheme`.
+  - `scripts/rebrand.ts` is untested.
+  - Portext has no RTL story.
+  - `data-grid-footers.stories.tsx` has no play.
+  - Low coverage: `embed-dialog.tsx` 12%, `data-grid-column.tsx` 48%, `data-grid-cell.tsx` 52%, `kanban.tsx` 59%.
+  - `portext-presets.stories.tsx:979` uses a 400 ms upper-bound wait, which risks a flake.
+- **F-33 Docs hygiene.**
+  - Comments cite audit or issue IDs, which `rules.md` bans: `vite.config.ts:20`, `focus-visible.stories.tsx:132,153,184`, `menubar.stories.tsx:34,361`, `menubar.mdx:143`, `data-grid-rows.stories.tsx:1148`, and two portext tests.
+  - `heatmap.stories.tsx:1,133` uses `StoryObj`.
+  - 64 of 392 `Canvas` blocks lack `docs.source.code`, 47 of them in `portext.mdx`.
+  - `shape.md` says 817 and 80 entries; the measured counts are 869 and 85.
+  - `frontend.md:153` gives a CSS budget of 73 and 19.3 KB; the script uses 68.9 and 18.6.
+  - The catalog's portext prop sentence has drifted.
+  - The hooks have no docs page.
+- **F-34 Visual consistency.**
+  - Outline Button's edge is 1.32:1 next to Input's 4.28:1.
+  - Disabled text is 2.61:1 in dark mode (exempt, but faint).
+  - The dark `scrim` is not themed.
+  - Slider has no `size` prop.
+  - `rebrand.ts` lets hues near 20 or 150 collide with critical or positive.
+  - `theme-color` and the manifest use `#0f172a` (blue slate) against a `#0d0d0d` page.
+  - The light Calendar has no surface while the dark one does.
+  - The range-middle days are 1.07:1.
+  - The portext frame does not apply the caller `style` last (`portext-editor.tsx:1114`).
+  - PreviewCard uses `radius.large` while other anchored popups use `radius.medium`.
+- **F-35 API notes.**
+  - Change callbacks are named three ways: `onValueChange` in the Base UI wrappers; `onChange` with differing shapes in InputPhone, FileUpload, Carousel, and LanguagePicker; and `onSelect` in Calendar.
+  - `InputPassword` defaults `autoComplete='new-password'`, which blocks autofill on sign-in.
+  - The 5 s Toast auto-dismiss is undocumented.
+  - `useCopy` does not announce a re-copy.
+  - `useMediaQuery` calls `use()` outside render; it works on React 19.3 but is undocumented.
+- **F-36 No CSP or security headers (cross-area).**
+  - `crates/vixum` sets only content-type and cache-control.
+  - A future CSP must allow for the shell's inline style, Base UI's style tags, the `UIProvider` nonce (not passed by `__root.tsx:30`), F-13, embed frames, and `img-src https:`.
+
+## Optimization opportunities
+
+- **Fonts (F-03).**
+  - Before: a 947 KB preload plus 720 KB of obliques.
+  - Proposal: `allo-font/friendly` and lazy obliques.
+  - Benefit: about 563 KB less on every first visit.
+  - Risk: low. Effort: S.
+- **InputPhone flags (F-17).**
+  - Before: 50 KB gzip for all flags.
+  - Proposal: lazy per-country flags.
+  - Benefit: about 45 KB gzip for any page using InputPhone.
+  - Risk: low. Effort: S.
+- **Portext conversion (F-26).**
+  - Before: 6.8 ms per keystroke at 5,000 blocks on a desktop.
+  - Proposal: a per-node cache.
+  - Benefit: typing stays under 1 ms.
+  - Risk: medium, because conversion must stay exact. Effort: M.
+
+## Cleanup candidates
+
+| Item | Type | Evidence of non-use | Confidence | Proposal | Status |
+| --- | --- | --- | --- | --- | --- |
+| `theme-script.tsx` (in the CSR app) | dead | never renders on the client (F-02) | high | replace per Q3 | open |
+| `reset.css:91-100` placeholder and search rules | dead | compiled to `:where(){…}` | high | delete | open |
+| `country-flag-icons` runtime dependency | stale | only a story mock imports it | high | move to devDependencies | open |
+| `hitSize`, `minTarget`, `measureControl` exports | dead export | used only in their own files | medium | un-export | open |
+| Duplicated "highlighted item" finder in 8 story files; two `live()` helpers | duplication | grep | high | one helper in `contracts/overlay.ts` | open |
+| `otp-field.stylex.ts:47-57`, `file-upload.stylex.ts:~98-108` | duplication | repeat `visuallyHidden.root` | high | reuse the shared recipe | open |
+
+## Decisions log
+
+- 2026-12-08: the owner answered Q4 (no SSR; SPA in the Rust shell), Q5 (uilibs stays private), and Q8 (English stays the default), and took the recommendation on every other question. The resolved choices are D1 to D13 in `plan-00023-uilibs-readiness-remediation.md`.
+
+## Coverage and limitations
+
+- **Audited:** every component folder, read for source and contract; the theme, fonts, and global CSS; the docs pages, by sample plus scripts; the stories, by scripts; and the webapp's import shape and entry build.
+- **Visual sample:** 61 captures, Chromium only. Forced colors and reduced motion were emulated, not real OS modes.
+- **Not run:**
+  - Firefox and WebKit visuals.
+  - The e2e route sweep: it is webapp scope, and uilibs is not yet used by most routes.
+  - A real screen reader, Windows High Contrast, and phones (roadmap RI-1 to RI-3).
+  - Timing on a real phone.
+  - Wide-gamut color rendering.
+- **Read only:** The portext and data-grid internals were read where findings pointed. Audits 00003 to 00005 cover the rest. About 40 smaller components were not read line by line for effect or ref issues.
+
+## Open questions
+
+1. Target accessibility standard: WCAG 2.2 AA (recommended) or 2.1 AA, and is AAA in scope? This decides F-20, F-24, and F-34.
+2. Should forced-colors states follow the existing `frontend.md:36` contract now (recommended), or wait for the RI-2 OS pass? This decides F-04.
+3. Where should the theme boot script live? Options: inline in `apps/server/stub/head.html` (recommended, which also removes the router dependency), `useLayoutEffect` in the library, or a docs-only correction. This decides F-02 and F-05.
+4. Is server rendering or TanStack Start ever planned, or does the shell-only model stay?
+5. Will uilibs ever be published outside the monorepo? This decides the `exports` array fallback, the "Since" rule, and the README depth.
+6. What are the target devices, network, and font budget? Allo Friendly, lazy obliques, a self-hosted Arabic face (a new dependency), and fonts in the size budget are all on the table. This decides F-03 and F-13.
+7. Token policy: the warning hue (F-09), whether every outlined or track control reaches 3:1 with `borderControl` (F-10, F-11, F-34), disabled legibility, and the dark scrim.
+8. Which locales must ship, and should `labels` defaults stay English-only? This decides F-21 and the Calendar names.
+9. Is portext HTML, snippet, or Portable Text content ever authored by someone other than its reader? This decides F-27.
+10. Should the default `FieldError` always announce politely (recommended), or opt in like `Alert announce`?
+11. Should change callbacks be aligned on `onValueChange` now, while no compatibility constraint exists? This decides F-35.
+12. Which rule wins on `layout: 'centered'`: `AGENTS.md` or `frontend.md`? This decides F-15.
+13. Which browsers and assistive technologies are supported? A `browserslist` is parked as RI-6.
+14. Supply chain: should the size check run in CI (F-12), should `minimumReleaseAge` return to its default, should an update bot be added, and should dnd-kit be replaced (F-29)?
+
+## Change log
+
+- 2026-12-08T01:51:24+07:00: status set to draft. Six parallel passes ran: baseline, a11y, design system, correctness, performance and security, and docs and hygiene.
+- 2026-12-08T04:23:45+07:00: status in_review to approved; fix plan `plan-00023-uilibs-readiness-remediation.md` written, awaiting the per-phase go-ahead.
+- 2026-12-08T02:10:01+07:00: status draft to in_review. Findings consolidated and deduplicated across the passes. The F-01 and F-02 mechanisms were spot-checked in source.
