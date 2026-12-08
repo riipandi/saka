@@ -572,6 +572,7 @@ function DataGridTableBodyRowCell<TData extends object>({
         // the drag style's). Paint containment clips at the padding edge, which would erase the
         // ::before selection chrome on pinned cells, so a selection grid drops it.
         dndStyle,
+        props.tableLayout?.columnsPinnable && column.getCanPin() && isPinned && s.pinnedSticky,
         props.tableLayout?.columnsPinnable &&
           column.getCanPin() &&
           s.pinning(

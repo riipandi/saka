@@ -984,7 +984,7 @@ Decisions:
 Consequences:
 
 - (positive) the states and popup edges stay visible in forced colors in light and dark; reduced motion no longer slides items.
-- (negative) the Portext slash menu row turns the bar off and keeps no cue in forced colors, and the data grid range perimeter has `Highlight` 2px edges in CSS but does not draw in any mode until the cell overlay is positioned (both `issue-00017`).
+- (resolved, `issue-00017`) the Portext slash row now sets `data-plain-highlight`, which keeps the bar in forced colors, and the data grid cell overlay anchors to its cell (the pin geometry no longer emits `position`), so the range perimeter and the anchor ring draw in every mode.
 - (negative) a real Windows High Contrast pass stays with roadmap RI-2; the proof here is emulation plus shipped-rule reads.
 
 Alternatives considered:

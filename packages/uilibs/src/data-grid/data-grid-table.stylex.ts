@@ -15,13 +15,14 @@ import {
 import { gridLayer } from './data-grid.stylex'
 
 /**
- * What a pinnable cell takes from its column, as `getPinningStyles` computes it; `null` leaves the
- * property to the cell's other styles.
+ * What a pinnable cell takes from its column, as `getPinningStyles` computes it. A dynamic style
+ * cannot skip a property: `null` in a later style REMOVES the same property of an earlier one, so
+ * `position` is not here (an unpinned cell would lose the `position: relative` its selection
+ * overlay anchors to) and a pinned cell takes `pinnedSticky` instead.
  */
 export interface DataGridPinningStyle {
   insetInlineStart: string | null
   insetInlineEnd: string | null
-  position: 'sticky' | null
   transform: string | null
   contain: string | null
   width: number
@@ -99,6 +100,8 @@ export const dataGridTableStyles = stylex.create({
   rowNoBorder: { '--dg-row-border-b': '0px' },
   // A column's width, as a length or a number of px.
   colWidth: (width: number | string) => ({ width }),
+  // A pinned cell sticks; listed after the cell's own styles, whose `position: relative` it replaces.
+  pinnedSticky: { position: 'sticky' },
   // The geometry of a pinned cell. Listed last, after the drag style: it replaces what used to be
   // an inline style, which beat every class.
   pinning: (pin: DataGridPinningStyle) => ({
@@ -106,7 +109,6 @@ export const dataGridTableStyles = stylex.create({
     contain: pin.contain,
     insetInlineEnd: pin.insetInlineEnd,
     insetInlineStart: pin.insetInlineStart,
-    position: pin.position,
     transform: pin.transform,
     width: pin.width,
     zIndex: pin.zIndex

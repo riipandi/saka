@@ -112,6 +112,13 @@ export const highlightedItem = stylex.create({
       },
       borderRadius: radius.full,
       content: '""',
+      // A row with `data-plain-highlight` marks its highlight by its own fill alone, so the bar
+      // is off, except in forced colors, where the fill is repainted to the page and the bar is
+      // the only cue left.
+      display: {
+        default: 'block',
+        '[data-plain-highlight]': { default: 'none', '@media (forced-colors: active)': 'block' }
+      },
       insetBlock: unit.x1,
       insetInlineStart: 0,
       pointerEvents: 'none',

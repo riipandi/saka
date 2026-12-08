@@ -208,6 +208,7 @@ export function PortextSuggestMenu({
                           {...{ id: optionId(entry.id) }}
                           value={item}
                           data-highlighted={active ? '' : undefined}
+                          data-plain-highlight=''
                           style={[s.slashItem, slashSizes[size]]}
                           onClick={() => onChoose(entry.id)}
                           onMouseMove={() => {

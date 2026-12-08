@@ -188,7 +188,6 @@ describe('getPinningStyles', () => {
     const styles = pinStyles('b')
     expect(styles.insetInlineStart).toBe('120px')
     expect(styles.insetInlineEnd).toBeNull()
-    expect(styles.position).toBe('sticky')
     expect(styles.zIndex).toBe(30)
     expect(styles.width).toBe(150)
     expect(pinStyles('a').insetInlineStart).toBe('0px')
@@ -198,14 +197,12 @@ describe('getPinningStyles', () => {
     const styles = pinStyles('c')
     expect(styles.insetInlineEnd).toBe('48px')
     expect(styles.insetInlineStart).toBeNull()
-    expect(styles.position).toBe('sticky')
     expect(styles.width).toBe(150)
     expect(pinStyles('d').insetInlineEnd).toBe('0px')
   })
 
   it('leaves an unpinned column in the flow with only its width', () => {
     const styles = pinStyles('free')
-    expect(styles.position).toBeNull()
     expect(styles.insetInlineStart).toBeNull()
     expect(styles.insetInlineEnd).toBeNull()
     expect(styles.zIndex).toBeNull()

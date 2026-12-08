@@ -403,6 +403,7 @@ function DataGridTableHeadRowCell<TData extends object>({
         props.tableLayout?.width === 'fixed' &&
           !props.tableLayout?.columnsResizable &&
           s.colWidth(header.getSize()),
+        props.tableLayout?.columnsPinnable && column.getCanPin() && isPinned && s.pinnedSticky,
         props.tableLayout?.columnsPinnable &&
           column.getCanPin() &&
           s.pinning(getPinningStyles(column)),

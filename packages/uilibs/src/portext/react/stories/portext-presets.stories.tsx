@@ -6,7 +6,7 @@ import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { cellOf } from '../../../contracts/control-sizes'
 import { pressUntil } from '../../../contracts/keyboard'
-import { mediaRules } from '../../../contracts/motion'
+import { expectForcedColors, mediaRules } from '../../../contracts/motion'
 import { untilGone } from '../../../contracts/overlay'
 import { Axis } from '../../../contracts/story-axes'
 import { colors } from '../../../styles/colors.stylex'
@@ -493,6 +493,16 @@ export const SlashOpen = meta.story({
     await expectActiveOption(editor, /^Text/)
     await expect(editor).toHaveFocus()
     await expect(editor).toHaveAttribute('aria-controls', list.id)
+    // The row's own fill is its highlight, so the bar is off; in forced colors the fill is
+    // repainted to the page, and the bar comes back as the only cue.
+    const row = document.getElementById(editor.getAttribute('aria-activedescendant')!)!
+    await expect(getComputedStyle(row, '::before').display).toBe('none')
+    await expectForcedColors(row, ['background-color'], '::before')
+    await expect(
+      mediaRules(row, 'forced-colors', '::before').some(
+        (rule) => rule.style.getPropertyValue('display') === 'block'
+      )
+    ).toBe(true)
   }
 })
 

@@ -429,6 +429,7 @@ export const SpreadsheetEditing = meta.story({
       columns,
       data,
       getRowId: (row: IProduct) => row.id,
+      initialState: { columnPinning: { start: ['id'], end: [] } },
       state: { pagination: { pageIndex: 0, pageSize: 8 } }
     })
     const getCellStatus = (_row: IProduct, columnId: string): DataGridCellStatus | undefined =>
@@ -497,6 +498,35 @@ export const SpreadsheetEditing = meta.story({
         </Card>
       </DataGrid>
     )
+  },
+  play: async ({ canvasElement }) => {
+    const cellAt = (rowIndex: number, columnId: string) => {
+      const row = canvasElement.querySelectorAll('tbody tr')[rowIndex]
+      const cell = row?.querySelector(`td[data-col-id="${columnId}"]`)
+      if (!(cell instanceof HTMLElement)) throw new Error(`No cell ${rowIndex} ${columnId}`)
+      return cell
+    }
+    // The range starts in the pinned SKU column and ends in a plain one.
+    const from = await waitFor(() => cellAt(0, 'id'))
+    const to = cellAt(1, 'category')
+    await expect(getComputedStyle(from).position).toBe('sticky')
+    await expect(getComputedStyle(to).position).toBe('relative')
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: from, coords: centerOf(from) },
+      { target: to, coords: centerOf(to) },
+      { keys: '[/MouseLeft]', target: to, coords: centerOf(to) }
+    ])
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('td[data-cell-selected]').length).toBeGreaterThan(1)
+    )
+    // The overlay draws the range edge and the anchor ring over its own cell: it needs a positioned
+    // cell to anchor to, or it stretches over the scroll area and rings the table instead.
+    for (const cell of canvasElement.querySelectorAll('td[data-cell-selected]')) {
+      const overlay = getComputedStyle(cell, '::before')
+      const box = cell.getBoundingClientRect()
+      await expect(Math.abs(Number.parseFloat(overlay.width) - box.width)).toBeLessThanOrEqual(2)
+      await expect(Math.abs(Number.parseFloat(overlay.height) - box.height)).toBeLessThanOrEqual(2)
+    }
   }
 })
 
