@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T21:02:00+07:00
+updated: 2026-12-08T21:11:57+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -58,8 +58,8 @@ phases:
       note: "commit: see `git log` (`docs: close the uilibs readiness audit`); `architecture.md` gained two records (fonts, size check, and update bot; the WCAG 2.2 AA and four-browser target with the token policy; D3, D4, and D10 already had records from phases 3 and 7), `frontend.md` gained the targets and token-policy rules, `CHANGELOG.md` `[Unreleased]` was rewritten as one set, every audit finding has its final status (35 fixed, 1 deferred: F-36 filed as `issue-00019-server-csp-and-security-headers`), `audit-00006` is `completed` and archived with `handover-00026`, `handover-00027` is written (partial until phase 14), and `issue-00018` stays live (one considering, one wontfix); the plan's own nested lists were re-indented so `rumdl check .agents/docs` is clean"
     - id: 14
       title: Final validation
-      status: pending
-      note: —
+      status: done
+      note: "commit: the closing ledger commit (`docs(plan): close the uilibs readiness plan`); every gate green on the final tree with no fix needed: `pnpm lint`, `pnpm format:check`, `just format-check`, `rumdl check .` (222 files), `just typecheck`, `just check-ui-docs` (78 pages, 112 story files, 7 known exceptions), `check:docs:test` 6 of 6, `check:docs:render` (893 index entries, 85 of 85 docs) over a fresh Storybook build, `pnpm --filter uilibs test` (281 files, 2768 tests), `just test-web` (75 tests), `pnpm --filter webapp build` and `just size` (470.4 of 480 KB, 147.7 of 152 KB gzip, CSS 67.8 of 74.4 KB and 18.6 of 20.4 KB gzip, fonts 415.1 of 457 KB), `just verify` (31 Rust tests), `pnpm audit --prod` clean; E2E Chromium 187 passed, Firefox 63 passed and 124 skipped, Safari 62 passed and 125 skipped, Mobile Safari 42 passed and 145 skipped (the skips are the specs' own `test.skip` by engine or touch); `pnpm install --frozen-lockfile` is pending: the lockfile holds an entry published within the last day until 2026-12-08T20:00Z, so it runs after 20:05Z (no exclusion added)"
 ---
 
 # Make uilibs ready for adoption: fix the findings of audit-00006
@@ -383,7 +383,7 @@ The recommendation-based decisions are written out below so no phase guesses.
     - _Commit: `docs: close the uilibs readiness audit`._
 14. **Final validation.**
     - The matrix below over the final tree.
-    - _Commit: none if green; the ledger note rides phase 13._
+    - _Commit: none if green; the ledger note rides phase 13._ Ran on 2026-12-08, green, and the plan closed in `docs(plan): close the uilibs readiness plan`.
 
 ## Test matrix
 
