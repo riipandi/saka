@@ -11,8 +11,9 @@ import { Menubar as BaseMenubar } from '@base-ui/react/menubar'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { controlSizes } from '../../styles/control.stylex'
+import { unit } from '../../styles/tokens.stylex'
 import type { ControlSize, PartProps } from '../../styles/types'
-import { focusRing } from '../../styles/utils.stylex'
+import { focusRing, gapHitArea } from '../../styles/utils.stylex'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -58,7 +59,12 @@ export function MenubarTrigger({
   style,
   ...props
 }: PartProps<React.ComponentProps<typeof DropdownMenuTrigger>>) {
-  return <DropdownMenuTrigger {...props} {...stylex.props(focusRing.root, s.trigger, style)} />
+  return (
+    <DropdownMenuTrigger
+      {...props}
+      {...stylex.props(focusRing.root, gapHitArea.row(unit.x0_5), s.trigger, style)}
+    />
+  )
 }
 
 export function MenubarContent({

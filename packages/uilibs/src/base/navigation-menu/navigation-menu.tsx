@@ -33,8 +33,9 @@ import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { markSize } from '../../styles/glyph'
 import { popupFx } from '../../styles/popup.stylex'
+import { unit } from '../../styles/tokens.stylex'
 import type { PartProps } from '../../styles/types'
-import { focusRing } from '../../styles/utils.stylex'
+import { focusRing, gapHitArea } from '../../styles/utils.stylex'
 import { ring } from '../../styles/utils.stylex'
 import { usePortalContainer } from '../../theme/theme-scope.context'
 import { navigationMenuStyles as s } from './navigation-menu.stylex'
@@ -49,6 +50,9 @@ export interface NavigationMenuLabels {
 const defaultLabels: NavigationMenuLabels = { menu: 'Main', popup: 'Main details' }
 
 const NavigationMenuLabelsContext = React.createContext(defaultLabels)
+
+// A link in a panel has no gap to close; only a link directly in the list does.
+const PanelContext = React.createContext(false)
 
 /** Two `nav` landmarks exist while a popup is open, so each needs its own name. */
 export function NavigationMenu({
@@ -93,7 +97,10 @@ export function NavigationMenuTrigger({
   ...props
 }: PartProps<React.ComponentProps<typeof BaseNavigationMenu.Trigger>>) {
   return (
-    <BaseNavigationMenu.Trigger {...props} {...stylex.props(focusRing.root, s.trigger, style)}>
+    <BaseNavigationMenu.Trigger
+      {...props}
+      {...stylex.props(focusRing.root, gapHitArea.row(unit.x1), s.trigger, style)}
+    >
       {children}
       <ChevronDown
         size={markSize.medium}
@@ -109,14 +116,24 @@ export function NavigationMenuContent({
   style,
   ...props
 }: PartProps<React.ComponentProps<typeof BaseNavigationMenu.Content>>) {
-  return <BaseNavigationMenu.Content {...props} {...stylex.props(s.content, style)} />
+  return (
+    <PanelContext.Provider value>
+      <BaseNavigationMenu.Content {...props} {...stylex.props(s.content, style)} />
+    </PanelContext.Provider>
+  )
 }
 
 export function NavigationMenuLink({
   style,
   ...props
 }: PartProps<React.ComponentProps<typeof BaseNavigationMenu.Link>>) {
-  return <BaseNavigationMenu.Link {...props} {...stylex.props(focusRing.root, s.link, style)} />
+  const inPanel = React.useContext(PanelContext)
+  return (
+    <BaseNavigationMenu.Link
+      {...props}
+      {...stylex.props(focusRing.root, !inPanel && gapHitArea.row(unit.x1), s.link, style)}
+    />
+  )
 }
 
 export function NavigationMenuPositioner({

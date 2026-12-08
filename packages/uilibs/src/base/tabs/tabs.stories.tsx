@@ -9,7 +9,7 @@ import {
   denseControlSizeNames,
   expectControlHeights
 } from '../../contracts/control-sizes'
-import { expectHitArea } from '../../contracts/hit-area'
+import { expectGapOwned, expectHitArea } from '../../contracts/hit-area'
 import { pressUntil } from '../../contracts/keyboard'
 import { mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
@@ -119,6 +119,14 @@ export const Variants = meta.story({
       if (!element) throw new Error(`No tab list for ${variant}`)
       return getComputedStyle(element)
     }
+    // The gap between two pills belongs to a pill; the underline lists have no gap.
+    for (const variant of ['pills', 'pills-raised']) {
+      const [first, second] = canvasElement.querySelectorAll(
+        `[data-variant="${variant}"] [role="tab"]`
+      )
+      if (!first || !second) throw new Error(`No tabs for ${variant}`)
+      await expectGapOwned(first, second)
+    }
     // Only `pills` has a tinted list; only `bordered` has the rail under it.
     await expect(list('pills').backgroundColor).not.toBe(list('bordered').backgroundColor)
     // `pills-raised` swaps the tint for the raised surface and its shadow.
@@ -210,6 +218,14 @@ export const Orientations = meta.story({
     await expect(h2.top).toBe(h1.top)
     await expect(v2.top).toBeGreaterThan(v1.top)
     await expect(v2.left).toBe(v1.left)
+    // The pill list's gap between two tabs belongs to a tab, along either axis.
+    for (const orientation of ['horizontal', 'vertical']) {
+      const [first, second] = cellOf(canvasElement, 'orientation', orientation).querySelectorAll(
+        '[role="tab"]'
+      )
+      if (!first || !second) throw new Error('Tabs not found')
+      await expectGapOwned(first, second)
+    }
   }
 })
 

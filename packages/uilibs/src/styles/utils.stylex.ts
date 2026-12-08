@@ -123,3 +123,54 @@ export const focusRing = stylex.create({
     }
   }
 })
+
+/**
+ * Closes the dead zone of a list spaced with `gap`: the gap belongs to no item, so a pointer that
+ * crosses it loses the item's hover and a click in it does nothing. The item's `::before` reaches
+ * one gap toward the previous item (the start side of the list's axis), paints nothing, and is
+ * part of the item for hit testing, so the gap resolves to the item that follows it and the layout
+ * does not move. It reaches the start side only: the first item's reach then falls past the list's
+ * start edge, where nothing scrolls, while a reach past the end edge would add scrollable overflow
+ * to a list that fills its container. Keep that strip free of other controls, or give the list
+ * padding. Pass the list's gap as a CSS length (`unit.x1`, or `unit.x1_5` for a `Stack` with
+ * `gap={1.5}`) and pick the axis the list flows along:
+ *
+ *   {...stylex.props(gapHitArea.column(unit.x1), s.link)}
+ *
+ * `byOrientation` reads the item's own `data-orientation`, for a list that flows either way. Leave
+ * it off a list of distinct actions (a toolbar, a toggle group): widening a target there turns a
+ * miss into a wrong action. The item must not use `::before` itself.
+ */
+export const gapHitArea = stylex.create({
+  column: (gap: string) => ({
+    position: 'relative',
+    '::before': {
+      content: '""',
+      insetBlockEnd: 0,
+      insetBlockStart: `calc(-1 * ${gap})`,
+      insetInline: 0,
+      position: 'absolute'
+    }
+  }),
+  row: (gap: string) => ({
+    position: 'relative',
+    '::before': {
+      content: '""',
+      insetBlock: 0,
+      insetInlineEnd: 0,
+      insetInlineStart: `calc(-1 * ${gap})`,
+      position: 'absolute'
+    }
+  }),
+  byOrientation: (gap: string) => ({
+    position: 'relative',
+    '::before': {
+      content: '""',
+      insetBlockEnd: 0,
+      insetBlockStart: { default: 0, '[data-orientation="vertical"]': `calc(-1 * ${gap})` },
+      insetInlineEnd: 0,
+      insetInlineStart: { default: `calc(-1 * ${gap})`, '[data-orientation="vertical"]': 0 },
+      position: 'absolute'
+    }
+  })
+})

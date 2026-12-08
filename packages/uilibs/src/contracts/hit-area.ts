@@ -24,3 +24,24 @@ export async function expectHitArea(element: Element, min = minTarget) {
   await expect(width).toBeGreaterThanOrEqual(min)
   await expect(height).toBeGreaterThanOrEqual(min)
 }
+
+/**
+ * The gap between two neighboring items of a list belongs to one of them: a pointer at its middle
+ * resolves to an item (so the hover holds and a click lands) rather than to the list behind. The
+ * boxes must leave a real gap to test; the items' own boxes are measured, so a hit area that grew
+ * the layout would show up in the gap itself.
+ */
+export async function expectGapOwned(first: Element, second: Element) {
+  const [a, b] = [first.getBoundingClientRect(), second.getBoundingClientRect()]
+  // Items of a row sit side by side; items of a column sit one under the other.
+  const along = Math.abs(a.left - b.left) > Math.abs(a.top - b.top) ? 'x' : 'y'
+  const [near, far] = (along === 'x' ? a.left < b.left : a.top < b.top) ? [a, b] : [b, a]
+  const gap = along === 'x' ? far.left - near.right : far.top - near.bottom
+  await expect(gap).toBeGreaterThan(0)
+  const point =
+    along === 'x'
+      ? [near.right + gap / 2, (near.top + near.bottom) / 2]
+      : [(near.left + near.right) / 2, near.bottom + gap / 2]
+  const hit = document.elementFromPoint(point[0] ?? 0, point[1] ?? 0)
+  await expect(hit === first || hit === second).toBe(true)
+}

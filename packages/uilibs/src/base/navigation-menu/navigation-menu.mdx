@@ -130,3 +130,4 @@ The positioner that `NavigationMenu` renders. The root passes it only `align`.
 
 - Two `nav` landmarks exist while a popup is open, so give each its own name through `labels`. The defaults are `Main` and `Main details`.
 - `NavigationMenu` passes only `align` to its positioner, so `side`, `sideOffset`, and `alignOffset` keep their defaults.
+- The gap between two entries of the list still belongs to an entry: each trigger and each link directly in the list reaches back across the gap before it, so hover holds and a click lands there. Links in a panel are not widened.

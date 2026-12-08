@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
 import preview from '../../../.storybook/preview'
+import { expectGapOwned } from '../../contracts/hit-area'
 import { pressUntil } from '../../contracts/keyboard'
 import { colors } from '../../styles/colors.stylex'
 import { container, fontSize, fontWeight, unit } from '../../styles/tokens.stylex'
@@ -134,6 +135,9 @@ export const Playground = meta.story({
     const firstTrigger = canvas.getByRole('button', { name: 'First year at Hogwarts' })
     const secondTrigger = canvas.getByRole('button', { name: 'Codebreaking' })
 
+    // The gap between two triggers belongs to a trigger.
+    await expectGapOwned(firstTrigger, secondTrigger)
+
     // Hovering a trigger reveals its panel of links.
     await userEvent.hover(firstTrigger)
     await screen.findByRole('link', { name: /platform nine/i })
@@ -187,7 +191,14 @@ export const Link = meta.story({
         </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
-  )
+  ),
+  // The gap between two links belongs to a link.
+  play: async ({ canvas }) => {
+    await expectGapOwned(
+      canvas.getByRole('link', { name: /headmaster/i }),
+      canvas.getByRole('link', { name: /illuminati/i })
+    )
+  }
 })
 
 function Gates({ defaultValue }: { defaultValue?: string }) {

@@ -17,8 +17,9 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { controlPress } from '../../styles/control.stylex'
+import { unit } from '../../styles/tokens.stylex'
 import type { DenseControlSize, PartProps } from '../../styles/types'
-import { focusRing } from '../../styles/utils.stylex'
+import { focusRing, gapHitArea } from '../../styles/utils.stylex'
 import { tabsSizes, tabsStyles as s, tabsUnderlineSizes } from './tabs.stylex'
 
 /**
@@ -114,6 +115,7 @@ export function TabsTrigger({
         itemWidth === 'equal' && s.triggerEqual,
         underline ? tabsUnderlineSizes[size] : tabsSizes[size],
         !underline && size === 'xsmall' && s.triggerHitArea,
+        !underline && gapHitArea.byOrientation(unit.x1),
         style
       )}
     />

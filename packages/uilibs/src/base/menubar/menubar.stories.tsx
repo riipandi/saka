@@ -6,6 +6,7 @@ import {
   expectControlHeights,
   expectHighlightedItem
 } from '../../contracts/control-sizes'
+import { expectGapOwned } from '../../contracts/hit-area'
 import { pressUntil } from '../../contracts/keyboard'
 import { gone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
@@ -328,7 +329,15 @@ export const Sizes = meta.story({
       )}
     </Axis>
   ),
-  play: async ({ canvasElement }) => await expectControlHeights(canvasElement)
+  play: async ({ canvasElement }) => {
+    await expectControlHeights(canvasElement)
+    // The 2px gap between two triggers belongs to a trigger.
+    for (const bar of canvasElement.querySelectorAll('[role="menubar"]')) {
+      const [first, second] = bar.querySelectorAll('[role="menuitem"]')
+      if (!first || !second) throw new Error('Menubar triggers not found')
+      await expectGapOwned(first, second)
+    }
+  }
 })
 
 function Bar({ defaultOpen }: { defaultOpen?: boolean }) {
