@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-08T19:01:56+07:00
-updated: 2026-12-08T21:50:00+07:00
+updated: 2026-12-08T22:10:00+07:00
 phases:
     - id: 1
       title: Slider size contract and styles
@@ -13,12 +13,12 @@ phases:
       note: "Sizes docs example, caveat, catalog row; the Playground control, API row, and forced-colors check landed with phase 1 because check-ui-docs and the Sizes play need them; live check light, dark, forced colors"
     - id: 3
       title: Docs sync, ledger close, handover
-      status: pending
-      note: —
+      status: done
+      note: "CHANGELOG entry, architecture.md control-size record, issue-00018 resolved and archived, plan archived, handover-00028"
     - id: 4
       title: Final validation
-      status: pending
-      note: —
+      status: done
+      note: "uilibs 281 files and 2770 tests, test-web 75, webapp build, size 470.4 of 480 KB; no commit"
 ---
 
 # Give the Slider a size — one `size` prop scaling the track and thumb, like every other control

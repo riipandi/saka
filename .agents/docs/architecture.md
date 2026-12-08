@@ -143,7 +143,7 @@ Context: `audit-00001-uilibs` found controls that did not compose (a `large` But
 
 Decision (2026-11-20, `plan-00001-uilibs-improvement`):
 
-- One `ControlSize` scale, `small` 32 / `medium` 36 / `large` 40, default `medium`, on Button, every text control, Toggle, ToggleGroup, Tabs, and Menubar; `xsmall` 28 exists only on Button, Toggle, and Tabs (`DenseControlSize`). The recipes are StyleX in `styles/control.stylex.ts`: `controlSizes`, `controlBase` (text entry, with `within` for wrappers that hold the real input), and `controlPress` (press targets). Components compose them before their own style, as `popupFx` is composed.
+- One `ControlSize` scale, `small` 32 / `medium` 36 / `large` 40, default `medium`, on Button, every text control, Toggle, ToggleGroup, Tabs, and Menubar; `xsmall` 28 exists only on Button, Toggle, and Tabs (`DenseControlSize`). Slider takes `size` (`small | medium | large`, default `medium`) but not the control-height scale, because it has no box of that height: `size` sets the track thickness and the thumb together (2 and 10 px, 4 and 12 px, 6 and 16 px; the 10 px thumb is `unit.x1_5 + unit.x1`, since `unit` has no 10 px step), and the `::after` pointer target is `max(24px, thumb)` at every size, placed by insets so it stays centered (plan-00024 D1 to D3; rejected: `xsmall`, a numeric size, a new `unit.x2_5` token, a 12 px small thumb). The recipes are StyleX in `styles/control.stylex.ts`: `controlSizes`, `controlBase` (text entry, with `within` for wrappers that hold the real input), and `controlPress` (press targets). Components compose them before their own style, as `popupFx` is composed.
 - Two focus languages by kind: text entry takes the primary border and a 2px inset outline, press targets a 2px outside ring (an inset ring clips a short label, an outside ring collides with a field's neighbours). Disabled is one recipe, the disabled color tokens and the not-allowed cursor (plan-00011 Q15 replaced `opacity: 0.5`, which stacked).
 - `borderControl`, a token at 3:1 or more on the page, on `backgroundNeutral` (including its hover surface), and on elevation surfaces in both themes (light L 0.58, dark L 0.64 since plan 00005), is the edge of text controls, Checkbox, Radio, and the off Switch; dividers and cards keep `borderNeutralFaded`. Contrast is measured with browser-style sRGB blending.
 - Wrappers are typed `React.ComponentProps<…>` (React 19 `ref` as a prop); no `forwardRef`. Built-in strings are per-component `labels` props with English defaults; no locale context.
@@ -1057,7 +1057,7 @@ Consequences:
 
 - (positive) a bare page and the overscroll area follow the theme; every solid and faded Button, and a disabled Slider, stay visible in forced colors; a range's body is a 3:1 cue.
 - (negative) the first two reset rules still list `*::before` and `*::after` inside `:where()`, which the parser drops (pseudo-elements pick up `box-sizing` from `globals.css` and no border reset); a real Windows High Contrast pass stays with roadmap RI-2.
-- (open) Slider takes no `size` prop and the light Calendar has no surface of its own (`issue-00018`): each is a public look or API decision for the owner.
+- (resolved) the Slider `size` shipped with `plan-00024` (see "Slider size" under the control sizes); the light Calendar has no surface of its own and stays unframed by the owner's decision (`issue-00018`, `wontfix`).
 
 Alternatives considered:
 
