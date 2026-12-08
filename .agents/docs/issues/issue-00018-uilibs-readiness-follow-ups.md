@@ -1,8 +1,8 @@
 ---
-status: open
+status: considering
 created: 2026-12-08T16:44:34+07:00
-updated: 2026-12-08T19:31:15+07:00
-summary: "Follow-ups from plan-00023: the Slider takes no `size` and the light Calendar has no surface (owner decisions, open); resolved in phase 12: grid row tints have hidden text, the webapp notifications ScrollArea is named, and the dynamic pinning style no longer strips a dragged column's transform and zIndex; resolved in phase 11: solid and faded Button edges in forced colors and the light neutral Alert and Badge edges."
+updated: 2026-12-08T19:34:34+07:00
+summary: "Follow-ups from plan-00023: the Slider takes no `size` (deferred to plan-00024) and the light Calendar has no surface (wontfix by the owner); resolved in phase 12: grid row tints have hidden text, the webapp notifications ScrollArea is named, and the dynamic pinning style no longer strips a dragged column's transform and zIndex; resolved in phase 11: solid and faded Button edges in forced colors and the light neutral Alert and Badge edges."
 count: 7
 ---
 
@@ -50,18 +50,18 @@ count: 7
 
 ## The Slider takes no size
 
-- status: open
+- status: considering (owner deferred it to its own plan, 2026-12-08)
   area: frontend/uilibs slider
   summary: `Progress` and `Meter` take `size`, the Slider does not (`packages/uilibs/src/base/slider/slider.tsx` has none), so the track and the thumb are one height; `AGENTS.md` says a control takes `size` (audit-00006 F-34).
-  plan: none; the owner decides.
-  trigger: the owner asks for Slider sizes, or a form needs a denser Slider.
+  plan: plan-00024-slider-size (awaiting-approval).
+  trigger: the owner approves plan-00024.
   note: adding `size` is a public API change (`slider.mdx`, the `Sizes` story, `controlSizes` composition) that plan-00023 does not name, so phase 11 left it.
 
 ## The light Calendar has no surface of its own
 
-- status: open
+- status: wontfix (owner, 2026-12-08: keep the bare light Calendar unframed, as the painter recommended; inside a popover the popup is the surface)
   area: frontend/uilibs calendar
   summary: in dark the Calendar sits on `backgroundElevationBase` (lighter than the page), in light that token is the page color (`oklch(1 0 89.88)`), so a bare Calendar shows no panel (audit-00006 F-34; screenshots 2026-12-08). A surface in light would need a border or a shadow.
   plan: none; a look decision for the owner (`painter` can draw options).
-  trigger: the owner wants the Calendar boxed in light, or a page shows it unframed and it reads as loose.
+  trigger: reopen when a page places a bare Calendar where it needs a visible boundary; the treatment is `ring.outline` from `utils.stylex.ts` on the Calendar root (no new token), never inside a Popover or Sheet.
   note: inside a Popover (the date pickers) the popup is the surface, so only the bare Calendar is affected.

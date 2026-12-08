@@ -4,7 +4,7 @@ created: 2026-12-08T14:01:44+07:00
 plan: plan-00023-uilibs-readiness-remediation
 ---
 
-# Handover: uilibs readiness phases 1 to 12 landed, next is phase 13
+# Handover: uilibs readiness phases 1 to 12 landed, paused before phase 13
 
 ## What this session did
 
@@ -23,6 +23,8 @@ The owner asked for a readiness audit of `packages/uilibs` (`audit-00006-ui-uili
 The branch sits on `docs/uilibs-readiness-audit` (audit, plan, and the `.claude/settings.json` allowlist), which has no PR yet.
 
 ## Resume
+
+The owner paused the work after phase 12 on 2026-12-08 (no agent or background job left running). Resume with phase 13 on the owner's word. The owner also deferred the Slider `size` to `plan-00024-slider-size.md` (awaiting approval) and kept the bare light Calendar unframed (`issue-00018`, wontfix).
 
 1. Phase 6 ("Color tokens and contrast": F-09, F-10, F-11, the scrim, outline, and `theme-color` parts of F-34) is done and pushed (`fix(styles): separate warning from primary and lift edges to 3:1`, see `git log`); `painter` reviews its look next and decides the light Calendar surface.
 2. The entry CSS budget may rise (D15, phase 8); it measured 18.566 KB gzip against 18.6 after phase 6.
