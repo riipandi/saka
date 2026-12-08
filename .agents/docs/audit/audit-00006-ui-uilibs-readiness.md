@@ -240,7 +240,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Impact:** Alert, Badge, Toast, and Button variants for warning and primary are hard to tell apart. Status then leans on the icon or label alone.
 - **Fix:** Token decision (Q7). Lower the chroma and shift the hue of the light `foregroundWarning`.
 - **Confidence:** high, measured.
-- **Status:** fixed (plan-00023 phase 6). The light `foregroundWarning` is `oklch(0.5 0.14 100)` (`#776300`, an ochre): OKLab ΔE 11.2 from `foregroundPrimary` (was 2.9), 5.91:1 on the page and 5.48:1 on its faded fill. `contrast.test.ts` fails below ΔE 10. The dark pair stays at 7.9 (D6 names only the light token).
+- **Status:** fixed (plan-00023 phase 6). The light `foregroundWarning` is `oklch(0.5 0.105 95)` (`#766200`, an ochre inside sRGB; `oklch(0.5 0.14 100)` was out of gamut and rendered as C 0.104 H 95): OKLab ΔE 11.1 from `foregroundPrimary` (was 2.9), 5.99:1 on the page and 5.56:1 on its faded fill. `contrast.test.ts` fails below ΔE 10. The dark pair stays at 7.9 (D6 names only the light token).
 
 ### F-10 Contrast misses in three places
 
@@ -249,7 +249,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Data grid column-visibility checkbox:** `data-grid.stylex.ts:578-580,595` uses `borderNeutralFaded`, 1.20:1, then `opacity: 0.5` on top. Its comment says it matches Checkbox, which uses `borderControl`.
 - **Evidence:** measured.
 - **Fix:** Add `border<Role>` pairs to `contrast.test.ts`. Token values are the owner's decision.
-- **Status:** fixed (plan-00023 phase 6). The light `borderWarning` is `oklch(0.65 0.22 80)` (3.29:1 on the page, 3.05:1 on its faded fill; was 2.03 and 1.88), and `contrast.test.ts` has a `border<Role>` pair per role, in both themes (only Warning failed). Badge `highlighted` composes `buttonHighlighted[variant][color]` instead of `opacity: 0.8` (solid fills 3.24 to 3.57:1 in light, 4.02 critical in dark, become 4.55 to 6.47:1; the `States` story asserts opacity 1 and a changed fill). The grid column-visibility checkbox draws `borderControl` (4.28:1 light, 5.77:1 dark; was 1.20:1 at half opacity) and `optionBoxUnchecked` is gone.
+- **Status:** fixed (plan-00023 phase 6). The light `borderWarning` is `oklch(0.65 0.14 78)` (`#bd8200`, in gamut and the hue of the text; 3.29:1 on the page, 3.06:1 on its faded fill; was 2.03 and 1.88; `oklch(0.65 0.22 80)` rendered as plain orange `#d27700`), and `contrast.test.ts` has a `border<Role>` pair per role, in both themes (only Warning failed). Badge `highlighted` composes `buttonHighlighted[variant][color]` instead of `opacity: 0.8` (solid fills 3.24 to 3.57:1 in light, 4.02 critical in dark, become 4.55 to 6.47:1; the `States` story asserts opacity 1 and a changed fill). The grid column-visibility checkbox draws `borderControl` (4.28:1 light, 5.77:1 dark; was 1.20:1 at half opacity) and `optionBoxUnchecked` is gone.
 
 ### F-11 Progress, Meter, and Slider tracks barely show
 

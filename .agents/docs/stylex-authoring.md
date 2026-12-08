@@ -639,7 +639,7 @@ Text pairs clear 4.5:1, control edges 3:1. Recompute with the OKLCH values in `c
 | `foregroundPositive` on `backgroundNeutral` | 4.73 | 5.96 |
 | `foregroundPrimary` on `backgroundPage` | 5.83 | 8.59 |
 | `foregroundCritical` on `backgroundPage` | 6.15 | 7.70 |
-| `foregroundWarning` on `backgroundPage` | 5.91 | 8.59 |
+| `foregroundWarning` on `backgroundPage` | 5.99 | 8.59 |
 | `borderWarning` on `backgroundPage` | 3.29 | 13.47 |
 | `onBackgroundPrimary` on `backgroundPrimary` | 5.15 | 5.15 |
 | `onBackgroundPrimary` on `backgroundPrimaryHighlighted` (Button hover) | 6.47 | 4.55 |
