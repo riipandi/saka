@@ -17,7 +17,7 @@ const browser: 'chromium' | 'firefox' | 'webkit' =
 // One Storybook vitest plugin per project, each awaited once.
 // The config factory re-runs on every mode change.
 // A story tagged `skip-webkit` is skipped in WebKit only: Base UI's focus guards are role=button
-// spans there (aria-hidden in Chromium), which fails axe on the Menubar, F-12 in audit-00002.
+// spans there (aria-hidden in Chromium), which fails axe on the Menubar.
 // Upstream behavior; every other story runs in all three engines.
 const configDir = resolve(import.meta.dirname, '.storybook')
 const tags = { skip: browser === 'webkit' ? ['skip-webkit'] : [] }

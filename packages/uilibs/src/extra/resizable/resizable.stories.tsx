@@ -190,7 +190,18 @@ function contrast(a: number[], b: number[]) {
  */
 export const RestingContrast = meta.story({
   name: 'Handle contrast at rest',
-  parameters: { canvas: 'auto' },
+  parameters: {
+    canvas: 'auto',
+    docs: {
+      source: {
+        code: `<ResizablePanelGroup>
+  <ResizablePanel defaultSize='50%'>Panel A</ResizablePanel>
+  <ResizableHandle withHandle aria-label='Resize panels' />
+  <ResizablePanel defaultSize='50%'>Panel B</ResizablePanel>
+</ResizablePanelGroup>`
+      }
+    }
+  },
   render: () => (
     <Axis axis='variant' rows={handleVariants}>
       {(variant) => (

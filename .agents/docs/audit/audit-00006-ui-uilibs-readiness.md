@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T18:56:57+07:00
+updated_at: 2026-12-08T19:31:37+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,7 +36,7 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 6, fixed: 30, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 1, fixed: 35, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 33
     unverified: 3
 cleanup_candidates: 6
@@ -116,11 +116,11 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-11 | medium | contrast | `colors.stylex.ts:33` (`backgroundTrack`) | Progress, Meter, and Slider tracks are 1.2:1 against the page | verified | fixed |
 | F-12 | medium | performance | `packages/webapp/scripts/entry-size.mjs`, `.github/workflows/` | Entry has about 2% headroom and the budget is not enforced in CI | verified | fixed |
 | F-13 | medium | privacy / supply chain | `src/assets/fontface.css:23` | Arabic face loads from jsDelivr on a floating tag; the header says self-hosted | verified | fixed |
-| F-14 | medium | DX / docs | `.storybook/stories/introduction.mdx:16` | Getting started omits the StyleX compiler, CSS entry, layers, `:dir()`, and fonts | verified | open |
-| F-15 | medium | rules drift | `packages/uilibs/AGENTS.md:10` vs `.agents/docs/frontend.md:40` | Contradiction on `layout: 'centered'` (53 story files) | verified | open |
+| F-14 | medium | DX / docs | `.storybook/stories/introduction.mdx:16` | Getting started omits the StyleX compiler, CSS entry, layers, `:dir()`, and fonts | verified | fixed |
+| F-15 | medium | rules drift | `packages/uilibs/AGENTS.md:10` vs `.agents/docs/frontend.md:40` | Contradiction on `layout: 'centered'` (53 story files) | verified | fixed |
 | F-16 | medium | defect | `src/extra/input-phone/input-phone.tsx:146,176,236` | `addInternationalOption` has no effect | verified | fixed |
 | F-17 | medium | performance | `src/extra/input-phone/input-phone.tsx:14,111` | InputPhone bundles every flag (232 KB raw, 50 KB gzip) and renders about 250 SVGs | verified | fixed |
-| F-18 | medium | docs / tests | `input-phone.mdx`, `file-upload.mdx`, `alert.mdx`, `charts.mdx`, and others | Components with naming rules or keys lack an Accessibility section or a Keyboard or Open story | verified | open |
+| F-18 | medium | docs / tests | `input-phone.mdx`, `file-upload.mdx`, `alert.mdx`, `charts.mdx`, and others | Components with naming rules or keys lack an Accessibility section or a Keyboard or Open story | verified | fixed |
 | F-19 | medium | defect / a11y | `src/extra/file-upload/file-upload.tsx:80-106` | FileUpload leaves the input stale, omits dropped files from the form, and rejects silently | verified | fixed |
 | F-20 | low | a11y (motion) | `sortable.tsx:379-381`, `kanban.tsx:138-160` | Reorder slide ignores `prefers-reduced-motion` | verified | fixed |
 | F-21 | low | i18n | `toast.tsx:157-196`, `calendar.tsx:238`, `data-grid-cell-editor.tsx:196,232`, `link-popover.tsx:73` | English strings outside `labels` | verified | fixed |
@@ -134,8 +134,8 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-29 | low | supply chain | `pnpm-workspace.yaml:12`, `@dnd-kit/*` | `minimumReleaseAge: 0`; dnd-kit unmaintained since 2024-12; no update bot | verified | fixed |
 | F-30 | low | hygiene | `packages/uilibs/package.json`, `introduction.mdx:24` | `country-flag-icons` is a runtime dependency used only by a story; reddit-mono is missing from the install list | verified | fixed |
 | F-31 | low | CSS | `src/assets/reset.css:91-100`, `globals.css:20-25` | Invalid `:where(::placeholder)` rules; `100vh`; no body color or background | verified | fixed |
-| F-32 | low | tests | `src/theme/*`, `scripts/rebrand.ts`, `src/portext`, `data-grid-footers.stories.tsx` | Theme runtime, rebrand, and portext RTL untested; low-coverage files | verified | open |
-| F-33 | low | docs hygiene | various | Comments cite audit IDs; `StoryObj`; 64 Canvas without snippet; stale counts and budgets | verified | open |
+| F-32 | low | tests | `src/theme/*`, `scripts/rebrand.ts`, `src/portext`, `data-grid-footers.stories.tsx` | Theme runtime, rebrand, and portext RTL untested; low-coverage files | verified | fixed |
+| F-33 | low | docs hygiene | various | Comments cite audit IDs; `StoryObj`; 64 Canvas without snippet; stale counts and budgets | verified | fixed |
 | F-34 | low | design | various tokens and stylex files | Smaller visual consistency items | unverified | fixed |
 | F-35 | info | API | various | Inconsistent change-callback names and surprising defaults | verified | fixed |
 | F-36 | info | security (cross-area) | `crates/vixum/src/lib.rs:172-175` | No CSP or security headers; `UIProvider` nonce unused | verified | open |
@@ -287,12 +287,14 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - The reddit-mono package (F-30).
 - **Impact:** Without these, RTL breaks silently and style order is undefined.
 - **Fix:** Add a "Compile and import" section.
+- **Status:** fixed (plan-00023 phase 12). `introduction.mdx` has a "Compile and import" section: the StyleX plugin with CSS layers (`reset` before the plugin's own) and the real `:dir()` selector (`lightningcss` `Features.DirSelector`), `import 'uilibs/assets/globals.css'` once at the entry (reset, the three self-hosted font faces, the `base` layer), the `dir` attribute and `UIProvider direction`, and where `TooltipProvider` and `ToastProvider` with one `Toaster` mount. The install line already lists reddit-mono and the Arabic face (phase 10). `check:docs:render` renders the page.
 
 ### F-15 Contradiction on `layout: 'centered'`
 
 - **The two rules:** `packages/uilibs/AGENTS.md:10` bans it. `.agents/docs/frontend.md:40` allows it for compact controls, and `.storybook/decorator.tsx:38-43` implements that allowance.
 - **Impact:** 53 story files follow `frontend.md`, so every audit run against `AGENTS.md` flags them.
 - **Fix:** The owner picks one rule (Q12) and the other text changes.
+- **Status:** fixed (plan-00023 phase 12, D11). `packages/uilibs/AGENTS.md` now says what `frontend.md` and `.storybook/decorator.tsx` already did: a file of compact controls or a lone overlay trigger sets `layout: 'centered'` on its `meta`, and a file that fills the width stays `padded`. The root `AGENTS.md` carries no `centered` text (verified), so it needed no edit.
 
 ### F-16 InputPhone international option never shows
 
@@ -318,6 +320,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - `input-phone` has a popup but no `Open` or `Keyboard` story.
   - `charts.mdx` lists 7 keys, but no `Keyboard` story exists; only Tab is asserted.
 - **Fix:** Add the sections and stories. Extend `scripts/check-docs.ts` to require the section and the stories so the gap cannot reopen.
+- **Status:** fixed (plan-00023 phase 12). The 11 pages have `## Accessibility` (their naming rules moved out of Caveats), and so do six more that kept a naming or announcement note in Caveats (Separator, Badge Anchor, Description List, Kbd, Skeleton, Stack). InputPhone has `Open` and `Keyboard` stories; the `Open` story failed axe first (`aria-dialog-name`: the country list is a `dialog` with no name), and the popup now takes `labels.selectCountry(name)`. Charts have a `Keyboard` story (Tab, the arrows, `Home`, `End`, `Enter` pinning, `Escape`). Calendar gained an `Open` story for its month list. `scripts/check-docs.ts` fails a page with a `Key` table or a naming note in Caveats and no section, a section with keys and no `Keyboard` story, and a popup folder with no `Open` story (`check-docs.test.ts` has a case per rule; the data grid is the one `known` exception).
 
 ### F-19 FileUpload state and feedback
 
@@ -411,6 +414,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - Low coverage: `embed-dialog.tsx` 12%, `data-grid-column.tsx` 48%, `data-grid-cell.tsx` 52%, `kanban.tsx` 59%.
   - `portext-presets.stories.tsx:979` uses a 400 ms upper-bound wait, which risks a flake.
   - Remaining after phase 3: everything above except the theme runtime (phase 12).
+  - **Status (plan-00023 phase 12):** fixed. `scripts/rebrand.test.ts` runs the script over a fixture folder (`rebrand <hue> <dir>`; seven cases: usage errors, the offsets of every primary token, luminance kept, a second run, the wrap past 360, the status-hue warning, a missing token) and CI runs it. Portext has `RightToLeft` stories for the editor and the viewer; they found that the viewer's `pre` and the editor's CodeMirror code took the page's `rtl` and now read left to right. `data-grid-footers.stories.tsx` has a play per story; they found that the totals and aggregates sat under the Status column and one footer row covered four of five columns, and the stories now align under Price. The 400 ms bound in `portext-presets.stories.tsx` waits for Base UI's `data-instant="delay"` instead. The low-coverage files stay what `just test-ui-coverage` reports (a gap finder, no threshold).
 - **F-33 Docs hygiene.**
   - Comments cite audit or issue IDs, which `rules.md` bans: `vite.config.ts:20`, `focus-visible.stories.tsx:132,153,184`, `menubar.stories.tsx:34,361`, `menubar.mdx:143`, `data-grid-rows.stories.tsx:1148`, and two portext tests.
   - `heatmap.stories.tsx:1,133` uses `StoryObj`.
@@ -419,6 +423,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - `frontend.md:153` gives a CSS budget of 73 and 19.3 KB; the script uses 68.9 and 18.6.
   - The catalog's portext prop sentence has drifted.
   - The hooks have no docs page.
+  - **Status (plan-00023 phase 12):** fixed. The comments that cited audit or issue IDs are reworded (`grep -rnE "audit-0|issue-0|F-[0-9]{2}" packages/uilibs/src packages/uilibs/vite.config.ts` finds none), `heatmap.stories.tsx` and `data-grid-columns.stories.tsx` no longer import `StoryObj`, the 65 `Canvas` blocks without a snippet (the audit counted 64; 49 are in `portext.mdx`) have `docs.source.code` (a scan over every page finds 0 of 394 without), `shape.md` says 893 index entries and 85 docs entries (measured by `check:docs:render`), the catalog links to the Portext page instead of listing its props and has a Hooks section, and the CSS budget numbers in `frontend.md` match the script (phase 8).
 - **F-34 Visual consistency.**
   - **Status (plan-00023 phase 6):** the outline Button edge (`borderNeutralFaded`, 1.20:1; the 1.32 figure is `borderNeutral`, the pressed outline Toggle edge) and the outline Toggle edge are `borderControl` now; the dark `scrim` is its own value (`oklch(0 0 0 / 0.7)`); `theme-color`, the dark `theme-color` media entry in `apps/server/stub/head.html`, and the manifest are `#0d0d0d`; `rebrand.ts` warns within 15 degrees of the critical, warning, and positive hues. Not changed: the light Calendar has `backgroundElevationBase`, which is the page color in light by token design (a surface would need a border or shadow, so it waits for `painter`), the range-middle fill (1.07:1) and the other items wait for phase 11. Disabled text stays exempt (D1).
   - **Status (plan-00023 phase 11):** fixed, with two items parked in `issue-00018`. Verified and fixed: the range-middle days (1.07:1 measured) draw a `borderPrimary` edge above and below (`dayBtnRangeMiddle`, 3:1 in both themes, `contrast.test.ts` and the `Modes` play), the Portext frame composes the caller's `style` last (`portext-editor.tsx:1114`; the `FullPageCallerStyle` story failed first on `0px`), and PreviewCard is `radius.medium` (`Open` failed first on `10px`). Verified and left: the Slider takes no `size` while Progress and Meter do (`slider.tsx`; adding the prop is a public API change the plan does not name), and the light Calendar has no surface because `backgroundElevationBase` is the page color in light (a surface needs a border or shadow, a look decision for the owner). Both are in `issue-00018`.
@@ -515,3 +520,4 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - 2026-12-08T18:00:00+07:00: F-03, F-12, and F-13 fixed in plan-00023 phase 8. `fontface.css:5` imports `allo-font/friendly` (the preloaded Allo file is 384,604 B, was 946,988 B), and `spa.rs:29`, `build.rs:33` and the manager head follow the file. The Arabic face is bundled from `@fontsource-variable/noto-sans-arabic` (no `cdn.jsdelivr.net` in the built CSS; the Calendar `ArabicLeftToRight` story fetched the local file in light and dark). `entry-size.mjs` counts the preloaded fonts (415.1 KB against 457) and the CSS limits rose to 74.4 / 20.4 KB; `.github/workflows/ci-webapp.yml` runs build and size.
 - 2026-12-08T18:27:40+07:00: F-27, F-28, F-29, and F-30 fixed in plan-00023 phase 10 (F-27 and F-28 were unverified and are now verified). Referrer policy at four image sites and a lazy snippet frame, an opt-in `escapeFormulas` for grid copy, `isSafeLinkHref` and server-validation notes, `minimumReleaseAge` removed (the install now rejects a lockfile entry younger than a day), `.github/dependabot.yml`, the install list, and RI-7 for `@dnd-kit`. F-30's `devDependencies` move is superseded: phase 9 made `country-flag-icons` a runtime dependency. A hostile-name probe found a real defect in the flag title (`$&` in the replacement string), fixed with a replacer function. F-36 stays open with the CSP requirements recorded.
 - 2026-12-08T02:10:01+07:00: status draft to in_review. Findings consolidated and deduplicated across the passes. The F-01 and F-02 mechanisms were spot-checked in source.
+- 2026-12-08T19:31:37+07:00: F-14, F-15, F-18, F-32, and F-33 fixed in plan-00023 phase 12 (see each finding). The audit's only open finding is F-36, filed in phase 13.

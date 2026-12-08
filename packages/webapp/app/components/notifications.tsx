@@ -128,6 +128,7 @@ export function NotificationsPopover({
   const unread = useSelector(unreadCount)
   const { markAllRead, dismissAll } = notificationsStore.actions
   const [open, setOpen] = React.useState(false)
+  const headingId = React.useId()
   const name =
     unread > 0 ? m.notifications_title_unread({ count: unread }) : m.notifications_title()
 
@@ -156,7 +157,7 @@ export function NotificationsPopover({
       >
         <Stack direction='row' align='center' justify='space-between' gap={2} style={styles.header}>
           <Stack direction='row' align='center' gap={2} style={styles.heading}>
-            <PopoverTitle>{m.notifications_title()}</PopoverTitle>
+            <PopoverTitle id={headingId}>{m.notifications_title()}</PopoverTitle>
             {unread > 0 && (
               <Badge variant='faded' color='primary'>
                 {m.notifications_new_count({ count: unread })}
@@ -198,7 +199,7 @@ export function NotificationsPopover({
         </Stack>
 
         {items.length > 0 ? (
-          <ScrollArea fade style={styles.scroll}>
+          <ScrollArea fade aria-labelledby={headingId} style={styles.scroll}>
             <ItemGroup style={styles.list}>
               {items.map((item) => (
                 <Row key={item.id} item={item} />

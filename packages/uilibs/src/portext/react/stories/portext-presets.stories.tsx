@@ -628,6 +628,13 @@ const slashTitles = () =>
  * closes the menu. Escape closes the menu and leaves the text.
  */
 export const SlashKeyboard = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Letter' preset='full' placeholder='Type / for blocks' />`
+      }
+    }
+  },
   render: () => slash('full'),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Letter')
@@ -861,6 +868,13 @@ export const BubbleOpen = meta.story({
 
 /** Edit changes the address in the bubble; Remove takes the link off the text. */
 export const Bubble = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Note' preset='full' defaultValue={note} />`
+      }
+    }
+  },
   render: () => <PortextEditor aria-label='Note' preset='full' defaultValue={diagramNote} />,
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Note')
@@ -904,6 +918,13 @@ export const Bubble = meta.story({
  * picker, and no item wraps: "Heading 1" stays on one line.
  */
 export const StylePickerOpen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Letter' preset='full' defaultValue={letter} />`
+      }
+    }
+  },
   render: () => <PortextEditor aria-label='Letter' preset='full' defaultValue={vaticanBlocks} />,
   play: async ({ canvasElement, canvas }) => {
     await editorIn(canvasElement, 'Letter')
@@ -943,6 +964,9 @@ export const StylePickerOpen = meta.story({
     await expect(previewOf('Quote').fontStyle).toBe('normal')
   }
 })
+
+/** The popup of the Italic tooltip. */
+const italicPopup = () => screen.getByText('Italic').closest('[data-side]')
 
 /**
  * Tooltips open after 700 ms, so a pointer that crosses the toolbar opens none; once one is open
@@ -985,10 +1009,11 @@ export const Tooltips = meta.story({
     await userEvent.hover(bold)
     const first = await screen.findByText('Bold')
     await waitFor(() => expect(first).toBeVisible())
-    // Its neighbor opens without the delay: well inside 700 ms.
+    // Its neighbor opens without the delay: Base UI marks a tooltip that skipped it `data-instant`,
+    // which the first one, opened after the delay, does not carry.
+    await expect(first.closest('[data-side]')).not.toHaveAttribute('data-instant')
     await userEvent.hover(italic)
-    // (it is in the page within 400 ms; the fade-in then makes it visible)
-    await waitFor(() => expect(screen.getByText('Italic')).toBeInTheDocument(), { timeout: 400 })
+    await waitFor(() => expect(italicPopup()).toHaveAttribute('data-instant', 'delay'))
     await waitFor(() => expect(screen.getByText('Italic')).toBeVisible())
     await userEvent.unhover(italic)
     await untilGone(() => screen.queryByText('Italic'))

@@ -119,6 +119,27 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
 })
 
 export const ToastPromise = meta.type<{ args: { latency: number } }>().story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ToastProvider>
+  <Button
+    variant='outline'
+    onClick={() =>
+      toast.promise(save(), {
+        loading: 'Sealing the cryptex…',
+        success: 'Cryptex sealed',
+        error: 'The cryptex jammed'
+      })
+    }
+  >
+    Seal the cryptex
+  </Button>
+  <Toaster />
+</ToastProvider>`
+      }
+    }
+  },
   args: { latency: 2000 },
   name: 'Promise',
   render: ({ latency }) => (

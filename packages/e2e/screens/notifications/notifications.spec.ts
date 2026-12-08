@@ -18,6 +18,16 @@ for (const { name, path, all } of layouts) {
       await expect(notifications.popover().getByText('Loan overdue')).toBeVisible()
     })
 
+    test('the list scrolls inside a region named after the panel heading', async ({
+      notifications
+    }) => {
+      await notifications.open(path)
+      await notifications.bell().click()
+      // Five notifications overflow the list, so it is a Tab stop: a screen reader must hear what it is.
+      await expect(notifications.list()).toBeVisible()
+      await expect(notifications.list()).toHaveAccessibleName('Notifications')
+    })
+
     test('the row menu marks a notification read or unread, or dismisses it', async ({
       notifications
     }) => {

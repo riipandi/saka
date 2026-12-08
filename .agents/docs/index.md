@@ -1,6 +1,6 @@
 # Agents Documentation Index
 
-updated: 2026-12-08T18:56:57+07:00
+updated: 2026-12-08T19:32:11+07:00
 
 Agent-only documentation. Start at the repo root `AGENTS.md` (workflow rules), then the core documents below. Everything else is reference, history, or contract — navigate from here.
 
@@ -65,7 +65,7 @@ Findings that outlive a turn. The directory lists only files with `open` or `con
 | File                               | Status                                  | Subject                                                                                                              |
 | ---------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `issue-00001-workspace-hygiene.md` | considering (6 resolved, 1 considering) | Workspace hygiene: everything resolved except the location of domain modules (`modules/` vs `apps/server/modules/`). |
-| `issue-00018-uilibs-readiness-follow-ups.md` | open (5) | Follow-ups of plan-00023: grid row status tints need hidden text, the webapp notifications `ScrollArea` needs a name, and the dynamic pinning style may strip a drag style's `transform` and `zIndex` (unverified), all phase 12; the Slider takes no `size` and the light Calendar has no surface (owner decisions); two resolved in phase 11 (solid and faded Button edges in forced colors, light neutral Alert and Badge edges). |
+| `issue-00018-uilibs-readiness-follow-ups.md` | open (2) | Follow-ups of plan-00023: the Slider takes no `size` and the light Calendar has no surface (owner decisions); five resolved: grid row status text, the named webapp notifications `ScrollArea`, and the pinning style that stripped a dragged column's `transform` (phase 12), solid and faded Button edges in forced colors and light neutral Alert and Badge edges (phase 11). |
 
 ## Roadmap (`.agents/docs/roadmap/`)
 
@@ -81,7 +81,7 @@ Session compactions, `handover-<nnnnn>-<topic>.md`, titled `# Handover: <summary
 
 | File | Status | Subject |
 | --- | --- | --- |
-| `handover-00026-uilibs-readiness-paused-after-theme-boot.md` | partial | Plan 00023 phases 1 to 10 landed (through supply-chain hardening); next is phase 11; resume order and open traps. |
+| `handover-00026-uilibs-readiness-paused-after-theme-boot.md` | partial | Plan 00023 phases 1 to 12 landed (through the docs pages, rules, and test gaps); next is phase 13; resume order and open traps. |
 
 ## Audits (`.agents/docs/audit/`)
 

@@ -602,6 +602,16 @@ function DataGridTableBodyRowCell<TData extends object>({
           {cellStatus === 'invalid' ? labels.cellInvalid : labels.cellDirty}
         </span>
       ) : null}
+      {/* The row tint is a color too: the row's first cell says it for the whole row. */}
+      {rowStatus && row.getVisibleCells()[0]?.column.id === column.id ? (
+        <span {...stylex.props(visuallyHidden.root)}>
+          {rowStatus === 'new'
+            ? labels.rowNew
+            : rowStatus === 'deleted'
+              ? labels.rowDeleted
+              : labels.rowDirty}
+        </span>
+      ) : null}
       {props.tableLayout?.cellFillHandle &&
         selection?.['data-cell-edge-bottom'] &&
         selection['data-cell-edge-right'] && (

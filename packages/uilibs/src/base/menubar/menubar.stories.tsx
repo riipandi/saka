@@ -32,7 +32,7 @@ const meta = preview.meta({
   component: Menubar
 })
 
-// F-12: axe fails the menubar in WebKit only (Base UI's focus guards), so the nightly WebKit run skips it.
+// Axe fails the menubar in WebKit only (Base UI's focus guards), so the nightly WebKit run skips it.
 // The popup placement lives on `MenubarContent`, so its props reach the story as args beside the bar's.
 type PlaygroundArgs = ComponentProps<typeof Menubar> &
   Pick<ComponentProps<typeof MenubarContent>, 'side' | 'sideOffset' | 'align' | 'alignOffset'>
@@ -367,7 +367,7 @@ function Bar({ defaultOpen }: { defaultOpen?: boolean }) {
   )
 }
 
-// F-12: the open popup brings Base UI's focus guards, which axe fails in WebKit only.
+// The open popup brings Base UI's focus guards, which axe fails in WebKit only.
 // The a11y gate runs after `play`, when a menu a play opened has closed again: this story keeps
 // the first menu open so the gate checks it.
 export const Open = meta.story({

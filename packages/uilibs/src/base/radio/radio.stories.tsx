@@ -305,6 +305,20 @@ export const Sizes = meta.story({
 
 /** The dot scales and fades in and out, and reduced motion keeps the fade and drops the scale. */
 export const Motion = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<RadioGroup defaultValue='Gryffindor' aria-label='House'>
+  <label>
+    <RadioGroupItem value='Gryffindor' /> Gryffindor
+  </label>
+  <label>
+    <RadioGroupItem value='Slytherin' /> Slytherin
+  </label>
+</RadioGroup>`
+      }
+    }
+  },
   render: () => (
     <RadioGroup defaultValue='Gryffindor' aria-label='House'>
       {['Gryffindor', 'Slytherin'].map((house) => (

@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
 import type { ColumnDef, PaginationState, SortingState } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
+import { expect } from 'storybook/test'
 import {
   DataGrid,
   DataGridContainer,
@@ -113,6 +114,43 @@ function baseColumns(): ColumnDef<DataGridFeatures, IBook>[] {
   ]
 }
 
+/** The footer rows of the table named `Novels`, and the cells of each, as `[td, …]`. */
+function footerOf(canvasElement: HTMLElement) {
+  const table = canvasElement.querySelector('table[aria-label="Novels"]')
+  if (!table) throw new Error('No Novels table')
+  const rows = [...table.querySelectorAll<HTMLTableRowElement>('tfoot tr')]
+  const header = (id: string) => {
+    const cell = table.querySelector<HTMLElement>(`thead th[data-col-id="${id}"]`)
+    if (!cell) throw new Error(`No ${id} header`)
+    return cell
+  }
+  return {
+    rows,
+    // The filler cell of a resizable grid is the table's own, so it is not one of the footer's.
+    cells: rows.map((row) => [
+      ...row.querySelectorAll<HTMLTableCellElement>(
+        ':scope > td:not([data-slot="data-grid-table-fill-foot-cell"])'
+      )
+    ]),
+    columns: table.querySelectorAll('thead th[data-col-id]').length,
+    header,
+    body: table.querySelector('tbody')!
+  }
+}
+
+/** The columns a row's cells cover: each cell's `colSpan`, added up. */
+const spanOf = (cells: HTMLTableCellElement[]) =>
+  cells.reduce((total, cell) => total + cell.colSpan, 0)
+
+/** Whether `cell` sits under `header`: the same left and right edges, to the pixel. */
+async function expectUnder(cell: HTMLElement, header: HTMLElement) {
+  const [below, above] = [cell.getBoundingClientRect(), header.getBoundingClientRect()]
+  await expect(Math.abs(below.left - above.left)).toBeLessThan(1.5)
+  await expect(Math.abs(below.right - above.right)).toBeLessThan(1.5)
+}
+
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
+
 /** Column totals footer. */
 export const ColumnTotalsFooter = meta.story({
   name: 'Column totals footer',
@@ -124,16 +162,14 @@ export const ColumnTotalsFooter = meta.story({
 
     const footer = (
       <DataGridTableFootRow table={table}>
-        {/* Label spans checkbox + title + genre + status */}
-        <DataGridTableFootRowCell colSpan={visibleCount - 2}>
+        {/* The label spans every column before the last: title, author, genre, and status */}
+        <DataGridTableFootRowCell colSpan={visibleCount - 1}>
           <span {...stylex.props(footerStyles.muted)}>Total balance</span>
         </DataGridTableFootRowCell>
-        {/* Price total */}
+        {/* The total sits under the Price column */}
         <DataGridTableFootRowCell style={footerStyles.total}>
           ${totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
         </DataGridTableFootRowCell>
-        {/* Actions column - empty */}
-        <DataGridTableFootRowCell />
       </DataGridTableFootRow>
     )
 
@@ -158,6 +194,19 @@ export const ColumnTotalsFooter = meta.story({
         </Card>
       </DataGrid>
     )
+  },
+  play: async ({ canvasElement }) => {
+    const { rows, cells, columns, header, body } = footerOf(canvasElement)
+    // One footer row, below the body, that covers every column once.
+    await expect(rows).toHaveLength(1)
+    await expect(spanOf(cells[0]!)).toBe(columns)
+    await expect(rows[0]!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      body.getBoundingClientRect().bottom - 1
+    )
+    // The total is the sum of the prices and sits under the Price column.
+    const total = cells[0]!.at(-1)!
+    await expect(total).toHaveTextContent(`$${fmt(sum(demoData.map((row) => row.price)))}`)
+    await expectUnder(total, header('price'))
   }
 })
 
@@ -233,6 +282,19 @@ export const SummaryStatsFooter = meta.story({
         </Card>
       </DataGrid>
     )
+  },
+  play: async ({ canvasElement }) => {
+    const { rows, cells, columns } = footerOf(canvasElement)
+    // Two footer rows, each covering every column once.
+    await expect(rows).toHaveLength(2)
+    for (const row of cells) await expect(spanOf(row)).toBe(columns)
+    const prices = demoData.map((row) => row.price)
+    await expect(cells[0]![1]).toHaveTextContent(`Min${fmt(Math.min(...prices))}`)
+    await expect(cells[0]![2]).toHaveTextContent(`Max${fmt(Math.max(...prices))}`)
+    await expect(cells[1]![0]).toHaveTextContent(`Avg balance${fmt(sum(prices) / prices.length)}`)
+    await expect(cells[1]![1]).toHaveTextContent(
+      `In print${demoData.filter((row) => row.status === 'inPrint').length}`
+    )
   }
 })
 
@@ -260,6 +322,9 @@ export const PerColumnAggregateFooter = meta.story({
             </span>
           </div>
         </DataGridTableFootRowCell>
+        {/* Genre and Status have no aggregate */}
+        <DataGridTableFootRowCell colSpan={2} />
+        {/* The aggregate sits under the Price column */}
         <DataGridTableFootRowCell>
           <div {...stylex.props(footerStyles.stack)}>
             <span {...stylex.props(footerStyles.muted)}>Avg</span>
@@ -269,7 +334,6 @@ export const PerColumnAggregateFooter = meta.story({
             </span>
           </div>
         </DataGridTableFootRowCell>
-        <DataGridTableFootRowCell />
       </DataGridTableFootRow>
     )
 
@@ -294,5 +358,18 @@ export const PerColumnAggregateFooter = meta.story({
         </Card>
       </DataGrid>
     )
+  },
+  play: async ({ canvasElement }) => {
+    const { rows, cells, columns, header } = footerOf(canvasElement)
+    await expect(rows).toHaveLength(1)
+    await expect(spanOf(cells[0]!)).toBe(columns)
+    // The aggregate of the prices sits under the Price column.
+    const prices = demoData.map((row) => row.price)
+    const aggregate = cells[0]!.at(-1)!
+    await expect(aggregate).toHaveTextContent(fmt(sum(prices) / prices.length))
+    await expect(aggregate).toHaveTextContent(
+      `${fmt(Math.min(...prices))} - ${fmt(Math.max(...prices))}`
+    )
+    await expectUnder(aggregate, header('price'))
   }
 })

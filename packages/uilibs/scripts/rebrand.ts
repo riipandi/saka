@@ -16,16 +16,20 @@
  * alert in the same color). It adds no dependency and writes nothing but those two files.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const stylesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'styles')
+// `node scripts/rebrand.ts <hue> <dir>` rewrites the two files in another folder: `rebrand.test.ts`
+// runs it on a fixture, and the real run never passes one.
+const stylesDir = process.argv[3]
+  ? resolve(process.argv[3])
+  : join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'styles')
 const files = ['colors.stylex.ts', 'themes.ts'].map((name) => join(stylesDir, name))
 
 const arg = process.argv[2]
 const hue = arg === undefined ? Number.NaN : Number(arg)
 if (!Number.isFinite(hue) || hue < 0 || hue > 360) {
-  console.error('Usage: node scripts/rebrand.ts <hue>   (degrees, 0 to 360)')
+  console.error('Usage: node scripts/rebrand.ts <hue> [dir]   (degrees, 0 to 360)')
   process.exit(1)
 }
 

@@ -10,6 +10,9 @@ import {
   expectControlVariants,
   expectDisabledLook
 } from '../../contracts/control-sizes'
+import { pressUntil } from '../../contracts/keyboard'
+import { expectForcedColors } from '../../contracts/motion'
+import { highlightedIndex, untilGone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { container } from '../../styles/tokens.stylex'
@@ -204,6 +207,13 @@ export const International = meta.story({
 
 /** `onValueChange` reports the E.164 value as it forms, and `''` when the field is cleared. */
 export const ReportsValue = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<InputPhone aria-label='Phone number' defaultCountry='US' onValueChange={setPhone} />`
+      }
+    }
+  },
   name: 'Reports value',
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => (
@@ -315,6 +325,101 @@ export const LazyFlags = meta.story({
         canvas.getByRole('combobox', { name: /Select country/ }).querySelector('svg title')
       ).toHaveTextContent(name)
     )
+  }
+})
+
+const listbox = () => screen.queryByRole('listbox')
+
+// The a11y gate runs after `play`: this story leaves the country list open so the gate checks it.
+export const Open = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<InputPhone aria-label='Phone number' defaultCountry='ID' />`
+      }
+    }
+  },
+  render: () => (
+    <div {...stylex.props(styles.wrap)}>
+      <InputPhone aria-label='Phone number' defaultCountry='ID' />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('combobox', { name: /^Select country, Indonesia/ })
+    await userEvent.click(trigger)
+    const list = await screen.findByRole('listbox')
+    await waitFor(() => expect(list).toBeVisible())
+    // The list is anchored to the whole field, so it is as wide as the field and not as the button.
+    const popup = list.closest('[data-side]')
+    if (!(popup instanceof HTMLElement)) throw new Error('The list sits in a popup')
+    // The popup is a dialog and takes the name of the button that opened it.
+    await expect(popup).toHaveAccessibleName(/^Select country, Indonesia/)
+    const field = canvas.getByRole('group')
+    await expect(popup.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+      field.getBoundingClientRect().width - 8
+    )
+    // Forced colors drop the ring's shadow, so the popup draws its edge as an outline.
+    await expectForcedColors(popup, ['outline'])
+  }
+})
+
+/**
+ * Tab reaches the country button before the digits. Enter opens the list and moves focus to its
+ * search, typing narrows it, the arrows move the highlight, and Enter picks and moves focus on to
+ * the digits. Escape closes the list and returns focus to the button.
+ */
+export const Keyboard = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<InputPhone aria-label='Phone number' defaultCountry='US' onCountryChange={setCountry} />`
+      }
+    }
+  },
+  args: { onCountryChange: fn() },
+  render: ({ onCountryChange }) => (
+    <div {...stylex.props(styles.wrap)}>
+      <InputPhone aria-label='Phone number' defaultCountry='US' onCountryChange={onCountryChange} />
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const trigger = () => canvas.getByRole('combobox', { name: /^Select country/ })
+    const expanded = () => trigger().getAttribute('aria-expanded') === 'true'
+
+    await userEvent.tab()
+    await expect(trigger()).toHaveFocus()
+
+    await pressUntil('{Enter}', () => expect(screen.getByRole('listbox')).toBeVisible(), {
+      when: () => !expanded()
+    })
+    const search = await screen.findByRole('combobox', { name: 'Search country…' })
+    await waitFor(() => expect(search).toHaveFocus())
+
+    // Typing narrows the list; ArrowDown highlights its first row, and Enter picks it.
+    await userEvent.keyboard('Indo')
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1))
+    await pressUntil('{ArrowDown}', () => expect(highlightedIndex()).toBe(0), {
+      when: () => highlightedIndex() < 0
+    })
+    await pressUntil('{Enter}', () => expect(args.onCountryChange).toHaveBeenLastCalledWith('ID'), {
+      when: expanded
+    })
+    await untilGone(listbox)
+    await waitFor(() => expect(trigger()).toHaveAccessibleName(/^Select country, Indonesia/))
+    // A picked country sends the focus on to the digits.
+    const digits = canvas.getByRole('textbox', { name: 'Phone number' })
+    await expect(digits).toHaveFocus()
+
+    // Escape closes a reopened list, keeps the country, and returns focus to the button.
+    await userEvent.tab({ shift: true })
+    await expect(trigger()).toHaveFocus()
+    await pressUntil('{Enter}', () => expect(screen.getByRole('listbox')).toBeVisible(), {
+      when: () => !expanded()
+    })
+    await pressUntil('{Escape}', () => expect(expanded()).toBe(false), { when: expanded })
+    await untilGone(listbox)
+    await expect(trigger()).toHaveAccessibleName(/^Select country, Indonesia/)
+    await expect(trigger()).toHaveFocus()
   }
 })
 

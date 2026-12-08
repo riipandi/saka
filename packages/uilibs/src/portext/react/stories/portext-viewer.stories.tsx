@@ -7,7 +7,7 @@ import { cellOf, controlSizeNames } from '../../../contracts/control-sizes'
 import { Axis } from '../../../contracts/story-axes'
 import { fontFamily, fontFamilyVar } from '../../../styles/tokens.stylex'
 import { PortextViewer, type PortextViewerProps } from '../portext-viewer'
-import { block, cryptex, snippet } from './_fixtures'
+import { arabicLetter, block, cryptex, snippet } from './_fixtures'
 import { embeds, everyBlock, manuscript, shortLetter, unknownValue, unsafeValue } from './_fixtures'
 
 const meta = preview.meta({
@@ -160,6 +160,63 @@ export const EveryBlock = meta.story({
       within(root).getByRole('link', { name: 'https://www.wizardingworld.com/news' })
     ).toHaveAttribute('rel', 'noopener noreferrer')
     await expect(within(root).getByText('Unsupported block: prophecy')).toBeVisible()
+  }
+})
+
+/**
+ * In a right to left page the prose follows the reading direction: text starts at the right edge,
+ * the edge of a quote or a callout and the indent of a list sit on the start side, a task checkbox
+ * comes before its text, and a code block stays left to right.
+ */
+export const RightToLeft = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<div dir='rtl'>
+  <PortextViewer value={value} />
+</div>`
+      }
+    }
+  },
+  render: () => (
+    <div dir='rtl'>
+      <PortextViewer value={arabicLetter} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = canvasElement
+    const q = (selector: string) => {
+      const found = root.querySelector<HTMLElement>(selector)
+      if (!found) throw new Error(`No ${selector}`)
+      return found
+    }
+    const style = (selector: string) => getComputedStyle(q(selector))
+
+    // Text starts at the right edge of its box.
+    const paragraph = q('p')
+    const range = document.createRange()
+    range.selectNodeContents(paragraph)
+    const text = range.getBoundingClientRect()
+    const box = paragraph.getBoundingClientRect()
+    await expect(style('p').direction).toBe('rtl')
+    await expect(Math.abs(box.right - text.right)).toBeLessThan(1)
+    await expect(text.left - box.left).toBeGreaterThan(1)
+
+    // The edge of a quote and of a callout, and the indent of a list item, are on the right.
+    await expect(style('blockquote').borderRightWidth).toBe('3px')
+    await expect(style('blockquote').borderLeftWidth).toBe('0px')
+    await expect(style('[role="note"]').borderRightWidth).toBe('3px')
+    await expect(style('[role="note"]').borderLeftWidth).toBe('0px')
+    await expect(Number.parseFloat(style('ul li').paddingRight)).toBeGreaterThan(0)
+    await expect(style('ul li').paddingLeft).toBe('0px')
+
+    // A task checkbox comes first in reading order: it sits at the right end of its row.
+    const box1 = q('input[type="checkbox"]').getBoundingClientRect()
+    const row = q('input[type="checkbox"]').closest('li')!.getBoundingClientRect()
+    await expect(row.right - box1.right).toBeLessThan(row.width / 4)
+
+    // Code is read left to right whatever the page does.
+    await expect(style('pre').direction).toBe('ltr')
   }
 })
 

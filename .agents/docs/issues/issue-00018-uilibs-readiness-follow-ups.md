@@ -1,8 +1,8 @@
 ---
 status: open
 created: 2026-12-08T16:44:34+07:00
-updated: 2026-12-08T18:56:57+07:00
-summary: "Follow-ups from plan-00023: grid row tints have no text twin, the webapp notifications ScrollArea is unnamed, the dynamic pinning style may strip a drag style's transform and zIndex (phase 12, open); the Slider takes no `size` and the light Calendar has no surface (owner decisions, open); solid and faded Button edges in forced colors and the light neutral Alert and Badge edges are resolved (phase 11)."
+updated: 2026-12-08T19:31:15+07:00
+summary: "Follow-ups from plan-00023: the Slider takes no `size` and the light Calendar has no surface (owner decisions, open); resolved in phase 12: grid row tints have hidden text, the webapp notifications ScrollArea is named, and the dynamic pinning style no longer strips a dragged column's transform and zIndex; resolved in phase 11: solid and faded Button edges in forced colors and the light neutral Alert and Badge edges."
 count: 7
 ---
 
@@ -10,30 +10,27 @@ count: 7
 
 ## Grid row status tints have no hidden text
 
-- status: open
+- status: resolved (2026-12-08)
   area: frontend/uilibs data grid
-  summary: a row marked `new`, `dirty`, or `deleted` shows its state only as a background tint; phase 5 gave a marked cell hidden text (`labels.cellDirty`, `labels.cellInvalid`, from `getCellStatus`) but not a marked row, so a screen reader user cannot tell an edited or deleted row from the rest (WCAG 1.4.1, D1 of plan-00023).
-  plan: plan-00023 phase 12 (the owner asked for the follow-up on 2026-12-08).
-  trigger: phase 12 runs.
-  note: the smallest fix mirrors the cell one: `labels.rowNew`, `labels.rowDirty`, `labels.rowDeleted` rendered as visually hidden text in the row's first cell (or the row header cell), with a story play that reads the row's accessible text.
+  summary: a row marked `new`, `dirty`, or `deleted` showed its state only as a background tint; phase 5 gave a marked cell hidden text (`labels.cellDirty`, `labels.cellInvalid`, from `getCellStatus`) but not a marked row, so a screen reader user could not tell an edited or deleted row from the rest (WCAG 1.4.1, D1 of plan-00023).
+  resolution: plan-00023 phase 12. `labels.rowNew`, `labels.rowDirty`, and `labels.rowDeleted` (English `New`, `Edited`, `Deleted`) are visually hidden text in the first cell of the row (`data-grid-table-body.tsx`, beside the cell twin), said once per row. The `Row status` story (a plain table and a `grid`, rows new, dirty, deleted, and plain) failed first (the row's text was the data alone) and reads each row's text. It also found that a deleted row's text was 4.2:1 on the light page under its 0.6 opacity (axe, `color-contrast`), so the dimming is 0.7 now (4.5:1 or better in both themes). `data-grid.mdx` documents the labels in `getRowStatus` and the Accessibility bullets.
+  trigger: None, closed.
 
 ## The webapp notifications list is a silent tab stop
 
-- status: open
+- status: resolved (2026-12-08)
   area: frontend/webapp
-  summary: `packages/webapp/app/components/notifications.tsx:201` renders `<ScrollArea fade>` with no `aria-label` or `aria-labelledby`; since phase 5 a named, overflowing viewport is a `region`, and this one is reached by Tab but announces nothing.
-  plan: plan-00023 phase 12.
-  trigger: phase 12 runs.
-  note: needs a Paraglide message (both `en` and `id`, keys sorted) passed as `aria-label`, or `aria-labelledby` pointing at the panel's existing heading if it has one (preferred: no new message).
+  summary: `packages/webapp/app/components/notifications.tsx` rendered `<ScrollArea fade>` with no `aria-label` or `aria-labelledby`; since phase 5 a named, overflowing viewport is a `region`, and this one is reached by Tab but announced nothing.
+  resolution: plan-00023 phase 12. The `PopoverTitle` takes an id (`React.useId`) and the `ScrollArea` is `aria-labelledby` that heading, so it needs no new message and follows the language. The e2e test `the list scrolls inside a region named after the panel heading` (customer and admin layouts; five notifications overflow the list) failed first (no region in the popup) and passes; the full Chromium project passes (187).
+  trigger: None, closed.
 
 ## The dynamic pinning style may strip a drag style's transform and zIndex
 
-- status: open
+- status: resolved (2026-12-08)
   area: frontend/uilibs data grid
-  summary: `pinning` (`packages/uilibs/src/data-grid/data-grid-table.stylex.ts:107-114`) still sets `transform: pin.transform` and `zIndex: pin.zIndex`, both `null` for an unpinned cell, and it is listed after the drag style; in StyleX a later `null` removes the earlier value, the same cause that stripped `position` in issue-00017. A dragged unpinned column or row could lose its `transform` or its raised `zIndex`.
-  plan: plan-00023 phase 12 (verify first; fix only if it reproduces).
-  trigger: phase 12 runs.
-  note: unverified hypothesis. Check in the column and row drag stories whether the dragged cell keeps its transform and layer; if it does not, move those properties out of the dynamic style the way `position` moved to the static `pinnedSticky`. The same pass adds a unit or story assertion that a pinned cell computes `position: sticky` (through `pinnedSticky`), since `21043bf5` removed the old `getPinningStyles` position assertions and nothing checks it now.
+  summary: `pinning` (`packages/uilibs/src/data-grid/data-grid-table.stylex.ts`) set `transform: pin.transform` and `zIndex: pin.zIndex`, both `null` for an unpinned cell, and it is listed after the drag style; in StyleX a later `null` removes the earlier value, the same cause that stripped `position` in issue-00017. A dragged unpinned column or row could lose its `transform` or its raised `zIndex`.
+  resolution: plan-00023 phase 12. Reproduced for columns, disproved for rows. `Dragging beside a pinned column` (`columnsDraggable` and `columnsPinnable`, a keyboard drag of the unpinned `author` column) failed first: the dragged header's computed `transform` was `none`. `transform: translateZ(0)` and `zIndex` now sit in the static `pinnedSticky` (with `position: sticky`) and `pinning` carries only geometry, so the drag's values survive; the story passes (the pinned header and body cells compute `position: sticky`, the dragged header has a transform and a raised layer). A row drag never met the style: its drag style is on the `tr` and `pinning` only reaches cells; `Draggable rows, end pinned column` now holds that (the held row keeps its dashed outline and dimming, the pinned cell is sticky at the end edge). `getPinningStyles` keeps its return shape (public, unit-tested).
+  trigger: None, closed.
 
 ## Solid and faded Buttons lose their boundary in forced colors
 

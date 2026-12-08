@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-08T18:56:57+07:00
+updated: 2026-12-08T19:27:56+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -1065,3 +1065,27 @@ Alternatives considered:
 - A permanent 1px border on every solid and faded Button: it changes the box in every mode for a forced-colors cue.
 - Holding the neutral Alert edge to 3:1 with `borderControl`: it would turn a quiet notice into a boxed control look for a part that identifies nothing.
 - Raising the middle day fill until it reaches 3:1: a heavy band that fights the label and the solid ends.
+
+### A row status has text, a drag style outlives pinning, code stays left to right, and the docs check reads accessibility
+
+Context (2026-12-08): a data grid row marked `new`, `dirty`, or `deleted` showed its state only as a tint, and the deleted row's text fell to 4.2:1 under its 0.6 opacity; the dynamic `pinning` style set `transform` and `zIndex` to `null` for an unpinned cell, listed after the drag style, so a dragged column lost its transform and layer; code blocks (the viewer's `pre`, the editor's CodeMirror) took the page's `rtl`, so a right to left page mirrored the code; the InputPhone country list was a `dialog` with no name, which no story had opened; 25 of 78 component pages had no `## Accessibility` section, 17 of them with a naming or announcement note in Caveats; the notifications list in the webapp was a named-nothing tab stop (audit-00006 F-14, F-15, F-18, F-32, F-33, issue-00018; plan-00023 D1, D11).
+
+Decisions:
+
+- D1: `labels.rowNew`, `labels.rowDirty`, and `labels.rowDeleted` (English `New`, `Edited`, `Deleted`) are hidden text in the first cell of a row `getRowStatus` marks, once per row, mirroring `labels.cellDirty` and `labels.cellInvalid`. The deleted row is dimmed to 0.7 opacity, which holds 4.5:1 on the light page.
+- D2: the dynamic `pinning` style carries only geometry (insets, width, `contain`, `backgroundClip`). `position`, `transform`, and `zIndex` of a pinned cell are the static `pinnedSticky`, which is listed after the drag style as before, so a pinned cell still wins over a drag and an unpinned one keeps the drag's `transform` and layer. `getPinningStyles` keeps its public return shape. A row drag never reached this style (it sits on the `tr`), checked in the `Draggable rows, end pinned column` story.
+- D3: a code block reads left to right whatever the page does: `prose.codeBlock` sets `direction: ltr`, and the CodeMirror `codeTheme` of the code block, the snippet, and the Output view sets it on the editor root. The markdown source view follows the page, because it holds prose.
+- D4: `scripts/check-docs.ts` reads accessibility from the page: a `Key` table or a naming or announcement note in Caveats with no `## Accessibility` section fails, a section with keys and no `Keyboard` story fails, and a folder that draws a popup (its own `PopupShell`, or an import of a base component that does) with no `Open` story fails. The data grid is the one `known` exception (a table whose popups are the base components'). Pages with nothing to say about names, roles, or announcements (Card, Container, Empty, Hidden, Label, Text, ThemeScope, AspectRatio) keep no section.
+- D5: the InputPhone country popup is named by `labels.selectCountry(name)`, as the button that opens it (the `Open` story failed axe with `aria-dialog-name`); the Calendar month list has an `Open` story. The webapp notifications list is `aria-labelledby` the popover heading, a `region` while it overflows, with no new message.
+- D6: `scripts/rebrand.ts` takes an optional folder (`rebrand <hue> <dir>`) so `rebrand.test.ts` can run it over a fixture, and CI runs that test beside the docs checker's.
+
+Consequences:
+
+- (positive) a screen reader hears a row's status; a dragged column moves beside a pinned one; Arabic pages keep code readable; the gate that failed on an unnamed popup now runs for every folder that opens one; `getPinningStyles` consumers lose nothing.
+- (negative) `transform: translateZ(0)` and the pinned layer are written twice (`getPinningStyles` for a consumer's own cells, `pinnedSticky` for the library's), so a change to one needs the other; a row marked in a grid that virtualizes its columns loses the row text when its first cell scrolls out of the window.
+
+Alternatives considered:
+
+- Dropping `transform` and `zIndex` from `getPinningStyles`: a public helper with a unit test, and a consumer's own pinned cell would lose its layer.
+- Putting the row text in a `tr` attribute or a column: a `tr` cannot hold text, and a column changes the grid's shape.
+- Enforcing a section on every page: Card, Stack, and similar pages have nothing to say, so a rule that needs a filler section teaches nothing.

@@ -299,6 +299,28 @@ export const CaptionDropdowns = meta.story({
   }
 })
 
+// The a11y gate runs after `play`: this story leaves the month list open so the gate checks it.
+export const Open = meta.story({
+  parameters: {
+    docs: {
+      source: { code: `<Calendar mode='single' captionLayout='dropdown' defaultMonth={jan} />` }
+    }
+  },
+  render: () => (
+    <Calendar mode='single' captionLayout='dropdown' defaultMonth={jan} labels={nav('dropdown')} />
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: /month/i }))
+    const list = await screen.findByRole('listbox')
+    await waitFor(() => expect(list).toBeVisible())
+    await expect(await screen.findByRole('option', { name: 'Mar' })).toBeVisible()
+    // Forced colors drop the ring's shadow, so the popup draws its edge as an outline.
+    const popup = list.closest('[data-side]')
+    if (!popup) throw new Error('The list sits in a popup')
+    await expectForcedColors(popup, ['outline'])
+  }
+})
+
 export const DatePickerSingle = meta.story({
   parameters: {
     docs: {

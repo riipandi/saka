@@ -60,6 +60,9 @@ jobs:
       # The checker's own test: it must report a drifted fixture, so a silent checker fails here.
       - name: Test the docs checker against a drifted fixture
         run: pnpm --filter uilibs check:docs:test
+      # The palette script rewrites token files in place: its test runs it over a fixture folder.
+      - name: Test the palette script against a fixture
+        run: pnpm --filter uilibs rebrand:test
       - name: Build the static Storybook
         run: pnpm --filter uilibs storybook:build
 

@@ -50,6 +50,14 @@ The invalid state comes from the surrounding `Field`.
 
 <Canvas of={Stories.AutoResize} />
 
+## Accessibility
+
+A `Textarea` is a native `textarea`, so it takes the browser's keys and needs no key table of its own.
+
+- Inside a `Field`, the `FieldLabel` names it. Outside one, name it with `aria-label`.
+- `faded`, `ghost`, and `headless` have no visible edge at rest, so give the textarea a visible label.
+- It has no `invalid` prop. Set `invalid` on the `Field`, or let its validation set it; the `Field` then marks the textarea invalid for assistive technology and reads its error.
+
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
@@ -74,9 +82,7 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 
 ## Caveats
 
-- Outside a `Field`, name the textarea with `aria-label`.
 - `Textarea` has no `invalid` prop. Set `invalid` on the `Field`, or let its validation set it.
 - `autoResize` writes an inline `height` from the content, so a height in `style` does not apply.
 - `autoResize` measures on mount, on typing, and whenever a controlled `value` changes, so a value set from outside also fits.
-- `faded`, `ghost`, and `headless` have no visible edge at rest, so give the textarea a visible label.
 - Under a coarse pointer (a phone or a tablet in the hand) the `small` and `medium` text is 16 px, as `large` is, so iOS does not zoom the page when the field takes the focus; the height is the size's own.

@@ -450,6 +450,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The drag handle's hover fade has no transition under reduced motion.
 - A table wider than the column scrolls in its own box, which is a tab stop so the keyboard can pan it; `Tab` from the text reaches it and `Shift + Tab` returns to the text.
 - The size grid is a `grid` named by `labels.tableGrid`; its cells are named by `labels.tableGridCell` (`N rows by M columns`), and the title (`labels.tableSize`) says the size.
+- On a right to left page (`dir='rtl'` on the page or a wrapper) the writing area follows it: text starts at the right edge, the edge of a quote or a callout and the indent of a list sit on the start side, a task checkbox comes first, and the toolbar starts at the right. Code stays left to right. The `RightToLeft` story proves it.
 
 ## API reference
 

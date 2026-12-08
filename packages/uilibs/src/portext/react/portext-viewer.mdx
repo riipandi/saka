@@ -98,6 +98,7 @@ The viewer is plain markup, so a screen reader reads it as any page does: headin
 - A wide table scrolls inside its own box, a `region` named by `labels.tableRegion` that is a tab stop. A column with no stored width is at least 96 px wide, so on a narrow page the box scrolls instead of squeezing a column.
 - A task checkbox is read-only and named; a press leaves it as it is.
 - A callout is a `note` and starts with its tone as a title.
+- On a right to left page the prose follows `dir`: text starts at the right edge and the edge of a quote or a callout sits on the start side. A code block stays left to right. The `RightToLeft` story proves it.
 
 ## Code highlighting
 

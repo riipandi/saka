@@ -190,6 +190,8 @@ function CountrySelect({
         <FlagComponent country={selectedCountry} countryName={countryName} />
       </ComboboxTrigger>
       <ComboboxContent
+        // The popup is a dialog opened by the button, so it takes the button's name.
+        aria-label={labels.selectCountry(countryName)}
         anchor={containerRef ?? undefined}
         collisionAvoidance={{ side: 'none', align: 'shift' }}
         style={s.popup}

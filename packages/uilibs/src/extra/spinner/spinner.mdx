@@ -39,6 +39,13 @@ A standalone spinner is a live region named by `labels.loading`.
 
 <Canvas of={Stories.Alone} />
 
+## Accessibility
+
+On its own a spinner is a `status` named by `labels.loading` (`Loading`), so a screen reader hears that something is busy. It takes no focus and answers no keys.
+
+- Inside a Button the spinner gets `aria-hidden`, so `labels.loading` is not read there; the button is `aria-busy` while it is `loading`.
+- Under `prefers-reduced-motion: reduce` the rotation slows from 1s to 3s; it does not stop.
+
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
@@ -54,5 +61,3 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 ## Caveats
 
 - For a busy button, set `loading` on `Button` instead of placing a `Spinner` in it.
-- Inside a Button the spinner gets `aria-hidden`, so `labels.loading` is not read there.
-- Under `prefers-reduced-motion: reduce` the rotation slows from 1s to 3s; it does not stop.

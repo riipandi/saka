@@ -47,6 +47,22 @@ Wraps [react-phone-number-input](https://www.npmjs.com/package/react-phone-numbe
 
 <Canvas of={Stories.ReportsValue} />
 
+## Accessibility
+
+The field is a `group` of two controls: the country button, then the digits. Name the digits with a `Field` label or an `aria-label`. The country button is named by `labels.selectCountry`, which includes the selected country's full name (`International` when none is), and the list it opens is a dialog with the same name and a search field named by `labels.searchCountry`. The `Open` story proves the name of the list and the `Keyboard` story proves the keys.
+
+| Key                    | Action                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `Tab`                  | Moves to the country button, then to the digits.                                   |
+| `Enter`                | On the country button: opens the list, with the focus in its search.               |
+| A letter               | In the search: narrows the list to the countries that match.                       |
+| `ArrowDown`, `ArrowUp` | Move the highlight through the list.                                               |
+| `Enter`                | In the list: picks the highlighted country, closes it, and moves on to the digits. |
+| `Escape`               | Closes the list and returns the focus to the country button.                       |
+
+- A flag is the country's name as an image title, so the button and each row say the name once; the flag beside a name in the list is hidden from assistive technology.
+- `readOnly` also disables the country button, so the country cannot change.
+
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs). On `InputPhone` it styles the group.
@@ -75,8 +91,6 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 
 ## Caveats
 
-- Name the digits field with a `Field` label or an `aria-label`; `labels.selectCountry` names only the country button, and it includes the selected country's full name (`International` when none is).
-- `readOnly` also disables the country button, so the country cannot change.
 - `onValueChange` receives `''`, not `undefined`, when the field is cleared.
 - The flag images come from the `country-flag-icons` package, which Vite reads at build time, so it is a runtime dependency (see Install in the introduction); the component makes no external requests for them. The flag markup is that package's own file; the only text added to it is the country name, escaped, as the flag's title. Each flag is its own small chunk, loaded when it is shown: a field downloads the flag it displays, and the country list loads the flag of a row when the row scrolls into view, so a flag can appear a moment after its row. The box keeps its size meanwhile.
 - Under a coarse pointer (a phone or a tablet in the hand) the `small` and `medium` text of the digits and of the country search is 16 px, as `large` is, so iOS does not zoom the page when the field takes the focus; the height is the size's own.

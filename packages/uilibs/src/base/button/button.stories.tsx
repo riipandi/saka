@@ -345,6 +345,13 @@ export const States = meta.story({
 
 /** A press sinks the button by 2%; reduced motion keeps the colors and drops the sink. */
 export const Press = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<Button onClick={openCryptex}>Open the cryptex</Button>`
+      }
+    }
+  },
   render: (args) => <Button onClick={args.onClick}>Open the cryptex</Button>,
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Open the cryptex' })

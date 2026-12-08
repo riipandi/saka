@@ -32,8 +32,12 @@ import { useLatest } from '../use-portext-view'
 // the class of each token kind; the few properties CodeMirror does set go through `codeTheme`, in
 // token variables.
 
-/** The focus ring and padding CodeMirror draws itself, replaced: the frame draws the ring. */
+/**
+ * The focus ring and padding CodeMirror draws itself, replaced: the frame draws the ring. Code reads
+ * left to right on a right to left page, so the editor sets its own direction.
+ */
 const codeTheme = EditorView.theme({
+  '&': { direction: 'ltr' },
   '&.cm-focused': { outline: 'none' },
   '.cm-content': { padding: 0, caretColor: colors.foregroundNeutral },
   '.cm-line': { padding: 0 },

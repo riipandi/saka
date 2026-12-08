@@ -915,7 +915,7 @@ describe('portext convert: the block cache', () => {
     const start = performance.now()
     for (const next of edits) docToPt(next)
     const perCall = (performance.now() - start) / runs
-    // The conversion of every block took about 2 ms here (6.8 ms on the audit's machine).
+    // The conversion of every block took about 2 ms here (about 7 ms on a slower machine).
     expect(perCall).toBeLessThan(1)
   })
 })

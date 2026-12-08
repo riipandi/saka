@@ -65,13 +65,19 @@ export interface DataGridLabels extends DragLabels {
   filterSelectedCount: (count: number) => string
   filterNoResults: string
   filterClear: string
-  /* Selection bar and cell status. */
+  /* Selection bar, cell status, and row status. */
   /** The name of the selection bar's button that clears the selection. Since v0.12.0. */
   selectionClear: string
   /** Said, as hidden text in the cell, for a cell `getCellStatus` marks `dirty`. Since v0.12.0. */
   cellDirty: string
   /** Said, as hidden text in the cell, for a cell `getCellStatus` marks `invalid`. Since v0.12.0. */
   cellInvalid: string
+  /** Said, as hidden text in the row's first cell, for a row `getRowStatus` marks `new`. Since v0.12.0. */
+  rowNew: string
+  /** Said, as hidden text in the row's first cell, for a row `getRowStatus` marks `dirty`. Since v0.12.0. */
+  rowDirty: string
+  /** Said, as hidden text in the row's first cell, for a row `getRowStatus` marks `deleted`. Since v0.12.0. */
+  rowDeleted: string
 }
 
 const DEFAULT_DATA_GRID_LABELS: DataGridLabels = {
@@ -116,7 +122,10 @@ const DEFAULT_DATA_GRID_LABELS: DataGridLabels = {
   filterClear: 'Clear filters',
   selectionClear: 'Clear',
   cellDirty: 'Edited',
-  cellInvalid: 'Invalid'
+  cellInvalid: 'Invalid',
+  rowNew: 'New',
+  rowDirty: 'Edited',
+  rowDeleted: 'Deleted'
 }
 Object.freeze(DEFAULT_DATA_GRID_LABELS)
 

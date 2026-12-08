@@ -56,6 +56,15 @@ The indicator only displays. A carousel reports its first visible slide through 
 
 <Canvas of={Stories.WithCarousel} />
 
+## Accessibility
+
+`StepDots` is output only: a `progressbar` that reports `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`, with `labels.value(current, total)` (`2 of 5`) as its spoken value. It is not a tablist, takes no focus or clicks, and answers no keys; put the control that moves the position beside it.
+
+- The bar is named "Progress" unless you pass `aria-label` or `aria-labelledby`; name it by what it counts when a page has more than one.
+- A color alone is not meaning: the active dot is also wider, so the position reads without telling the roles apart.
+- The dots that are not active use `borderControl`, not the track color of `Progress`, so they stay visible against the page (3:1).
+- Motion (the slide of a long row and the stretch of the pill) is off under `prefers-reduced-motion`.
+
 ## API reference
 
 The indicator also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
@@ -72,11 +81,3 @@ The indicator also takes `style`: StyleX styles that replace `className` and `st
 | `render`      | `ReactElement`, function <br /> Swaps the `div` for another element, such as a `span`.                                                   |
 
 Data attributes: each dot carries `data-active` while it is the active one.
-
-## Caveats
-
-- It is output only: it is not a tablist and takes no focus or clicks. Put the control that moves the position beside it.
-- The bar is named "Progress" unless you pass `aria-label` or `aria-labelledby`; name it by what it counts when a page has more than one.
-- A color alone is not meaning: the active dot is also wider, so the position reads without telling the roles apart.
-- The dots that are not active use `borderControl`, not the track color of `Progress`, so they stay visible against the page (3:1).
-- Motion (the slide of a long row and the stretch of the pill) is off under `prefers-reduced-motion`.

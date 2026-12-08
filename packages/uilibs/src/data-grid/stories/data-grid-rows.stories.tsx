@@ -822,6 +822,29 @@ export const DraggableRowsEndPinned = meta.story({
       if (!(cell instanceof HTMLElement)) throw new Error(`No ${selector} title cell`)
       await expect(cell.getBoundingClientRect().width).toBeCloseTo(width, 0)
     }
+    // The pinned cell sticks to the end edge.
+    const pinned = grid.querySelector('tbody tr td[data-col-id="title"]')
+    if (!(pinned instanceof HTMLElement)) throw new Error('No pinned cell')
+    await expect(getComputedStyle(pinned).position).toBe('sticky')
+    await expect(getComputedStyle(pinned).right).toBe('0px')
+
+    const first = demoData[0]!.title
+    canvas.getByRole('button', { name: `Drag to reorder ${first}` }).focus()
+    await pressUntil(' ', () => expect(live()).toBe(`Picked up ${first}.`), {
+      when: () => live() !== `Picked up ${first}.`
+    })
+    await pressUntil('{ArrowDown}', () => expect(live()).toContain(`${first} moved over`), {
+      when: () => !live().includes(`${first} moved over`)
+    })
+    // The held row keeps its drag look (a dashed outline, dimmed) while the table lets columns pin;
+    // the clone that follows the keys is the drag overlay.
+    const row = grid.querySelector('tbody tr[data-row-id]')
+    if (!(row instanceof HTMLElement)) throw new Error('No row')
+    await expect(getComputedStyle(row).outlineStyle).toBe('dashed')
+    await expect(getComputedStyle(row).opacity).toBe('0.4')
+    await pressUntil('{Escape}', () =>
+      expect(live()).toBe(`Dragging cancelled. ${first} returned to its place.`)
+    )
   }
 })
 
@@ -1159,7 +1182,7 @@ export const RightToLeft = meta.story({
       'svg'
     )!
     // `rotate(90deg)` in RTL; `rotate(-90deg)` in LTR.
-    // The end state of a 200 ms transition (the default 10 s wait covers a loaded runner, issue-00009).
+    // The end state of a 200 ms transition (the default 10 s wait covers a loaded runner).
     await waitFor(async () => {
       await expect(chevron.getAnimations()).toHaveLength(0)
       await expect(turn(chevron).b).toBeCloseTo(1)

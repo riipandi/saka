@@ -25,6 +25,7 @@
         "check:docs:render": "node scripts/check-docs-render.ts",
         "check:docs:render:test": "node --test scripts/check-docs-render.test.ts",
         "rebrand": "node scripts/rebrand.ts",
+        "rebrand:test": "node --test scripts/rebrand.test.ts",
         "typecheck": "tsrs --noEmit --fast"
     },
     "dependencies": {

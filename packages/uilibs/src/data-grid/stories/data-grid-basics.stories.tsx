@@ -244,6 +244,19 @@ export const PageGroups = meta.story({
 
 /** Cell border. */
 export const CellBorder = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<DataGrid table={table} recordCount={books.length} tableLayout={{ cellBorder: true }}>
+  <DataGridContainer>
+    <DataGridScrollArea table={table}>
+      <DataGridTable aria-label='Novels' table={table} />
+    </DataGridScrollArea>
+  </DataGridContainer>
+</DataGrid>`
+      }
+    }
+  },
   name: 'Cell border',
   render: () => {
     const columns = useMemo<ColumnDef<DataGridFeatures, IBook>[]>(

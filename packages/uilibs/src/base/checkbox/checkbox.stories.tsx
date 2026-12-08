@@ -372,6 +372,13 @@ export const States = meta.story({
 
 /** The check scales and fades in and out, and reduced motion keeps the fade and drops the scale. */
 export const Motion = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<Checkbox defaultChecked aria-label='Accept the Hogwarts letter' />`
+      }
+    }
+  },
   render: () => <Checkbox defaultChecked aria-label='Accept the Hogwarts letter' />,
   play: async ({ canvas }) => {
     const box = canvas.getByRole('checkbox', { name: 'Accept the Hogwarts letter' })

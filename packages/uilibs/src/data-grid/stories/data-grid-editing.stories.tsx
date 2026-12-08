@@ -618,6 +618,60 @@ export const CellStatus = meta.story({
   }
 })
 
+const rowStatuses: Record<string, DataGridRowStatus> = { '1': 'new', '2': 'dirty', '3': 'deleted' }
+
+function RowStatusGrid({ label, cellSelection }: { label: string; cellSelection: boolean }) {
+  const table = useTable({
+    features: dataGridFeatures,
+    columns: statusColumns,
+    data: demoData.slice(0, 4),
+    getRowId: (row: IBook) => row.id
+  })
+  return (
+    <DataGrid
+      table={table}
+      recordCount={4}
+      getRowStatus={(row) => rowStatuses[row.id]}
+      tableLayout={{ cellSelection }}
+    >
+      {cellSelection ? <DataGridCellSelection table={table} /> : null}
+      <DataGridContainer>
+        <DataGridScrollArea table={table}>
+          <DataGridTable aria-label={label} table={table} />
+        </DataGridScrollArea>
+      </DataGridContainer>
+    </DataGrid>
+  )
+}
+
+/**
+ * A row tint is a color, so a row that `getRowStatus` marks says it in hidden text too
+ * (`labels.rowNew`, `labels.rowDirty`, `labels.rowDeleted`), in its first cell; a row with no
+ * status says nothing.
+ */
+export const RowStatus = meta.story({
+  name: 'Row status',
+  render: () => (
+    <div {...stylex.props(s.stack)}>
+      <RowStatusGrid label='Plain table' cellSelection={false} />
+      <RowStatusGrid label='Selectable grid' cellSelection />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const table = await canvas.findByRole('table', { name: 'Plain table' })
+    const grid = await canvas.findByRole('grid', { name: 'Selectable grid' })
+    for (const root of [table, grid]) {
+      const rows = root.querySelectorAll<HTMLElement>('tbody tr')
+      await expect(rows[0]).toHaveTextContent('New')
+      await expect(rows[1]).toHaveTextContent('Edited')
+      await expect(rows[2]).toHaveTextContent('Deleted')
+      // Said once, by the first cell: the other cells of the row stay as the data wrote them.
+      await expect(rows[1]?.querySelectorAll('td')[1]).not.toHaveTextContent('Edited')
+      await expect(rows[3]).not.toHaveTextContent(/New|Edited|Deleted/)
+    }
+  }
+})
+
 /**
  * Dragging the square at the corner of a selection down fills the rows it reaches with the
  * selection's values (the batch itself is unit-tested in `data-grid-cell-ops.test.ts`).

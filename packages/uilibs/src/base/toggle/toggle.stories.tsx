@@ -240,6 +240,13 @@ export const Sizes = meta.story({
 
 /** A press sinks the toggle by 2%; reduced motion keeps the colors and drops the sink. */
 export const Press = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<Toggle aria-label='Toggle charm'>Charm</Toggle>`
+      }
+    }
+  },
   render: () => <Toggle aria-label='Toggle charm'>Charm</Toggle>,
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Toggle charm' })

@@ -129,7 +129,7 @@ export const ButtonRing = meta.story({
   }
 })
 
-// audit-00002 F-02: the panel is a tab stop, so it draws the ring too.
+// The panel is a tab stop, so it draws the ring too.
 export const TabsPanel = meta.story({
   name: 'Tabs panel',
   render: () => (
@@ -150,7 +150,7 @@ export const TabsPanel = meta.story({
   }
 })
 
-// audit-00002 F-03: the handle is the keyboard drag control, so it draws the ring.
+// The handle is the keyboard drag control, so it draws the ring.
 export const SortableHandle = meta.story({
   name: 'Sortable handle',
   render: () => {
@@ -181,7 +181,7 @@ export const SortableHandle = meta.story({
   }
 })
 
-// audit-00002 F-03: the handle is the keyboard drag control, so it draws the ring.
+// The handle is the keyboard drag control, so it draws the ring.
 export const KanbanColumnHandleRing = meta.story({
   name: 'Kanban column handle',
   render: () => {

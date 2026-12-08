@@ -82,6 +82,14 @@ A table that fits its column is not a region and adds no Tab stop.
 
 <Canvas of={Stories.FitsColumn} />
 
+## Accessibility
+
+A `Table` is a native `table`, so a screen reader reads its header cells with each row, and it needs no keys of its own.
+
+- A table wider than its column scrolls inside a `region`, which is a Tab stop. The region exists only while the table overflows (a `ResizeObserver` watches it), so a narrow table adds no Tab stop. Name each table with a `TableCaption` or `labels.region`, so a screen reader can tell regions apart when they do scroll.
+- Give an icon-only header cell text wrapped in `visuallyHidden` from `uilibs/styles/utils.stylex`.
+- The tint of a highlighted row is visual only: pair it with `aria-selected` where the table is selectable.
+
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs). On `Table` it styles the `table`; the region's `style` is not exposed.
@@ -117,7 +125,5 @@ Takes the same props as `TableHead`.
 
 ## Caveats
 
-- The region exists only while the table overflows (a `ResizeObserver` watches it), so a narrow table adds no Tab stop. Name each table with a `TableCaption` or `labels.region`, so a screen reader can tell regions apart when they do scroll.
-- Give an icon-only header cell text wrapped in `visuallyHidden` from `uilibs/styles/utils.stylex`.
 - A unit step is one of `0`, `0.5`, `1`, `1.5`, `2` to `10`, then `12`, `14`, `16`, `18`, `20`; any other width is a string.
 - Cells do not wrap: `TableHead` and `TableCell` set `white-space: nowrap`, so long text widens the table and scrolls it.

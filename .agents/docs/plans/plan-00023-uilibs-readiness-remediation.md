@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T18:56:57+07:00
+updated: 2026-12-08T19:31:46+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -50,8 +50,8 @@ phases:
       note: "commit: see `git log`; F-31 and F-34 fixed, each with a play or unit test that failed first (the Button `Colors` forced-edge read, the Slider `States` disabled range, the Calendar `Modes` middle-day edge, PreviewCard `Open` radius, the `FullPageCallerStyle` story, `global-css.test.ts`). Beyond the plan's list: solid and faded Buttons draw `ButtonBorder` in forced colors (`forcedEdge`, issue-00018), a disabled Slider range no longer vanishes there (a `[data-disabled]` key out-ranks a sibling media query, so the disabled branch nests inside it), and Calendar range-middle days draw a `borderPrimary` edge (1.07:1 fill); the neutral Alert and outline Badge edges stay and are recorded as exempt in `design-system.mdx` and `contrast.test.ts`; the body takes `--color-page` and `--color-text` (`pageColorName`, no new value); `highlightedOption` and `highlightedIndex` in `contracts/overlay.ts` serve 7 story files (the plan said 8: `portext-nodes` and `_helpers.ts` read other things) and `live` is one `DndLiveRegion` reader. Not done: Slider `size` (a public API change) and a light Calendar surface (a look decision) went to issue-00018 as open owner decisions; the `*::before` entries of the two universal reset rules are dropped by the parser and left alone (a border style on pseudo-elements would change them); `portext-nodes.test.tsx` timed out twice in one full run under load and passed alone and on the rerun (15 s unit limit)
     - id: 12
       title: Docs pages, rules, and test gaps
-      status: pending
-      note: —
+      status: done
+      note: "commit: see `git log`; F-14, F-15, F-18, F-32, F-33 fixed and the three issue-00018 items closed. The introduction has a \"Compile and import\" section; D11 is in `packages/uilibs/AGENTS.md` (the root `AGENTS.md` has no `centered` text); 17 pages (the 11 plus Separator, Badge Anchor, Description List, Kbd, Skeleton, Stack) have `## Accessibility`; `check-docs.ts` enforces the section, the `Keyboard` story, and the `Open` story (one `known` exception, the data grid); `rebrand.test.ts` (CI runs it); 65 canvases have `docs.source.code`. Each new story or test failed first and found something: the InputPhone country list was an unnamed dialog (named by `labels.selectCountry`), the viewer and the editor mirrored code on a right to left page (`direction: ltr`), the footer stories put totals under Status, a deleted grid row was 4.2:1 (opacity 0.7), and a dragged unpinned column lost its transform to the pinning style (moved to `pinnedSticky`; rows disproved). Row tints say `labels.rowNew`, `rowDirty`, `rowDeleted`; the notifications list is `aria-labelledby` its heading; the Calendar has an `Open` story. Deviations: one commit, not two; `getPinningStyles` keeps its return shape (the plan said move to static styles; a public helper with a unit test)"
     - id: 13
       title: Docs sync, ledger close, handover
       status: pending

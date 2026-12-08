@@ -15,6 +15,11 @@ export class NotificationsScreen extends AppScreen {
     return this.page.getByRole('dialog', { name: 'Notifications' })
   }
 
+  /** The scrolling list of rows, a region while it overflows. */
+  list() {
+    return this.popover().getByRole('region')
+  }
+
   /** The three-dots menu on the row whose title is `title`. */
   rowMenu(title: string) {
     return this.popover().getByRole('button', { name: `Actions for ${title}` })
