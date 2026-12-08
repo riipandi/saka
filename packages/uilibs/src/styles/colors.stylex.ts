@@ -83,6 +83,16 @@ export const fixedColors = stylex.defineConsts({
   onBackgroundWarning: 'oklch(0 0 0)'
 })
 
+/**
+ * The page and text colors a plain CSS file can read: a `defineVars` name is a hash, unless its key
+ * starts with `--`. `assets/globals.css` paints the body from them, so a bare page and the overscroll
+ * area follow the theme. `colors` stays the one place a value is set.
+ */
+export const pageColorName = stylex.defineVars({
+  '--color-page': colors.backgroundPage,
+  '--color-text': colors.foregroundNeutral
+})
+
 // -----------------------------------------------------------------------------
 // Shadow variables
 // -----------------------------------------------------------------------------

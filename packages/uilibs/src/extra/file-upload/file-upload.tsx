@@ -147,7 +147,7 @@ export function FileUpload({
   const inputNode = (
     <BaseField.Control
       {...inputAttributes}
-      {...stylex.props(styles.input)}
+      {...stylex.props(visuallyHidden.root)}
       type='file'
       name={name}
       disabled={disabled}

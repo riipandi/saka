@@ -29,10 +29,12 @@ export const sliderStyles = stylex.create({
     userSelect: 'none'
   },
   range: {
+    // A forced-colors rule beside `[data-disabled]` would lose to it, so the disabled range would be
+    // repainted to the page and vanish: the media query holds its own disabled branch.
     backgroundColor: {
       default: colors.backgroundPrimary,
       '[data-disabled]': colors.foregroundDisabled,
-      '@media (forced-colors: active)': 'Highlight'
+      '@media (forced-colors: active)': { default: 'Highlight', '[data-disabled]': 'GrayText' }
     },
     userSelect: 'none'
   },

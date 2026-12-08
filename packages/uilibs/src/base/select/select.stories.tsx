@@ -13,7 +13,7 @@ import {
 } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { expectForcedColors } from '../../contracts/motion'
-import { gone, untilGone } from '../../contracts/overlay'
+import { gone, highlightedOption, untilGone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { Field, FieldError, FieldLabel } from '../field'
@@ -491,9 +491,7 @@ export const Open = meta.story({
   }
 })
 
-const highlightedName = () =>
-  screen.queryAllByRole('option').find((option) => option.hasAttribute('data-highlighted'))
-    ?.textContent ?? null
+const highlightedName = () => highlightedOption()?.textContent ?? null
 const visible = () => expect(screen.getByRole('listbox')).toBeVisible()
 const popupInKeyboard = () => screen.queryByRole('listbox')
 

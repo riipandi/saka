@@ -295,7 +295,7 @@ const styles = stylex.create({
 });
 ```
 
-**Trap (a plain CSS file cannot read a var):** a `defineVars` custom property name is a hash, so `assets/*.css` cannot name it. A key that starts with `--` sets the name itself (`defineVars({ '--font-body': fontFamily.body })` gives `var(--font-body)`, declared on `:root`): `fontFamilyName` in `styles/tokens.stylex.ts` is the one use, and `assets/globals.css` sets the body font from it. It costs one CSS rule and no JavaScript, so it does not move the webapp entry budget; a font set from `ThemeProvider` would.
+**Trap (a plain CSS file cannot read a var):** a `defineVars` custom property name is a hash, so `assets/*.css` cannot name it. A key that starts with `--` sets the name itself (`defineVars({ '--font-body': fontFamily.body })` gives `var(--font-body)`, declared on `:root`): `fontFamilyName` in `styles/tokens.stylex.ts` and `pageColorName` in `styles/colors.stylex.ts` (`--color-page`, `--color-text`, the page and neutral text colors) are the two uses, and `assets/globals.css` sets the body font and colors from them (a `defineVars` custom property is declared on `:root`, and a dark theme class sits on `<html>` too, so the value follows the theme). It costs one CSS rule and no JavaScript, so it does not move the webapp entry budget; a font set from `ThemeProvider` would.
 
 **IMPORTANT: For `defineConsts` and `defineVars`:**
 

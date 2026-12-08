@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T18:27:40+07:00
+updated_at: 2026-12-08T18:56:57+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,7 +36,7 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 8, fixed: 28, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 6, fixed: 30, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 33
     unverified: 3
 cleanup_candidates: 6
@@ -133,10 +133,10 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-28 | low | security | `theme.tsx:76-78`, `theme-script.tsx:34`, `data-grid-cell-ops.ts:67-74`, `link.tsx:63-67` | Unvalidated stored theme, unescaped key regex, spreadsheet formula copy, raw `href` | verified | fixed |
 | F-29 | low | supply chain | `pnpm-workspace.yaml:12`, `@dnd-kit/*` | `minimumReleaseAge: 0`; dnd-kit unmaintained since 2024-12; no update bot | verified | fixed |
 | F-30 | low | hygiene | `packages/uilibs/package.json`, `introduction.mdx:24` | `country-flag-icons` is a runtime dependency used only by a story; reddit-mono is missing from the install list | verified | fixed |
-| F-31 | low | CSS | `src/assets/reset.css:91-100`, `globals.css:20-25` | Invalid `:where(::placeholder)` rules; `100vh`; no body color or background | verified | open |
+| F-31 | low | CSS | `src/assets/reset.css:91-100`, `globals.css:20-25` | Invalid `:where(::placeholder)` rules; `100vh`; no body color or background | verified | fixed |
 | F-32 | low | tests | `src/theme/*`, `scripts/rebrand.ts`, `src/portext`, `data-grid-footers.stories.tsx` | Theme runtime, rebrand, and portext RTL untested; low-coverage files | verified | open |
 | F-33 | low | docs hygiene | various | Comments cite audit IDs; `StoryObj`; 64 Canvas without snippet; stale counts and budgets | verified | open |
-| F-34 | low | design | various tokens and stylex files | Smaller visual consistency items | unverified | open |
+| F-34 | low | design | various tokens and stylex files | Smaller visual consistency items | unverified | fixed |
 | F-35 | info | API | various | Inconsistent change-callback names and surprising defaults | verified | fixed |
 | F-36 | info | security (cross-area) | `crates/vixum/src/lib.rs:172-175` | No CSP or security headers; `UIProvider` nonce unused | verified | open |
 
@@ -401,6 +401,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - `reset.css:91-100` puts a pseudo-element inside `:where()`, so the rule compiles to `:where(){…}` and never applies. It also references a non-existent `--color-text-secondary` and a literal `#9ca3af`.
   - `globals.css:23` uses `100vh`, which overflows on iOS.
   - No body background or text color is set, so bare pages use browser defaults.
+  - **Status:** fixed (plan-00023 phase 11). All three verified in the tree. `reset.css` lost the placeholder and search-decoration rules (a pseudo-element cannot sit in `:where()`; the built CSS holds no `:where(){`; Firefox, Chromium, and WebKit render `::placeholder` at opacity 1 without it, probed), `globals.css` sizes the body by `min-height: 100dvh` and paints it with `var(--color-page)` and `var(--color-text)` (`pageColorName`, `colors.stylex.ts`, one `defineVars` with `--` keys; computed in light and dark in Storybook), and `src/assets/_tests_/global-css.test.ts` guards all three (it failed on the old files). The `*::before` and `*::after` entries of the two universal reset rules are dropped by the same parser rule and were left alone (`globals.css` sets `box-sizing` on pseudo-elements; a border style on them would draw a border for any pseudo that sets only a width).
 - **F-32 Test gaps.**
   - Only theme storage is tested; `theme-script.tsx` is at 17% coverage and `theme-utils.ts` at 50%. Fixed in plan-00023 phase 3: `theme-boot.test.tsx` covers the boot script and the provider.
   - No parity test between `themeScript` and `applyTheme`. Fixed in phase 3 (one `writeRootTheme` serves both, and the test compares their `<html>`).
@@ -420,6 +421,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - The hooks have no docs page.
 - **F-34 Visual consistency.**
   - **Status (plan-00023 phase 6):** the outline Button edge (`borderNeutralFaded`, 1.20:1; the 1.32 figure is `borderNeutral`, the pressed outline Toggle edge) and the outline Toggle edge are `borderControl` now; the dark `scrim` is its own value (`oklch(0 0 0 / 0.7)`); `theme-color`, the dark `theme-color` media entry in `apps/server/stub/head.html`, and the manifest are `#0d0d0d`; `rebrand.ts` warns within 15 degrees of the critical, warning, and positive hues. Not changed: the light Calendar has `backgroundElevationBase`, which is the page color in light by token design (a surface would need a border or shadow, so it waits for `painter`), the range-middle fill (1.07:1) and the other items wait for phase 11. Disabled text stays exempt (D1).
+  - **Status (plan-00023 phase 11):** fixed, with two items parked in `issue-00018`. Verified and fixed: the range-middle days (1.07:1 measured) draw a `borderPrimary` edge above and below (`dayBtnRangeMiddle`, 3:1 in both themes, `contrast.test.ts` and the `Modes` play), the Portext frame composes the caller's `style` last (`portext-editor.tsx:1114`; the `FullPageCallerStyle` story failed first on `0px`), and PreviewCard is `radius.medium` (`Open` failed first on `10px`). Verified and left: the Slider takes no `size` while Progress and Meter do (`slider.tsx`; adding the prop is a public API change the plan does not name), and the light Calendar has no surface because `backgroundElevationBase` is the page color in light (a surface needs a border or shadow, a look decision for the owner). Both are in `issue-00018`.
   - Outline Button's edge is 1.32:1 next to Input's 4.28:1.
   - Disabled text is 2.61:1 in dark mode (exempt, but faint).
   - The dark `scrim` is not themed.
@@ -464,12 +466,12 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 
 | Item | Type | Evidence of non-use | Confidence | Proposal | Status |
 | --- | --- | --- | --- | --- | --- |
-| `theme-script.tsx` (in the CSR app) | dead | never renders on the client (F-02) | high | replace per Q3 | open |
-| `reset.css:91-100` placeholder and search rules | dead | compiled to `:where(){…}` | high | delete | open |
-| `country-flag-icons` runtime dependency | stale | only a story mock imports it | high | move to devDependencies | open |
-| `hitSize`, `minTarget`, `measureControl` exports | dead export | used only in their own files | medium | un-export | open |
-| Duplicated "highlighted item" finder in 8 story files; two `live()` helpers | duplication | grep | high | one helper in `contracts/overlay.ts` | open |
-| `otp-field.stylex.ts:47-57`, `file-upload.stylex.ts:~98-108` | duplication | repeat `visuallyHidden.root` | high | reuse the shared recipe | open |
+| `theme-script.tsx` (in the CSR app) | dead | never renders on the client (F-02) | high | replace per Q3 | done (phase 3: removed) |
+| `reset.css:91-100` placeholder and search rules | dead | compiled to `:where(){…}` | high | delete | done (phase 11: deleted; `global-css.test.ts`) |
+| `country-flag-icons` runtime dependency | stale | only a story mock imports it | high | move to devDependencies | disproved (phase 10: InputPhone now reads it at runtime, so it stays in `dependencies`) |
+| `hitSize`, `minTarget`, `measureControl` exports | dead export | used only in their own files | medium | un-export | done (phase 11: un-exported; `rg` finds users only in `hit-area.ts` and `control-sizes.tsx`) |
+| Duplicated "highlighted item" finder in 8 story files; two `live()` helpers | duplication | grep | high | one helper in `contracts/overlay.ts` | done (phase 11: `highlightedOption` and `highlightedIndex` in `contracts/overlay.ts` serve 7 story files; the audit counted 8, and `portext-nodes` reads inside a dialog and `_helpers.ts` reads `aria-activedescendant`, which are other finders; the two data grid `live()` copies and the `[aria-live]` one are now one `DndLiveRegion` reader) |
+| `otp-field.stylex.ts:47-57`, `file-upload.stylex.ts:~98-108` | duplication | repeat `visuallyHidden.root` | high | reuse the shared recipe | done (phase 11: both use `visuallyHidden.root`; the OTP label also loses its `margin: -1`, which pushed past the page edge in RTL) |
 
 ## Decisions log
 

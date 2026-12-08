@@ -25,7 +25,8 @@ export function mediaRules(element: Element, query: string, pseudo?: '::before' 
   return found
 }
 
-const systemColor = /\b(highlight|highlighttext|canvastext|buttontext|graytext|linktext)\b/i
+const systemColor =
+  /\b(highlight|highlighttext|canvastext|buttontext|buttonborder|graytext|linktext)\b/i
 
 /**
  * Asserts a state drawn by a fill, a shadow, or a tint keeps a cue under `forced-colors: active`,

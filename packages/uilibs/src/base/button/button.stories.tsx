@@ -12,7 +12,7 @@ import {
   expectDisabledLook,
   expectGlyphSizes
 } from '../../contracts/control-sizes'
-import { expectPressSink, mediaRules } from '../../contracts/motion'
+import { expectForcedColors, expectPressSink, mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { colors, fixedColors } from '../../styles/colors.stylex'
 import { radius, unit } from '../../styles/tokens.stylex'
@@ -191,6 +191,14 @@ export const Colors = meta.story({
       await expect(getComputedStyle(buttonOf(variant, 'inherit')).color).toBe(
         getComputedStyle(parent).color
       )
+    }
+
+    // Forced colors repaint a solid or faded fill to the page: without an edge of its own the
+    // button shows only its text, so every color of both fills takes one.
+    for (const variant of ['solid', 'faded']) {
+      for (const color of [...roleNames, 'media', 'inherit']) {
+        await expectForcedColors(buttonOf(variant, color), ['border-color'])
+      }
     }
   }
 })

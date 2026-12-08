@@ -222,6 +222,16 @@ export const Modes = meta.story({
       if (!day) throw new Error(`No ${selector} day in ${mode}`)
       await expectForcedColors(day, ['background-color'])
     }
+
+    // The faded fill of a middle day is 1.07:1 against the page, so the range also draws an edge above
+    // and below each middle day (WCAG 1.4.11: the selected state needs a 3:1 cue of its own).
+    for (const day of cellOf(canvasElement, 'mode', 'range').querySelectorAll(
+      '[data-range-middle="true"]'
+    )) {
+      const { borderTopWidth, borderBottomWidth, borderTopColor } = getComputedStyle(day)
+      await expect([borderTopWidth, borderBottomWidth]).toEqual(['1px', '1px'])
+      await expect(borderTopColor).not.toBe('rgba(0, 0, 0, 0)')
+    }
   }
 })
 

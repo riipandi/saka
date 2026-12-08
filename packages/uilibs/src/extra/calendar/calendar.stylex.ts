@@ -103,6 +103,21 @@ export const calendarStyles = stylex.create({
     }
   },
   dayBtnRangeMiddle: {
+    // The faded fill alone is 1.07:1 against the page; the primary edge above and below carries the
+    // range's body at 3:1 (the caps at its ends are solid primary). In forced colors the fill is
+    // already a system color, so the edge joins it.
+    borderBottomColor: {
+      default: colors.borderPrimary,
+      '@media (forced-colors: active)': 'Highlight'
+    },
+    borderBottomStyle: 'solid',
+    borderBottomWidth: stroke.ring1,
+    borderTopColor: {
+      default: colors.borderPrimary,
+      '@media (forced-colors: active)': 'Highlight'
+    },
+    borderTopStyle: 'solid',
+    borderTopWidth: stroke.ring1,
     backgroundColor: {
       ':hover': colors.backgroundNeutralFaded,
       default: colors.backgroundNeutralFaded,

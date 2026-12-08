@@ -3,6 +3,7 @@ import * as React from 'react'
 import { expect, userEvent } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { cellOf } from '../../contracts/control-sizes'
+import { mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, fontFamily, fontSize } from '../../styles/tokens.stylex'
@@ -145,6 +146,17 @@ export const States = meta.story({
     await expect(
       cellOf(canvasElement, 'state', 'default').querySelector('[data-disabled]')
     ).toBeNull()
+
+    // Forced colors repaint the range to the page, so a disabled range needs its own system color
+    // (a rule for the enabled range matches it too, and loses to the disabled one in the cascade).
+    const range = disabledParts.find(
+      (part) => part instanceof HTMLDivElement && part.childElementCount === 0
+    )
+    if (!range) throw new Error('No disabled range')
+    const grayed = mediaRules(range, 'forced-colors').some((rule) =>
+      /graytext/i.test(rule.style.getPropertyValue('background-color'))
+    )
+    await expect(grayed, 'no forced-colors rule grays the disabled range').toBe(true)
   }
 })
 

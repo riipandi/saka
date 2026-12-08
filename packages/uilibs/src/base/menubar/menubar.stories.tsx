@@ -8,7 +8,7 @@ import {
 } from '../../contracts/control-sizes'
 import { expectGapOwned } from '../../contracts/hit-area'
 import { pressUntil } from '../../contracts/keyboard'
-import { gone } from '../../contracts/overlay'
+import { gone, highlightedOption } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { controlSizes } from '../../styles/control.stylex'
 import {
@@ -381,9 +381,7 @@ export const Open = meta.story({
 })
 
 const popupInKeyboard = () => screen.queryByRole('menu')
-const highlightedName = () =>
-  screen.queryAllByRole('menuitem').find((item) => item.hasAttribute('data-highlighted'))
-    ?.textContent ?? null
+const highlightedName = () => highlightedOption('menuitem')?.textContent ?? null
 
 /** Tab enters the bar once, the arrows move between the triggers, and Enter, Space, or ArrowDown opens a menu. */
 export const Keyboard = meta.story({

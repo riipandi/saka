@@ -13,7 +13,7 @@ import {
 } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { expectForcedColors } from '../../contracts/motion'
-import { gone, untilGone } from '../../contracts/overlay'
+import { gone, highlightedIndex, untilGone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
@@ -565,8 +565,6 @@ export const Keyboard = meta.story({
   render: () => <Schools />,
   play: async ({ canvas }) => {
     const input = canvas.getByRole('combobox', { name: 'School' })
-    const index = () =>
-      optionsInKeyboard().findIndex((option) => option.hasAttribute('data-highlighted'))
     // `aria-expanded` follows the open state at once; the listbox stays in the page while it fades
     // out, and a key sent then would reach a closed combobox (Escape there clears the input).
     const expanded = () => input.getAttribute('aria-expanded') === 'true'
@@ -576,18 +574,18 @@ export const Keyboard = meta.story({
 
     // ArrowDown opens the list; a further ArrowDown highlights the first option, then the next.
     await pressUntil('{ArrowDown}', visibleInKeyboard, { when: () => !expanded() })
-    await pressUntil('{ArrowDown}', () => expect(index()).toBeGreaterThanOrEqual(0), {
-      when: () => index() < 0
+    await pressUntil('{ArrowDown}', () => expect(highlightedIndex()).toBeGreaterThanOrEqual(0), {
+      when: () => highlightedIndex() < 0
     })
-    const first = index()
-    await pressUntil('{ArrowDown}', () => expect(index()).toBe(first + 1), {
-      when: () => index() === first
+    const first = highlightedIndex()
+    await pressUntil('{ArrowDown}', () => expect(highlightedIndex()).toBe(first + 1), {
+      when: () => highlightedIndex() === first
     })
-    await pressUntil('{ArrowUp}', () => expect(index()).toBe(first), {
-      when: () => index() === first + 1
+    await pressUntil('{ArrowUp}', () => expect(highlightedIndex()).toBe(first), {
+      when: () => highlightedIndex() === first + 1
     })
-    await pressUntil('{ArrowDown}', () => expect(index()).toBe(first + 1), {
-      when: () => index() === first
+    await pressUntil('{ArrowDown}', () => expect(highlightedIndex()).toBe(first + 1), {
+      when: () => highlightedIndex() === first
     })
     const picked = optionsInKeyboard()[first + 1]
     if (!picked) throw new Error('No option to pick')

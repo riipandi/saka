@@ -5,7 +5,7 @@ import preview from '../../../.storybook/preview'
 import { cellOf, expectDisabledLook, expectHighlightedItem } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { expectForcedColors } from '../../contracts/motion'
-import { gone, untilGone } from '../../contracts/overlay'
+import { gone, highlightedOption, untilGone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { Button } from '../button'
 import {
@@ -446,11 +446,9 @@ export const Open = meta.story({
   }
 })
 
-const highlighted = () =>
-  screen.queryAllByRole('menuitem').find((item) => item.hasAttribute('data-highlighted'))
 const popup = () => screen.queryByRole('menu')
 
-const highlightedName = () => highlighted()?.textContent ?? null
+const highlightedName = () => highlightedOption('menuitem')?.textContent ?? null
 
 /** Enter, Space, or ArrowDown opens the menu; the arrows, Home, End, and typeahead move a visible highlight; Escape closes it and returns focus. */
 export const Keyboard = meta.story({

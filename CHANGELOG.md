@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The body takes the theme's page color and text color (a bare page, the overscroll area, and a page with no layout of its own follow the theme), and `globals.css` sizes the page by `100dvh`, which a phone's collapsing toolbar no longer overflows. Two dead `reset.css` rules (placeholder and search-field styles inside `:where()`, which never matched) are gone.
+- A Calendar range draws a primary edge above and below each middle day, because the faded fill alone was 1.07:1 against the page; a PreviewCard rounds like the Popover and the menus (8 px, was 10 px).
 - Colors: in light mode warning text is an ochre, so an Alert, Badge, Toast, or Button in warning no longer reads as the terracotta primary, and the warning edge is darker (3:1 against the page and its faded fill, was 2:1). In dark mode the modal scrim is darker, so the page behind a dialog recedes.
 - An outline Button, an outline Toggle, and the data grid column-visibility checkbox draw a 3:1 edge, and the Progress, Meter, and Slider tracks get a hairline, so each shows where it ends. A highlighted Badge holds its hover fill instead of fading, which kept its text above 4.5:1.
 - The browser `theme-color` and the web manifest use the dark page color (`#0d0d0d`) instead of a blue slate.
@@ -26,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Forced colors: a `solid` or `faded` Button draws the system button border instead of showing only its text, and a disabled Slider keeps its range (it was repainted to the page and vanished).
+- Portext: the caller's `style` on the editor wins over the full page frame (the frame's own radius was applied after it).
 - Portext: a remote image asks the browser to send no referrer (`referrerPolicy='no-referrer'`) in the viewer, the editor, and an inline snippet, so the host of a picture does not learn which page the reader is on; an isolated snippet frame is lazy, so it does not run until it is near the screen. An InputPhone country name that holds `$&` or markup is shown as the flag title text, not read as a replacement pattern.
 - Docs: Link, Breadcrumb, FileUpload, and the Portext page say that the address an app passes to `href` goes through `isSafeLinkHref`, that the server validates an uploaded file's content, and that the value `onChange` reports must not be mutated; the install list names `@fontsource-variable/reddit-mono`, `@fontsource-variable/noto-sans-arabic`, and `country-flag-icons`.
 - The pnpm release-age setting is back to pnpm's default (one day) instead of `0`, so an install does not take a package published within the day.

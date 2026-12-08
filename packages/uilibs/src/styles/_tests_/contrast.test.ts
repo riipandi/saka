@@ -8,6 +8,8 @@ import sliderSource from '../../base/slider/slider.stylex.ts?raw'
 // oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
 import toggleSource from '../../base/toggle/toggle.stylex.ts?raw'
 // oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
+import calendarSource from '../../extra/calendar/calendar.stylex.ts?raw'
+// oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
 import lightSource from '../colors.stylex.ts?raw'
 // oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
 import darkSource from '../themes.ts?raw'
@@ -124,6 +126,10 @@ function contrast(theme: Tokens, fg: string, bg: string, surface = 'backgroundPa
   return ratioOf(paint(theme, fg, back), back)
 }
 
+// Neutral is not here on purpose. Its control edge is `borderControl` (below); the neutral edge of an
+// Alert or an outline Badge (`borderNeutralFaded`, about 1.2:1) is a divider round text that is
+// itself 4.5:1, not what identifies a control or a state (WCAG 1.4.11 asks for the parts a user needs
+// to find or operate, and a Badge or an Alert is neither), so its pair is the text on its surface.
 const roles = ['Primary', 'Critical', 'Positive', 'Warning'] as const
 
 describe('the token reader', () => {
@@ -233,6 +239,28 @@ describe.each(Object.entries(themes))('%s theme, highlighted option and tracks',
   // X-04: the primary indicator on `backgroundNeutral` was 4.32:1 in light and 2.46:1 in dark.
   it('the primary indicator against the track (X-04)', () => {
     expect(contrast(theme, 'backgroundPrimary', 'backgroundTrack')).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe.each(Object.entries(themes))('%s theme, neutral notices and the range', (_name, theme) => {
+  // The neutral Alert draws its text on `backgroundElevationBase`, whose edge is a quiet divider.
+  it('neutral Alert text on its surface', () => {
+    expect(
+      contrast(theme, 'foregroundNeutral', 'backgroundElevationBase', 'backgroundPage')
+    ).toBeGreaterThanOrEqual(4.5)
+  })
+
+  // The faded fill of a Calendar range's middle days is about 1.07:1 against the page, so each of
+  // those days also draws a `borderPrimary` edge above and below, which carries the state (1.4.11).
+  it('the Calendar range-middle edge on its day and on the Calendar surface', () => {
+    const surface = 'backgroundElevationBase'
+    expect(
+      contrast(theme, 'borderPrimary', 'backgroundNeutralFaded', surface)
+    ).toBeGreaterThanOrEqual(3)
+    expect(contrast(theme, 'borderPrimary', surface, 'backgroundPage')).toBeGreaterThanOrEqual(3)
+    const middle = styleOf(calendarSource, '  dayBtnRangeMiddle: {')
+    expect(middle).toMatch(/borderTopColor: \{\s*default: colors\.borderPrimary/)
+    expect(middle).toMatch(/borderBottomColor: \{\s*default: colors\.borderPrimary/)
   })
 })
 

@@ -126,3 +126,4 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 - While `loading`, the button is disabled but stays focusable, and it keeps its accessible name.
 - `render` is for links: the element is not a native button, so it has no `disabled` and no `type`. A control that is not a link stays a `button`.
 - `media` is the same in both themes, so show it on a dark backdrop. Its `solid` fill is a light tint under `inherit`, not a cut-out label.
+- In forced colors a `solid` or `faded` button draws the system button border, because forced colors repaint its fill to the page and the button would show only its text; `outline` already has an edge, and `ghost` has none by design.

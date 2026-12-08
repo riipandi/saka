@@ -65,11 +65,13 @@ Each table shows the token's light and dark value. A swatch sits on that theme's
 
 Fills for surfaces and controls. `backgroundPage` is the canvas behind everything. `backgroundElevationBase` is a card and `backgroundElevationOverlay` is a floating surface (popover, menu, tooltip, dialog), so in dark mode a higher surface is also a lighter one. `backgroundTrack` is the track of Progress, Meter, and Slider: the primary fill reads against it, and the track itself gets a `borderControl` hairline because the fill alone is 1.2:1 against the page.
 
+The body takes `backgroundPage` and `foregroundNeutral` from `globals.css`, through two custom property names that a plain CSS file can read (`--color-page` and `--color-text`, declared by `pageColorName` in `colors.stylex.ts` beside the colors), so a bare page, the overscroll area, and a page with no layout of its own follow the theme.
+
 <ColorTokens group='background' />
 
 ### Border
 
-Borders, dividers, and outlines. `borderNeutralFaded` is the divider, and `borderNeutral` is the stronger edge. `borderControl` is the edge of a form control, an outline Button or Toggle, and the hairline round the track of Progress, Meter, and Slider, held at 3:1 against the page for WCAG 1.4.11. `border<Role>` is the edge of an outline Button, Badge, Toggle, Alert, or Toast in that role, held at 3:1 against the page and against its own faded fill; the light `borderWarning` is therefore darker than the `backgroundWarning` fill.
+Borders, dividers, and outlines. `borderNeutralFaded` is the divider, and `borderNeutral` is the stronger edge. `borderControl` is the edge of a form control, an outline Button or Toggle, and the hairline round the track of Progress, Meter, and Slider, held at 3:1 against the page for WCAG 1.4.11. `border<Role>` is the edge of an outline Button, Badge, Toggle, Alert, or Toast in a color role (primary, critical, positive, warning), held at 3:1 against the page and against its own faded fill; the light `borderWarning` is therefore darker than the `backgroundWarning` fill. The neutral edge of an Alert or an outline Badge is the divider, `borderNeutralFaded` (about 1.2:1 in light), and is not held to 3:1: a Badge is a label and an Alert is a notice, neither is a control or a state a user has to find, and the text inside is 4.5:1, so the edge is decoration (WCAG 1.4.11 asks for the parts that identify a control or a state). A neutral Alert that gains a control inside it keeps the control's own `borderControl` edge.
 
 <ColorTokens group='border' />
 

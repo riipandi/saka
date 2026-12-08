@@ -126,8 +126,18 @@ const tintHover = {
   inherit: current(12)
 }
 
+// Forced colors repaint a solid or faded fill to the page, which leaves the button as bare text, so
+// these fills draw the system button border there. Outside forced colors there is no edge and no width,
+// so the box is the one the fill always had (the border box is fixed, so the label does not move).
+const forcedEdge = {
+  borderColor: { default: 'transparent', '@media (forced-colors: active)': 'ButtonBorder' },
+  borderStyle: { default: 'none', '@media (forced-colors: active)': 'solid' },
+  borderWidth: { default: 0, '@media (forced-colors: active)': stroke.ring1 }
+} as const
+
 export const buttonSolid = stylex.create({
   primary: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.backgroundPrimary,
       [hover]: solidHover.primary,
@@ -136,6 +146,7 @@ export const buttonSolid = stylex.create({
     color: { default: fixedColors.onBackgroundPrimary, ...off(colors.foregroundDisabled) }
   },
   neutral: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.foregroundNeutral,
       [hover]: solidHover.neutral,
@@ -144,6 +155,7 @@ export const buttonSolid = stylex.create({
     color: { default: colors.backgroundPage, ...off(colors.foregroundDisabled) }
   },
   critical: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.backgroundCritical,
       [hover]: solidHover.critical,
@@ -152,6 +164,7 @@ export const buttonSolid = stylex.create({
     color: { default: fixedColors.onBackgroundCritical, ...off(colors.foregroundDisabled) }
   },
   positive: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.backgroundPositive,
       [hover]: solidHover.positive,
@@ -160,6 +173,7 @@ export const buttonSolid = stylex.create({
     color: { default: fixedColors.onBackgroundPositive, ...off(colors.foregroundDisabled) }
   },
   warning: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.backgroundWarning,
       [hover]: solidHover.warning,
@@ -168,10 +182,12 @@ export const buttonSolid = stylex.create({
     color: { default: fixedColors.onBackgroundWarning, ...off(colors.foregroundDisabled) }
   },
   media: {
+    ...forcedEdge,
     backgroundColor: { default: fixedColors.white, [hover]: solidHover.media, ...off(white(10)) },
     color: { default: fixedColors.black, ...off(white(40)) }
   },
   inherit: {
+    ...forcedEdge,
     backgroundColor: { default: current(16), [hover]: solidHover.inherit, ...off(current(8)) },
     color: { default: 'inherit', ...off(current(40)) }
   }
@@ -179,6 +195,7 @@ export const buttonSolid = stylex.create({
 
 export const buttonFaded = stylex.create({
   primary: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.backgroundPrimaryFaded,
       [hover]: fadedHover.primary,
@@ -187,6 +204,7 @@ export const buttonFaded = stylex.create({
     color: { default: colors.foregroundPrimary, ...off(colors.foregroundDisabled) }
   },
   neutral: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.backgroundNeutral,
       [hover]: fadedHover.neutral,
@@ -195,6 +213,7 @@ export const buttonFaded = stylex.create({
     color: { default: colors.foregroundNeutral, ...off(colors.foregroundDisabled) }
   },
   critical: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.backgroundCriticalFaded,
       [hover]: fadedHover.critical,
@@ -203,6 +222,7 @@ export const buttonFaded = stylex.create({
     color: { default: colors.foregroundCritical, ...off(colors.foregroundDisabled) }
   },
   positive: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.backgroundPositiveFaded,
       [hover]: fadedHover.positive,
@@ -211,6 +231,7 @@ export const buttonFaded = stylex.create({
     color: { default: colors.foregroundPositive, ...off(colors.foregroundDisabled) }
   },
   warning: {
+    ...forcedEdge,
     backgroundColor: {
       default: colors.backgroundWarningFaded,
       [hover]: fadedHover.warning,
@@ -219,10 +240,12 @@ export const buttonFaded = stylex.create({
     color: { default: colors.foregroundWarning, ...off(colors.foregroundDisabled) }
   },
   media: {
+    ...forcedEdge,
     backgroundColor: { default: white(20), [hover]: fadedHover.media, ...off(white(10)) },
     color: { default: fixedColors.white, ...off(white(40)) }
   },
   inherit: {
+    ...forcedEdge,
     backgroundColor: { default: current(10), [hover]: fadedHover.inherit, ...off(current(8)) },
     color: { default: 'inherit', ...off(current(40)) }
   }

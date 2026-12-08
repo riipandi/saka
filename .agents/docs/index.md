@@ -1,6 +1,6 @@
 # Agents Documentation Index
 
-updated: 2026-12-04T02:33:00+07:00
+updated: 2026-12-08T18:56:57+07:00
 
 Agent-only documentation. Start at the repo root `AGENTS.md` (workflow rules), then the core documents below. Everything else is reference, history, or contract — navigate from here.
 
@@ -65,7 +65,7 @@ Findings that outlive a turn. The directory lists only files with `open` or `con
 | File                               | Status                                  | Subject                                                                                                              |
 | ---------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `issue-00001-workspace-hygiene.md` | considering (6 resolved, 1 considering) | Workspace hygiene: everything resolved except the location of domain modules (`modules/` vs `apps/server/modules/`). |
-| `issue-00018-uilibs-readiness-follow-ups.md` | open (5) | Follow-ups of plan-00023: grid row status tints need hidden text, the webapp notifications `ScrollArea` needs a name, and the dynamic pinning style may strip a drag style's `transform` and `zIndex` (unverified), solid and faded Buttons lose their edge in forced colors, and light neutral edges sit near 1.3:1; phases 11 and 12. |
+| `issue-00018-uilibs-readiness-follow-ups.md` | open (5) | Follow-ups of plan-00023: grid row status tints need hidden text, the webapp notifications `ScrollArea` needs a name, and the dynamic pinning style may strip a drag style's `transform` and `zIndex` (unverified), all phase 12; the Slider takes no `size` and the light Calendar has no surface (owner decisions); two resolved in phase 11 (solid and faded Button edges in forced colors, light neutral Alert and Badge edges). |
 
 ## Roadmap (`.agents/docs/roadmap/`)
 

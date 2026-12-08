@@ -88,16 +88,6 @@
   :where(textarea) {
     resize: vertical;
   }
-  :where(input::placeholder, textarea::placeholder) {
-    opacity: 1;
-    color: var(--color-text-secondary, #9ca3af);
-  }
-  :where(
-    [type='search']::-webkit-search-decoration,
-    [type='search']::-webkit-search-cancel-button
-  ) {
-    -webkit-appearance: none;
-  }
   :where(fieldset) {
     margin: 0;
     padding: 0;

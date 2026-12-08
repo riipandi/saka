@@ -128,3 +128,4 @@ Set by react-day-picker on each day cell:
 - The default day name starts with the visible number, as WCAG 2.5.3 asks; a `labels.labelDayButton` of your own replaces it.
 - Navigation stops at January 1900 and December 2100 unless you set `startMonth` and `endMonth`.
 - In forced colors a picked day, and every day of a range, is filled with the system `Highlight` color, because forced colors drop fills.
+- The middle days of a range have a faded fill that is about 1.07:1 against the page, so each also draws a `borderPrimary` edge above and below (3:1); the first and last day are solid primary.

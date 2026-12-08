@@ -1111,7 +1111,7 @@ function PortextEditorBody({
     ...(fullPage
       ? { role: 'region', 'aria-label': zen ? labels.zenRegion : labels.fullPageRegion }
       : null),
-    ...stylex.props(controlBase.root, s.frame, style, fullPage && s.fullPageFrame)
+    ...stylex.props(controlBase.root, s.frame, fullPage && s.fullPageFrame, style)
   }
 
   if (!tabbed) {

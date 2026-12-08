@@ -103,16 +103,5 @@ export const fileUploadStyles = stylex.create({
     fontSize: fontSize.body2,
     gap: unit.x2,
     justifyContent: 'center'
-  },
-  input: {
-    // Visually hidden, still focusable and readable by screen readers.
-    border: 0,
-    clipPath: 'inset(50%)',
-    height: 1,
-    overflow: 'hidden',
-    padding: 0,
-    position: 'absolute',
-    whiteSpace: 'nowrap',
-    width: 1
   }
 })

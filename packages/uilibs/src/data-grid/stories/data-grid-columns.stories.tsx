@@ -29,6 +29,7 @@ import {
 import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { pressUntil } from '../../contracts/keyboard'
+import { live } from '../../contracts/overlay'
 import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
@@ -45,9 +46,6 @@ const meta = preview.meta({
 })
 
 type Canvas = Parameters<NonNullable<StoryObj['play']>>[0]['canvas']
-
-/** What dnd-kit's live region says: the keyboard drag announcement a screen reader hears. */
-const live = () => document.querySelector('[id^="DndLiveRegion"]')?.textContent ?? ''
 
 function useDemoTable(
   columns: ColumnDef<DataGridFeatures, IBook>[],

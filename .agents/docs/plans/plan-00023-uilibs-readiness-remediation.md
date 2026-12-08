@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T18:27:53+07:00
+updated: 2026-12-08T18:56:57+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -46,8 +46,8 @@ phases:
       note: "commit: see `git log`; F-27, F-28, F-29, F-30 fixed. `referrerPolicy='no-referrer'` at four image sites (the plan's three plus the editor `ImageView`), `loading='lazy'` on the snippet frame, opt-in `DataGridCellSelection` `escapeFormulas` (default off; `escapeDataGridFormulas` exported, plain numbers exempt), `isSafeLinkHref`, MIME, and no-mutation notes, `.github/dependabot.yml`, the install list. Deviations: `country-flag-icons` stays in `dependencies` (phase 9 made it a runtime dependency read through Vite, so D13's move to `devDependencies` would break a consumer's InputPhone build); `minimumReleaseAge` is deleted as planned, and pnpm 12 then fails `pnpm install --frozen-lockfile` on a lockfile entry younger than a day (14 entries from phase 1 until 2026-12-08T20:00Z); a hostile-name test found that `titled` read `$&` in the country name as a replacement pattern (fixed); the `@dnd-kit` roadmap entry (RI-7) landed here, not in phase 13"
     - id: 11
       title: Global CSS and cleanup candidates
-      status: pending
-      note: —
+      status: done
+      note: "commit: see `git log`; F-31 and F-34 fixed, each with a play or unit test that failed first (the Button `Colors` forced-edge read, the Slider `States` disabled range, the Calendar `Modes` middle-day edge, PreviewCard `Open` radius, the `FullPageCallerStyle` story, `global-css.test.ts`). Beyond the plan's list: solid and faded Buttons draw `ButtonBorder` in forced colors (`forcedEdge`, issue-00018), a disabled Slider range no longer vanishes there (a `[data-disabled]` key out-ranks a sibling media query, so the disabled branch nests inside it), and Calendar range-middle days draw a `borderPrimary` edge (1.07:1 fill); the neutral Alert and outline Badge edges stay and are recorded as exempt in `design-system.mdx` and `contrast.test.ts`; the body takes `--color-page` and `--color-text` (`pageColorName`, no new value); `highlightedOption` and `highlightedIndex` in `contracts/overlay.ts` serve 7 story files (the plan said 8: `portext-nodes` and `_helpers.ts` read other things) and `live` is one `DndLiveRegion` reader. Not done: Slider `size` (a public API change) and a light Calendar surface (a look decision) went to issue-00018 as open owner decisions; the `*::before` entries of the two universal reset rules are dropped by the parser and left alone (a border style on pseudo-elements would change them); `portext-nodes.test.tsx` timed out twice in one full run under load and passed alone and on the rerun (15 s unit limit)
     - id: 12
       title: Docs pages, rules, and test gaps
       status: pending

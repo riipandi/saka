@@ -42,7 +42,7 @@ export function HiddenLabel({ htmlFor, children }: { htmlFor: string; children: 
 }
 
 /** Height of the control in the cell of `size`. */
-export function measureControl(root: HTMLElement, size: string, cell = '') {
+function measureControl(root: HTMLElement, size: string, cell = '') {
   const control = root.querySelector(`[data-size="${size}"]${cell}`)?.firstElementChild
   if (!control) throw new Error(`No control rendered for size ${size}`)
   return control.getBoundingClientRect().height

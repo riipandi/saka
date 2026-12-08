@@ -1,7 +1,7 @@
 import { expect } from 'storybook/test'
 
 /** The WCAG 2.5.8 minimum target, in px. */
-export const minTarget = 24
+const minTarget = 24
 
 const used = (value: string) => Number.parseFloat(value) || 0
 
@@ -9,7 +9,7 @@ const used = (value: string) => Number.parseFloat(value) || 0
  * The box a control answers a pointer in: the element, or its `::after` hit area when that is
  * larger. A hit area is a positioned pseudo-element, so its used size reads from computed style.
  */
-export function hitSize(element: Element) {
+function hitSize(element: Element) {
   const own = element.getBoundingClientRect()
   const after = getComputedStyle(element, '::after')
   return {

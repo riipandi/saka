@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-04T00:29:59+07:00
+updated: 2026-12-08T18:56:57+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -411,7 +411,7 @@ Decision (D1 to D10 of the plan):
 - D1: the test window is `initialGlobals.viewport = { value: 'phone', isRotated: false }`, set only under test so the Storybook UI stays fluid; a story that needs room sets a `desktop` object global. The addon reads `globals.viewport.value`, so the string form the removal warning suggests leaves the window at 1200 px and the overflow gate passes without measuring; the preview's `afterEach` fails a story whose `window.innerWidth` is not the width its global names. Rejected: keeping `defaultViewport`, an unconditional global (it would shrink the UI canvas), the string form.
 - D2: the `RightToLeft` story keeps asserting the end state with a 10 s wait, and its two `findAllByRole` calls do too; one full WebKit run failed it at 2 s once and the cause is a hypothesis.
 - D3: the dots component is `StepDots`; `ProgressIndicator` is the Base UI part only. Rejected: renaming the Base UI part (it breaks the part naming), `DotIndicator`, `ProgressDots`.
-- D4: the page font is read through a defined custom property name: a `defineVars` key that starts with `--` sets its own name, so `fontFamilyName` (`--font-body`) lets `globals.css` read the token with one CSS rule and no JavaScript. Rejected: `ThemeProvider` or `ThemeScript` (entry JavaScript, after first paint), a `--` key inside `fontFamily` itself.
+- D4: the page font is read through a defined custom property name: a `defineVars` key that starts with `--` sets its own name, so `fontFamilyName` (`--font-body`) lets `globals.css` read the token with one CSS rule and no JavaScript (`pageColorName` joined it in plan-00023 phase 11 for the body colors). Rejected: `ThemeProvider` or `ThemeScript` (entry JavaScript, after first paint), a `--` key inside `fontFamily` itself.
 - D5: three differences from the APG are kept: Enter on a separator resets the width instead of collapsing the pane, Space activates a clickable row, and clickable rows are `row`s in a plain `table` without a grid role.
 - D6: a grid focused with no active cell draws the library ring through CSS; the cell's 1 px edge stays the indicator once a cell is active. Rejected: focusing the first cell on entry (it fires `onCellSelectionChange` on a bare Tab), a thicker cell ring.
 - D7: the resize direction is the computed `direction` of the handle; the table option is not read. D9: no backward compatibility. D10: a finding is reproduced by a failing play before its fix.
@@ -1039,3 +1039,29 @@ Alternatives considered:
 - Virtualizing the country list: still out of scope (the trigger is a measured jank on a low-end phone).
 - Freezing every cached block: would turn a silent corruption into a thrown error, but it changes the value's contract for every consumer, which the plan's "no API change" undo forbids.
 - Caching in `textBlockToPt` too: the top-level block is the unit an edit replaces, and a table or callout is converted whole.
+
+### Global CSS paints the body, a solid Button keeps an edge in forced colors, and neutral edges are exempt
+
+Context (2026-12-08): `reset.css` had two rules that sat in `:where()` with a pseudo-element (compiled to `:where(){…}`, never applied) and one that named a custom property nothing defines; `globals.css` sized the body by `100vh` and set no background or text color; a solid or faded Button showed only its text under `forced-colors: active`; the disabled Slider range vanished there; a Calendar range's middle days were 1.07:1 against the page; the Portext frame applied the caller's `style` before its full page frame; PreviewCard was `radius.large` while the other anchored popups are `radius.medium` (audit-00006 F-31, F-34, issue-00018; plan-00023 D1, D6).
+
+Decisions:
+
+- D1: the dead reset rules are deleted (Firefox, Chromium, and WebKit already render `::placeholder` at opacity 1, probed 2026-12-08). The body is `min-height: 100dvh` with `background-color: var(--color-page)` and `color: var(--color-text)`; `pageColorName` in `colors.stylex.ts` is a `defineVars` whose `--` keys give plain CSS a stable name for `backgroundPage` and `foregroundNeutral` (the `fontFamilyName` mechanism), with no new color value and no JavaScript.
+- D2: a solid or faded Button spreads `forcedEdge` (transparent, no style, zero width; `ButtonBorder`, solid, 1px under `forced-colors`), so its box is unchanged outside forced colors. A border, not an outline: the outline is the focus ring. Outline and ghost fills are left: an outline has its own edge, a ghost has none by design. `expectForcedColors` reads `buttonborder` as a system color.
+- D3: the disabled branch of a forced-colors fill nests inside the media query (`'@media (forced-colors: active)': { default: 'Highlight', '[data-disabled]': 'GrayText' }`): a sibling `[data-disabled]` key out-ranks the media rule, so the disabled Slider range was repainted to the page. The Slider story proves it by reading the disabled range's rules for `GrayText`.
+- D4: each middle day of a Calendar range draws a `borderPrimary` edge above and below (3:1 against the page and the Calendar surface in both themes, `contrast.test.ts`), joined to the `Highlight` fill in forced colors. The ends stay solid primary. No token changes.
+- D5: the neutral edge of an Alert and an outline Badge (`borderNeutralFaded`, 1.20:1 in light) stays and is exempt from 3:1: neither is a control or a state a user must find, and the text inside is 4.5:1. `contrast.test.ts` states why neutral is not in its role list and pins the Alert's text on its surface; `design-system.mdx` records the exemption.
+- D6: the Portext frame composes `style` last; PreviewCard is `radius.medium`; `hitSize`, `minTarget`, and `measureControl` are no longer exported (their only users are in their own files); one `highlightedOption`/`highlightedIndex` pair in `contracts/overlay.ts` replaces eight story finders; `live` reads `DndLiveRegion` for the two data grid stories and Sortable and Kanban; `otp-field` and `file-upload` reuse `visuallyHidden.root` (the OTP label's `margin: -1` pushed past the page edge in RTL, the shared recipe does not).
+
+Consequences:
+
+- (positive) a bare page and the overscroll area follow the theme; every solid and faded Button, and a disabled Slider, stay visible in forced colors; a range's body is a 3:1 cue.
+- (negative) the first two reset rules still list `*::before` and `*::after` inside `:where()`, which the parser drops (pseudo-elements pick up `box-sizing` from `globals.css` and no border reset); a real Windows High Contrast pass stays with roadmap RI-2.
+- (open) Slider takes no `size` prop and the light Calendar has no surface of its own (`issue-00018`): each is a public look or API decision for the owner.
+
+Alternatives considered:
+
+- An `outline` for the Button edge: it is the focus ring's property, so the fill would replace one with the other.
+- A permanent 1px border on every solid and faded Button: it changes the box in every mode for a forced-colors cue.
+- Holding the neutral Alert edge to 3:1 with `borderControl`: it would turn a quiet notice into a boxed control look for a part that identifies nothing.
+- Raising the middle day fill until it reaches 3:1: a heavy band that fights the label and the solid ends.

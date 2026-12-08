@@ -1097,6 +1097,26 @@ export const FullPageOpen = meta.story({
   }
 })
 
+const callerFrame = stylex.create({ rounded: { borderRadius: 12 } })
+
+/** The caller's `style` is applied after the full page frame, which sets its own `borderRadius: 0`. */
+export const FullPageCallerStyle = meta.story({
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultFullPage
+      defaultValue={acceptanceLetter}
+      style={callerFrame.rounded}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await editorIn(canvasElement, 'Chapter')
+    const region = await screen.findByRole('region', { name: regionName })
+    await expect(getComputedStyle(region).borderRadius).toBe('12px')
+  }
+})
+
 /** The boxes of `FullPageBarWidths`: a transform makes the fixed frame fill the box, not the window. */
 const fullPageBox = stylex.create({
   box: (width: number) => ({
