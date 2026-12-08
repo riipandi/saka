@@ -1,5 +1,5 @@
 /* oxlint-disable no-underscore-dangle -- Portable Text fields are `_type` and `_key` */
-import type { Node } from 'prosemirror-model'
+import { Node } from 'prosemirror-model'
 import { describe, expect, it } from 'vitest'
 import { docToPt, ptToDoc } from '../convert'
 import { portextFixtures } from '../fixtures'
@@ -830,5 +830,92 @@ describe('portext convert: a long document', () => {
     expect(keys[10]).toBe('k10')
     expect(keys[2500]).not.toBe('k10')
     expect(keys[700]).toMatch(hex12)
+  })
+})
+
+// One block rewritten the way an edit does it: a new node that keeps its keys, in the old document.
+const edited = (doc: Node, index: number, text: string) => {
+  const block = loose(docToPt(doc))[index]!
+  const rewritten = { ...block, children: [{ ...block.children[0]!, text }] }
+  return doc.copy(doc.content.replaceChild(index, ptToDoc(asValue([rewritten])).child(0)))
+}
+// A copy no cache entry knows: the same content in new node objects.
+const cold = (doc: Node) => Node.fromJSON(schema, doc.toJSON())
+
+describe('portext convert: the block cache', () => {
+  it('reads a block that did not change instead of converting it again', () => {
+    const doc = ptToDoc(longValue(50))
+    const first = docToPt(doc)
+    const second = docToPt(doc)
+    expect(second).toStrictEqual(first)
+    expect(second.every((block, index) => block === first[index])).toBe(true)
+    const next = docToPt(edited(doc, 7, 'Robert Langdon'))
+    expect(next[7]).not.toBe(first[7])
+    expect(next.filter((block, index) => block === first[index])).toHaveLength(49)
+  })
+
+  it('gives what a cold conversion gives after an edit', () => {
+    const doc = ptToDoc(Object.values(portextFixtures).flat())
+    docToPt(doc)
+    const next = edited(doc, 1, 'Dobby is a free elf')
+    expect(docToPt(next)).toStrictEqual(docToPt(cold(next)))
+    expect(docToPt(doc)).toStrictEqual(docToPt(cold(doc)))
+  })
+
+  it('writes every fixture the way a cold conversion does, warm', () => {
+    for (const [, value] of fixtures) {
+      const doc = ptToDoc(value)
+      const warm = docToPt(doc)
+      expect(docToPt(doc)).toStrictEqual(warm)
+      expect(docToPt(cold(doc))).toStrictEqual(warm)
+    }
+  })
+
+  it('never keeps a generated key: the next call, and another generator, make their own', () => {
+    const doc = schema.topNodeType.create(null, [
+      textblock({}, [schema.text('Hermione')]),
+      textblock({ key: 'kept' }, [schema.text('Ron')])
+    ])
+    const first = loose(docToPt(doc, { keyGenerator: counter() }))
+    const other = loose(docToPt(doc, { keyGenerator: () => 'mine' }))
+    expect(first[0]!._key).toMatch(/^k\d+$/)
+    expect(other[0]!._key).toBe('mine')
+    expect(other[1]!._key).toBe('kept')
+  })
+
+  it('ends a duplicate that a cached block meets in its new place', () => {
+    const doc = ptToDoc(longValue(3))
+    const [one, two] = docToPt(doc)
+    expect(keysOf([one, two])).toStrictEqual(['k0', 'k1'])
+    // A pasted copy of `k1` now comes first: the cached `k1` is the second of its key.
+    const pasted = textblock({ key: 'k1' }, [schema.text('Brown')])
+    const moved = doc.copy(doc.content.replaceChild(0, pasted))
+    const keys = keysOf(docToPt(moved))
+    expect(keys[0]).toBe('k1')
+    expect(new Set(keys).size).toBe(3)
+  })
+
+  it('holds plain data, and no node', () => {
+    const doc = ptToDoc(Object.values(portextFixtures).flat())
+    const value = docToPt(doc)
+    // A block that held its node would keep the document alive in the map.
+    expect(structuredClone(value)).toStrictEqual(value)
+    expect(JSON.stringify(value)).not.toContain('"type":{"name"')
+  })
+
+  it('converts the document after a one-block edit in under a millisecond at 5,000 blocks', () => {
+    const doc = ptToDoc(longValue(5000))
+    // The value of the previous keystroke; every block of it is cached now.
+    docToPt(doc)
+    const runs = 40
+    const edits = Array.from({ length: runs }, (_, run) =>
+      edited(doc, 100 + run, `Keystroke ${run}`)
+    )
+    // The clock of a browser ticks in tenths of a millisecond: time the runs together.
+    const start = performance.now()
+    for (const next of edits) docToPt(next)
+    const perCall = (performance.now() - start) / runs
+    // The conversion of every block took about 2 ms here (6.8 ms on the audit's machine).
+    expect(perCall).toBeLessThan(1)
   })
 })

@@ -1015,3 +1015,27 @@ Alternatives considered:
 - Keeping `onChange` and adding `onValueChange`: two names for one thing, against the no-shim rule.
 - Renaming Calendar's `onSelect`: its props pass through to react-day-picker.
 - Appending a non-breaking space to a repeated status: a hack that changes the words a reader hears.
+
+### Phone flags load per country and Portext converts a block once per node
+
+Context (2026-12-08): InputPhone imported `react-phone-number-input/flags`, so every page that used the field downloaded all 250 flags (232 KB raw, 50 KB gzip) and the Storybook chunk was 446 KB; `docToPt` walked the whole document on every transaction, 2.1 ms at 5,000 blocks in Chromium on Apple Silicon (6.8 ms in the audit run, four to six times that on a phone), and read every key of the document first (audit-00006 F-17, F-26; plan-00023 phase 9, D8).
+
+Decisions:
+
+- Flags come from `country-flag-icons/string/3x2/<XX>.js`, one module per country, through `import.meta.glob` (`extra/input-phone/phone-flags.ts`). The React flags are one module that holds all 250, so a dynamic import of one still pulls the 229 KB barrel (measured: 258 chunks of 160 bytes that all import it); a string module per flag splits into 257 chunks of 0.2 to 5.4 KB. The markup is the package's own file, set with `dangerouslySetInnerHTML` after the country name is escaped into a `<title>`.
+- A row of the country list loads its flag when it scrolls into view (`IntersectionObserver`), so opening the list asks for the rows on screen, not 250 files. The flag box keeps its size until the markup arrives.
+- `docToPt` keeps a module `WeakMap<Node, PortextBlock>` for top-level blocks. ProseMirror nodes are immutable and an edit shares the untouched ones, so those blocks are read. A block is stored only when no key was generated for it (a generated key depends on the generator and on every other key of the document), and a hit whose key a sibling took in the meantime is converted again, so a pasted duplicate still gets a new key. The document's stored keys are read on the first generated key, not on every call.
+- The map is bounded by the nodes that are alive: it holds no node, the values are plain data, and a node nothing references takes its entry with it, so two editors share nothing but equal nodes, which convert to equal blocks (D8: author content is never kept past its document). The flag map holds at most one string per country.
+- Selection-only transactions already skipped the emit (`transaction.docChanged`, `use-portext-view.ts`); the shell still re-renders on them because the toolbar and the floating menus read `state.selection`, so that part of F-26 is not changed.
+
+Consequences:
+
+- (positive) the field's chunk is 257 KB instead of 446 KB (61 KB instead of 106 KB gzip) and a page downloads one flag of about 1 KB; the conversion after a one-block edit is 0.3 ms at 5,000 blocks and 0.05 ms at 1,000.
+- (negative) the value `onChange` reports shares the blocks an edit did not touch with the previous value, so a consumer that mutates one corrupts the next (documented, not frozen); the first conversion of a document costs about 40% more (3.2 ms against 2.2 ms at 5,000 blocks) for the cache write; a flag can appear a moment after its row.
+
+Alternatives considered:
+
+- A dynamic import of the React flags per country: no saving, one shared 229 KB chunk.
+- Virtualizing the country list: still out of scope (the trigger is a measured jank on a low-end phone).
+- Freezing every cached block: would turn a silent corruption into a thrown error, but it changes the value's contract for every consumer, which the plan's "no API change" undo forbids.
+- Caching in `textBlockToPt` too: the top-level block is the unit an edit replaces, and a table or callout is converted whole.

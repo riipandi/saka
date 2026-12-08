@@ -78,5 +78,5 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 - Name the digits field with a `Field` label or an `aria-label`; `labels.selectCountry` names only the country button, and it includes the selected country's full name (`International` when none is).
 - `readOnly` also disables the country button, so the country cannot change.
 - `onValueChange` receives `''`, not `undefined`, when the field is cleared.
-- The flag images ship with the package; the component makes no external requests for them.
+- The flag images ship with the package; the component makes no external requests for them. Each flag is its own small chunk, loaded when it is shown: a field downloads the flag it displays, and the country list loads the flag of a row when the row scrolls into view, so a flag can appear a moment after its row. The box keeps its size meanwhile.
 - Under a coarse pointer (a phone or a tablet in the hand) the `small` and `medium` text of the digits and of the country search is 16 px, as `large` is, so iOS does not zoom the page when the field takes the focus; the height is the size's own.

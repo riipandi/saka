@@ -549,11 +549,15 @@ export function ptToDoc(
 
 /**
  * What one `docToPt` call carries: the generator, and every key the document already holds, which
- * no new key may take (`claimKey`).
+ * no new key may take (`claimKey`). The keys are read from the whole document, so they are read
+ * the first time a key is generated, not before: a document that needs none never walks its nodes.
  */
 interface WriteContext {
   options: PortextKeyOptions
-  reserved: ReadonlySet<string>
+  doc: Node
+  reserved?: ReadonlySet<string>
+  /** How many keys the generator made so far; a block that made none is a pure function of its node. */
+  generated: number
 }
 
 const isUsableKey = (key: unknown): key is string => typeof key === 'string' && key !== ''
@@ -573,8 +577,15 @@ function storedKeys(doc: Node): Set<string> {
   return keys
 }
 
-const claim = (ctx: WriteContext, taken: Set<string>, key: unknown) =>
-  claimKey(taken, key, ctx.options, ctx.reserved)
+const claim = (ctx: WriteContext, taken: Set<string>, key: unknown) => {
+  if (isUsableKey(key) && !taken.has(key)) {
+    taken.add(key)
+    return key
+  }
+  ctx.reserved ??= storedKeys(ctx.doc)
+  ctx.generated++
+  return claimKey(taken, key, ctx.options, ctx.reserved)
+}
 
 /** `fields` without the `null` and `undefined` ones. */
 const present = (fields: object) =>
@@ -713,7 +724,29 @@ function tableToPt(ctx: WriteContext, node: Node, takenKeys: Set<string>): Porte
   }
 }
 
+/**
+ * The PT of a top-level block, by node. ProseMirror nodes are immutable and an edit shares the
+ * ones it did not touch, so a block that did not change is read, not converted again. Only a block
+ * that kept every key it had is stored: a generated key depends on the generator and on the other
+ * keys of the document, which the node alone does not say. The map holds no node, and a node that
+ * nothing references takes its entry with it, so it cannot grow past the documents that are alive.
+ */
+const blockCache = new WeakMap<Node, PortextBlock>()
+
 function blockToPt(ctx: WriteContext, node: Node, takenKeys: Set<string>): PortextBlock {
+  const cached = blockCache.get(node)
+  // A sibling that took the key since (a pasted copy) makes the cached block a duplicate.
+  if (cached && !takenKeys.has(cached._key)) {
+    takenKeys.add(cached._key)
+    return cached
+  }
+  const generated = ctx.generated
+  const block = convertBlock(ctx, node, takenKeys)
+  if (ctx.generated === generated) blockCache.set(node, block)
+  return block
+}
+
+function convertBlock(ctx: WriteContext, node: Node, takenKeys: Set<string>): PortextBlock {
   const { attrs } = node
   switch (node.type.name) {
     case 'textblock':
@@ -792,11 +825,13 @@ function isEmptyDoc(doc: Node): boolean {
  * The PT value of a document, in canonical form. A node whose `key` is `null`, or one that
  * repeats a sibling's (ProseMirror copies attributes when it splits a node), gets a new key from
  * `options.keyGenerator` on every call; a plugin that stamps keys into the document keeps them
- * stable. A key the document holds is never changed except to end a duplicate. Since v0.3.0.
+ * stable. A key the document holds is never changed except to end a duplicate. A block that did
+ * not change since an earlier call, and kept its keys, is the same object that call returned, so
+ * the value is read-only: copy it before changing it. Since v0.3.0.
  */
 export function docToPt(doc: Node, options: PortextKeyOptions = {}): PortextValue {
   if (isEmptyDoc(doc)) return []
-  const ctx: WriteContext = { options, reserved: storedKeys(doc) }
+  const ctx: WriteContext = { options, doc, generated: 0 }
   const takenKeys = new Set<string>()
   const value: PortextValue = []
   doc.forEach((block) => value.push(blockToPt(ctx, block, takenKeys)))

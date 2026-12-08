@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pnpm --filter uilibs rebrand` warns when the new hue lands within 15 degrees of the critical, warning, or positive hue.
 - Renamed: the change callback of InputPhone, FileUpload, Carousel, and the Portext language picker is `onValueChange(value, details?)` instead of `onChange`, like the Base UI wrappers. FileUpload now calls `onValueChange(files, { name, event })` where `onChange` got `{ name, value, event }`, and its `FileUploadChangeArgs` type is `FileUploadChangeDetails`. Calendar keeps `onSelect`.
 - `InputPassword` defaults `autoComplete` to `current-password`, so a sign-in form offers the saved password; a sign-up or reset form sets `new-password`.
+- InputPhone: each country flag is its own small chunk, loaded when it is shown, so a page with the field downloads the flag it displays instead of all 250 (the field's chunk went from 446 KB to 257 KB, 106 KB to 61 KB gzip), and the country list loads a row's flag when the row scrolls into view.
+- Portext: the editor converts only the blocks an edit touched, so typing in a 5,000-block document costs about 0.3 ms per keystroke instead of 2 ms or more. A block the edit did not touch is the same object in the next value `onChange` reports, so treat that value as read-only.
 - Docs: the Toast page states the 5 second auto-dismiss and `useMediaQuery` states its React 19.3 floor.
 
 ### Fixed

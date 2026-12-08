@@ -278,9 +278,43 @@ export const CountryNames = meta.story({
   ),
   play: async ({ canvas }) => {
     const us = canvas.getByRole('combobox', { name: 'Select country, United States' })
-    await expect(us.querySelector('svg title')).toHaveTextContent('United States')
+    await waitFor(() => expect(us.querySelector('svg title')).toHaveTextContent('United States'))
     const id = canvas.getByRole('combobox', { name: 'Pilih negara, Indonesia' })
-    await expect(id.querySelector('svg title')).toHaveTextContent('Indonesia')
+    await waitFor(() => expect(id.querySelector('svg title')).toHaveTextContent('Indonesia'))
+  }
+})
+
+/**
+ * Each flag is its own chunk: the list draws the flags of the rows in view, a row scrolled into view
+ * draws its own, and the flag of a picked country reaches the trigger.
+ */
+export const LazyFlags = meta.story({
+  name: 'Lazy flags',
+  render: () => (
+    <div {...stylex.props(styles.wrap)}>
+      <InputPhone aria-label='Phone number' defaultCountry='US' />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: /Select country/ }))
+    const rows = await screen.findAllByRole('option')
+    await expect(rows.length).toBeGreaterThan(200)
+    await waitFor(() => expect(rows[0]!.querySelector('svg')).not.toBeNull())
+    const drawn = () => rows.filter((row) => row.querySelector('svg')).length
+    await expect(drawn()).toBeLessThan(40)
+
+    const last = rows.at(-1)!
+    last.scrollIntoView({ block: 'end' })
+    await waitFor(() => expect(last.querySelector('svg')).not.toBeNull())
+
+    await userEvent.click(last)
+    const name = last.querySelector('svg title')?.textContent ?? ''
+    await expect(name).not.toBe('')
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('combobox', { name: /Select country/ }).querySelector('svg title')
+      ).toHaveTextContent(name)
+    )
   }
 })
 

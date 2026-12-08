@@ -11,7 +11,6 @@ import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import * as BasePhoneInput from 'react-phone-number-input'
 import type { Country, Value } from 'react-phone-number-input'
-import flags from 'react-phone-number-input/flags'
 import { comboboxCreateItems } from '../../base/combobox'
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput } from '../../base/combobox'
 import { ComboboxItem, ComboboxList, ComboboxTrigger } from '../../base/combobox'
@@ -24,6 +23,7 @@ import {
 } from '../../styles/control.stylex'
 import type { ControlSize, PartProps } from '../../styles/types'
 import { inputPhoneStyles as s } from './input-phone.stylex'
+import { hasFlag, titled, useFlag } from './phone-flags'
 
 type LibraryPhoneInputProps = React.ComponentProps<typeof BasePhoneInput.default>
 
@@ -100,18 +100,51 @@ interface PhoneContextValue {
 const PhoneContext = React.createContext<PhoneContextValue | null>(null)
 
 /**
- * Flag SVG from the library's bundled flags (no external requests). `countryName` is the full name
- * and becomes the SVG title; a flag beside the name in text is `decorative`, so it is not read twice.
+ * Flag SVG of one country. Each flag is its own lazy chunk (`phone-flags.ts`), so a field downloads
+ * the flag it shows; a `lazy` flag (a row of the long list) waits until its row is in view. The box
+ * keeps its size while the chunk loads. `countryName` is the full name and becomes the SVG title; a
+ * flag beside the name in text is `decorative`, so it is not read twice.
  */
 function FlagComponent({
   country,
   countryName,
-  decorative
-}: Omit<BasePhoneInput.FlagProps, 'country'> & { country?: Country; decorative?: boolean }) {
-  const Flag = country ? flags[country] : undefined
+  decorative,
+  lazy
+}: Omit<BasePhoneInput.FlagProps, 'country'> & {
+  country?: Country
+  decorative?: boolean
+  lazy?: boolean
+}) {
+  const [near, setNear] = React.useState(!lazy)
+  const observe = React.useCallback(
+    (node: HTMLSpanElement | null) => {
+      if (!node || near) return undefined
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true)
+          observer.disconnect()
+        }
+      })
+      observer.observe(node)
+      return () => observer.disconnect()
+    },
+    [near]
+  )
+  const svg = useFlag(country, near)
+  if (svg) {
+    // The markup is the package's own file for this country, never user input; the name is escaped.
+    return (
+      <span
+        key='flag'
+        aria-hidden={decorative || undefined}
+        {...stylex.props(s.flag)}
+        dangerouslySetInnerHTML={{ __html: titled(svg, countryName ?? '') }}
+      />
+    )
+  }
   return (
-    <span aria-hidden={decorative || undefined} {...stylex.props(s.flag)}>
-      {Flag ? <Flag title={countryName} /> : <GlobeIcon {...stylex.props(s.flagFallback)} />}
+    <span key='box' ref={observe} aria-hidden={decorative || undefined} {...stylex.props(s.flag)}>
+      {!hasFlag(country) && <GlobeIcon {...stylex.props(s.flagFallback)} />}
     </span>
   )
 }
@@ -176,7 +209,7 @@ function CountrySelect({
         <ComboboxList>
           {(item: CountryEntry) => (
             <ComboboxItem key={item.value ?? ''} value={item.value ?? ''}>
-              <FlagComponent country={item.value} countryName={item.label} decorative />
+              <FlagComponent country={item.value} countryName={item.label} decorative lazy />
               <span {...stylex.props(s.countryLabel)}>{item.label}</span>
               {item.value && (
                 <span {...stylex.props(s.countryCode)}>

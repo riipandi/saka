@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T18:00:00+07:00
+updated: 2026-12-08T18:14:30+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -38,8 +38,8 @@ phases:
       note: "commit: see `git log`; F-03, F-12, F-13 fixed: `allo-font/friendly` (preload 946,988 B to 384,604 B, 384.6 KB is the 384 KB cut the plan names), the Arabic face bundled from `@fontsource-variable/noto-sans-arabic` (the one D5 dependency, no CDN left in the built CSS), `entry-size.mjs` counts the preloaded fonts (read from `spa.rs`, 415.1 KB against 457) and the CSS limits rose to 74.4 / 20.4 KB (measured 67.6 / 18.5, D15), and the new `ci-webapp.yml` runs build and size (no workflow built the webapp before, so it is a new file, not a job in an existing one); the lazy oblique faces were already lazy, so nothing changed there
     - id: 9
       title: InputPhone flags and portext conversion cache
-      status: pending
-      note: —
+      status: done
+      note: "commit: see `git log`; F-17 and F-26 fixed: InputPhone loads `country-flag-icons/string/3x2/<XX>.js` per country (the React flags are one module, so a per-country dynamic import of them still pulled the 229 KB barrel into every flag chunk; measured, so the plan's `lazy per-country flags` needed the string files), a list row loads its flag when it scrolls into view, and the `input-phone` chunk went from 445,849 B to 257,121 B (188,728 B, plan asked 150 KB) with 257 flag chunks of 0.2 to 5.4 KB; `docToPt` caches blocks per node (`WeakMap`, only blocks that generated no key, a hit whose key a sibling took is converted again) and reads the document's stored keys lazily: 2.1 ms to 0.29 ms after a one-block edit at 5,000 blocks (0.6 to 0.05 ms at 1,000), first conversion 2.2 to 3.2 ms; selection-only transactions already skipped the emit, so that bullet was already true and the shell re-render stays because the toolbar reads the selection; an emitted value now shares untouched blocks with the previous one (documented as read-only, not frozen)"
     - id: 10
       title: Security and supply-chain hardening
       status: pending

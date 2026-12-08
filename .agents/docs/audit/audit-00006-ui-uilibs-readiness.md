@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T18:00:00+07:00
+updated_at: 2026-12-08T18:14:18+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,7 +36,7 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 14, fixed: 22, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 12, fixed: 24, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 29
     unverified: 7
 cleanup_candidates: 6
@@ -119,7 +119,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-14 | medium | DX / docs | `.storybook/stories/introduction.mdx:16` | Getting started omits the StyleX compiler, CSS entry, layers, `:dir()`, and fonts | verified | open |
 | F-15 | medium | rules drift | `packages/uilibs/AGENTS.md:10` vs `.agents/docs/frontend.md:40` | Contradiction on `layout: 'centered'` (53 story files) | verified | open |
 | F-16 | medium | defect | `src/extra/input-phone/input-phone.tsx:146,176,236` | `addInternationalOption` has no effect | verified | fixed |
-| F-17 | medium | performance | `src/extra/input-phone/input-phone.tsx:14,111` | InputPhone bundles every flag (232 KB raw, 50 KB gzip) and renders about 250 SVGs | verified | open |
+| F-17 | medium | performance | `src/extra/input-phone/input-phone.tsx:14,111` | InputPhone bundles every flag (232 KB raw, 50 KB gzip) and renders about 250 SVGs | verified | fixed |
 | F-18 | medium | docs / tests | `input-phone.mdx`, `file-upload.mdx`, `alert.mdx`, `charts.mdx`, and others | Components with naming rules or keys lack an Accessibility section or a Keyboard or Open story | verified | open |
 | F-19 | medium | defect / a11y | `src/extra/file-upload/file-upload.tsx:80-106` | FileUpload leaves the input stale, omits dropped files from the form, and rejects silently | verified | fixed |
 | F-20 | low | a11y (motion) | `sortable.tsx:379-381`, `kanban.tsx:138-160` | Reorder slide ignores `prefers-reduced-motion` | verified | fixed |
@@ -128,7 +128,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-23 | low | a11y / UX | `theme-switcher.tsx:46-72`, all `*.stylex.ts` | ThemeSwitcher name changes with state; read-only is never drawn | verified | fixed |
 | F-24 | low | a11y (color only) | `data-grid-table.stylex.ts:306-345`, `alert.tsx` | Grid row and cell status and Alert tone rely on color | unverified | fixed |
 | F-25 | low | defect | `command.tsx:41-62`, `carousel.tsx:133`, `kanban.tsx:263`, `data-grid-table-pager.tsx:66-67` | Edge cases: Command remount, stale Carousel RTL, Kanban key order, pager count mismatch | verified | fixed |
-| F-26 | low | performance | `portext/react/use-portext-view.ts:~160`, `portext/core/convert.ts:797-805` | Full `docToPt` on every transaction | verified | open |
+| F-26 | low | performance | `portext/react/use-portext-view.ts:~160`, `portext/core/convert.ts:797-805` | Full `docToPt` on every transaction | verified | fixed |
 | F-27 | low | security | `portext/core/sanitize.ts:176-177,249-290`, `snippet-frame.tsx:68-74` | Snippet frame residuals; remote images without `referrerpolicy` | unverified | open |
 | F-28 | low | security | `theme.tsx:76-78`, `theme-script.tsx:34`, `data-grid-cell-ops.ts:67-74`, `link.tsx:63-67` | Unvalidated stored theme, unescaped key regex, spreadsheet formula copy, raw `href` | unverified | open |
 | F-29 | low | supply chain | `pnpm-workspace.yaml:12`, `@dnd-kit/*` | `minimumReleaseAge: 0`; dnd-kit unmaintained since 2024-12; no update bot | verified | open |
@@ -309,6 +309,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Cost:** 232 KB raw and 50 KB gzip, on top of the library's 49 KB gzip. The Storybook chunk is 446 KB.
 - **Second problem:** The country popup renders about 250 SVG items without virtualization.
 - **Fix:** Lazy per-country flags, or virtualize the list.
+- **Status:** fixed (plan-00023 phase 9). `extra/input-phone/phone-flags.ts` loads `country-flag-icons/string/3x2/<XX>.js` per country (a dynamic import of the React flags does not work: they are one module, so every flag chunk imported the same 229 KB barrel, measured in a Storybook build). The Storybook `input-phone` chunk is 257,121 B (60,958 gzip) against 445,849 B (106,169 gzip), 188,728 B smaller; the 257 flag chunks are 0.2 to 5.4 KB. A live check in Chromium: opening the field fetched `US.js` only, opening the list fetched the 9 rows in view, scrolling to the end 17 rows in all, of 246. The list stays unvirtualized (out of scope until a measured jank). The `Lazy flags` story and `phone-flags.test.ts` guard it.
 
 ### F-18 Missing Accessibility sections and stories
 
@@ -372,6 +373,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - `docToPt` walks the whole document on every transaction: 1.47 ms at 1,000 blocks and 6.8 ms at 5,000 on Apple Silicon, roughly 4 to 6 times slower on phones.
   - Selection-only transactions also re-render the shell.
   - Fix: a per-node `WeakMap` cache.
+  - **Status:** fixed (plan-00023 phase 9), except the last claim. `docToPt` caches each top-level block per ProseMirror node in a `WeakMap` and reads the document's stored keys only when a key is generated (that scan of every node was a large part of the cost). At 5,000 blocks in Chromium on Apple Silicon the conversion measured 2.2 ms (2.1 ms after a one-block edit) before and 0.29 ms after the edit, 0.05 ms against 0.6 ms at 1,000 blocks; the first conversion of a document is 3.2 ms (a cost of about 40% for the cache write). This machine measured 2.2 ms where the audit's run read 6.8 ms. Selection-only transactions already skipped the emit (`use-portext-view.ts:182`, `transaction.docChanged`); the shell re-renders on them because the toolbar and floating menus read `state.selection`, so that part is not a defect and stays. The `convert.test.ts` block cache tests guard identity, invalidation, generated keys, a duplicate a cached block meets, plain data in the cache, and the 1 ms budget.
 - **F-27 Snippet frame residuals.**
   - The sandbox itself is sound.
   - An author's snippet can still loop forever, navigate the frame to a phishing page, and run offscreen (no `loading='lazy'`).
