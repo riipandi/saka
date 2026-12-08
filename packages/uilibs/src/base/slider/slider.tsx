@@ -24,6 +24,9 @@ import { sliderRootOrientations as rootOrientations } from './slider.stylex'
 import { sliderControlOrientations as controlOrientations } from './slider.stylex'
 import { sliderTrackOrientations as trackOrientations } from './slider.stylex'
 import { sliderRangeOrientations as rangeOrientations } from './slider.stylex'
+import { sliderThumbSizes as thumbSizes, sliderTrackSizes as trackSizes } from './slider.stylex'
+
+export type SliderSize = 'small' | 'medium' | 'large'
 
 export interface SliderProps extends PartProps<React.ComponentProps<typeof BaseSlider.Root>> {
   /**
@@ -31,6 +34,11 @@ export interface SliderProps extends PartProps<React.ComponentProps<typeof BaseS
    * one thumb takes its `aria-label` when this is not given.
    */
   thumbLabels?: string[]
+  /**
+   * Track thickness and thumb size: `small` (2px track, 10px thumb), `medium` (4px, 12px; default),
+   * or `large` (6px, 16px). The pointer target is 24px at every size. Since v0.12.0.
+   */
+  size?: SliderSize
 }
 
 export function Slider({
@@ -41,6 +49,7 @@ export function Slider({
   max = 100,
   orientation = 'horizontal',
   thumbLabels,
+  size = 'medium',
   ...props
 }: SliderProps) {
   // One thumb unless the value says otherwise.
@@ -62,7 +71,9 @@ export function Slider({
       {...stylex.props(rootOrientations[orientation], style)}
     >
       <BaseSlider.Control {...stylex.props(s.control, controlOrientations[orientation])}>
-        <BaseSlider.Track {...stylex.props(s.track, trackOrientations[orientation])}>
+        <BaseSlider.Track
+          {...stylex.props(s.track, trackOrientations[orientation], trackSizes[orientation][size])}
+        >
           <BaseSlider.Indicator {...stylex.props(s.range, rangeOrientations[orientation])} />
         </BaseSlider.Track>
         {Array.from({ length: thumbCount }, (_, index) => (
@@ -72,7 +83,7 @@ export function Slider({
             aria-label={
               thumbLabels?.[index] ?? (thumbCount === 1 ? props['aria-label'] : undefined)
             }
-            {...stylex.props(s.thumb)}
+            {...stylex.props(s.thumb, thumbSizes[size])}
           />
         ))}
       </BaseSlider.Control>
