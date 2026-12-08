@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T05:39:40+07:00
+updated_at: 2026-12-08T13:59:58+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,7 +36,7 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 31, fixed: 5, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 29, fixed: 7, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 29
     unverified: 7
 cleanup_candidates: 6
@@ -104,10 +104,10 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | ID | Severity | Category | Location | Title | Evidence | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | F-01 | high | defect | `src/extra/calendar/calendar.tsx:110-112` | Calendar month and year dropdowns jump to January or 1900 | verified | fixed |
-| F-02 | high | defect / docs | `src/theme/theme-script.tsx:1,113`, `theme.tsx:181` | Theme is never applied before first paint in the SPA; docs claim it is | verified (mechanism) | open |
+| F-02 | high | defect / docs | `src/theme/theme-script.tsx:1,113`, `theme.tsx:181` | Theme is never applied before first paint in the SPA; docs claim it is | verified (mechanism) | fixed |
 | F-03 | high | performance | `src/assets/fontface.css:5`, `apps/server/src/transport/spa.rs:20-23` | A 947 KB font is preloaded on every first visit, plus 720 KB of obliques, outside the budget | verified | open |
 | F-04 | medium | a11y (forced colors) | `src/styles/popup.stylex.ts:102-124` and others | Highlighted option, checked Radio, pressed Toggle, selected day, and grid selection vanish in forced colors | verified | open |
-| F-05 | medium | defect | `src/theme/theme-script.tsx:1` | `ThemeProvider` throws outside a `RouterProvider` in development builds | verified | open |
+| F-05 | medium | defect | `src/theme/theme-script.tsx:1` | `ThemeProvider` throws outside a `RouterProvider` in development builds | verified | fixed |
 | F-06 | medium | defect | `src/extra/sortable/sortable.tsx:236,413`, `src/extra/kanban/kanban.tsx:530-531` | Unescaped ids in CSS selectors crash drag | verified | fixed |
 | F-07 | medium | a11y | `src/base/field/field.tsx:152-156` | Default `FieldError` is not announced | verified | open |
 | F-08 | medium | a11y | `src/base/scroll-area/scroll-area.tsx:44-49` | ScrollArea viewport is a focusable, unnamed div that cannot be named | verified | open |
@@ -165,6 +165,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Evidence:** verified that the script never renders: the built `main-*.js` contains no script body. The visible flash was not measured.
 - **Fix:** Owner decision (Q3). The recommended fix inlines the `themeScript` IIFE in `apps/server/stub/head.html` at build time and drops `ScriptOnce`, which also fixes F-05. The cheaper alternative is to apply the theme in `useLayoutEffect`, which still leaves a one-frame flash.
 - **Confidence:** high on the mechanism.
+- **Status:** fixed (plan-00023 phase 3). The webapp build emits `theme-boot.js` (`bootTheme` bundled with the app's StyleX, 2.1 KB), `spa.rs` inlines it in the shell head after `stub/head.html` and before every stylesheet, and `ThemeScript` is removed. `theme-boot.test.tsx` proves the boot script and `ThemeProvider` leave `<html>` the same; a Playwright probe against `saka-server` with stored `dark` reads the dark `data-theme`, classes, and background before the entry script runs. `theming.mdx`, `introduction.mdx`, and the `-boundaries.tsx` comment describe the shell boot and no longer promise server behavior.
 
 ### F-03 Font weight on first visit
 
@@ -198,6 +199,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Impact:** Any non-router host in dev or in Vitest.
 - **Fix:** Removed together with F-02.
 - **Confidence:** high.
+- **Status:** fixed (plan-00023 phase 3). `ScriptOnce` and the runtime `@tanstack/react-router` dependency of `uilibs` are gone (it stays a devDependency for the Link stories); a unit test mounts `ThemeProvider` without a router.
 
 ### F-06 Unescaped ids in CSS selectors
 
@@ -320,7 +322,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - Files outside `accept` or `multiple` are dropped silently, with no reject callback and no live status.
 - **Evidence:** verified in Chromium: the input kept its value after a pick, a rejected drop was silent, and `inputAttributes.onChange` never ran.
 - **Fix:** Reset the value, add `onReject`, document that the form value comes from `onChange`, and add a polite status.
-- **Status:** fixed (plan-00023 phase 2). The input is emptied after each read, `onReject` and a polite `labels.rejected` status report turned-away files on a drop and on a pick, and `inputAttributes.onChange` runs first. The `Rejects files` and `Picked files` stories failed before the fix.
+- **Status:** fixed (plan-00023 phase 2). A picked file stays in the input (it is emptied when the picker opens, so the same file is a change again, and a dropped file reaches the app only through `onChange`); `onReject` and a polite `labels.rejected` status report turned-away files on a drop and on a pick, and `inputAttributes.onChange` runs first. The `Rejects files` and `Picked files` stories failed before the fix.
 
 ### F-20 to F-36 (short form)
 
@@ -365,11 +367,12 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - Remote images carry no `referrerPolicy='no-referrer'` (`sanitize.ts:176-177`, `inline-html.tsx:52`, `portext-viewer.tsx:371-381`).
   - Severity depends on Q9.
 - **F-28 Smaller security notes.**
-  - A stored theme value is not checked against `themes`; with `attribute='class'`, a value containing a space throws at `theme-utils.ts:37`.
-  - The cookie regex in `theme-script.tsx:34` is unescaped.
+  - A stored theme value is not checked against `themes`; with `attribute='class'`, a value containing a space throws at `theme-utils.ts:37`. Fixed in plan-00023 phase 3: `ThemeProvider`, its cross-tab handler, and the boot script accept only `themes` plus `system`.
+  - The cookie regex in `theme-script.tsx:34` is unescaped. Fixed in phase 3: the script is gone and the boot reads the escaping `cookieStorageAdapter`.
   - Grid copy does not neutralize `=`, `+`, `-`, or `@` at the start of a cell.
   - `Link` and Breadcrumb pass `href` through as given (document `isSafeLinkHref`).
   - FileUpload and portext image intake trust the client MIME type; the server must validate.
+  - Remaining after phase 3: grid formula copy, `href` docs, and the MIME note (phase 10).
 - **F-29 Supply chain.**
   - `pnpm-workspace.yaml:12` sets `minimumReleaseAge: 0`; pnpm's default is 1440.
   - `@dnd-kit/*` was last published between 2023-11 and 2024-12, with one maintainer.
@@ -383,13 +386,14 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - `globals.css:23` uses `100vh`, which overflows on iOS.
   - No body background or text color is set, so bare pages use browser defaults.
 - **F-32 Test gaps.**
-  - Only theme storage is tested; `theme-script.tsx` is at 17% coverage and `theme-utils.ts` at 50%.
-  - No parity test between `themeScript` and `applyTheme`.
+  - Only theme storage is tested; `theme-script.tsx` is at 17% coverage and `theme-utils.ts` at 50%. Fixed in plan-00023 phase 3: `theme-boot.test.tsx` covers the boot script and the provider.
+  - No parity test between `themeScript` and `applyTheme`. Fixed in phase 3 (one `writeRootTheme` serves both, and the test compares their `<html>`).
   - `scripts/rebrand.ts` is untested.
   - Portext has no RTL story.
   - `data-grid-footers.stories.tsx` has no play.
   - Low coverage: `embed-dialog.tsx` 12%, `data-grid-column.tsx` 48%, `data-grid-cell.tsx` 52%, `kanban.tsx` 59%.
   - `portext-presets.stories.tsx:979` uses a 400 ms upper-bound wait, which risks a flake.
+  - Remaining after phase 3: everything above except the theme runtime (phase 12).
 - **F-33 Docs hygiene.**
   - Comments cite audit or issue IDs, which `rules.md` bans: `vite.config.ts:20`, `focus-visible.stories.tsx:132,153,184`, `menubar.stories.tsx:34,361`, `menubar.mdx:143`, `data-grid-rows.stories.tsx:1148`, and two portext tests.
   - `heatmap.stories.tsx:1,133` uses `StoryObj`.
@@ -486,4 +490,5 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - 2026-12-08T01:51:24+07:00: status set to draft. Six parallel passes ran: baseline, a11y, design system, correctness, performance and security, and docs and hygiene.
 - 2026-12-08T04:23:45+07:00: status in_review to approved; fix plan `plan-00023-uilibs-readiness-remediation.md` written, awaiting the per-phase go-ahead.
 - 2026-12-08T05:39:40+07:00: F-01, F-06, F-16, F-19, and F-25 fixed in plan-00023 phase 2, each proved by a play that failed first. F-16, F-19, and F-25 moved from unverified to verified.
+- 2026-12-08T13:59:58+07:00: F-02 and F-05 fixed in plan-00023 phase 3, and the theme parts of F-28 (stored value checked, cookie key escaped) and F-32 (theme runtime tested, parity test); F-28 and F-32 stay open for phases 10 and 12. FileUpload follow-up to F-19: the input is emptied when the picker opens, so a native submit keeps a picked file.
 - 2026-12-08T02:10:01+07:00: status draft to in_review. Findings consolidated and deduplicated across the passes. The F-01 and F-02 mechanisms were spot-checked in source.

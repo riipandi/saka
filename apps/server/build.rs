@@ -36,6 +36,12 @@ fn main() {
         )
         .expect("write the stub manifest");
     }
+    // `spa.rs` inlines the theme boot script; an unbuilt SPA has none, so the document gets an
+    // empty one. `vite build` writes the real file.
+    let theme_boot = dir.join("theme-boot.js");
+    if !theme_boot.exists() {
+        fs::write(&theme_boot, "").expect("write the empty theme boot script");
+    }
     let routes = dir.join("routes.json");
     if !routes.exists() {
         fs::write(&routes, "null").expect("write the empty route table");

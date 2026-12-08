@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T05:39:40+07:00
+updated: 2026-12-08T13:59:58+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -10,11 +10,11 @@ phases:
     - id: 2
       title: Behavior defects (Calendar, selectors, InputPhone, FileUpload, edge cases)
       status: done
-      note: F-01, F-06, F-16, F-19, F-25 fixed, each with a play that failed first; Command is documented (decide `selected` once); the pager only reproduces with autoResetPageIndex false; FileUpload now empties the input after a read, so a native form submit sends no file
+      note: F-01, F-06, F-16, F-19, F-25 fixed, each with a play that failed first; Command is documented (decide `selected` once); the pager only reproduces with autoResetPageIndex false; FileUpload empties the input when the picker opens (follow-up commit 5b312b5b), so a native form submit keeps a picked file and a drop reaches the app only through `onChange`
     - id: 3
       title: Theme boot from the shell; drop ThemeScript
-      status: pending
-      note: —
+      status: done
+      note: F-02, F-05 fixed and the theme parts of F-28 and F-32; one `writeRootTheme` serves the boot script and the provider, `theme-boot.js` (2.1 KB) is inlined in the shell head, and a Playwright probe finds the dark theme before React mounts; commit 5b312b5b (FileUpload keeps picked files in the native form, the owner's follow-up to phase 2) landed before it
     - id: 4
       title: Forced colors, reduced-motion reorder, read-only look
       status: pending
@@ -157,7 +157,6 @@ The recommendation-based decisions are written out below so no phase guesses.
   - A `.github/dependabot.yml` is added for npm, cargo, and actions.
   - `country-flag-icons` moves to `devDependencies`.
   - `@dnd-kit` stays and gets a roadmap entry; its unlock is an advisory or a React break.
-
 - **D14 (2026-12-08): every dependency of `packages/webapp` and `packages/uilibs` moves to its latest release, majors and 0.x minors included, before any fix lands.** The owner asked for it. It runs first so every later fix targets the updated APIs.
   - Most versions come from the `catalog:` in `pnpm-workspace.yaml`. A catalog bump also moves `packages/emails`, `packages/e2e`, and `packages/plugins`, so their gates run too.
   - A pre-release pin (`tsrs` `7.1.0-beta.tsrs8`) moves to the newest pre-release of the same line. `pnpm outdated` reports none of the direct dependencies a major behind on 2026-12-08; `@tanstack/react-hotkeys` goes from 0.29.6 to 0.35.0, which can break.

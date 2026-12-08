@@ -4,6 +4,7 @@ import { useSelector } from '@tanstack/react-store'
 import { UIProvider } from 'uilibs/base/provider'
 import { ThemeProvider } from 'uilibs/theme'
 import { localeStore } from '#/libraries/locale.store'
+import { themeConfig } from '#/libraries/theme'
 import { getTextDirection } from '#/paraglide/runtime'
 import { GlobalError, GlobalNotFound } from '#/routes/-boundaries'
 import DevTools from '#/routes/-devtools'
@@ -28,7 +29,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <UIProvider direction={getTextDirection(locale)}>
-        <ThemeProvider attribute='data-theme' defaultTheme='system'>
+        <ThemeProvider {...themeConfig}>
           <title>{pageTitle ? `${pageTitle} - Saka` : 'Saka'}</title>
           <Outlet />
           <DevTools queryClient={queryClient} />

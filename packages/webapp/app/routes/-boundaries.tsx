@@ -8,6 +8,7 @@ import { Icon } from 'uilibs/extra/icon'
 import { Text } from 'uilibs/extra/text'
 import { ThemeProvider } from 'uilibs/theme'
 import { useMessages } from '#/libraries/messages'
+import { themeConfig } from '#/libraries/theme'
 import { layoutSize } from '#/styles/constants.stylex'
 import { styles } from '#/styles/element/boundaries.stylex'
 
@@ -25,10 +26,11 @@ function Boundary({
   children: React.ReactNode
 }) {
   // The root route's error component replaces the whole root, providers included, so this page
-  // brings its own: on a reload the theme script and the stored choice would otherwise never run
-  // and the page would fall back to light. A parent provider, when there is one, wins.
+  // brings its own: the shell's boot script has already put the stored theme on `<html>`, but
+  // without a provider nothing follows a later change or the system setting, and the page would
+  // stay as booted. A parent provider, when there is one, wins.
   return (
-    <ThemeProvider attribute='data-theme' defaultTheme='system'>
+    <ThemeProvider {...themeConfig}>
       <title>{`${title} - Saka`}</title>
       <div {...stylex.props(styles.root)}>
         <Container render={<main />} size={layoutSize.reading} style={styles.center}>

@@ -946,3 +946,25 @@ Consequences:
 
 - (positive) every later phase of plan-00023 targets the current APIs.
 - (negative) one declared peer range is exceeded on purpose (D3) until `@vitejs/plugin-react` widens it.
+
+### The theme boots from the shell, before the first paint
+
+Context (2026-12-08): the app is a client-rendered SPA in a Rust shell, so `ThemeScript` (TanStack `ScriptOnce`) never rendered on the client, the theme was applied in a passive effect after the first paint, and `ThemeProvider` threw outside a `RouterProvider` under the `development` condition (audit-00006 F-02, F-05; plan-00023 D3, D4).
+
+Decisions:
+
+- D1: `uilibs/theme/theme-boot` exports `bootTheme(options)`. It reads the stored theme (the storage adapters of `theme-storage.ts`), checks it against `themes` plus `system` while `enableSystem` (`readStoredTheme`), resolves `system` through `matchMedia`, and writes the root through `writeRootTheme` in `theme-utils.ts`. `ThemeProvider` calls the same `readStoredTheme` and `writeRootTheme`, and the cross-tab handler validates with `isKnownTheme`, so the boot script and the provider cannot drift. `themeDefaults` is the one set of option defaults for both. A stored value that is not a theme falls back to `defaultTheme`; the cookie key was already escaped by `cookieStorageAdapter`.
+- D2: the webapp build emits the script. `packages/webapp/scripts/theme-boot.ts` (a Vite plugin, build only) runs a nested Vite build of `app/theme-boot.ts` as an `iife` with the app's StyleX plugin, so `darkThemeClass` is resolved at build time to the hashes the app's stylesheet defines (checked against the built CSS), and emits `apps/server/frontend/theme-boot.js` (about 2 KB). `app/theme-boot.ts` and the root `ThemeProvider` both read `themeConfig` (`app/libraries/theme.ts`), so the shell and the app share the attribute and the default.
+- D3: the server inlines the file in the shell head (`spa.rs`, `include_str!`) after `stub/head.html` and before every stylesheet; `build.rs` writes an empty file when the SPA is not built. `ThemeScript`, `theme-script.tsx`, and the runtime `@tanstack/react-router` dependency of `uilibs` are gone (`@tanstack/react-router` stays a devDependency: the Link stories and docs import it).
+- D4: no SSR is planned. `isServer` guards stay where they are cheap, and `theming.mdx` says the provider assumes a client-rendered page. `theme-boot.test.tsx` holds the parity (stored light, dark, system under both system preferences, cookie and localStorage, unknown and malformed stored values, a key with regular expression characters) and mounts the provider without a router.
+
+Consequences:
+
+- (positive) a user with `dark` stored gets the dark tokens in the first frame; the provider no longer needs a router; one source writes the theme.
+- (negative) a script crosses the package boundary: a future CSP must hash it (audit-00006 F-36); `vite dev` has no boot script, so a dev reload flashes the default theme once; the script is also served as a public file at `/theme-boot.js`; a custom storage adapter has no boot script.
+
+Alternatives considered:
+
+- `useLayoutEffect` in the library: still paints one wrong frame.
+- A docs-only correction: leaves the flash and the dev-mode crash.
+- Resolving `darkThemeClass` with a Vite SSR server, as the route table does: heavier than a second bundle of a real entry file, and it would not prove the bundle the browser runs.

@@ -27,7 +27,20 @@ export function Root({ children }: { children: React.ReactNode }) {
 }
 ```
 
-`ThemeProvider` sets the theme on the `<html>` element before first paint, so the page does not flash the wrong theme. It stores the choice, follows the system setting while the theme is `system`, and syncs across tabs.
+`ThemeProvider` sets the theme on the `<html>` element when React mounts. It stores the choice, follows the system setting while the theme is `system`, and syncs across tabs. A stored value that is not in `themes` (or `system`, while it is enabled) is ignored and the default applies.
+
+### Before first paint
+
+An app that is a client-rendered page in a server-built shell applies the theme in the shell, before the first paint, so the page does not flash the wrong theme. `bootTheme` (`uilibs/theme/theme-boot`) makes the same writes as the provider: the attribute, the dark theme classes, and `color-scheme`. Build it into a classic script with your bundler, pass it the provider's options, and inline it in the document head ahead of every stylesheet. The dark class names are StyleX hashes, so the script must be compiled with the same StyleX options as the app, or the classes will not match its stylesheet.
+
+```ts
+// theme-boot.ts, bundled to a classic script (an `iife`) and inlined in <head>
+import { bootTheme } from 'uilibs/theme/theme-boot'
+
+bootTheme({ attribute: 'data-theme', defaultTheme: 'system' })
+```
+
+Share the options object between the script and the provider, so the shell and the app read the same key and write the same attribute. `bootTheme` supports `localStorage` and `cookie` storage; a custom adapter cannot be built into a script. Without the script the provider still applies the theme on mount, with one frame of the default theme first.
 
 ### ThemeProvider
 
@@ -224,5 +237,5 @@ The argument is a hue in degrees (red is about 25, orange 50, green 150, blue 25
 - **Portaled popups.** A dialog, menu, popover, or tooltip renders under `body`, outside the element that carries a `stylex.createTheme` theme, so it keeps the app theme. Use `ThemeScope` when the popups should follow, or limit a local theme to inline content.
 - **One provider.** A `ThemeProvider` inside another is ignored and passes its children through.
 - **Only `dark` gets the dark class.** A theme name other than `light` or `dark` sets the attribute and nothing else. You style it yourself.
-- **Custom storage and the first paint.** The inline script that applies the theme before first paint supports `localStorage` and `cookie`. A custom storage adapter skips it, so the page can flash the default theme until React runs.
-- **Server rendering.** The server renders the default theme. With `defaultTheme='system'`, the inline script corrects it before paint, so keep the provider at the root.
+- **Custom storage and the first paint.** `bootTheme` supports `localStorage` and `cookie`. A page with a custom storage adapter has no boot script, so it can flash the default theme until React mounts.
+- **No server rendering.** `ThemeProvider` assumes a client-rendered page: on the server it renders the default theme and applies nothing. Keep the provider at the root.
