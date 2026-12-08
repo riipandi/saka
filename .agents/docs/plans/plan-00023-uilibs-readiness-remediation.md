@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T17:02:28+07:00
+updated: 2026-12-08T18:00:00+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -34,8 +34,8 @@ phases:
       note: "commit: see `git log`; F-35 fixed: `onValueChange(value, details?)` on InputPhone, FileUpload (`(files, { name, event })`), Carousel, and the Portext language picker with no shim (the webapp used none of the four); `InputPassword` defaults `current-password`; Toast 5 s default and the `useMediaQuery` React 19.3 floor documented; `useCopy` re-announces a repeat copy (test failed first)"
     - id: 8
       title: Fonts and the size budget in CI
-      status: pending
-      note: —
+      status: done
+      note: "commit: see `git log`; F-03, F-12, F-13 fixed: `allo-font/friendly` (preload 946,988 B to 384,604 B, 384.6 KB is the 384 KB cut the plan names), the Arabic face bundled from `@fontsource-variable/noto-sans-arabic` (the one D5 dependency, no CDN left in the built CSS), `entry-size.mjs` counts the preloaded fonts (read from `spa.rs`, 415.1 KB against 457) and the CSS limits rose to 74.4 / 20.4 KB (measured 67.6 / 18.5, D15), and the new `ci-webapp.yml` runs build and size (no workflow built the webapp before, so it is a new file, not a job in an existing one); the lazy oblique faces were already lazy, so nothing changed there
     - id: 9
       title: InputPhone flags and portext conversion cache
       status: pending

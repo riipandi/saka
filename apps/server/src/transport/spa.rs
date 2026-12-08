@@ -26,7 +26,7 @@ fn shell() -> Shell {
         .body(include_str!("../../stub/body.html"))
         // The body and code faces; the other Allo obliques load only where a page uses them.
         .preload_fonts(&[
-            "allo-font/fonts/webfonts/AlloVariable.woff2",
+            "allo-font/fonts/webfonts/AlloVariableFriendly.woff2",
             "reddit-mono/files/reddit-mono-latin-wght-normal.woff2",
         ])
 }

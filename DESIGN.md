@@ -92,4 +92,4 @@ The catalog in Storybook (`packages/uilibs/.storybook/stories/components.mdx`) l
 
 ## Credits
 
-The token structure, color roles, and component props follow [Reshaped](https://reshaped.so). The typefaces are [Allo](https://allo.joshpuckett.me) and [Reddit Mono](https://fonts.google.com/specimen/Reddit+Mono), both under the SIL Open Font License. Icons are [Keyline Icons](https://keylineicons.com), released under the MIT license.
+The token structure, color roles, and component props follow [Reshaped](https://reshaped.so). The typefaces are [Allo](https://allo.joshpuckett.me), [Reddit Mono](https://fonts.google.com/specimen/Reddit+Mono), and [Noto Sans Arabic](https://fonts.google.com/noto/specimen/Noto+Sans+Arabic), all under the SIL Open Font License. Icons are [Keyline Icons](https://keylineicons.com), released under the MIT license.

@@ -201,6 +201,9 @@ catalogs:
     '@codemirror/view':
       specifier: ^6.44.2
       version: 6.44.2
+    '@fontsource-variable/noto-sans-arabic':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@fontsource-variable/reddit-mono':
       specifier: ^5.3.1
       version: 5.3.1
@@ -563,6 +566,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
+      '@fontsource-variable/noto-sans-arabic':
+        specifier: 'catalog:'
+        version: 5.3.1
       '@fontsource-variable/reddit-mono':
         specifier: 'catalog:'
         version: 5.3.1
@@ -1592,6 +1598,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/noto-sans-arabic@5.3.1':
+    resolution: {integrity: sha512-fNsU9VEq01HZzVZnRr0KBE2RGEFDgTKorjHloJnssqFPxon1edQ5K0IcRyijbe+eFJ351BnzraW4k/VdQmf8fg==}
 
   '@fontsource-variable/reddit-mono@5.3.1':
     resolution: {integrity: sha512-PWFA+bbmUOwhdtDSK4yvLSmp0jZpvgKQZUZPf7nIUWg2lstFWjAf1oVIQp9H0cxdCB8NTjBuqE+GPDjhRdJZBQ==}
@@ -7203,6 +7212,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/noto-sans-arabic@5.3.1': {}
 
   '@fontsource-variable/reddit-mono@5.3.1': {}
 

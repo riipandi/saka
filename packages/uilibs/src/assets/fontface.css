@@ -1,8 +1,10 @@
 /*
- * Allo, self-hosted from the `allo-font` package: the variable face (weight 100 900, optical size,
- * roundness) and the nine obliques. The bundler emits the woff2 files and rewrites their URLs.
+ * Allo, self-hosted from the `allo-font` package: the friendly variable face (weight 100 900,
+ * optical size, roundness fixed; the full face is 947 KB, this one 385 KB) and the nine obliques,
+ * which the browser fetches only when italic text is on the page. The bundler emits the woff2 files
+ * and rewrites their URLs.
  */
-@import 'allo-font/allo.css';
+@import 'allo-font/friendly';
 
 /* Reddit Mono, self-hosted from `@fontsource-variable/reddit-mono` (weight 200 900, three subsets). */
 @import '@fontsource-variable/reddit-mono/wght.css';
@@ -13,14 +15,14 @@
  * without a token change; the file loads only on a page that renders Arabic text.
  * Its weight range must equal the Latin face's (100 900): faces of one family are matched by weight
  * first, so a wider range makes this face win for every weight and the Latin text falls back.
- * noto-sans-arabic-arabic-wght-normal (pinned major — immutable TTL on jsDelivr)
+ * The file is the Arabic subset of `@fontsource-variable/noto-sans-arabic` (OFL), self-hosted.
  */
 @font-face {
   font-family: 'Allo';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-arabic:vf@5/arabic-wght-normal.woff2)
+  src: url('@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2')
     format('woff2-variations');
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }

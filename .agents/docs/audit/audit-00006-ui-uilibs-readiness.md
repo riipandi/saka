@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T17:27:27+07:00
+updated_at: 2026-12-08T18:00:00+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,7 +36,7 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 17, fixed: 19, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 14, fixed: 22, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 29
     unverified: 7
 cleanup_candidates: 6
@@ -105,7 +105,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | --- | --- | --- | --- | --- | --- | --- |
 | F-01 | high | defect | `src/extra/calendar/calendar.tsx:110-112` | Calendar month and year dropdowns jump to January or 1900 | verified | fixed |
 | F-02 | high | defect / docs | `src/theme/theme-script.tsx:1,113`, `theme.tsx:181` | Theme is never applied before first paint in the SPA; docs claim it is | verified (mechanism) | fixed |
-| F-03 | high | performance | `src/assets/fontface.css:5`, `apps/server/src/transport/spa.rs:20-23` | A 947 KB font is preloaded on every first visit, plus 720 KB of obliques, outside the budget | verified | open |
+| F-03 | high | performance | `src/assets/fontface.css:5`, `apps/server/src/transport/spa.rs:20-23` | A 947 KB font is preloaded on every first visit, plus 720 KB of obliques, outside the budget | verified | fixed |
 | F-04 | medium | a11y (forced colors) | `src/styles/popup.stylex.ts:102-124` and others | Highlighted option, checked Radio, pressed Toggle, selected day, and grid selection vanish in forced colors | verified | fixed |
 | F-05 | medium | defect | `src/theme/theme-script.tsx:1` | `ThemeProvider` throws outside a `RouterProvider` in development builds | verified | fixed |
 | F-06 | medium | defect | `src/extra/sortable/sortable.tsx:236,413`, `src/extra/kanban/kanban.tsx:530-531` | Unescaped ids in CSS selectors crash drag | verified | fixed |
@@ -114,8 +114,8 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-09 | medium | color | `src/styles/colors.stylex.ts` (`foregroundWarning`) | Light warning text is nearly the same color as primary (ΔE 2.9) | verified | fixed |
 | F-10 | medium | contrast | `badge.stylex.ts:19`, `colors.stylex.ts:46`, `data-grid.stylex.ts:578-595` | Badge `highlighted`, `borderWarning`, and grid column checkbox fall below WCAG | verified | fixed |
 | F-11 | medium | contrast | `colors.stylex.ts:33` (`backgroundTrack`) | Progress, Meter, and Slider tracks are 1.2:1 against the page | verified | fixed |
-| F-12 | medium | performance | `packages/webapp/scripts/entry-size.mjs`, `.github/workflows/` | Entry has about 2% headroom and the budget is not enforced in CI | verified | open |
-| F-13 | medium | privacy / supply chain | `src/assets/fontface.css:23` | Arabic face loads from jsDelivr on a floating tag; the header says self-hosted | verified | open |
+| F-12 | medium | performance | `packages/webapp/scripts/entry-size.mjs`, `.github/workflows/` | Entry has about 2% headroom and the budget is not enforced in CI | verified | fixed |
+| F-13 | medium | privacy / supply chain | `src/assets/fontface.css:23` | Arabic face loads from jsDelivr on a floating tag; the header says self-hosted | verified | fixed |
 | F-14 | medium | DX / docs | `.storybook/stories/introduction.mdx:16` | Getting started omits the StyleX compiler, CSS entry, layers, `:dir()`, and fonts | verified | open |
 | F-15 | medium | rules drift | `packages/uilibs/AGENTS.md:10` vs `.agents/docs/frontend.md:40` | Contradiction on `layout: 'centered'` (53 story files) | verified | open |
 | F-16 | medium | defect | `src/extra/input-phone/input-phone.tsx:146,176,236` | `addInternationalOption` has no effect | verified | fixed |
@@ -504,4 +504,5 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - 2026-12-08T04:23:45+07:00: status in_review to approved; fix plan `plan-00023-uilibs-readiness-remediation.md` written, awaiting the per-phase go-ahead.
 - 2026-12-08T05:39:40+07:00: F-01, F-06, F-16, F-19, and F-25 fixed in plan-00023 phase 2, each proved by a play that failed first. F-16, F-19, and F-25 moved from unverified to verified.
 - 2026-12-08T13:59:58+07:00: F-02 and F-05 fixed in plan-00023 phase 3, and the theme parts of F-28 (stored value checked, cookie key escaped) and F-32 (theme runtime tested, parity test); F-28 and F-32 stay open for phases 10 and 12. FileUpload follow-up to F-19: the input is emptied when the picker opens, so a native submit keeps a picked file.
+- 2026-12-08T18:00:00+07:00: F-03, F-12, and F-13 fixed in plan-00023 phase 8. `fontface.css:5` imports `allo-font/friendly` (the preloaded Allo file is 384,604 B, was 946,988 B), and `spa.rs:29`, `build.rs:33` and the manager head follow the file. The Arabic face is bundled from `@fontsource-variable/noto-sans-arabic` (no `cdn.jsdelivr.net` in the built CSS; the Calendar `ArabicLeftToRight` story fetched the local file in light and dark). `entry-size.mjs` counts the preloaded fonts (415.1 KB against 457) and the CSS limits rose to 74.4 / 20.4 KB; `.github/workflows/ci-webapp.yml` runs build and size.
 - 2026-12-08T02:10:01+07:00: status draft to in_review. Findings consolidated and deduplicated across the passes. The F-01 and F-02 mechanisms were spot-checked in source.

@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fonts: the page loads the friendly cut of Allo (385 KB, was the 947 KB full face), so a first visit downloads about 560 KB less, and the Arabic face is served from the app (`@fontsource-variable/noto-sans-arabic`) instead of jsDelivr, so no request leaves for a CDN and a strict `font-src 'self'` policy holds. The roundness axis of Allo is fixed.
 - Portext: copying twice in a row says "Copied" again for a screen reader, instead of staying silent the second time.
 
 ## [0.11.0] - 2026-12-04

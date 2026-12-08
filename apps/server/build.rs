@@ -30,7 +30,7 @@ fn main() {
             &manifest,
             r#"{
                 "stub": {"file": "assets/stub.js", "isEntry": true},
-                "allo-font/fonts/webfonts/AlloVariable.woff2": {"file": "assets/stub.woff2"},
+                "allo-font/fonts/webfonts/AlloVariableFriendly.woff2": {"file": "assets/stub.woff2"},
                 "reddit-mono/files/reddit-mono-latin-wght-normal.woff2": {"file": "assets/stub.woff2"}
             }"#,
         )
