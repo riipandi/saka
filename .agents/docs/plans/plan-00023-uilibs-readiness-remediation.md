@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T16:29:15+07:00
+updated: 2026-12-08T16:44:34+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -365,6 +365,7 @@ The recommendation-based decisions are written out below so no phase guesses.
       - The `shape.md` counts updated.
       - The catalog links to `portext.mdx` instead of listing props.
       - A hooks section in the catalog.
+      - The three items of `issue-00018`: hidden text for grid row status tints, a name for the webapp notifications `ScrollArea`, and a check (fix if it reproduces) that the dynamic pinning style keeps a drag style's `transform` and `zIndex` (the owner asked on 2026-12-08).
     - Validation:
       - `just check-ui-docs` passes with the new rules, and `check:docs:test` passes with a case per new rule.
       - `check:docs:render` passes.
