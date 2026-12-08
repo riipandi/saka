@@ -10,8 +10,6 @@ allowBuilds:
 
 verifyDepsBeforeRun: false
 
-minimumReleaseAge: 0
-
 # One Vite for every package, whatever a plugin asks for.
 overrides:
   glob: "^14.0.6"

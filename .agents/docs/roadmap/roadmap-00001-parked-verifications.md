@@ -1,7 +1,7 @@
 ---
 status: living
 created: 2026-11-22T15:05:00+07:00
-updated: 2026-11-27T19:21:47+07:00
+updated: 2026-12-08T18:25:55+07:00
 references: handover-00008-ui-leftovers-remediation, plan-00004-ui-audit-remediation, plan-00013-uilibs-grid-and-gate-leftovers, plan-00014-uilibs-implementation-audit-remediation, architecture.md (the former "Parked" section)
 ---
 
@@ -88,3 +88,13 @@ Plan 00014 fixed 76 of the audit's 81 findings and decided against these. Each i
 - **Constraining `style` per part** (D23, X-14). `StyleProp` stays the one shape. Unlock: a part where a consumer's style breaks its layout.
 
 **First move for any item:** open an issue item with the evidence, then plan it.
+
+### RI-7: `@dnd-kit` is unmaintained
+
+_(from audit-00006 F-29, plan-00023 D13)_
+
+- status: parked (unlock: an advisory against `@dnd-kit/*`, or a React release it breaks on; updated 2026-12-08)
+
+`Sortable`, `Kanban`, and the data grid's row dragging use `@dnd-kit/core` 6.3.1, `sortable` 10.0.0, `modifiers` 9.0.0, and `utilities` 3.2.2 (`extra/sortable/sortable.tsx`, `extra/kanban/kanban.tsx`, `data-grid/data-grid-table-dnd.tsx`). The last releases are 2024-12-05, 2024-12-04, 2024-12-04, and 2023-11-06, from one maintainer, and the peer range is `react >=16.8` with no later release. `pnpm audit --prod` is clean on 2026-12-08, the library stays on it, and the owner chose not to replace it now (plan-00023 D13). The sensors, the announcements, and the reduced-motion handling are built on its API, so a replacement is a rewrite of the three components, not a swap.
+
+**Unlock:** an advisory against a `@dnd-kit` package, or a React release it breaks on. **First move:** compare `@dnd-kit/react` (the maintainer's rewrite) and a native pointer-and-keyboard implementation against the stories that drag (`Sortable`, `Kanban`, the grid's row drag) and the forced-colors and reduced-motion plays.

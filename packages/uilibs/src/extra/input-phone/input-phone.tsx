@@ -132,7 +132,7 @@ function FlagComponent({
   )
   const svg = useFlag(country, near)
   if (svg) {
-    // The markup is the package's own file for this country, never user input; the name is escaped.
+    // Trust boundary: the package's own SVG for this country, plus the name, which `titled` escapes.
     return (
       <span
         key='flag'

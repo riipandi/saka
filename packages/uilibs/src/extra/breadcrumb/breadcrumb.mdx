@@ -102,6 +102,7 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 
 ## Caveats
 
+- `BreadcrumbLink` passes `href` to the `<a>` as given, so an address a user typed (`javascript:alert(1)`, `data:`) runs on click. Check it first with `isSafeLinkHref` from `uilibs/portext`, which accepts `http`, `https`, `mailto`, `tel`, and relative addresses.
 - `BreadcrumbPage` is a plain `span` with `aria-current='page'` and no role, so a screen reader announces the current page as text, not as a disabled link.
 - A `BreadcrumbEllipsis` inside a menu trigger needs its own `aria-label` on the trigger; the Dropdown story sets one.
 - `BreadcrumbSeparator` is an `li` marked `aria-hidden`, so keep it a sibling of the items, not a child of one.

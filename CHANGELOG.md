@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Data grid: `DataGridCellSelection` takes `escapeFormulas`, and `escapeDataGridFormulas` is exported. A copied or cut field that starts with `=`, `+`, `-`, or `@` gets a leading apostrophe, so a spreadsheet it is pasted into reads text instead of running a formula; a plain number such as `-12.5` is left alone. It is off by default, because the apostrophe also shows when the text is pasted back into the grid.
+- `.github/dependabot.yml` opens a weekly pull request for the npm, Cargo, and GitHub Actions updates.
+
 ### Changed
 
 - Colors: in light mode warning text is an ochre, so an Alert, Badge, Toast, or Button in warning no longer reads as the terracotta primary, and the warning edge is darker (3:1 against the page and its faded fill, was 2:1). In dark mode the modal scrim is darker, so the page behind a dialog recedes.
@@ -21,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Portext: a remote image asks the browser to send no referrer (`referrerPolicy='no-referrer'`) in the viewer, the editor, and an inline snippet, so the host of a picture does not learn which page the reader is on; an isolated snippet frame is lazy, so it does not run until it is near the screen. An InputPhone country name that holds `$&` or markup is shown as the flag title text, not read as a replacement pattern.
+- Docs: Link, Breadcrumb, FileUpload, and the Portext page say that the address an app passes to `href` goes through `isSafeLinkHref`, that the server validates an uploaded file's content, and that the value `onChange` reports must not be mutated; the install list names `@fontsource-variable/reddit-mono`, `@fontsource-variable/noto-sans-arabic`, and `country-flag-icons`.
+- The pnpm release-age setting is back to pnpm's default (one day) instead of `0`, so an install does not take a package published within the day.
 - Fonts: the page loads the friendly cut of Allo (385 KB, was the 947 KB full face), so a first visit downloads about 560 KB less, and the Arabic face is served from the app (`@fontsource-variable/noto-sans-arabic`) instead of jsDelivr, so no request leaves for a CDN and a strict `font-src 'self'` policy holds. The roundness axis of Allo is fixed.
 - Portext: copying twice in a row says "Copied" again for a screen reader, instead of staying silent the second time.
 

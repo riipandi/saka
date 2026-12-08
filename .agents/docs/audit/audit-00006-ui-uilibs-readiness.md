@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T18:14:18+07:00
+updated_at: 2026-12-08T18:27:40+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,9 +36,9 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 12, fixed: 24, deferred: 0, wont_fix: 0, false_positive: 0 }
-    verified: 29
-    unverified: 7
+        { open: 8, fixed: 28, deferred: 0, wont_fix: 0, false_positive: 0 }
+    verified: 33
+    unverified: 3
 cleanup_candidates: 6
 optimization_opportunities: 3
 open_questions: 14
@@ -129,10 +129,10 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-24 | low | a11y (color only) | `data-grid-table.stylex.ts:306-345`, `alert.tsx` | Grid row and cell status and Alert tone rely on color | unverified | fixed |
 | F-25 | low | defect | `command.tsx:41-62`, `carousel.tsx:133`, `kanban.tsx:263`, `data-grid-table-pager.tsx:66-67` | Edge cases: Command remount, stale Carousel RTL, Kanban key order, pager count mismatch | verified | fixed |
 | F-26 | low | performance | `portext/react/use-portext-view.ts:~160`, `portext/core/convert.ts:797-805` | Full `docToPt` on every transaction | verified | fixed |
-| F-27 | low | security | `portext/core/sanitize.ts:176-177,249-290`, `snippet-frame.tsx:68-74` | Snippet frame residuals; remote images without `referrerpolicy` | unverified | open |
-| F-28 | low | security | `theme.tsx:76-78`, `theme-script.tsx:34`, `data-grid-cell-ops.ts:67-74`, `link.tsx:63-67` | Unvalidated stored theme, unescaped key regex, spreadsheet formula copy, raw `href` | unverified | open |
-| F-29 | low | supply chain | `pnpm-workspace.yaml:12`, `@dnd-kit/*` | `minimumReleaseAge: 0`; dnd-kit unmaintained since 2024-12; no update bot | verified | open |
-| F-30 | low | hygiene | `packages/uilibs/package.json`, `introduction.mdx:24` | `country-flag-icons` is a runtime dependency used only by a story; reddit-mono is missing from the install list | verified | open |
+| F-27 | low | security | `portext/core/sanitize.ts:176-177,249-290`, `snippet-frame.tsx:68-74` | Snippet frame residuals; remote images without `referrerpolicy` | verified | fixed |
+| F-28 | low | security | `theme.tsx:76-78`, `theme-script.tsx:34`, `data-grid-cell-ops.ts:67-74`, `link.tsx:63-67` | Unvalidated stored theme, unescaped key regex, spreadsheet formula copy, raw `href` | verified | fixed |
+| F-29 | low | supply chain | `pnpm-workspace.yaml:12`, `@dnd-kit/*` | `minimumReleaseAge: 0`; dnd-kit unmaintained since 2024-12; no update bot | verified | fixed |
+| F-30 | low | hygiene | `packages/uilibs/package.json`, `introduction.mdx:24` | `country-flag-icons` is a runtime dependency used only by a story; reddit-mono is missing from the install list | verified | fixed |
 | F-31 | low | CSS | `src/assets/reset.css:91-100`, `globals.css:20-25` | Invalid `:where(::placeholder)` rules; `100vh`; no body color or background | verified | open |
 | F-32 | low | tests | `src/theme/*`, `scripts/rebrand.ts`, `src/portext`, `data-grid-footers.stories.tsx` | Theme runtime, rebrand, and portext RTL untested; low-coverage files | verified | open |
 | F-33 | low | docs hygiene | various | Comments cite audit IDs; `StoryObj`; 64 Canvas without snippet; stale counts and budgets | verified | open |
@@ -379,21 +379,24 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - An author's snippet can still loop forever, navigate the frame to a phishing page, and run offscreen (no `loading='lazy'`).
   - Remote images carry no `referrerPolicy='no-referrer'` (`sanitize.ts:176-177`, `inline-html.tsx:52`, `portext-viewer.tsx:371-381`).
   - Severity depends on Q9.
+  - **Status:** fixed (plan-00023 phase 10), with the residual below accepted (D8, Q9 treats author content as untrusted). Verified in the tree before the change: `sanitize.ts` set `loading='lazy'` on an `img` and no `referrerpolicy`, `inline-html.tsx` and the viewer `ImageView` set `loading` only, and `snippet-frame.tsx` rendered the `iframe` with no `loading`. Now `sanitize.ts` writes `referrerpolicy='no-referrer'` on every `img` it keeps, `inline-html.tsx` and the viewer `ImageView` set `referrerPolicy='no-referrer'`, the editor `ImageView` (`node-views/simple-views.tsx`, a fourth site the audit did not list) does too, and `PortextSnippetFrame` is `loading='lazy'`. Each has a test that failed with the line removed (`sanitize.test.ts`, `portext-views.test.tsx`, `portext-nodes.test.tsx`). Residual: an `isolated` author script can still loop or navigate its own frame; click-to-run is out of scope. The snippet document's own images (`img-src https:` in `snippetContentSecurityPolicy`) send whatever referrer a `srcdoc` frame carries and have no `referrer` meta: left unchanged, since the frame has an opaque origin.
 - **F-28 Smaller security notes.**
   - A stored theme value is not checked against `themes`; with `attribute='class'`, a value containing a space throws at `theme-utils.ts:37`. Fixed in plan-00023 phase 3: `ThemeProvider`, its cross-tab handler, and the boot script accept only `themes` plus `system`.
   - The cookie regex in `theme-script.tsx:34` is unescaped. Fixed in phase 3: the script is gone and the boot reads the escaping `cookieStorageAdapter`.
   - Grid copy does not neutralize `=`, `+`, `-`, or `@` at the start of a cell.
   - `Link` and Breadcrumb pass `href` through as given (document `isSafeLinkHref`).
   - FileUpload and portext image intake trust the client MIME type; the server must validate.
-  - Remaining after phase 3: grid formula copy, `href` docs, and the MIME note (phase 10).
+  - **Status:** fixed (plan-00023 phase 10; the theme parts in phase 3). Verified before the change: `serializeDataGridClipboardText` wrote a field as is (`data-grid-cell-ops.ts:66-71`), `Link` and `BreadcrumbLink` spread `href` untouched, and `acceptsFile` reads the client's `file.type` (`file-upload.tsx:63`), as does the portext image intake (`portext-editor.tsx:482`). Now `DataGridCellSelection` takes an opt-in `escapeFormulas` (default off, since the apostrophe survives a paste back into the grid) that runs `escapeDataGridFormulas` over the copy and cut grid, and the function is exported (OWASP list plus a number exemption, so `-12.5` stays; `data-grid-cell-ops.test.ts` cases, and the `CopyEscapesFormulas` play reads the text a copy event writes). `link.mdx` and `breadcrumb.mdx` point to `isSafeLinkHref` (exported from `uilibs/portext`), and `file-upload.mdx` says the server validates the content.
 - **F-29 Supply chain.**
   - `pnpm-workspace.yaml:12` sets `minimumReleaseAge: 0`; pnpm's default is 1440.
   - `@dnd-kit/*` was last published between 2023-11 and 2024-12, with one maintainer.
   - No Dependabot or Renovate configuration exists.
   - All 46 runtime dependencies are MIT or OFL-1.1, and no install scripts run.
+  - **Status:** fixed (plan-00023 phase 10), the `@dnd-kit` part parked. `pnpm-workspace.yaml` no longer sets `minimumReleaseAge` (pnpm 12.25.1 then applies its default of one day, and `pnpm install --frozen-lockfile` fails on a lockfile entry younger than that: the 14 entries phase 1 locked from 2026-12-07 were rejected on 2026-12-08T11:25Z, the newest, `@tanstack/react-hotkeys` 0.35.0, ages out at 2026-12-08T20:00Z), `.github/dependabot.yml` covers npm, cargo, and the workflows and composite actions, and `roadmap-00001` RI-7 holds `@dnd-kit` (core 6.3.1 and sortable 10.0.0 last published 2024-12-04/05, utilities 3.2.2 on 2023-11-06; `pnpm audit --prod` reports no known vulnerabilities on 2026-12-08). The unlock is an advisory or a React break.
 - **F-30 Install list.**
   - `country-flag-icons` is imported only by `data-grid/stories/_mocks.tsx:3`; it belongs in devDependencies.
   - `@fontsource-variable/reddit-mono` is missing from the install list in `introduction.mdx`.
+  - **Status:** fixed (plan-00023 phase 10), and the first claim is superseded. Phase 9 made `country-flag-icons` a runtime dependency (InputPhone reads `string/3x2/<XX>.js` through `import.meta.glob`, so a consumer's Vite needs the package), so it stays in `dependencies` (D13's move to `devDependencies` would break the field in a consumer's build); `introduction.mdx` lists it under Input Phone, and the Arabic face `@fontsource-variable/noto-sans-arabic` (imported by `fontface.css`, missing the same way) joins `reddit-mono` in the install list.
 - **F-31 Global CSS.**
   - `reset.css:91-100` puts a pseudo-element inside `:where()`, so the rule compiles to `:where(){…}` and never applies. It also references a non-existent `--color-text-secondary` and a literal `#9ca3af`.
   - `globals.css:23` uses `100vh`, which overflows on iOS.
@@ -437,6 +440,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **F-36 No CSP or security headers (cross-area).**
   - `crates/vixum` sets only content-type and cache-control.
   - A future CSP must allow for the shell's inline style, Base UI's style tags, the `UIProvider` nonce (not passed by `__root.tsx:30`), F-13, embed frames, and `img-src https:`.
+  - **Status:** open; the server CSP issue is filed in plan-00023 phase 13. What a CSP has to allow as of plan-00023 phase 10: `script-src 'self'` plus the `sha256-` hash of the inline `<script>` body that `apps/server/src/transport/spa.rs` writes into the shell head (the contents of `apps/server/frontend/theme-boot.js`; the hash changes with every build that changes a compiled dark class name, so it is computed from the built file, not stored); `font-src 'self'` (all three faces are self-hosted since phase 8, and the built CSS has no `cdn.jsdelivr.net`); `style-src` for the shell's inline style and the style tags Base UI adds (pass a nonce through `UIProvider`, which `__root.tsx` does not do yet); `img-src` with `https:` and `data:` for portext images and the sandboxed snippet frame's own policy; `frame-src` for the embed hosts `www.youtube.com` and `player.vimeo.com` (`embed.ts`), and the snippet frame, whose `srcdoc` carries its own CSP; no CDN origin anywhere.
 
 ## Optimization opportunities
 
@@ -507,4 +511,5 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - 2026-12-08T05:39:40+07:00: F-01, F-06, F-16, F-19, and F-25 fixed in plan-00023 phase 2, each proved by a play that failed first. F-16, F-19, and F-25 moved from unverified to verified.
 - 2026-12-08T13:59:58+07:00: F-02 and F-05 fixed in plan-00023 phase 3, and the theme parts of F-28 (stored value checked, cookie key escaped) and F-32 (theme runtime tested, parity test); F-28 and F-32 stay open for phases 10 and 12. FileUpload follow-up to F-19: the input is emptied when the picker opens, so a native submit keeps a picked file.
 - 2026-12-08T18:00:00+07:00: F-03, F-12, and F-13 fixed in plan-00023 phase 8. `fontface.css:5` imports `allo-font/friendly` (the preloaded Allo file is 384,604 B, was 946,988 B), and `spa.rs:29`, `build.rs:33` and the manager head follow the file. The Arabic face is bundled from `@fontsource-variable/noto-sans-arabic` (no `cdn.jsdelivr.net` in the built CSS; the Calendar `ArabicLeftToRight` story fetched the local file in light and dark). `entry-size.mjs` counts the preloaded fonts (415.1 KB against 457) and the CSS limits rose to 74.4 / 20.4 KB; `.github/workflows/ci-webapp.yml` runs build and size.
+- 2026-12-08T18:27:40+07:00: F-27, F-28, F-29, and F-30 fixed in plan-00023 phase 10 (F-27 and F-28 were unverified and are now verified). Referrer policy at four image sites and a lazy snippet frame, an opt-in `escapeFormulas` for grid copy, `isSafeLinkHref` and server-validation notes, `minimumReleaseAge` removed (the install now rejects a lockfile entry younger than a day), `.github/dependabot.yml`, the install list, and RI-7 for `@dnd-kit`. F-30's `devDependencies` move is superseded: phase 9 made `country-flag-icons` a runtime dependency. A hostile-name probe found a real defect in the flag title (`$&` in the replacement string), fixed with a replacer function. F-36 stays open with the CSP requirements recorded.
 - 2026-12-08T02:10:01+07:00: status draft to in_review. Findings consolidated and deduplicated across the passes. The F-01 and F-02 mechanisms were spot-checked in source.

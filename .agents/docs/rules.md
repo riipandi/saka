@@ -26,6 +26,7 @@ The cross-area rules behind `AGENTS.md`. Area rules: `backend.md` (Rust: `apps/`
 
 - A new dependency needs the owner's approval. Rust: declared once in `[workspace.dependencies]` (`backend.md`, "Rust code"). JavaScript: a version used by more than one package is a `catalog:` entry in `pnpm-workspace.yaml`.
 - No backward compatibility (early-stage project): a replaced name, shape, or stored value is removed, not aliased or migrated.
+- Supply chain: `pnpm-workspace.yaml` leaves `minimumReleaseAge` unset, so pnpm's own default (one day) applies at install, and `pnpm install --frozen-lockfile` also fails on a lockfile entry younger than that; a lockfile written from a release published within the day cannot be installed until it ages. `.github/dependabot.yml` opens one weekly pull request per ecosystem (npm, cargo, GitHub Actions) for minor and patch updates and a pull request for each major, after a three day cooldown. `pnpm audit --prod` is the manual check before a release.
 
 ## Comments and names
 

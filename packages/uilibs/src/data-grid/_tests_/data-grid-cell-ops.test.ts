@@ -9,6 +9,7 @@ import {
   buildDataGridClearDetails,
   buildDataGridFillDetails,
   buildDataGridPasteDetails,
+  escapeDataGridFormulas,
   extendDataGridSelection,
   getDataGridActiveRegionGrid,
   getDataGridClipboardValue,
@@ -67,6 +68,47 @@ describe('parseDataGridClipboardText', () => {
     ['a mid-field quote as literal text', 'ab"c\td', [['ab"c', 'd']]]
   ])('reads %s', (_name, text, expected) => {
     expect(parseDataGridClipboardText(text)).toEqual(expected)
+  })
+})
+
+describe('escapeDataGridFormulas', () => {
+  it.each([
+    '=SUM(A1:A2)',
+    '+1+1',
+    '-1+1',
+    '@SUM(1)',
+    '\t=1',
+    '\r=1',
+    '-A1',
+    '=HYPERLINK("https://owl.post")'
+  ])('makes %j text', (field) => {
+    expect(escapeDataGridFormulas([[field]])).toEqual([[`'${field}`]])
+  })
+
+  it.each(['Hedwig', '', 'a=b', "'=1", '-12', '+5', '-12.5', '.5', '1e5', '-1.5e-3', '0'])(
+    'leaves %j alone',
+    (field) => {
+      expect(escapeDataGridFormulas([[field]])).toEqual([[field]])
+    }
+  )
+
+  it('keeps the shape of the grid and does not change the one it was given', () => {
+    const grid = [
+      ['=1', 'x'],
+      ['y', '@z']
+    ]
+    expect(escapeDataGridFormulas(grid)).toEqual([
+      ["'=1", 'x'],
+      ['y', "'@z"]
+    ])
+    expect(grid).toEqual([
+      ['=1', 'x'],
+      ['y', '@z']
+    ])
+  })
+
+  it('reaches the text that serializes, quoting included', () => {
+    expect(serializeDataGridClipboardText(escapeDataGridFormulas([['=A\tB']]))).toBe('"\'=A\tB"')
   })
 })
 

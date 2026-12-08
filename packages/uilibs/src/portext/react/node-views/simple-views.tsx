@@ -38,6 +38,7 @@ export function ImageView() {
           title={typeof node.attrs.title === 'string' ? node.attrs.title : undefined}
           width={typeof node.attrs.width === 'number' ? node.attrs.width : undefined}
           height={typeof node.attrs.height === 'number' ? node.attrs.height : undefined}
+          referrerPolicy='no-referrer'
           onError={() => setFailed(src)}
           {...stylex.props(prose.image)}
         />

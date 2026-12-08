@@ -703,6 +703,78 @@ export const SpreadsheetFill = meta.story({
   }
 })
 
+interface IClue {
+  id: string
+  clue: string
+}
+
+const clues: IClue[] = [
+  { id: 'c1', clue: '=Hogwarts!A1' },
+  { id: 'c2', clue: '-12.5' },
+  { id: 'c3', clue: 'Robert Langdon' }
+]
+
+/**
+ * With `escapeFormulas`, a copied field that a spreadsheet would run as a formula gets a leading
+ * apostrophe; a plain number and ordinary text are copied as they are.
+ */
+export const CopyEscapesFormulas = meta.story({
+  name: 'Copy escapes formulas',
+  render: () => {
+    const [copied, setCopied] = useState('')
+    const columns = useMemo<ColumnDef<DataGridFeatures, IClue>[]>(
+      () => [{ accessorKey: 'clue', header: 'Clue', size: 240 }],
+      []
+    )
+    const table = useTable({
+      features: dataGridFeatures,
+      columns,
+      data: clues,
+      getRowId: (row: IClue) => row.id
+    })
+    return (
+      <DataGrid
+        table={table}
+        recordCount={clues.length}
+        onCellsCopy={({ text }) => setCopied(text)}
+        tableLayout={{ cellSelection: true }}
+      >
+        <DataGridCellSelection table={table} escapeFormulas />
+        <DataGridContainer>
+          <DataGridScrollArea table={table}>
+            <DataGridTable aria-label='Clues' table={table} />
+          </DataGridScrollArea>
+        </DataGridContainer>
+        <output aria-label='Copied text'>{copied}</output>
+      </DataGrid>
+    )
+  },
+  play: async ({ canvasElement, canvas }) => {
+    const cellAt = (rowIndex: number) => {
+      const cell = canvasElement.querySelectorAll('tbody tr')[rowIndex]?.querySelector('td')
+      if (!(cell instanceof HTMLElement)) throw new Error(`No cell ${rowIndex}`)
+      return cell
+    }
+    const copy = async (rowIndex: number) => {
+      await userEvent.click(cellAt(rowIndex))
+      document.activeElement?.dispatchEvent(
+        new ClipboardEvent('copy', {
+          bubbles: true,
+          cancelable: true,
+          clipboardData: new DataTransfer()
+        })
+      )
+    }
+    const output = canvas.getByLabelText('Copied text')
+    await copy(0)
+    await waitFor(() => expect(output).toHaveTextContent("'=Hogwarts!A1"))
+    await copy(1)
+    await waitFor(() => expect(output).toHaveTextContent(/^-12\.5$/))
+    await copy(2)
+    await waitFor(() => expect(output).toHaveTextContent(/^Robert Langdon$/))
+  }
+})
+
 /**
  * With cell selection on, the grid is the one Tab stop and rows are not: Enter on the focused cell
  * opens its row (when no editor takes the key), the keyboard twin of clicking the row.

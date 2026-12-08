@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://json.schemastore.org/dependabot-2.0.json
+
+# One weekly pull request per ecosystem for the minor and patch updates, so the update bot has the
+# same review gate as any change. A major version comes as its own pull request. `cooldown` holds a
+# fresh release back for three days, which is what `minimumReleaseAge` guards at install time.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      npm:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: 'chore(deps)'
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      cargo:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: 'chore(deps)'
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup-sdk-node
+      - /.github/actions/setup-sdk-rust
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: 'ci(deps)'

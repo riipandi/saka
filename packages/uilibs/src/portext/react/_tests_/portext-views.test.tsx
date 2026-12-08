@@ -392,6 +392,15 @@ describe('PortextViewer', () => {
     expect([...host.querySelectorAll('img')].map((image) => image.alt)).toEqual(['Hedwig'])
   })
 
+  it('asks a remote image to send no referrer', () => {
+    const { host } = mount(
+      <PortextViewer
+        value={[{ _type: 'image', _key: 'c', src: 'https://owl.post/hedwig.png', alt: 'Hedwig' }]}
+      />
+    )
+    expect(host.querySelector('img')?.referrerPolicy).toBe('no-referrer')
+  })
+
   it('draws a block of an unknown type as a box that names it, between the blocks it knows', () => {
     const { host } = mount(
       <PortextViewer value={[block('Before.'), unknownBlock('prophecy'), block('After.')]} />

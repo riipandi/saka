@@ -68,7 +68,10 @@ function attributesOf(element: Element, tag: string) {
       default:
     }
   }
-  if (tag === 'img') props.loading = 'lazy'
+  if (tag === 'img') {
+    props.loading = 'lazy'
+    props.referrerPolicy = 'no-referrer'
+  }
   return props
 }
 

@@ -80,6 +80,7 @@ These attributes are set on the inner file input by `Field`, not on the root. Th
 ## Caveats
 
 - A drop skips the browser's own checks, and the picker's `accept` can be overridden with "All files", so the component applies `accept` from `inputAttributes` itself to both, and without `multiple` it keeps only the first file. Files turned away go to `onReject` and a polite status line reads out how many.
+- The component trusts what the browser says about a file: `type` is the MIME type the client reported, and `accept` is a convenience, not a check. A client can send any bytes under any type, so the server validates the content (its real type, size, and a scan) before it keeps the file.
 - A picked file stays in the native input, so a native form submit sends it. The input is emptied when the picker opens, so choosing the same file again is still a change. A dropped file never reaches the input: it reaches the app only through `onValueChange`, so read `files` and send them yourself. `inputAttributes.onChange` still runs, before `onValueChange`.
 - The file input is visually hidden but still focusable. Keyboard focus draws a 2 px ring on the drop zone; a click does not.
 - A disabled upload ignores drops and does not highlight.

@@ -296,24 +296,25 @@ A virtualized table with controlled scrolling and infinite loading.
 
 ### Pagination, selection, and cell selection
 
-| Prop                                     | Description                                                                                              |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `DataGridPagination` `sizes`             | `number[]` <br /> Page-size choices. Default `5, 10, 25, 50, 100`.                                       |
-| `DataGridPagination` `sizesSkeleton`     | `ReactNode` <br /> Placeholder for the size select while loading. Default a skeleton.                    |
-| `DataGridPagination` `moreLimit`         | `number` <br /> Page buttons shown per group. Default `5`.                                               |
-| `DataGridPagination` `info`              | `string` <br /> Template with `{from}`, `{to}`, and `{count}`. Default from `labels`.                    |
-| `DataGridPagination` `infoSkeleton`      | `ReactNode` <br /> Placeholder for the range text while loading. Default a skeleton.                     |
-| `DataGridPagination` `rowsPerPageLabel`  | `string` <br /> Label of the size select. Default from `labels`.                                         |
-| `DataGridPagination` `previousPageLabel` | `string` <br /> Name of the previous button. Default from `labels`.                                      |
-| `DataGridPagination` `nextPageLabel`     | `string` <br /> Name of the next button. Default from `labels`.                                          |
-| `DataGridPagination` `ellipsisText`      | `string` <br /> Text of the group-jump buttons. Default from `labels`.                                   |
-| `DataGridCellSelection` `apiRef`         | ref to `DataGridCellSelectionApi` <br /> Exposes `focusCell`, `clearSelection`, and `scrollToCell`.      |
-| `DataGridCellSelection` `clipboard`      | `boolean` <br /> Native copy, cut, and paste. Default `true`.                                            |
-| `DataGridCellSelection` `keyboard`       | `boolean` <br /> Arrows, Home/End, paging, Enter, F2, type-to-edit, Tab, Delete, Escape. Default `true`. |
-| `DataGridSelectionBar` `children`        | `ReactNode` <br /> Your bulk actions.                                                                    |
-| `DataGridSelectionBar` `label`           | `(count) => ReactNode` <br /> The count text. Default `labels.filterSelectedCount`, `<n> selected`.      |
-| `DataGridSelectionBar` `clearLabel`      | `ReactNode` <br /> Label of the clear button. Default `labels.selectionClear`, `Clear`.                  |
-| `DataGridSelectionBar` `onClear`         | `() => void` <br /> Runs after the selection is reset.                                                   |
+| Prop                                     | Description                                                                                                 |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `DataGridPagination` `sizes`             | `number[]` <br /> Page-size choices. Default `5, 10, 25, 50, 100`.                                          |
+| `DataGridPagination` `sizesSkeleton`     | `ReactNode` <br /> Placeholder for the size select while loading. Default a skeleton.                       |
+| `DataGridPagination` `moreLimit`         | `number` <br /> Page buttons shown per group. Default `5`.                                                  |
+| `DataGridPagination` `info`              | `string` <br /> Template with `{from}`, `{to}`, and `{count}`. Default from `labels`.                       |
+| `DataGridPagination` `infoSkeleton`      | `ReactNode` <br /> Placeholder for the range text while loading. Default a skeleton.                        |
+| `DataGridPagination` `rowsPerPageLabel`  | `string` <br /> Label of the size select. Default from `labels`.                                            |
+| `DataGridPagination` `previousPageLabel` | `string` <br /> Name of the previous button. Default from `labels`.                                         |
+| `DataGridPagination` `nextPageLabel`     | `string` <br /> Name of the next button. Default from `labels`.                                             |
+| `DataGridPagination` `ellipsisText`      | `string` <br /> Text of the group-jump buttons. Default from `labels`.                                      |
+| `DataGridCellSelection` `apiRef`         | ref to `DataGridCellSelectionApi` <br /> Exposes `focusCell`, `clearSelection`, and `scrollToCell`.         |
+| `DataGridCellSelection` `clipboard`      | `boolean` <br /> Native copy, cut, and paste. Default `true`.                                               |
+| `DataGridCellSelection` `escapeFormulas` | `boolean` <br /> Copy writes `=`, `+`, `-`, `@` fields as text, with a leading apostrophe. Default `false`. |
+| `DataGridCellSelection` `keyboard`       | `boolean` <br /> Arrows, Home/End, paging, Enter, F2, type-to-edit, Tab, Delete, Escape. Default `true`.    |
+| `DataGridSelectionBar` `children`        | `ReactNode` <br /> Your bulk actions.                                                                       |
+| `DataGridSelectionBar` `label`           | `(count) => ReactNode` <br /> The count text. Default `labels.filterSelectedCount`, `<n> selected`.         |
+| `DataGridSelectionBar` `clearLabel`      | `ReactNode` <br /> Label of the clear button. Default `labels.selectionClear`, `Clear`.                     |
+| `DataGridSelectionBar` `onClear`         | `() => void` <br /> Runs after the selection is reset.                                                      |
 
 `DataGridPagination`, `DataGridCellSelection`, and `DataGridSelectionBar` also take `table` (required).
 
@@ -354,11 +355,12 @@ A virtualized table with controlled scrolling and infinite loading.
 - `dataGridFeatures`: the TanStack feature bundle the grid renders against. `mergeDataGridLabels` merges `labels` overrides over the English defaults.
 - Column and cell: `getColumnHeaderLabel`, `toDataGridDomId`, `getDataGridCellSelectionCellAttrs`, `getPinningStyles`, `getDataGridTreeIndent`, `getDataGridScrollAreaViewport`.
 - Rows and headers: `getDataGridTableRowSections`, `getDataGridTableResolvedRows`, `getDataGridTableMergedHeaderGroups`, `hasDataGridTableRightPinnedColumns`.
-- Clipboard and edits: `parseDataGridClipboardText`, `serializeDataGridClipboardText`, `tileDataGridClipboardBlock`, `buildDataGridPasteDetails`, `buildDataGridClearDetails`, `invertDataGridCellsChange` (swaps a batch's values for undo and redo), `getDataGridActiveRegionGrid`, `getDataGridVisibleSelectedCellCount`.
+- Clipboard and edits: `parseDataGridClipboardText`, `serializeDataGridClipboardText`, `escapeDataGridFormulas` (the `escapeFormulas` rule, for a copy you write yourself), `tileDataGridClipboardBlock`, `buildDataGridPasteDetails`, `buildDataGridClearDetails`, `invertDataGridCellsChange` (swaps a batch's values for undo and redo), `getDataGridActiveRegionGrid`, `getDataGridVisibleSelectedCellCount`.
 
 ## Caveats
 
 - Without `onCellsChange`, copy still works but paste, cut, clear, fill, and edit write nothing.
+- A cell that holds `=HYPERLINK(...)` runs as a formula once its copy is pasted into a spreadsheet. Set `escapeFormulas` on `DataGridCellSelection` when the data is not yours: a field that starts with `=`, `+`, `-`, `@`, a tab, or a carriage return gets a leading apostrophe (a plain number such as `-12.5` does not). It is off by default because the apostrophe also shows when that text is pasted back into the grid, and `onCellsCopy` then receives the escaped text and grid.
 - `DataGridCellSelection` needs `tableLayout.cellSelection`; with it on the table renders as `role="grid"`, and a page change clears the selection.
 - `DataGridColumnHeader` does not forward the `div` attributes its type extends.
 - `DataGridTableBodyRowExpandded` is exported with that spelling.

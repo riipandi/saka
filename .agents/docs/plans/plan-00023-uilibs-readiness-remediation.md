@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T18:14:30+07:00
+updated: 2026-12-08T18:27:53+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -42,8 +42,8 @@ phases:
       note: "commit: see `git log`; F-17 and F-26 fixed: InputPhone loads `country-flag-icons/string/3x2/<XX>.js` per country (the React flags are one module, so a per-country dynamic import of them still pulled the 229 KB barrel into every flag chunk; measured, so the plan's `lazy per-country flags` needed the string files), a list row loads its flag when it scrolls into view, and the `input-phone` chunk went from 445,849 B to 257,121 B (188,728 B, plan asked 150 KB) with 257 flag chunks of 0.2 to 5.4 KB; `docToPt` caches blocks per node (`WeakMap`, only blocks that generated no key, a hit whose key a sibling took is converted again) and reads the document's stored keys lazily: 2.1 ms to 0.29 ms after a one-block edit at 5,000 blocks (0.6 to 0.05 ms at 1,000), first conversion 2.2 to 3.2 ms; selection-only transactions already skipped the emit, so that bullet was already true and the shell re-render stays because the toolbar reads the selection; an emitted value now shares untouched blocks with the previous one (documented as read-only, not frozen)"
     - id: 10
       title: Security and supply-chain hardening
-      status: pending
-      note: —
+      status: done
+      note: "commit: see `git log`; F-27, F-28, F-29, F-30 fixed. `referrerPolicy='no-referrer'` at four image sites (the plan's three plus the editor `ImageView`), `loading='lazy'` on the snippet frame, opt-in `DataGridCellSelection` `escapeFormulas` (default off; `escapeDataGridFormulas` exported, plain numbers exempt), `isSafeLinkHref`, MIME, and no-mutation notes, `.github/dependabot.yml`, the install list. Deviations: `country-flag-icons` stays in `dependencies` (phase 9 made it a runtime dependency read through Vite, so D13's move to `devDependencies` would break a consumer's InputPhone build); `minimumReleaseAge` is deleted as planned, and pnpm 12 then fails `pnpm install --frozen-lockfile` on a lockfile entry younger than a day (14 entries from phase 1 until 2026-12-08T20:00Z); a hostile-name test found that `titled` read `$&` in the country name as a replacement pattern (fixed); the `@dnd-kit` roadmap entry (RI-7) landed here, not in phase 13"
     - id: 11
       title: Global CSS and cleanup candidates
       status: pending
@@ -156,7 +156,7 @@ The recommendation-based decisions are written out below so no phase guesses.
   - `just size` runs in CI.
   - `minimumReleaseAge` returns to pnpm's default by deleting the line.
   - A `.github/dependabot.yml` is added for npm, cargo, and actions.
-  - `country-flag-icons` moves to `devDependencies`.
+  - `country-flag-icons` moves to `devDependencies`. Superseded 2026-12-08 (phase 10): phase 9 made it a runtime dependency read through Vite at the consumer's build, so it stays in `dependencies`.
   - `@dnd-kit` stays and gets a roadmap entry; its unlock is an advisory or a React break.
 - **D14 (2026-12-08): every dependency of `packages/webapp` and `packages/uilibs` moves to its latest release, majors and 0.x minors included, before any fix lands.** The owner asked for it. It runs first so every later fix targets the updated APIs.
   - Most versions come from the `catalog:` in `pnpm-workspace.yaml`. A catalog bump also moves `packages/emails`, `packages/e2e`, and `packages/plugins`, so their gates run too.
@@ -331,7 +331,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - The `file-upload.mdx` note that the server validates content.
      - `minimumReleaseAge` is deleted.
      - `.github/dependabot.yml` is added.
-     - `country-flag-icons` moves to `devDependencies`.
+     - `country-flag-icons` stays in `dependencies` (phase 9 made it a runtime dependency; the move would break a consumer's InputPhone build).
      - The reddit-mono package joins the install list.
    - Validation:
      - Unit tests for `escapeFormulas` and the sanitizer attribute.
@@ -377,7 +377,7 @@ The recommendation-based decisions are written out below so no phase guesses.
       - `frontend.md` records D1, D6, D10, D12, D13.
       - `CHANGELOG.md` `[Unreleased]` lists the user-visible fixes.
       - Each audit-00006 finding flips to `fixed`, `deferred`, or `false_positive` with evidence, and the report goes to `completed` and is archived.
-      - A roadmap entry for `@dnd-kit` (D13), and an issue for the server CSP (F-36).
+      - An issue for the server CSP (F-36); the `@dnd-kit` roadmap entry (RI-7) landed in phase 10.
       - The `index.md` rows are updated, the handover is written, and this plan is archived.
     - Validation: the index agrees with the tree, and `grep -c '^- status'` matches the counts.
     - _Commit: `docs: close the uilibs readiness audit`._

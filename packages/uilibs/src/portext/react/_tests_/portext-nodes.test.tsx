@@ -255,6 +255,23 @@ describe('images', () => {
     expect(nodes.some((item) => item._type === 'image')).toBe(false)
   })
 
+  it('the editor asks a remote image to send no referrer', async () => {
+    const host = mount(
+      editor({
+        defaultValue: [
+          {
+            _type: 'image',
+            _key: 'imgaaaaaaaaa',
+            src: 'https://owl.post/hedwig.png',
+            alt: 'Hedwig'
+          }
+        ]
+      })
+    )
+    await vi.waitFor(() => expect(host.querySelector('img')).not.toBeNull())
+    expect(host.querySelector('img')?.referrerPolicy).toBe('no-referrer')
+  })
+
   it('a finished upload inserts the image with the alt text the person wrote', async () => {
     const upload = deferred()
     const onChange = changeSpy()
@@ -374,6 +391,8 @@ describe('snippet', () => {
     const frame = host.querySelector('iframe')!
     expect(frame.getAttribute('sandbox')).toBe('allow-scripts')
     expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin')
+    // An author's frame below the fold does not run until it is near.
+    expect(frame.getAttribute('loading')).toBe('lazy')
     const height = () => heightOf(frame)
 
     // The frame's own script reports the height of its content: 300 pixels and the body's margin.
@@ -413,6 +432,15 @@ describe('snippet', () => {
     const link = host.querySelector('a')!
     expect(link.textContent).toBe('trap')
     expect(link.hasAttribute('href')).toBe(false)
+  })
+
+  it('the inline mode asks a remote image to send no referrer', () => {
+    const host = mount(
+      <PortextViewer
+        value={[snippet('<img src="https://owl.post/hedwig.png" alt="Hedwig">', 'inline')]}
+      />
+    )
+    expect(host.querySelector('img')?.referrerPolicy).toBe('no-referrer')
   })
 
   it('the editor hides the CSS and JS tabs in inline mode and shows them in isolated mode', async () => {

@@ -69,6 +69,7 @@ export function PortextSnippetFrame({
       ref={frame}
       title={title}
       sandbox='allow-scripts'
+      loading='lazy'
       srcDoc={srcDoc}
       {...stylex.props(s.iframe(height))}
     />

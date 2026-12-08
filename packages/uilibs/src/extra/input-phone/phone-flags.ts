@@ -27,9 +27,13 @@ export const hasFlag = (country: Country | undefined): country is Country =>
 const escapeText = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
-/** `svg` with `name` as its `<title>`, so a reader finds the country in the flag. */
+/**
+ * `svg` with `name` as its `<title>`, so a reader finds the country in the flag. The trust boundary
+ * of the flag markup: the SVG is the package's own file and `name` is escaped here, so no other
+ * string reaches `innerHTML`. The replacer is a function so a `$&` in the name stays text.
+ */
 export const titled = (svg: string, name: string) =>
-  name ? svg.replace('>', `><title>${escapeText(name)}</title>`) : svg
+  name ? svg.replace('>', () => `><title>${escapeText(name)}</title>`) : svg
 
 /**
  * The SVG markup of the flag of `country` once its chunk has loaded, and `undefined` until then. A

@@ -73,7 +73,7 @@ Parked improvements with a named unlock.
 
 | File | Status | Subject |
 | --- | --- | --- |
-| `roadmap-00001-parked-verifications.md` | living | Manual checks no code can replace (real screen reader, forced-colors OS mode, physical device), the data grid keyboard differences from the APG (RI-5), the parked items of the uilibs implementation audit (RI-6), and the community/enterprise edition idea. |
+| `roadmap-00001-parked-verifications.md` | living | Manual checks no code can replace (real screen reader, forced-colors OS mode, physical device), the data grid keyboard differences from the APG (RI-5), the parked items of the uilibs implementation audit (RI-6), the `@dnd-kit` maintenance watch (RI-7), and the community/enterprise edition idea. |
 
 ## Handovers (`.agents/docs/handover/`)
 
@@ -81,7 +81,7 @@ Session compactions, `handover-<nnnnn>-<topic>.md`, titled `# Handover: <summary
 
 | File | Status | Subject |
 | --- | --- | --- |
-| `handover-00026-uilibs-readiness-paused-after-theme-boot.md` | partial | Plan 00023 phases 1 to 4 landed (deps, behavior defects, theme boot from the shell, forced colors and reduced motion); next is phase 5; resume order and open traps. |
+| `handover-00026-uilibs-readiness-paused-after-theme-boot.md` | partial | Plan 00023 phases 1 to 10 landed (through supply-chain hardening); next is phase 11; resume order and open traps. |
 
 ## Audits (`.agents/docs/audit/`)
 
