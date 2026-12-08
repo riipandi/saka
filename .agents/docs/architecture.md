@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-08T19:27:56+07:00
+updated: 2026-12-08T21:05:00+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -1089,3 +1089,47 @@ Alternatives considered:
 - Dropping `transform` and `zIndex` from `getPinningStyles`: a public helper with a unit test, and a consumer's own pinned cell would lose its layer.
 - Putting the row text in a `tr` attribute or a column: a `tr` cannot hold text, and a column changes the grid's shape.
 - Enforcing a section on every page: Card, Stack, and similar pages have nothing to say, so a rule that needs a filler section teaches nothing.
+
+### Fonts are self-hosted and budgeted, and the size check and the update bot run in CI
+
+Context (2026-12-08): the page preloaded the full Allo face (946,988 B, 6.4 times the gzipped entry JS, with an unused roundness axis) plus nine oblique faces, the Arabic face came from jsDelivr on a floating tag while `fontface.css` claimed fonts were self-hosted, fonts were not counted by `entry-size.mjs`, no workflow built the webapp or ran `just size` (the entry sat at 97 to 98% of every limit), `minimumReleaseAge` was `0`, and no update bot ran (audit-00006 F-03, F-12, F-13, F-29; plan-00023 D5, D13, D15).
+
+Decisions:
+
+- D5: the page loads `allo-font/friendly` (same family name, 384,604 B, no `ROND` axis). The obliques stay as `@font-face` rules, so the browser fetches one only when italic text is on the page. The Arabic face is bundled from `@fontsource-variable/noto-sans-arabic` (OFL 1.1, no dependencies), so the built CSS names no CDN and a strict `font-src 'self'` holds. The preload key in `spa.rs` and the stub manifest key in `build.rs` follow the file.
+- D5: `packages/webapp/scripts/entry-size.mjs` counts the preloaded fonts, reading the list from `preload_fonts` in `spa.rs` so the two cannot drift (415.1 KB against 457 KB: Allo friendly 384.6 plus Reddit Mono latin 30.5, plus about 10%).
+- D15: the entry CSS limits rose to 74.4 KB raw and 20.4 KB gzip (measured 67.6 and 18.5, plus about 10%); a limit is raised on purpose with the reason in the commit.
+- D13: `.github/workflows/ci-webapp.yml` runs `pnpm --filter webapp build` and `size` on every change to the webapp, `uilibs`, or `plugins` (a new file: no workflow built the webapp before). `minimumReleaseAge` is deleted, so pnpm's one-day default applies (a lockfile entry younger than a day cannot be installed until it ages). `.github/dependabot.yml` covers npm, cargo, and the workflows. `@dnd-kit` stays and is watched through roadmap RI-7 (the unlock is an advisory or a React break). `country-flag-icons` stays in `dependencies`: InputPhone reads its files through Vite at the consumer's build.
+- Not done: a fonttools subset pipeline.
+
+Consequences:
+
+- (positive) a first visit downloads about 560 KB less font; a font or CSS regression fails CI; every face is self-hosted.
+- (negative) a lockfile written from a release published within the day fails `pnpm install --frozen-lockfile` until it ages; the entry JS limits (480 KB raw, 152 KB gzip) are unchanged and still have little headroom.
+
+Alternatives considered:
+
+- A fonttools subset pipeline: a new build tool, more than the plan needed.
+- Committing a subset Arabic file: a binary to maintain by hand.
+- Keeping `minimumReleaseAge: 0`: an install takes a package published minutes ago.
+
+### The target is WCAG 2.2 AA in four browsers, and the token policy follows it
+
+Context (2026-12-08): the audit could not say which standard or which browsers a finding is measured against, and token values (a warning that read as the primary hue, 1.2:1 track and outline edges, an unthemed dark scrim) had no policy (audit-00006 F-09, F-10, F-11, F-34; plan-00023 D1, D6, D12).
+
+Decisions:
+
+- D1: the target is WCAG 2.2 AA. Reduced-motion reorder (an AAA criterion) is fixed anyway because the fix is cheap; disabled text (2.61:1 in dark) stays as it is, because WCAG exempts inactive controls; a neutral Alert and an outline Badge edge (1.2:1) are dividers, not controls, so they are exempt from 3:1 (the text inside is 4.5:1).
+- D6: the light `foregroundWarning` keeps an OKLab distance of at least 10 (ΔE times 100) from `foregroundPrimary` and 4.5:1 on the page (it is `oklch(0.5 0.105 95)`, 11.1); the light `borderWarning` is `oklch(0.65 0.14 78)`, 3:1 on the page and its faded fill; an outline Button, an outline Toggle, and the data grid checkbox take `borderControl`; the Progress, Meter, and Slider tracks draw a `borderControl` hairline instead of a darker fill, so the fill still reads against the track; Badge `highlighted` composes the `background*Highlighted` tokens; the dark `scrim` is its own value (0.7 black). `contrast.test.ts` pairs every `border<Role>` with the page and its faded fill, and every track with the page, and fails a warning that drifts under the distance.
+- D12: supported browsers are the four Playwright projects, latest stable (Chromium, Firefox, Safari, Mobile Safari). Supported assistive technology follows roadmap RI-1 (VoiceOver with Safari, NVDA with Firefox); a real screen reader, Windows High Contrast, and device pass stay parked there (RI-1 to RI-3), and a `browserslist` stays parked as RI-6.
+
+Consequences:
+
+- (positive) a finding has a bar to be measured against, and a token change has a test that fails first.
+- (negative) the dark warning is still 7.9 from primary (D6 names only the light token); emulated forced colors is the proof until the real OS pass.
+
+Alternatives considered:
+
+- WCAG 2.1 AA: it misses the 2.2 target-size and focus-appearance checks the library already meets.
+- Leaving tracks and outlines quiet: it contradicts 1.4.11.
+- Darkening the track fill instead of a hairline: the primary fill would stop reading against it.

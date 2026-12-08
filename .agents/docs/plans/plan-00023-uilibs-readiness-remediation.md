@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T19:31:46+07:00
+updated: 2026-12-08T21:02:00+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -27,35 +27,35 @@ phases:
     - id: 6
       title: Color tokens and contrast pairs
       status: done
-      note: "commit: see `git log`; F-09, F-10, F-11 fixed and the scrim, outline, `theme-color`, and rebrand parts of F-34, each proved by a `contrast.test.ts` case that failed first (the Warning edge pair, the track hairline, the dark scrim, the outline edges, the warning distance; every other `border<Role>` pair already passed); light `foregroundWarning` `oklch(0.5 0.105 95)` (ΔE 11.1 from primary), light `borderWarning` `oklch(0.65 0.14 78)` (both in gamut after the painter review), dark `scrim` 0.7 black; Badge `highlighted` composes `buttonHighlighted`; the light Calendar surface is left (the token is the page color by design, a surface needs a border or shadow) until `painter` confirms; the rest of F-34 stays for phase 11; entry CSS 18.566 KB gzip, unchanged"
+      note: "commit ae0ca9ce (and 83e6d0b7); F-09, F-10, F-11 fixed and the scrim, outline, `theme-color`, and rebrand parts of F-34, each proved by a `contrast.test.ts` case that failed first (the Warning edge pair, the track hairline, the dark scrim, the outline edges, the warning distance; every other `border<Role>` pair already passed); light `foregroundWarning` `oklch(0.5 0.105 95)` (ΔE 11.1 from primary), light `borderWarning` `oklch(0.65 0.14 78)` (both in gamut after the painter review), dark `scrim` 0.7 black; Badge `highlighted` composes `buttonHighlighted`; the light Calendar surface is left (the token is the page color by design, a surface needs a border or shadow) until `painter` confirms; the rest of F-34 stays for phase 11; entry CSS 18.566 KB gzip, unchanged"
     - id: 7
       title: Change-callback names and defaults
       status: done
-      note: "commit: see `git log`; F-35 fixed: `onValueChange(value, details?)` on InputPhone, FileUpload (`(files, { name, event })`), Carousel, and the Portext language picker with no shim (the webapp used none of the four); `InputPassword` defaults `current-password`; Toast 5 s default and the `useMediaQuery` React 19.3 floor documented; `useCopy` re-announces a repeat copy (test failed first)"
+      note: "commit 00143010; F-35 fixed: `onValueChange(value, details?)` on InputPhone, FileUpload (`(files, { name, event })`), Carousel, and the Portext language picker with no shim (the webapp used none of the four); `InputPassword` defaults `current-password`; Toast 5 s default and the `useMediaQuery` React 19.3 floor documented; `useCopy` re-announces a repeat copy (test failed first)"
     - id: 8
       title: Fonts and the size budget in CI
       status: done
-      note: "commit: see `git log`; F-03, F-12, F-13 fixed: `allo-font/friendly` (preload 946,988 B to 384,604 B, 384.6 KB is the 384 KB cut the plan names), the Arabic face bundled from `@fontsource-variable/noto-sans-arabic` (the one D5 dependency, no CDN left in the built CSS), `entry-size.mjs` counts the preloaded fonts (read from `spa.rs`, 415.1 KB against 457) and the CSS limits rose to 74.4 / 20.4 KB (measured 67.6 / 18.5, D15), and the new `ci-webapp.yml` runs build and size (no workflow built the webapp before, so it is a new file, not a job in an existing one); the lazy oblique faces were already lazy, so nothing changed there
+      note: "commit c771f0d2; F-03, F-12, F-13 fixed: `allo-font/friendly` (preload 946,988 B to 384,604 B, 384.6 KB is the 384 KB cut the plan names), the Arabic face bundled from `@fontsource-variable/noto-sans-arabic` (the one D5 dependency, no CDN left in the built CSS), `entry-size.mjs` counts the preloaded fonts (read from `spa.rs`, 415.1 KB against 457) and the CSS limits rose to 74.4 / 20.4 KB (measured 67.6 / 18.5, D15), and the new `ci-webapp.yml` runs build and size (no workflow built the webapp before, so it is a new file, not a job in an existing one); the lazy oblique faces were already lazy, so nothing changed there
     - id: 9
       title: InputPhone flags and portext conversion cache
       status: done
-      note: "commit: see `git log`; F-17 and F-26 fixed: InputPhone loads `country-flag-icons/string/3x2/<XX>.js` per country (the React flags are one module, so a per-country dynamic import of them still pulled the 229 KB barrel into every flag chunk; measured, so the plan's `lazy per-country flags` needed the string files), a list row loads its flag when it scrolls into view, and the `input-phone` chunk went from 445,849 B to 257,121 B (188,728 B, plan asked 150 KB) with 257 flag chunks of 0.2 to 5.4 KB; `docToPt` caches blocks per node (`WeakMap`, only blocks that generated no key, a hit whose key a sibling took is converted again) and reads the document's stored keys lazily: 2.1 ms to 0.29 ms after a one-block edit at 5,000 blocks (0.6 to 0.05 ms at 1,000), first conversion 2.2 to 3.2 ms; selection-only transactions already skipped the emit, so that bullet was already true and the shell re-render stays because the toolbar reads the selection; an emitted value now shares untouched blocks with the previous one (documented as read-only, not frozen)"
+      note: "commit 62224458; F-17 and F-26 fixed: InputPhone loads `country-flag-icons/string/3x2/<XX>.js` per country (the React flags are one module, so a per-country dynamic import of them still pulled the 229 KB barrel into every flag chunk; measured, so the plan's `lazy per-country flags` needed the string files), a list row loads its flag when it scrolls into view, and the `input-phone` chunk went from 445,849 B to 257,121 B (188,728 B, plan asked 150 KB) with 257 flag chunks of 0.2 to 5.4 KB; `docToPt` caches blocks per node (`WeakMap`, only blocks that generated no key, a hit whose key a sibling took is converted again) and reads the document's stored keys lazily: 2.1 ms to 0.29 ms after a one-block edit at 5,000 blocks (0.6 to 0.05 ms at 1,000), first conversion 2.2 to 3.2 ms; selection-only transactions already skipped the emit, so that bullet was already true and the shell re-render stays because the toolbar reads the selection; an emitted value now shares untouched blocks with the previous one (documented as read-only, not frozen)"
     - id: 10
       title: Security and supply-chain hardening
       status: done
-      note: "commit: see `git log`; F-27, F-28, F-29, F-30 fixed. `referrerPolicy='no-referrer'` at four image sites (the plan's three plus the editor `ImageView`), `loading='lazy'` on the snippet frame, opt-in `DataGridCellSelection` `escapeFormulas` (default off; `escapeDataGridFormulas` exported, plain numbers exempt), `isSafeLinkHref`, MIME, and no-mutation notes, `.github/dependabot.yml`, the install list. Deviations: `country-flag-icons` stays in `dependencies` (phase 9 made it a runtime dependency read through Vite, so D13's move to `devDependencies` would break a consumer's InputPhone build); `minimumReleaseAge` is deleted as planned, and pnpm 12 then fails `pnpm install --frozen-lockfile` on a lockfile entry younger than a day (14 entries from phase 1 until 2026-12-08T20:00Z); a hostile-name test found that `titled` read `$&` in the country name as a replacement pattern (fixed); the `@dnd-kit` roadmap entry (RI-7) landed here, not in phase 13"
+      note: "commit 7ca1171c; F-27, F-28, F-29, F-30 fixed. `referrerPolicy='no-referrer'` at four image sites (the plan's three plus the editor `ImageView`), `loading='lazy'` on the snippet frame, opt-in `DataGridCellSelection` `escapeFormulas` (default off; `escapeDataGridFormulas` exported, plain numbers exempt), `isSafeLinkHref`, MIME, and no-mutation notes, `.github/dependabot.yml`, the install list. Deviations: `country-flag-icons` stays in `dependencies` (phase 9 made it a runtime dependency read through Vite, so D13's move to `devDependencies` would break a consumer's InputPhone build); `minimumReleaseAge` is deleted as planned, and pnpm 12 then fails `pnpm install --frozen-lockfile` on a lockfile entry younger than a day (14 entries from phase 1 until 2026-12-08T20:00Z); a hostile-name test found that `titled` read `$&` in the country name as a replacement pattern (fixed); the `@dnd-kit` roadmap entry (RI-7) landed here, not in phase 13"
     - id: 11
       title: Global CSS and cleanup candidates
       status: done
-      note: "commit: see `git log`; F-31 and F-34 fixed, each with a play or unit test that failed first (the Button `Colors` forced-edge read, the Slider `States` disabled range, the Calendar `Modes` middle-day edge, PreviewCard `Open` radius, the `FullPageCallerStyle` story, `global-css.test.ts`). Beyond the plan's list: solid and faded Buttons draw `ButtonBorder` in forced colors (`forcedEdge`, issue-00018), a disabled Slider range no longer vanishes there (a `[data-disabled]` key out-ranks a sibling media query, so the disabled branch nests inside it), and Calendar range-middle days draw a `borderPrimary` edge (1.07:1 fill); the neutral Alert and outline Badge edges stay and are recorded as exempt in `design-system.mdx` and `contrast.test.ts`; the body takes `--color-page` and `--color-text` (`pageColorName`, no new value); `highlightedOption` and `highlightedIndex` in `contracts/overlay.ts` serve 7 story files (the plan said 8: `portext-nodes` and `_helpers.ts` read other things) and `live` is one `DndLiveRegion` reader. Not done: Slider `size` (a public API change) and a light Calendar surface (a look decision) went to issue-00018 as open owner decisions; the `*::before` entries of the two universal reset rules are dropped by the parser and left alone (a border style on pseudo-elements would change them); `portext-nodes.test.tsx` timed out twice in one full run under load and passed alone and on the rerun (15 s unit limit)
+      note: "commit 329f4552; F-31 and F-34 fixed, each with a play or unit test that failed first (the Button `Colors` forced-edge read, the Slider `States` disabled range, the Calendar `Modes` middle-day edge, PreviewCard `Open` radius, the `FullPageCallerStyle` story, `global-css.test.ts`). Beyond the plan's list: solid and faded Buttons draw `ButtonBorder` in forced colors (`forcedEdge`, issue-00018), a disabled Slider range no longer vanishes there (a `[data-disabled]` key out-ranks a sibling media query, so the disabled branch nests inside it), and Calendar range-middle days draw a `borderPrimary` edge (1.07:1 fill); the neutral Alert and outline Badge edges stay and are recorded as exempt in `design-system.mdx` and `contrast.test.ts`; the body takes `--color-page` and `--color-text` (`pageColorName`, no new value); `highlightedOption` and `highlightedIndex` in `contracts/overlay.ts` serve 7 story files (the plan said 8: `portext-nodes` and `_helpers.ts` read other things) and `live` is one `DndLiveRegion` reader. Not done: Slider `size` (a public API change) and a light Calendar surface (a look decision) went to issue-00018 as open owner decisions; the `*::before` entries of the two universal reset rules are dropped by the parser and left alone (a border style on pseudo-elements would change them); `portext-nodes.test.tsx` timed out twice in one full run under load and passed alone and on the rerun (15 s unit limit)
     - id: 12
       title: Docs pages, rules, and test gaps
       status: done
-      note: "commit: see `git log`; F-14, F-15, F-18, F-32, F-33 fixed and the three issue-00018 items closed. The introduction has a \"Compile and import\" section; D11 is in `packages/uilibs/AGENTS.md` (the root `AGENTS.md` has no `centered` text); 17 pages (the 11 plus Separator, Badge Anchor, Description List, Kbd, Skeleton, Stack) have `## Accessibility`; `check-docs.ts` enforces the section, the `Keyboard` story, and the `Open` story (one `known` exception, the data grid); `rebrand.test.ts` (CI runs it); 65 canvases have `docs.source.code`. Each new story or test failed first and found something: the InputPhone country list was an unnamed dialog (named by `labels.selectCountry`), the viewer and the editor mirrored code on a right to left page (`direction: ltr`), the footer stories put totals under Status, a deleted grid row was 4.2:1 (opacity 0.7), and a dragged unpinned column lost its transform to the pinning style (moved to `pinnedSticky`; rows disproved). Row tints say `labels.rowNew`, `rowDirty`, `rowDeleted`; the notifications list is `aria-labelledby` its heading; the Calendar has an `Open` story. Deviations: one commit, not two; `getPinningStyles` keeps its return shape (the plan said move to static styles; a public helper with a unit test)"
+      note: "commit a8732701; F-14, F-15, F-18, F-32, F-33 fixed and the three issue-00018 items closed. The introduction has a \"Compile and import\" section; D11 is in `packages/uilibs/AGENTS.md` (the root `AGENTS.md` has no `centered` text); 17 pages (the 11 plus Separator, Badge Anchor, Description List, Kbd, Skeleton, Stack) have `## Accessibility`; `check-docs.ts` enforces the section, the `Keyboard` story, and the `Open` story (one `known` exception, the data grid); `rebrand.test.ts` (CI runs it); 65 canvases have `docs.source.code`. Each new story or test failed first and found something: the InputPhone country list was an unnamed dialog (named by `labels.selectCountry`), the viewer and the editor mirrored code on a right to left page (`direction: ltr`), the footer stories put totals under Status, a deleted grid row was 4.2:1 (opacity 0.7), and a dragged unpinned column lost its transform to the pinning style (moved to `pinnedSticky`; rows disproved). Row tints say `labels.rowNew`, `rowDirty`, `rowDeleted`; the notifications list is `aria-labelledby` its heading; the Calendar has an `Open` story. Deviations: one commit, not two; `getPinningStyles` keeps its return shape (the plan said move to static styles; a public helper with a unit test)"
     - id: 13
       title: Docs sync, ledger close, handover
-      status: pending
-      note: —
+      status: done
+      note: "commit: see `git log` (`docs: close the uilibs readiness audit`); `architecture.md` gained two records (fonts, size check, and update bot; the WCAG 2.2 AA and four-browser target with the token policy; D3, D4, and D10 already had records from phases 3 and 7), `frontend.md` gained the targets and token-policy rules, `CHANGELOG.md` `[Unreleased]` was rewritten as one set, every audit finding has its final status (35 fixed, 1 deferred: F-36 filed as `issue-00019-server-csp-and-security-headers`), `audit-00006` is `completed` and archived with `handover-00026`, `handover-00027` is written (partial until phase 14), and `issue-00018` stays live (one considering, one wontfix); the plan's own nested lists were re-indented so `rumdl check .agents/docs` is clean"
     - id: 14
       title: Final validation
       status: pending
@@ -323,21 +323,21 @@ The recommendation-based decisions are written out below so no phase guesses.
    - Undo: revert. The cache is internal, so no API changes.
    - _Commit: `perf(uilibs): lazy phone flags and cached portext conversion`._
 10. **Security and supply chain** (F-27, the rest of F-28, F-29, F-30).
-   - What lands:
-     - `referrerPolicy='no-referrer'` at the three remote-image sites.
-     - Snippet frames get `loading='lazy'`.
-     - An opt-in `escapeFormulas` for grid copy.
-     - `link.mdx` and `breadcrumb.mdx` point to `isSafeLinkHref`.
-     - The `file-upload.mdx` note that the server validates content.
-     - `minimumReleaseAge` is deleted.
-     - `.github/dependabot.yml` is added.
-     - `country-flag-icons` stays in `dependencies` (phase 9 made it a runtime dependency; the move would break a consumer's InputPhone build).
-     - The reddit-mono package joins the install list.
-   - Validation:
-     - Unit tests for `escapeFormulas` and the sanitizer attribute.
-     - `pnpm install --frozen-lockfile` passes after the dependency move.
-     - `pnpm audit --prod` stays clean.
-   - _Commit: `fix(uilibs): harden author content and tidy dependencies`._
+    - What lands:
+      - `referrerPolicy='no-referrer'` at the three remote-image sites.
+      - Snippet frames get `loading='lazy'`.
+      - An opt-in `escapeFormulas` for grid copy.
+      - `link.mdx` and `breadcrumb.mdx` point to `isSafeLinkHref`.
+      - The `file-upload.mdx` note that the server validates content.
+      - `minimumReleaseAge` is deleted.
+      - `.github/dependabot.yml` is added.
+      - `country-flag-icons` stays in `dependencies` (phase 9 made it a runtime dependency; the move would break a consumer's InputPhone build).
+      - The reddit-mono package joins the install list.
+    - Validation:
+      - Unit tests for `escapeFormulas` and the sanitizer attribute.
+      - `pnpm install --frozen-lockfile` passes after the dependency move.
+      - `pnpm audit --prod` stays clean.
+    - _Commit: `fix(uilibs): harden author content and tidy dependencies`._
 11. **Global CSS and cleanup** (F-31, the remaining F-34 items, the cleanup table).
     - What lands:
       - The dead `reset.css` rules are deleted.

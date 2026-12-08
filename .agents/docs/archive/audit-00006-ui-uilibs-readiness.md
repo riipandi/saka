@@ -1,9 +1,9 @@
 ---
 title: "Audit: uilibs readiness before adoption"
-status: approved
+status: completed
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T19:31:37+07:00
-completed_at: null
+updated_at: 2026-12-08T21:01:05+07:00
+completed_at: 2026-12-08T21:01:05+07:00
 scope:
     type: feature
     feature: "packages/uilibs (whole package)"
@@ -36,9 +36,9 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 1, fixed: 35, deferred: 0, wont_fix: 0, false_positive: 0 }
-    verified: 33
-    unverified: 3
+        { open: 0, fixed: 35, deferred: 1, wont_fix: 0, false_positive: 0 }
+    verified: 36
+    unverified: 0
 cleanup_candidates: 6
 optimization_opportunities: 3
 open_questions: 14
@@ -124,9 +124,9 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-19 | medium | defect / a11y | `src/extra/file-upload/file-upload.tsx:80-106` | FileUpload leaves the input stale, omits dropped files from the form, and rejects silently | verified | fixed |
 | F-20 | low | a11y (motion) | `sortable.tsx:379-381`, `kanban.tsx:138-160` | Reorder slide ignores `prefers-reduced-motion` | verified | fixed |
 | F-21 | low | i18n | `toast.tsx:157-196`, `calendar.tsx:238`, `data-grid-cell-editor.tsx:196,232`, `link-popover.tsx:73` | English strings outside `labels` | verified | fixed |
-| F-22 | low | a11y (names) | `kanban.tsx:660-700`, `data-grid-table-pager.tsx:113-148`, `badge.tsx:94-100`, `command.tsx:127`, `resizable.tsx:67-70` | Missing or generic accessible names | unverified | fixed |
+| F-22 | low | a11y (names) | `kanban.tsx:660-700`, `data-grid-table-pager.tsx:113-148`, `badge.tsx:94-100`, `command.tsx:127`, `resizable.tsx:67-70` | Missing or generic accessible names | verified (plan-00023) | fixed |
 | F-23 | low | a11y / UX | `theme-switcher.tsx:46-72`, all `*.stylex.ts` | ThemeSwitcher name changes with state; read-only is never drawn | verified | fixed |
-| F-24 | low | a11y (color only) | `data-grid-table.stylex.ts:306-345`, `alert.tsx` | Grid row and cell status and Alert tone rely on color | unverified | fixed |
+| F-24 | low | a11y (color only) | `data-grid-table.stylex.ts:306-345`, `alert.tsx` | Grid row and cell status and Alert tone rely on color | verified (plan-00023) | fixed |
 | F-25 | low | defect | `command.tsx:41-62`, `carousel.tsx:133`, `kanban.tsx:263`, `data-grid-table-pager.tsx:66-67` | Edge cases: Command remount, stale Carousel RTL, Kanban key order, pager count mismatch | verified | fixed |
 | F-26 | low | performance | `portext/react/use-portext-view.ts:~160`, `portext/core/convert.ts:797-805` | Full `docToPt` on every transaction | verified | fixed |
 | F-27 | low | security | `portext/core/sanitize.ts:176-177,249-290`, `snippet-frame.tsx:68-74` | Snippet frame residuals; remote images without `referrerpolicy` | verified | fixed |
@@ -136,9 +136,9 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-31 | low | CSS | `src/assets/reset.css:91-100`, `globals.css:20-25` | Invalid `:where(::placeholder)` rules; `100vh`; no body color or background | verified | fixed |
 | F-32 | low | tests | `src/theme/*`, `scripts/rebrand.ts`, `src/portext`, `data-grid-footers.stories.tsx` | Theme runtime, rebrand, and portext RTL untested; low-coverage files | verified | fixed |
 | F-33 | low | docs hygiene | various | Comments cite audit IDs; `StoryObj`; 64 Canvas without snippet; stale counts and budgets | verified | fixed |
-| F-34 | low | design | various tokens and stylex files | Smaller visual consistency items | unverified | fixed |
+| F-34 | low | design | various tokens and stylex files | Smaller visual consistency items | verified (plan-00023) | fixed |
 | F-35 | info | API | various | Inconsistent change-callback names and surprising defaults | verified | fixed |
-| F-36 | info | security (cross-area) | `crates/vixum/src/lib.rs:172-175` | No CSP or security headers; `UIProvider` nonce unused | verified | open |
+| F-36 | info | security (cross-area) | `crates/vixum/src/lib.rs:172-175` | No CSP or security headers; `UIProvider` nonce unused | verified | deferred |
 
 ### F-01 Calendar month and year dropdowns jump to January or 1900
 
@@ -427,6 +427,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **F-34 Visual consistency.**
   - **Status (plan-00023 phase 6):** the outline Button edge (`borderNeutralFaded`, 1.20:1; the 1.32 figure is `borderNeutral`, the pressed outline Toggle edge) and the outline Toggle edge are `borderControl` now; the dark `scrim` is its own value (`oklch(0 0 0 / 0.7)`); `theme-color`, the dark `theme-color` media entry in `apps/server/stub/head.html`, and the manifest are `#0d0d0d`; `rebrand.ts` warns within 15 degrees of the critical, warning, and positive hues. Not changed: the light Calendar has `backgroundElevationBase`, which is the page color in light by token design (a surface would need a border or shadow, so it waits for `painter`), the range-middle fill (1.07:1) and the other items wait for phase 11. Disabled text stays exempt (D1).
   - **Status (plan-00023 phase 11):** fixed, with two items parked in `issue-00018`. Verified and fixed: the range-middle days (1.07:1 measured) draw a `borderPrimary` edge above and below (`dayBtnRangeMiddle`, 3:1 in both themes, `contrast.test.ts` and the `Modes` play), the Portext frame composes the caller's `style` last (`portext-editor.tsx:1114`; the `FullPageCallerStyle` story failed first on `0px`), and PreviewCard is `radius.medium` (`Open` failed first on `10px`). Verified and left: the Slider takes no `size` while Progress and Meter do (`slider.tsx`; adding the prop is a public API change the plan does not name), and the light Calendar has no surface because `backgroundElevationBase` is the page color in light (a surface needs a border or shadow, a look decision for the owner). Both are in `issue-00018`.
+  - **Final disposition (plan-00023 phase 13):** fixed. The Slider `size` is `considering` in `issue-00018` (the owner deferred it to `plan-00024-slider-size`); the light Calendar surface is `wontfix` there (the owner kept the bare light Calendar unframed). Nothing else of F-34 is open.
   - Outline Button's edge is 1.32:1 next to Input's 4.28:1.
   - Disabled text is 2.61:1 in dark mode (exempt, but faint).
   - The dark `scrim` is not themed.
@@ -447,7 +448,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **F-36 No CSP or security headers (cross-area).**
   - `crates/vixum` sets only content-type and cache-control.
   - A future CSP must allow for the shell's inline style, Base UI's style tags, the `UIProvider` nonce (not passed by `__root.tsx:30`), F-13, embed frames, and `img-src https:`.
-  - **Status:** open; the server CSP issue is filed in plan-00023 phase 13. What a CSP has to allow as of plan-00023 phase 10: `script-src 'self'` plus the `sha256-` hash of the inline `<script>` body that `apps/server/src/transport/spa.rs` writes into the shell head (the contents of `apps/server/frontend/theme-boot.js`; the hash changes with every build that changes a compiled dark class name, so it is computed from the built file, not stored); `font-src 'self'` (all three faces are self-hosted since phase 8, and the built CSS has no `cdn.jsdelivr.net`); `style-src` for the shell's inline style and the style tags Base UI adds (pass a nonce through `UIProvider`, which `__root.tsx` does not do yet); `img-src` with `https:` and `data:` for portext images and the sandboxed snippet frame's own policy; `frame-src` for the embed hosts `www.youtube.com` and `player.vimeo.com` (`embed.ts`), and the snippet frame, whose `srcdoc` carries its own CSP; no CDN origin anywhere.
+  - **Status:** deferred to `issue-00019-server-csp-and-security-headers` (filed in plan-00023 phase 13; out of scope for the plan, the trigger is the first deploy beyond local dev). What a CSP has to allow as of plan-00023 phase 10: `script-src 'self'` plus the `sha256-` hash of the inline `<script>` body that `apps/server/src/transport/spa.rs` writes into the shell head (the contents of `apps/server/frontend/theme-boot.js`; the hash changes with every build that changes a compiled dark class name, so it is computed from the built file, not stored); `font-src 'self'` (all three faces are self-hosted since phase 8, and the built CSS has no `cdn.jsdelivr.net`); `style-src` for the shell's inline style and the style tags Base UI adds (pass a nonce through `UIProvider`, which `__root.tsx` does not do yet); `img-src` with `https:` and `data:` for portext images and the sandboxed snippet frame's own policy; `frame-src` for the embed hosts `www.youtube.com` and `player.vimeo.com` (`embed.ts`), and the snippet frame, whose `srcdoc` carries its own CSP; no CDN origin anywhere.
 
 ## Optimization opportunities
 
@@ -521,3 +522,4 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - 2026-12-08T18:27:40+07:00: F-27, F-28, F-29, and F-30 fixed in plan-00023 phase 10 (F-27 and F-28 were unverified and are now verified). Referrer policy at four image sites and a lazy snippet frame, an opt-in `escapeFormulas` for grid copy, `isSafeLinkHref` and server-validation notes, `minimumReleaseAge` removed (the install now rejects a lockfile entry younger than a day), `.github/dependabot.yml`, the install list, and RI-7 for `@dnd-kit`. F-30's `devDependencies` move is superseded: phase 9 made `country-flag-icons` a runtime dependency. A hostile-name probe found a real defect in the flag title (`$&` in the replacement string), fixed with a replacer function. F-36 stays open with the CSP requirements recorded.
 - 2026-12-08T02:10:01+07:00: status draft to in_review. Findings consolidated and deduplicated across the passes. The F-01 and F-02 mechanisms were spot-checked in source.
 - 2026-12-08T19:31:37+07:00: F-14, F-15, F-18, F-32, and F-33 fixed in plan-00023 phase 12 (see each finding). The audit's only open finding is F-36, filed in phase 13.
+- 2026-12-08T21:01:05+07:00: F-36 deferred to `issue-00019-server-csp-and-security-headers` (a cross-area server change, out of scope for plan-00023); F-22, F-24, and F-34 moved from unverified to verified (each was checked in the tree by phases 5, 6, and 11). Every other finding is fixed: 35 fixed, 1 deferred. Status set to completed and the report archived.
