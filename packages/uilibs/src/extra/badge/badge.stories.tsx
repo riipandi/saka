@@ -159,9 +159,9 @@ export const States = meta.story({
     await expect(getComputedStyle(canvas.getByText('Floo Network')).opacity).toBe('0.8')
     await expect(getComputedStyle(canvas.getByText('Owl Post')).opacity).toBe('1')
 
-    // Only the dismissible badge has a button (the canvas overlay's own button is not named Dismiss).
-    await expect(canvas.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(1)
-    await userEvent.click(canvas.getByRole('button', { name: 'Dismiss' }))
+    // Only the dismissible badge has a button, named after the badge so two of them differ.
+    await expect(canvas.getAllByRole('button', { name: /^Dismiss/ })).toHaveLength(1)
+    await userEvent.click(canvas.getByRole('button', { name: 'Dismiss Detention' }))
     await expect(args.onDismiss).toHaveBeenCalledOnce()
   }
 })
@@ -201,7 +201,7 @@ export const DismissTarget = meta.story({
     </Axis>
   ),
   play: async ({ canvasElement }) => {
-    const buttons = canvasElement.querySelectorAll('[aria-label="Dismiss"]')
+    const buttons = canvasElement.querySelectorAll('[aria-label^="Dismiss"]')
     await expect(buttons).toHaveLength(3)
     for (const button of buttons) {
       await expectHitArea(button)
@@ -258,7 +258,7 @@ export const Keyboard = meta.story({
   ),
   play: async ({ canvas }) => {
     onDismissKey.mockClear()
-    const dismiss = canvas.getByRole('button', { name: 'Dismiss' })
+    const dismiss = canvas.getByRole('button', { name: 'Dismiss Detention' })
     await userEvent.tab()
     await waitFor(() => expect(dismiss).toHaveFocus())
     await userEvent.keyboard('{Enter}')

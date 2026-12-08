@@ -5,6 +5,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../base/button'
 import type { StyleProp } from '../styles/types'
+import { useDataGrid } from './data-grid'
 import type { DataGridTableInstance } from './data-grid'
 import type { DataGridEditorAdvance, DataGridEditorSession } from './data-grid-cell-ops'
 import { dataGridCellEditorStyles, dataGridSelectionBarStyles } from './data-grid.stylex'
@@ -193,7 +194,7 @@ function DataGridSelectionBar<TData extends object>({
   children,
   style,
   label,
-  clearLabel = 'Clear',
+  clearLabel,
   onClear,
   table
 }: StyleProp & {
@@ -209,6 +210,7 @@ function DataGridSelectionBar<TData extends object>({
   // wrapper would keep reporting the state it was built with.
   const tableRef = useRef(table)
   tableRef.current = table
+  const { labels } = useDataGrid()
   const rowSelectionAtom = table.atoms.rowSelection
   if (rowSelectionAtom == null) return null
 
@@ -224,7 +226,7 @@ function DataGridSelectionBar<TData extends object>({
             {...stylex.props(dataGridSelectionBarStyles.bar, style)}
           >
             <span {...stylex.props(dataGridSelectionBarStyles.label)}>
-              {label ? label(count) : `${count} selected`}
+              {label ? label(count) : labels.filterSelectedCount(count)}
             </span>
             <div {...stylex.props(dataGridSelectionBarStyles.actions)}>
               {children}
@@ -236,7 +238,7 @@ function DataGridSelectionBar<TData extends object>({
                   onClear?.()
                 }}
               >
-                {clearLabel}
+                {clearLabel ?? labels.selectionClear}
               </Button>
             </div>
           </div>

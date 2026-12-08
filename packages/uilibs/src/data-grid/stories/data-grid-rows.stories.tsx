@@ -19,6 +19,7 @@ import {
   DataGridContainer,
   DataGridPagination,
   DataGridScrollArea,
+  DataGridSelectionBar,
   DataGridTable,
   DataGridTableRowPin,
   DataGridTableRowSelect,
@@ -167,11 +168,20 @@ export const RowSelection = meta.story({
     tableHolder.current = table
 
     return (
-      <DataGrid table={table} recordCount={demoData.length} getRowLabel={(row) => row.title}>
+      <DataGrid
+        table={table}
+        recordCount={demoData.length}
+        getRowLabel={(row) => row.title}
+        labels={{
+          selectionClear: 'Clear the choice',
+          filterSelectedCount: (count) => `${count} chosen`
+        }}
+      >
         <div {...stylex.props(s.stack)}>
           <span {...stylex.props(s.muted)}>
             {selectedCount} of {demoData.length} selected
           </span>
+          <DataGridSelectionBar table={table} />
           <DataGridContainer>
             <DataGridScrollArea table={table}>
               <DataGridTable aria-label='Novels' table={table} />
@@ -193,6 +203,12 @@ export const RowSelection = meta.story({
     const titles = new Set(demoData.map((book) => `Select ${book.title}`))
     await expect(names.every((name) => titles.has(name))).toBe(true)
     await expect(canvas.getByRole('checkbox', { name: names[0] })).toBeVisible()
+
+    // The selection bar's count and Clear button come from `labels`, and Clear empties the selection.
+    await userEvent.click(canvas.getByRole('checkbox', { name: names[0] }))
+    await expect(await canvas.findByText('1 chosen')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear the choice' }))
+    await waitFor(() => expect(canvas.queryByText('1 chosen')).toBeNull())
   }
 })
 

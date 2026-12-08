@@ -148,8 +148,11 @@ export function FieldError({ children, errors, style, ...props }: FieldErrorProp
   // (or `children` when `match` allows it). Only pass children when actually
   // given — an explicit `children: undefined` would override Base UI's
   // auto-filled message.
+  // Polite, so a message that appears on blur or on change is read out: focus is not on the
+  // field then, and the control's `aria-describedby` is read only when it takes focus.
   return (
     <BaseField.Error
+      aria-live='polite'
       {...(children !== undefined && { children })}
       {...props}
       {...stylex.props(s.error, style)}

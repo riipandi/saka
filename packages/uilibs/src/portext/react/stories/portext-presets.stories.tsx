@@ -864,6 +864,8 @@ export const Bubble = meta.story({
     await expect(field).toHaveValue('https://www.vatican.va')
     await waitFor(() => expect(field).toHaveFocus())
     await userEvent.clear(field)
+    // The example address is a label with a reserved host, not a real domain.
+    await expect(field).toHaveAttribute('placeholder', 'https://example.com')
     await userEvent.type(field, 'https://www.hogwarts.edu')
     await userEvent.click(within(form).getByRole('button', { name: 'Apply' }))
     await waitFor(() =>

@@ -22,6 +22,14 @@ export interface StyleProp {
 }
 
 /**
+ * A control with no text of its own is named by `aria-label` or `aria-labelledby`; one of them is
+ * required by type, so an icon-only button or a resize handle is never anonymous. Since v0.12.0.
+ */
+export type AccessibleName =
+  | { 'aria-label': string; 'aria-labelledby'?: string }
+  | { 'aria-label'?: string; 'aria-labelledby': string }
+
+/**
  * `T` without the styling props `className` and `style`; `Omitted` names more keys to drop. For a
  * part that must not take a style at all (the Sortable overlay, whose `style` is Dnd Kit's own).
  */

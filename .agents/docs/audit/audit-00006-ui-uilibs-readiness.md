@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T15:18:30+07:00
+updated_at: 2026-12-08T16:28:15+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,7 +36,7 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 27, fixed: 9, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 21, fixed: 15, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 29
     unverified: 7
 cleanup_candidates: 6
@@ -109,8 +109,8 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-04 | medium | a11y (forced colors) | `src/styles/popup.stylex.ts:102-124` and others | Highlighted option, checked Radio, pressed Toggle, selected day, and grid selection vanish in forced colors | verified | fixed |
 | F-05 | medium | defect | `src/theme/theme-script.tsx:1` | `ThemeProvider` throws outside a `RouterProvider` in development builds | verified | fixed |
 | F-06 | medium | defect | `src/extra/sortable/sortable.tsx:236,413`, `src/extra/kanban/kanban.tsx:530-531` | Unescaped ids in CSS selectors crash drag | verified | fixed |
-| F-07 | medium | a11y | `src/base/field/field.tsx:152-156` | Default `FieldError` is not announced | verified | open |
-| F-08 | medium | a11y | `src/base/scroll-area/scroll-area.tsx:44-49` | ScrollArea viewport is a focusable, unnamed div that cannot be named | verified | open |
+| F-07 | medium | a11y | `src/base/field/field.tsx:152-156` | Default `FieldError` is not announced | verified | fixed |
+| F-08 | medium | a11y | `src/base/scroll-area/scroll-area.tsx:44-49` | ScrollArea viewport is a focusable, unnamed div that cannot be named | verified | fixed |
 | F-09 | medium | color | `src/styles/colors.stylex.ts` (`foregroundWarning`) | Light warning text is nearly the same color as primary (ΔE 2.9) | verified | open |
 | F-10 | medium | contrast | `badge.stylex.ts:19`, `colors.stylex.ts:46`, `data-grid.stylex.ts:578-595` | Badge `highlighted`, `borderWarning`, and grid column checkbox fall below WCAG | verified | open |
 | F-11 | medium | contrast | `colors.stylex.ts:33` (`backgroundTrack`) | Progress, Meter, and Slider tracks are 1.2:1 against the page | verified | open |
@@ -123,10 +123,10 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-18 | medium | docs / tests | `input-phone.mdx`, `file-upload.mdx`, `alert.mdx`, `charts.mdx`, and others | Components with naming rules or keys lack an Accessibility section or a Keyboard or Open story | verified | open |
 | F-19 | medium | defect / a11y | `src/extra/file-upload/file-upload.tsx:80-106` | FileUpload leaves the input stale, omits dropped files from the form, and rejects silently | verified | fixed |
 | F-20 | low | a11y (motion) | `sortable.tsx:379-381`, `kanban.tsx:138-160` | Reorder slide ignores `prefers-reduced-motion` | verified | fixed |
-| F-21 | low | i18n | `toast.tsx:157-196`, `calendar.tsx:238`, `data-grid-cell-editor.tsx:196,232`, `link-popover.tsx:73` | English strings outside `labels` | verified | open |
-| F-22 | low | a11y (names) | `kanban.tsx:660-700`, `data-grid-table-pager.tsx:113-148`, `badge.tsx:94-100`, `command.tsx:127`, `resizable.tsx:67-70` | Missing or generic accessible names | unverified | open |
-| F-23 | low | a11y / UX | `theme-switcher.tsx:46-72`, all `*.stylex.ts` | ThemeSwitcher name changes with state; read-only is never drawn | verified (read-only part) | open (read-only part fixed, plan-00023 phase 4) |
-| F-24 | low | a11y (color only) | `data-grid-table.stylex.ts:306-345`, `alert.tsx` | Grid row and cell status and Alert tone rely on color | unverified | open |
+| F-21 | low | i18n | `toast.tsx:157-196`, `calendar.tsx:238`, `data-grid-cell-editor.tsx:196,232`, `link-popover.tsx:73` | English strings outside `labels` | verified | fixed |
+| F-22 | low | a11y (names) | `kanban.tsx:660-700`, `data-grid-table-pager.tsx:113-148`, `badge.tsx:94-100`, `command.tsx:127`, `resizable.tsx:67-70` | Missing or generic accessible names | unverified | fixed |
+| F-23 | low | a11y / UX | `theme-switcher.tsx:46-72`, all `*.stylex.ts` | ThemeSwitcher name changes with state; read-only is never drawn | verified | fixed |
+| F-24 | low | a11y (color only) | `data-grid-table.stylex.ts:306-345`, `alert.tsx` | Grid row and cell status and Alert tone rely on color | unverified | fixed |
 | F-25 | low | defect | `command.tsx:41-62`, `carousel.tsx:133`, `kanban.tsx:263`, `data-grid-table-pager.tsx:66-67` | Edge cases: Command remount, stale Carousel RTL, Kanban key order, pager count mismatch | verified | fixed |
 | F-26 | low | performance | `portext/react/use-portext-view.ts:~160`, `portext/core/convert.ts:797-805` | Full `docToPt` on every transaction | verified | open |
 | F-27 | low | security | `portext/core/sanitize.ts:176-177,249-290`, `snippet-frame.tsx:68-74` | Snippet frame residuals; remote images without `referrerpolicy` | unverified | open |
@@ -221,6 +221,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Evidence:** verified in `form--submit-flow`: the document had no live region.
 - **Fix:** Add `aria-live='polite'` (or `role='alert'`) to the default branch. The default policy is Q10.
 - **Confidence:** high.
+- **Status:** fixed (plan-00023 phase 5). The default branch passes `aria-live='polite'` (`field.tsx`); the `States` story of `Field` asserts it.
 
 ### F-08 ScrollArea viewport cannot be named
 
@@ -230,6 +231,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Comparison:** `Table` solves the same problem with `role='region'` and `labels.region`.
 - **Fix:** Add an `aria-label` pass-through to the viewport, and `role='region'` while it overflows.
 - **Confidence:** high, verified.
+- **Status:** fixed (plan-00023 phase 5). `ScrollArea` takes `aria-label` and `aria-labelledby` and puts them on the viewport, which is `role='region'` only while it overflows and is named (`scroll-area.tsx`, a `render` over the viewport state); the `Keyboard` story asserts the region, and that a non-overflowing viewport keeps no name.
 
 ### F-09 Warning text and primary text look the same in light mode
 
@@ -337,19 +339,22 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - Calendar `labels` is react-day-picker's function map, and its aria names stay English under `locale`.
   - `DataGridSelectionBar` has `'Clear'` and `${count} selected`.
   - The portext link placeholder is `https://hogwarts.edu`, a real domain banned by `rules.md`.
+  - **Status:** fixed (plan-00023 phase 5). `ToasterLabels.notifications` names the viewport; `DataGridLabels` gained `selectionClear`, `previousPageGroup`, `nextPageGroup`, `cellDirty`, `cellInvalid`, and the selection bar reads `labels.filterSelectedCount`; `PortextEditorLabels.linkPlaceholder` and `imageUrlPlaceholder` (`https://example.com`, a reserved host; the image dialog had the same real-domain placeholder); Calendar keeps react-day-picker's function `labels` and `calendar.mdx` lists the fixed English names (D7).
 - **F-22 Names.**
   - Kanban columns have no `role='group'`, so a card has no column context.
   - The grid pager has two identical "…" buttons.
   - Badge dismiss reads a generic "Dismiss" (ComboboxChip uses "Remove <text>").
   - `CommandInput` and the InputPhone search are named by their placeholder only.
   - `ResizableHandle` and icon-only `Button` do not require a name by type.
+  - **Status:** fixed (plan-00023 phase 5). Kanban columns are `role='group'` named by `aria-label` (else `value`); the pager ellipsis buttons are named for their target page; the Badge dismiss is `Dismiss <text>`; `CommandInput` has `labels.search` and the InputPhone search is named by `labels.searchCountry`; `AccessibleName` makes `ResizableHandle` and a `Button` with `icon` and no children fail to compile unnamed (`styles/_tests_/accessible-name.test.tsx`). A bare `<Button />` stays legal because it is the `render` target of a trigger whose parent supplies the text.
 - **F-23 State without a stable name or cue.**
   - ThemeSwitcher's `aria-label` changes with state and the result is never announced.
   - No `[data-readonly]` style exists anywhere, so read-only Checkbox, Radio, and Switch look live.
-  - **Status:** read-only part fixed (plan-00023 phase 4): `controlPress` and `controlBase` give a read-only control (`[data-readonly]`, or the native `readonly` attribute) `cursor: default`; the `States` stories of Checkbox, Radio, Switch, and Input gained a `read only` row that failed before. The ThemeSwitcher name part is open until phase 5.
+  - **Status:** read-only part fixed (plan-00023 phase 4): `controlPress` and `controlBase` give a read-only control (`[data-readonly]`, or the native `readonly` attribute) `cursor: default`; the `States` stories of Checkbox, Radio, Switch, and Input gained a `read only` row that failed before. The ThemeSwitcher name part is fixed in phase 5: the button keeps one name (`labels.switch`), the theme in use is its `aria-description` and a polite `role='status'` next to it; the `Default`, `Labels`, and `Keyboard` stories assert the stable name and the status.
 - **F-24 Color carries meaning.**
   - Grid `dirty`, `new`, and `invalid` are tints or a 5 px triangle, with no `aria-invalid` and no text.
   - Alert tone has no non-color cue without `icon`, and the docs do not warn.
+  - **Status:** fixed (plan-00023 phase 5) for cells and Alert. A cell `getCellStatus` marks says `Edited` or `Invalid` in hidden text (`labels.cellDirty`, `labels.cellInvalid`), an invalid cell of a `grid` carries `aria-invalid` (a plain table's `cell` may not), and `alert.mdx` says a tone needs an `icon` or text. The corner mark also followed the row status instead of the cell status (`data-grid-table-body.tsx`); it follows the cell now. Row-level `new`, `dirty`, and `deleted` tints still have no text twin (`deleted` has a line-through).
 - **F-25 Edge cases.**
   - Command swaps `Autocomplete.Root` for `Combobox.Root` when `selected` moves between `undefined` and a value, which remounts the subtree.
   - Carousel caches `rtl` until the slide count changes.

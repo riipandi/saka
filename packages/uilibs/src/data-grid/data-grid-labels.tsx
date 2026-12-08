@@ -57,10 +57,21 @@ export interface DataGridLabels extends DragLabels {
   nextPage: string
   goToPage: (page: number) => string
   paginationEllipsis: string
+  /** The name of the ellipsis button before the page buttons, a function of the page it jumps to (1-based). Since v0.12.0. */
+  previousPageGroup: (page: number) => string
+  /** The name of the ellipsis button after the page buttons, a function of the page it jumps to (1-based). Since v0.12.0. */
+  nextPageGroup: (page: number) => string
   /* The faceted column filter. */
   filterSelectedCount: (count: number) => string
   filterNoResults: string
   filterClear: string
+  /* Selection bar and cell status. */
+  /** The name of the selection bar's button that clears the selection. Since v0.12.0. */
+  selectionClear: string
+  /** Said, as hidden text in the cell, for a cell `getCellStatus` marks `dirty`. Since v0.12.0. */
+  cellDirty: string
+  /** Said, as hidden text in the cell, for a cell `getCellStatus` marks `invalid`. Since v0.12.0. */
+  cellInvalid: string
 }
 
 const DEFAULT_DATA_GRID_LABELS: DataGridLabels = {
@@ -98,9 +109,14 @@ const DEFAULT_DATA_GRID_LABELS: DataGridLabels = {
   nextPage: 'Go to next page',
   goToPage: (page) => `Go to page ${page}`,
   paginationEllipsis: '...',
+  previousPageGroup: (page) => `Previous pages, go to page ${page}`,
+  nextPageGroup: (page) => `Next pages, go to page ${page}`,
   filterSelectedCount: (count) => `${count} selected`,
   filterNoResults: 'No results found.',
-  filterClear: 'Clear filters'
+  filterClear: 'Clear filters',
+  selectionClear: 'Clear',
+  cellDirty: 'Edited',
+  cellInvalid: 'Invalid'
 }
 Object.freeze(DEFAULT_DATA_GRID_LABELS)
 

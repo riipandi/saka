@@ -130,6 +130,7 @@ function DataGridPagination<TData extends object>(
         <Button
           size='small'
           variant='ghost'
+          aria-label={labels.previousPageGroup(currentGroupStart)}
           style={[buttonSquare.small, s.pageButton]}
           onClick={() => table.setPageIndex(currentGroupStart - 1)}
         >
@@ -147,6 +148,7 @@ function DataGridPagination<TData extends object>(
         <Button
           size='small'
           variant='ghost'
+          aria-label={labels.nextPageGroup(currentGroupEnd + 1)}
           style={[buttonSquare.small, s.pageButton]}
           onClick={() => table.setPageIndex(currentGroupEnd)}
         >

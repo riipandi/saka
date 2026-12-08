@@ -43,24 +43,24 @@ The icons cross-fade and turn with the `medium` duration and the `standard` easi
 
 ## Accessibility
 
-The switcher is a `button` with no text, so its name is its `aria-label`, and the name says which theme a press switches to. The `Default` and `Labels` stories check the names and the axe gate checks the markup; the `Keyboard` story walks the table below.
+The switcher is a `button` with no text, so its name is its `aria-label`, the same in every state (`labels.switch`). The theme in use is its description and a polite `status` next to it, so a press is announced. The `Default` and `Labels` stories check the name and the status and the axe gate checks the markup; the `Keyboard` story walks the table below.
 
 | Key                     | Action                      |
 | ----------------------- | --------------------------- |
 | `Tab` and `Shift + Tab` | Moves focus to the button.  |
 | `Enter` or `Space`      | Switches to the next theme. |
 
-- The icons are `aria-hidden`. A screen reader hears the name, not the icon, so the name changes with the theme: `Switch to dark mode` while the theme is light.
-- Translate the three names with `labels`; the library ships English only.
+- The icons are `aria-hidden`. A screen reader hears the name, not the icon: `Switch theme`, then `Light theme` as the description, and `Dark theme` said by the live region after a press.
+- Translate the four strings with `labels`; the library ships English only.
 - Focus stays on the button after a press.
 
 ## API reference
 
 ### ThemeSwitcher
 
-| Prop     | Description                                                                                                                                             |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `labels` | `{ toDark, toSystem, toLight }` <br /> The button's name in each state. Default `Switch to dark mode`, `Switch to system mode`, `Switch to light mode`. |
+| Prop     | Description                                                                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `labels` | `{ switch, light, dark, system }` <br /> The button's name, and the name of each theme in use. Default `Switch theme`, `Light theme`, `Dark theme`, `System theme`. |
 
 | Data attribute | Description                                                                         |
 | -------------- | ----------------------------------------------------------------------------------- |

@@ -388,7 +388,7 @@ export const TranslatedDialog = meta.story({
       labels={{ title: 'Palet perintah', description: 'Cari perintah untuk dijalankan' }}
     >
       <Command items={commands} itemToStringValue={itemLabel}>
-        <CommandInput placeholder='Cari…' />
+        <CommandInput placeholder='Cari…' labels={{ search: 'Cari perintah' }} />
         <CommandList>
           {(item: CommandEntry) => (
             <CommandItem key={item.value} value={item}>
@@ -402,6 +402,8 @@ export const TranslatedDialog = meta.story({
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Palet perintah' })
     await expect(dialog).toHaveAccessibleDescription('Cari perintah untuk dijalankan')
+    // The search field has its own name, translated by its `labels`, not the placeholder.
+    await expect(within(dialog).getByRole('combobox', { name: 'Cari perintah' })).toBeVisible()
 
     // The dialog's own ring is the edge: the palette inside draws none, and the dialog lifts with
     // the overlay shadow token, the same as any other dialog.
@@ -456,6 +458,8 @@ export const Open = meta.story({
     const dialog = await screen.findByRole('dialog', { name: 'Command Palette' })
     await waitFor(() => expect(dialog).toBeVisible())
     await expect(within(dialog).getAllByRole('option')).toHaveLength(commands.length)
+    // A placeholder is not a name: the field is named `Search` by default.
+    await expect(within(dialog).getByRole('combobox', { name: 'Search' })).toBeVisible()
   }
 })
 

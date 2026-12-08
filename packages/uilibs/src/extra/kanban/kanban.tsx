@@ -698,6 +698,10 @@ function KanbanColumn({ value, style, render, disabled, ...props }: KanbanColumn
               disabled && kanbanStyles.columnDisabled,
               style
             ),
+            // A card is read in the column that holds it; the name is the one the handle and the
+            // drag announcements use, so a consumer's `aria-labelledby` replaces it through `props`.
+            role: 'group',
+            'aria-label': value,
             'data-slot': 'kanban-column',
             'data-value': value,
             'data-dragging': isOverlay ? true : isSortableDragging,

@@ -2,25 +2,29 @@ import { Monitor, Moon, Sun } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
 import { Button } from '../base/button'
 import type { Glyph } from '../styles/types'
+import { visuallyHidden } from '../styles/utils.stylex'
 import { useTheme } from './theme'
 import { themeSwitcherStyles as s } from './theme-switcher.stylex'
 
 const cycle: Record<string, string> = { light: 'dark', dark: 'system', system: 'light' }
 
-/** Accessible names of the switcher's button: it names the theme a press switches to. */
+/** What the switcher says: one name for its button, and the theme in use. */
 export interface ThemeSwitcherLabels {
-  /** Shown while the theme is light. Defaults to `Switch to dark mode`. */
-  toDark: string
-  /** Shown while the theme is dark. Defaults to `Switch to system mode`. */
-  toSystem: string
-  /** Shown while the theme follows the system. Defaults to `Switch to light mode`. */
-  toLight: string
+  /** Name of the button, the same in every state. Defaults to `Switch theme`. Since v0.12.0. */
+  switch: string
+  /** The theme in use while it is light; read as the button's description and said after a press. Defaults to `Light theme`. */
+  light: string
+  /** The theme in use while it is dark. Defaults to `Dark theme`. */
+  dark: string
+  /** The theme in use while it follows the system. Defaults to `System theme`. */
+  system: string
 }
 
 const defaultLabels: ThemeSwitcherLabels = {
-  toDark: 'Switch to dark mode',
-  toSystem: 'Switch to system mode',
-  toLight: 'Switch to light mode'
+  switch: 'Switch theme',
+  light: 'Light theme',
+  dark: 'Dark theme',
+  system: 'System theme'
 }
 
 const icons = { light: Sun, dark: Moon, system: Monitor } as const
@@ -57,18 +61,21 @@ export function ThemeSwitcher({ labels }: { labels?: Partial<ThemeSwitcherLabels
   const { theme, setTheme } = useTheme()
   const current = theme ?? 'system'
   const names = { ...defaultLabels, ...labels }
-  const byTheme: Record<string, string> = {
-    light: names.toDark,
-    dark: names.toSystem,
-    system: names.toLight
-  }
+  const inUse = names[current === 'light' || current === 'dark' ? current : 'system']
 
+  // One name, so focus and the name survive a press; the live region says what the press did.
   return (
-    <Button
-      variant='ghost'
-      icon={ThemeGlyph}
-      onClick={() => setTheme(cycle[current] ?? 'light')}
-      aria-label={byTheme[current]}
-    />
+    <>
+      <Button
+        variant='ghost'
+        icon={ThemeGlyph}
+        onClick={() => setTheme(cycle[current] ?? 'light')}
+        aria-label={names.switch}
+        aria-description={inUse}
+      />
+      <span role='status' {...stylex.props(visuallyHidden.root)}>
+        {inUse}
+      </span>
+    </>
   )
 }

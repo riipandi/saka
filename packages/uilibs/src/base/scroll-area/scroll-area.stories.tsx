@@ -199,11 +199,11 @@ export const Displays = meta.story({
   }
 })
 
-/** The viewport is a tab stop only while its content overflows, so a keyboard user can reach it to scroll. */
+/** The viewport is a tab stop, and a named region, only while its content overflows, so a keyboard user can reach it to scroll. */
 export const Keyboard = meta.story({
   render: () => (
     <>
-      <ScrollArea style={styles.box} data-testid='long'>
+      <ScrollArea style={styles.box} data-testid='long' aria-label='Owl post'>
         <div {...stylex.props(styles.inner)}>
           {tags.slice(0, 20).map((tag) => (
             <div key={tag} {...stylex.props(styles.tag)}>
@@ -212,7 +212,7 @@ export const Keyboard = meta.story({
           ))}
         </div>
       </ScrollArea>
-      <ScrollArea style={styles.box} data-testid='short'>
+      <ScrollArea style={styles.box} data-testid='short' aria-label='Short post'>
         <div {...stylex.props(styles.inner)}>
           <div {...stylex.props(styles.tag)}>Daily Prophet edition 1</div>
         </div>
@@ -232,6 +232,12 @@ export const Keyboard = meta.story({
     await waitFor(() => expect(long).toHaveAttribute('tabindex', '0'))
     await expect(long.scrollHeight).toBeGreaterThan(long.clientHeight)
     await expect(short).toHaveAttribute('tabindex', '-1')
+
+    // A scrolling viewport is a named region; one with nothing to scroll is a plain div with no
+    // name (a name on a div without a role is prohibited ARIA).
+    await expect(canvas.getByRole('region', { name: 'Owl post' })).toBe(long)
+    await expect(canvas.queryByRole('region', { name: 'Short post' })).toBeNull()
+    await expect(short).not.toHaveAttribute('aria-label')
 
     // Tab lands on the overflowing viewport, and the next Tab skips the one with nothing to scroll.
     await userEvent.tab()

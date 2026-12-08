@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T15:31:01+07:00
+updated: 2026-12-08T16:28:15+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -21,8 +21,9 @@ phases:
       note: commit 5afeabd4; F-04, F-20, and the read-only part of F-23 fixed, each with a play or unit test that failed first; `ring` gives every shadowed popup a 1px CanvasText outline (the audit named only Combobox, but every popup lost its edge), Toggle and the grid's page button need forcedColorAdjust none because Chromium backs a Highlight fill's label with Canvas; two gaps went to issue-00017 (the grid selection overlay is unpositioned in every mode, and the Portext slash row keeps no cue)
     - id: 5
       title: Names, live regions, labels
-      status: pending
-      note: —
+      status: done
+      note: "commit: see `git log` for the phase 5 message; F-07, F-08, F-21, F-22, F-24 and the ThemeSwitcher part of F-23 fixed, each with a play or type test that failed first; an icon-only `Button` is the one with `icon` and no children (a bare `<Button />` is a `render` target whose parent gives the text, dozens of call sites), `aria-invalid` only on a `grid` cell (a plain table's `cell` may not carry it), the grid corner mark followed the row status and now follows the cell, and the image dialog placeholder moved to a label with the link one; row-level new/dirty/deleted tints still have no text twin"
+
     - id: 6
       title: Color tokens and contrast pairs
       status: pending

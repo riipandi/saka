@@ -63,7 +63,7 @@ export interface InputPhoneLabels {
    * `International` when none is). Defaults to `Select country, <name>`.
    */
   selectCountry: (country: string) => string
-  /** Placeholder of the country search. Defaults to `Search country…`. */
+  /** Name and placeholder of the country search. Defaults to `Search country…`. */
   searchCountry: string
   /** Text shown when the search matches no country. Defaults to `No country found.` */
   noCountry: string
@@ -164,6 +164,7 @@ function CountrySelect({
         <div {...stylex.props(s.searchWrap)}>
           <Search {...stylex.props(s.searchIcon)} />
           <ComboboxInput
+            aria-label={labels.searchCountry}
             placeholder={labels.searchCountry}
             showTrigger={false}
             showClear={false}

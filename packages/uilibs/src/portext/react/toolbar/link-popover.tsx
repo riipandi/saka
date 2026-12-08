@@ -70,7 +70,7 @@ export function LinkForm({ view, initialHref, labels, keys, onDone }: LinkFormPr
           ref={input}
           inputMode='url'
           autoComplete='off'
-          placeholder='https://hogwarts.edu'
+          placeholder={labels.linkPlaceholder}
           value={href}
           onChange={(event) => {
             setHref(event.target.value)

@@ -118,10 +118,21 @@ export function CommandDialog({
   )
 }
 
+export interface CommandInputLabels {
+  /** Name of the search field; a placeholder is not a name. Defaults to `Search`. Since v0.12.0. */
+  search: string
+}
+
+const defaultInputLabels: CommandInputLabels = { search: 'Search' }
+
 export function CommandInput({
   style,
+  labels,
   ...props
-}: PartProps<React.ComponentProps<typeof BaseAutocomplete.Input>>) {
+}: PartProps<React.ComponentProps<typeof BaseAutocomplete.Input>> & {
+  /** Accessible name of the search field; English by default. `aria-label` or `aria-labelledby` replaces it. */
+  labels?: Partial<CommandInputLabels>
+}) {
   return (
     <>
       <div {...stylex.props(s.inputWrap, style)}>
@@ -131,7 +142,11 @@ export function CommandInput({
           aria-hidden
           {...stylex.props(s.inputIcon)}
         />
-        <BaseAutocomplete.Input {...props} {...stylex.props(s.input)} />
+        <BaseAutocomplete.Input
+          aria-label={{ ...defaultInputLabels, ...labels }.search}
+          {...props}
+          {...stylex.props(s.input)}
+        />
       </div>
       <Separator />
     </>

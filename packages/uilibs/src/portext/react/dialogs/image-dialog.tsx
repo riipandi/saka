@@ -102,7 +102,7 @@ function ImageForm({ labels, canUpload, file: initial, onChoose, onClose }: Form
         <Input
           inputMode='url'
           autoComplete='off'
-          placeholder='https://hogwarts.edu/owl.png'
+          placeholder={labels.imageUrlPlaceholder}
           value={src}
           onChange={(event) => {
             setSrc(event.target.value)

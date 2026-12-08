@@ -505,6 +505,89 @@ const centerOf = (element: Element) => {
   return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }
 }
 
+const statusColumns: ColumnDef<DataGridFeatures, IBook>[] = [
+  { accessorKey: 'title', header: 'Title', size: 200 },
+  { accessorKey: 'author', header: 'Author', size: 160 },
+  { accessorKey: 'publisher', header: 'Publisher', size: 160 }
+]
+
+// The row is `dirty` as a whole, so a corner mark that followed the row would sit on every cell.
+const statusOf = (row: IBook, columnId: string): DataGridCellStatus | undefined =>
+  row.id === '1' && columnId === 'title'
+    ? 'invalid'
+    : row.id === '1' && columnId === 'author'
+      ? 'dirty'
+      : undefined
+
+const statusCell = (root: HTMLElement, column: string) => {
+  const cell = root.querySelector<HTMLElement>(`tbody tr:first-child td[data-col-id="${column}"]`)
+  if (!cell) throw new Error(`No ${column} cell`)
+  return cell
+}
+
+const cornerOf = (cell: HTMLElement) => getComputedStyle(cell, '::after')
+
+function StatusGrid({ label, cellSelection }: { label: string; cellSelection: boolean }) {
+  const table = useTable({
+    features: dataGridFeatures,
+    columns: statusColumns,
+    data: demoData.slice(0, 3),
+    getRowId: (row: IBook) => row.id
+  })
+  return (
+    <DataGrid
+      table={table}
+      recordCount={3}
+      getRowStatus={(row) => (row.id === '1' ? 'dirty' : undefined)}
+      getCellStatus={statusOf}
+      tableLayout={{ cellSelection }}
+    >
+      {cellSelection ? <DataGridCellSelection table={table} /> : null}
+      <DataGridContainer>
+        <DataGridScrollArea table={table}>
+          <DataGridTable aria-label={label} table={table} />
+        </DataGridScrollArea>
+      </DataGridContainer>
+    </DataGrid>
+  )
+}
+
+/**
+ * A corner mark is a color, so a cell that `getCellStatus` marks says it in hidden text too
+ * (`labels.cellInvalid`, `labels.cellDirty`), and an invalid cell of a `grid` carries `aria-invalid`.
+ * The mark follows the cell, not the row it sits in.
+ */
+export const CellStatus = meta.story({
+  name: 'Cell status',
+  render: () => (
+    <div {...stylex.props(s.stack)}>
+      <StatusGrid label='Plain table' cellSelection={false} />
+      <StatusGrid label='Selectable grid' cellSelection />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const table = await canvas.findByRole('table', { name: 'Plain table' })
+    const grid = await canvas.findByRole('grid', { name: 'Selectable grid' })
+    for (const root of [table, grid]) {
+      const invalid = statusCell(root, 'title')
+      const dirty = statusCell(root, 'author')
+      const plain = statusCell(root, 'publisher')
+      await expect(invalid).toHaveTextContent('Invalid')
+      await expect(dirty).toHaveTextContent('Edited')
+      await expect(plain).not.toHaveTextContent(/Invalid|Edited/)
+      // Only the cells with a status get a corner, each in its own color, though the row is dirty.
+      await expect(cornerOf(plain).content).not.toBe('""')
+      await expect(cornerOf(invalid).content).toBe('""')
+      await expect(cornerOf(dirty).content).toBe('""')
+      await expect(cornerOf(invalid).borderTopColor).not.toBe(cornerOf(dirty).borderTopColor)
+    }
+    // `aria-invalid` is a `gridcell` attribute: the plain table's `cell` has no use for it.
+    await expect(statusCell(grid, 'title')).toHaveAttribute('aria-invalid', 'true')
+    await expect(statusCell(grid, 'author')).not.toHaveAttribute('aria-invalid')
+    await expect(statusCell(table, 'title')).not.toHaveAttribute('aria-invalid')
+  }
+})
+
 /**
  * Dragging the square at the corner of a selection down fills the rows it reaches with the
  * selection's values (the batch itself is unit-tested in `data-grid-cell-ops.test.ts`).

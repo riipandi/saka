@@ -15,7 +15,13 @@ import * as React from 'react'
 import { LabelledControlContext, Spinner } from '../../extra/spinner'
 import { controlPress, controlSizes } from '../../styles/control.stylex'
 import { glyphSize } from '../../styles/glyph'
-import type { ColorRole, DenseControlSize, Glyph, PartProps } from '../../styles/types'
+import type {
+  AccessibleName,
+  ColorRole,
+  DenseControlSize,
+  Glyph,
+  PartProps
+} from '../../styles/types'
 import { buttonGroupMember, useButtonGroup } from './button-group.context'
 import {
   buttonFills,
@@ -86,7 +92,7 @@ export interface ButtonProps extends PartProps<
   raised?: boolean
   /** Shows the hover fill without the pointer, such as for the current item of a list of buttons. Ignored while disabled or loading. */
   highlighted?: boolean
-  /** A glyph before the label. With no children the button is icon-only and needs an `aria-label`. */
+  /** A glyph before the label. With no children the button is icon-only and needs `aria-label` or `aria-labelledby`, by type. */
   icon?: Glyph
   /** A glyph after the label. */
   endIcon?: Glyph
@@ -96,6 +102,16 @@ export interface ButtonProps extends PartProps<
    */
   loading?: boolean
 }
+
+/**
+ * A button with a glyph and no children is icon-only: one of `aria-label` or `aria-labelledby` is
+ * required by type. A button with text, or with no glyph (a `render` target whose parent supplies
+ * the text, such as `<DialogTrigger render={<Button />}>`), needs nothing. Since v0.12.0.
+ */
+export type ButtonName =
+  | { icon?: undefined }
+  | { children: React.ReactNode }
+  | ({ icon: Glyph; children?: undefined } & AccessibleName)
 
 export function Button({
   variant: variantProp,
@@ -115,7 +131,7 @@ export function Button({
   children,
   style,
   ...props
-}: ButtonProps) {
+}: ButtonProps & ButtonName) {
   const group = useButtonGroup()
   const variant = variantProp ?? group?.variant ?? 'solid'
   const size = sizeProp ?? group?.size ?? 'medium'

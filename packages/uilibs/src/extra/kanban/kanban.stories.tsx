@@ -1,7 +1,7 @@
 import { GripVertical } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
 import { useState } from 'react'
-import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback, AvatarImage } from '../../base/avatar'
 import { Button } from '../../base/button'
@@ -1415,6 +1415,12 @@ export const Names = meta.story({
       .getAllByRole('button', { name: /^Reorder column / })
       .map((handle) => handle.getAttribute('aria-label'))
     await expect(names).toEqual(initialColumns.map((column) => `Reorder column ${column.title}`))
+    // A column is a group named like its handle, so a card is read in the column that holds it.
+    for (const column of initialColumns) {
+      const group = canvas.getByRole('group', { name: column.title })
+      const first = column.tasks[0]
+      if (first) await expect(within(group).getByText(first.title)).toBeInTheDocument()
+    }
   }
 })
 

@@ -19,7 +19,7 @@
  *   - hidden control: an `argTypes` entry that `include` does not list;
  *   - gap: a part the Playground renders has a documented scalar prop (`boolean`, `number`,
  *     `string`, or a list of values) or a glyph prop that `include` does not offer. Callbacks,
- *     `labels`, `style`, `render`, and other slots are never controls.
+ *     `labels`, `style`, `render`, `aria-*` names, and other slots are never controls.
  *
  * `known` holds the findings that stay open on purpose. An entry that no longer matches a finding
  * fails the run, so the list cannot rot.
@@ -367,6 +367,7 @@ const neverControl = (name: string) =>
   name === 'i18n' ||
   name === 'name' ||
   name === 'id' ||
+  name.startsWith('aria-') ||
   /^on[A-Z]/.test(name)
 
 for (const page of pages) {

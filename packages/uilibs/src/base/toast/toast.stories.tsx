@@ -438,7 +438,7 @@ export const CloseLabel = meta.story({
       <Button variant='outline' onClick={() => toast('Howler silenced', { timeout: 0 })}>
         Silence
       </Button>
-      <Toaster labels={{ close: 'Dismiss' }} />
+      <Toaster labels={{ close: 'Dismiss', notifications: 'Owl post' }} />
     </ToastProvider>
   ),
   play: async ({ canvas }) => {
@@ -447,6 +447,8 @@ export const CloseLabel = meta.story({
     // Base UI keeps the close button out of the accessibility tree until the stack is focused,
     // so it is found by its attribute, not by role.
     await expect(toastRoot?.querySelector('button')).toHaveAttribute('aria-label', 'Dismiss')
+    // The stack's own name is a label too, not Base UI's hard-coded English.
+    await expect(await screen.findByRole('region', { name: 'Owl post' })).toBeInTheDocument()
   }
 })
 

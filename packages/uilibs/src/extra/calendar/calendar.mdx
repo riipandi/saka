@@ -124,6 +124,7 @@ Set by react-day-picker on each day cell:
 ## Caveats
 
 - Several calendars on one page each need their own `labels.labelNav`, or axe reports duplicate landmark names.
+- Some aria names are react-day-picker's fixed English text, whatever the `locale`: the previous and next buttons (`Go to the Previous Month`, `Go to the Next Month`), the dropdowns (`Choose the Month`, `Choose the Year`), and the week number and its header. The day, weekday, and grid names follow `locale`. To name the fixed ones in another language, pass `labels` (`labelPrevious`, `labelNext`, `labelMonthDropdown`, `labelYearDropdown`, `labelWeekNumber`, `labelWeekNumberHeader`); the library adds no strings of its own.
 - The default day name starts with the visible number, as WCAG 2.5.3 asks; a `labels.labelDayButton` of your own replaces it.
 - Navigation stops at January 1900 and December 2100 unless you set `startMonth` and `endMonth`.
 - In forced colors a picked day, and every day of a range, is filled with the system `Highlight` color, because forced colors drop fills.

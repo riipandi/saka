@@ -202,6 +202,46 @@ export const Pagination = meta.story({
   }
 })
 
+/** Past the page-button limit, the two ellipsis buttons are named for the page they jump to. */
+export const PageGroups = meta.story({
+  name: 'Page groups',
+  parameters: { docs: { source: { code: `<DataGridPagination table={table} moreLimit={1} />` } } },
+  render: () => {
+    const columns = useMemo<ColumnDef<DataGridFeatures, IBook>[]>(
+      () => [
+        { accessorKey: 'title', header: 'Title', size: 200 },
+        { accessorKey: 'author', header: 'Author', size: 200 }
+      ],
+      []
+    )
+    const table = useDemoTable(columns)
+
+    return (
+      <DataGrid table={table} recordCount={demoData?.length || 0}>
+        <div {...stylex.props(s.stack)}>
+          <DataGridContainer>
+            <DataGridScrollArea table={table}>
+              <DataGridTable aria-label='Novels' table={table} />
+            </DataGridScrollArea>
+          </DataGridContainer>
+          <DataGridPagination table={table} moreLimit={1} />
+        </div>
+      </DataGrid>
+    )
+  },
+  play: async ({ canvas }) => {
+    const pages = within(await canvas.findByRole('navigation', { name: 'Pagination' }))
+    // One page button fits, so the next group is behind an ellipsis that says where it goes.
+    await userEvent.click(pages.getByRole('button', { name: 'Next pages, go to page 2' }))
+    await userEvent.click(
+      await pages.findByRole('button', { name: 'Previous pages, go to page 1' })
+    )
+    await expect(
+      await pages.findByRole('button', { name: 'Next pages, go to page 2' })
+    ).toBeVisible()
+  }
+})
+
 /** Cell border. */
 export const CellBorder = meta.story({
   name: 'Cell border',

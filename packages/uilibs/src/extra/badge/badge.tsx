@@ -20,8 +20,12 @@ export type BadgeColor = ColorRole
 export type BadgeSize = ControlSize
 
 export interface BadgeLabels {
-  /** Name of the dismiss button. Defaults to `Dismiss`. */
-  dismiss: string
+  /** Name of the dismiss button, given the badge's text when it is a string. Defaults to `Dismiss <text>`, else `Dismiss`. */
+  dismiss: (text: string | undefined) => string
+}
+
+const defaultLabels: BadgeLabels = {
+  dismiss: (text) => (text ? `Dismiss ${text}` : 'Dismiss')
 }
 
 export interface BadgeProps extends PartProps<useRender.ComponentProps<'span'>, 'color'> {
@@ -93,7 +97,9 @@ export function Badge({
             {onDismiss ? (
               <button
                 type='button'
-                aria-label={{ dismiss: 'Dismiss', ...labels }.dismiss}
+                aria-label={{ ...defaultLabels, ...labels }.dismiss(
+                  typeof children === 'string' ? children : undefined
+                )}
                 onClick={onDismiss}
                 {...stylex.props(focusRing.root, s.dismiss)}
               >

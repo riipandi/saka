@@ -190,6 +190,10 @@ export const International = meta.story({
   ),
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole('combobox', { name: /^Select country, Indonesia/ }))
+    // The search field is named by `labels.searchCountry`, not left to its placeholder.
+    await expect(
+      await screen.findByRole('combobox', { name: 'Search country…' })
+    ).toBeInTheDocument()
     await userEvent.click(await screen.findByRole('option', { name: /International/ }))
     await waitFor(() => expect(args.onCountryChange).toHaveBeenLastCalledWith(undefined))
     await expect(

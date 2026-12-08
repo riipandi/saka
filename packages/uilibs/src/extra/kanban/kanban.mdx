@@ -63,13 +63,13 @@ Drag an item between columns while the overlay shows the ghost.
 
 ### Names
 
-The board is a region named by `labels.board`. Each column handle takes the column's `aria-label`, so the handles are told apart in a list of controls.
+The board is a region named by `labels.board`. Each column is a `group` named by its `aria-label` (else its `value`), so a card is read in the column that holds it, and each column handle takes the same name, so the handles are told apart in a list of controls.
 
 <Canvas of={Stories.Names} />
 
 ## Accessibility
 
-The board is a `region` named by `labels.board` and takes no Tab stop; the column handles and the items do. A handle is named `Reorder column <name>` from its column's `aria-label`. The `Keyboard` story drags an item and a column.
+The board is a `region` named by `labels.board` and takes no Tab stop; the column handles and the items do. A column is a `group` named by its `aria-label`, else its `value`. A handle is named `Reorder column <name>` from the same name. The `Names` story proves the names; the `Keyboard` story drags an item and a column.
 
 | Key                     | Action                                                                      |
 | ----------------------- | --------------------------------------------------------------------------- |

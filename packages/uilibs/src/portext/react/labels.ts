@@ -135,6 +135,8 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   linkTitle: string
   /** The label of the address field of the link popover. */
   linkAddress: string
+  /** The example address shown in the empty field of the link popover. Since v0.12.0. */
+  linkPlaceholder: string
   linkApply: string
   linkRemove: string
   /** The error shown when the address is not one a link may have. */
@@ -228,6 +230,8 @@ export interface PortextEditorLabels extends PortextViewerLabels {
   imageDialogDescription: string
   /** The field for the address of an image. */
   imageUrl: string
+  /** The example address shown in the empty field for the address of an image. Since v0.12.0. */
+  imageUrlPlaceholder: string
   /** The field for an image file, and the drop area. */
   imageFile: string
   /** The line in the drop area. */
@@ -468,6 +472,7 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   insertHtml: 'Insert HTML',
   linkTitle: 'Edit link',
   linkAddress: 'Link address',
+  linkPlaceholder: 'https://example.com',
   linkApply: 'Apply',
   linkRemove: 'Remove link',
   linkInvalid: 'Use an https, http, mailto, or tel address.',
@@ -520,6 +525,7 @@ export const defaultPortextEditorLabels: PortextEditorLabels = {
   imageDialogDescription:
     'Link a picture or upload one, and describe it for people who cannot see it.',
   imageUrl: 'Image address',
+  imageUrlPlaceholder: 'https://example.com/owl.png',
   imageFile: 'Image file',
   imageDrop: 'Choose a file or drop it here',
   imageChosen: (name) => `Chosen: ${name}`,

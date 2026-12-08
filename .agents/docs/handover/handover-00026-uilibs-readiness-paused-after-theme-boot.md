@@ -4,7 +4,7 @@ created: 2026-12-08T14:01:44+07:00
 plan: plan-00023-uilibs-readiness-remediation
 ---
 
-# Handover: uilibs readiness phases 1 to 4 landed, next is phase 5
+# Handover: uilibs readiness phases 1 to 5 landed, next is phase 6
 
 ## What this session did
 
@@ -17,13 +17,14 @@ The owner asked for a readiness audit of `packages/uilibs` (`audit-00006-ui-uili
 - `5b312b5b` fix(uilibs): keep picked files in the native form (the phase 2 FileUpload follow-up: the input clears when the picker opens, not after reading).
 - `702b042a` fix(theme): boot the theme from the shell before first paint (phase 3: `theme-boot.js` built by the webapp, inlined by `apps/server/src/spa.rs`, `ThemeScript` removed).
 - `5afeabd4` fix(uilibs): draw selection states in forced colors and calm reorder motion (phase 4: `highlightedItem` and `ring` carry the forced-colors cue, `expectForcedColors` proves it, `Sortable` and `Kanban` read reduced motion, read-only gets the default cursor).
+- Phase 5 (`fix(uilibs): name every control and announce errors and status`): see `git log` for the hash. `FieldError` is polite live, `ScrollArea` names its viewport, the labels moved into `labels` (`notifications`, `selectionClear`, the pager group names, `cellDirty`, `cellInvalid`, `CommandInput` `search`, the portext link and image placeholders), Kanban columns are groups, `AccessibleName` makes an icon-only `Button` and a `ResizableHandle` need a name by type, ThemeSwitcher keeps one name and a polite status.
 
 The branch sits on `docs/uilibs-readiness-audit` (audit, plan, and the `.claude/settings.json` allowlist), which has no PR yet.
 
 ## Resume
 
-1. Phase 4 ("Forced colors, reduced motion, read-only": F-04, F-20, the read-only part of F-23) is done: commit `fix(uilibs): draw selection states in forced colors and calm reorder motion` (`5afeabd4`), pushed.
-2. Run phase 5 ("Names, live regions, labels": F-07, F-08, F-21, F-22, the ThemeSwitcher part of F-23, F-24) through the `executor` agent next, then continue phases 6 to 14 in order, one commit per phase, push after each; stop after phase 14 and recommend the PR.
+1. Phase 5 ("Names, live regions, labels": F-07, F-08, F-21, F-22, F-24, the ThemeSwitcher part of F-23) is done and pushed.
+2. Run phase 6 ("Color tokens and contrast": F-09, F-10, F-11, the scrim, outline, `theme-color`, and Calendar-surface parts of F-34) through the `executor` agent next, with `painter` reviewing, then continue phases 7 to 14 in order, one commit per phase, push after each; stop after phase 14 and recommend the PR.
 
 ## What stayed open / the trap
 
@@ -36,3 +37,4 @@ The branch sits on `docs/uilibs-readiness-audit` (audit, plan, and the `.claude/
 - A `Highlight` fill under text needs `forcedColorAdjust: 'none'` on a Toggle or a Button-based part, or Chromium paints a `Canvas` backplate behind the label (`frontend.md`, "Proving motion").
 - The new `extra/_tests_/reorder-motion.test.tsx` rests on `useMediaQuery` caching its list: the test stands one list in for the query, so a hook that stops caching needs the test revisited.
 - Owner checks still waiting: hand-check the Storybook Interactions toolbar after the Storybook upgrade (phase 1).
+- Phase 5 traps: a bare `<Button />` stays legal because it is the `render` target of a trigger (`AccessibleName` bites only `icon` with no children); `aria-invalid` is set only on a `grid` cell, since a plain table's `cell` does not allow it; `FieldError` `aria-live='polite'` on a newly mounted element is the owner's choice (D9) and still wants the real screen reader pass (RI-1); the data grid corner mark follows the cell status now, but with `columnsPinnable` the dynamic pinning `null` can drop the mark's `position: relative` (the same cause as the first gap of `issue-00017`); row-level new, dirty, and deleted tints still have no hidden text; the webapp notifications `ScrollArea` (`components/notifications.tsx`) is unnamed, so it stays a silent tab stop until it gets a message and an `aria-label`.
