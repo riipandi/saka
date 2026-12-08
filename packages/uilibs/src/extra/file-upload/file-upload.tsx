@@ -34,8 +34,8 @@ export interface FileUploadProps extends PartProps<
   /** Node for inserting children, can be a render function that receives component state */
   children?: React.ReactNode | ((props: { highlighted?: boolean }) => React.ReactNode)
   /**
-   * Callback when files are chosen or dropped. The input is emptied right after, so the form value
-   * is what this receives, not the native input; picking the same file again is a new change.
+   * Callback when files are chosen or dropped. A picked file also stays in the native input, so a
+   * form submit sends it; a dropped file reaches the app only here.
    */
   onChange?: (args: FileUploadChangeArgs) => void
   /** Callback with the files turned away by `accept`, or beyond the first without `multiple`. Since v0.12.0. */
@@ -135,8 +135,13 @@ export function FileUpload({
     const nextValue = event.target.files
     if (!nextValue) return
     receive(Array.from(nextValue), event)
-    // Empty again, so choosing the same file after removing it is a change.
-    event.target.value = ''
+  }
+
+  // Emptied as the picker opens, not after the read: a form submit keeps the picked files, and
+  // choosing the same file again still fires a change.
+  const handleClick = (event: React.MouseEvent<HTMLInputElement>) => {
+    inputAttributes?.onClick?.(event)
+    event.currentTarget.value = ''
   }
 
   const inputNode = (
@@ -146,6 +151,7 @@ export function FileUpload({
       type='file'
       name={name}
       disabled={disabled}
+      onClick={handleClick}
       onChange={handleChange}
     />
   )

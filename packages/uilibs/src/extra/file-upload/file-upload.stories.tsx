@@ -350,8 +350,8 @@ export const OnChange = meta
       await userEvent.upload(input, file)
 
       await expect(input).toHaveAttribute('name', 'test-name')
-      // The input is emptied after the read: the files are `onChange`'s `value`.
-      await expect(input.files).toHaveLength(0)
+      // The picked file stays in the input, so a native form submit sends it.
+      await expect(input.files).toHaveLength(1)
 
       await expect(args.handleChange).toHaveBeenCalledTimes(1)
       await expect(args.handleChange).toHaveBeenCalledWith({
@@ -448,7 +448,12 @@ export const PickedFiles = meta.story({
     await userEvent.upload(input, permit)
     await expect(args.onChange).toHaveBeenCalledWith(expect.objectContaining({ value: [permit] }))
     await expect(attributeChange).toHaveBeenCalledTimes(1)
-    await expect(input.value).toBe('')
+    await expect(input.files).toHaveLength(1)
+    await expect(input.files?.[0]).toBe(permit)
+    // The picker opening empties the input, so the same file is a change again.
+    await userEvent.upload(input, permit)
+    await expect(args.onChange).toHaveBeenCalledTimes(2)
+    await expect(input.files?.[0]).toBe(permit)
   }
 })
 
