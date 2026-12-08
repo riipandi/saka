@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Colors: in light mode warning text is an ochre, so an Alert, Badge, Toast, or Button in warning no longer reads as the terracotta primary, and the warning edge is darker (3:1 against the page and its faded fill, was 2:1). In dark mode the modal scrim is darker, so the page behind a dialog recedes.
+- An outline Button, an outline Toggle, and the data grid column-visibility checkbox draw a 3:1 edge, and the Progress, Meter, and Slider tracks get a hairline, so each shows where it ends. A highlighted Badge holds its hover fill instead of fading, which kept its text above 4.5:1.
+- The browser `theme-color` and the web manifest use the dark page color (`#0d0d0d`) instead of a blue slate.
+- `pnpm --filter uilibs rebrand` warns when the new hue lands within 15 degrees of the critical, warning, or positive hue.
+
 ## [0.11.0] - 2026-12-04
 
 Every text field is 16 px on touch screens so iOS no longer zooms on focus, the Portext caret stays above the on-screen keyboard in full page, and Storybook gets flatter Data Components and Rich Text Editor groups and a Performance panel.

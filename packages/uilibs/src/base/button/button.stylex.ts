@@ -238,7 +238,7 @@ export const buttonOutline = stylex.create({
   },
   neutral: {
     backgroundColor: { default: colors.backgroundPage, [hover]: tintHover.neutral },
-    borderColor: { default: colors.borderNeutralFaded, ...off(colors.borderDisabled) },
+    borderColor: { default: colors.borderControl, ...off(colors.borderDisabled) },
     borderStyle: 'solid',
     borderWidth: stroke.ring1,
     color: { default: colors.foregroundNeutral, ...off(colors.foregroundDisabled) }

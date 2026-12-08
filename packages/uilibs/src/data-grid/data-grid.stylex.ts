@@ -614,9 +614,9 @@ export const dataGridColumnFilterStyles = stylex.create({
   clearRow: { justifyContent: 'center' },
   optionBox: {
     alignItems: 'center',
-    // Unchecked border matches the base Checkbox (borderNeutralFaded), not
+    // Unchecked border matches the base Checkbox (borderControl), not
     // the source's always-primary outline.
-    borderColor: colors.borderNeutralFaded,
+    borderColor: colors.borderControl,
     borderRadius: radius.small,
     borderStyle: 'solid',
     borderWidth: stroke.ring1,
@@ -631,7 +631,6 @@ export const dataGridColumnFilterStyles = stylex.create({
     borderColor: colors.backgroundPrimary,
     color: fixedColors.onBackgroundPrimary
   },
-  optionBoxUnchecked: { opacity: 0.5 },
   optionCheckIcon: { height: unit.x4, width: unit.x4 },
   iconHidden: { visibility: 'hidden' },
   optionIcon: {

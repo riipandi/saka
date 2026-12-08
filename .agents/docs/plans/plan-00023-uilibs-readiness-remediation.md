@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T16:44:34+07:00
+updated: 2026-12-08T17:02:28+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -26,8 +26,8 @@ phases:
 
     - id: 6
       title: Color tokens and contrast pairs
-      status: pending
-      note: —
+      status: done
+      note: "commit: see `git log`; F-09, F-10, F-11 fixed and the scrim, outline, `theme-color`, and rebrand parts of F-34, each proved by a `contrast.test.ts` case that failed first (the Warning edge pair, the track hairline, the dark scrim, the outline edges, the warning distance; every other `border<Role>` pair already passed); light `foregroundWarning` `oklch(0.5 0.14 100)` (ΔE 11.2 from primary), light `borderWarning` `oklch(0.65 0.22 80)`, dark `scrim` 0.7 black; Badge `highlighted` composes `buttonHighlighted`; the light Calendar surface is left (the token is the page color by design, a surface needs a border or shadow) until `painter` confirms; the rest of F-34 stays for phase 11; entry CSS 18.566 KB gzip, unchanged"
     - id: 7
       title: Change-callback names and defaults
       status: pending

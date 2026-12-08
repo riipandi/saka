@@ -103,7 +103,7 @@ const roles = {
   neutral: {
     tint: colors.backgroundNeutral,
     text: colors.foregroundNeutral,
-    edge: colors.borderNeutral,
+    edge: colors.borderControl,
     fill: colors.foregroundNeutral,
     onFill: colors.backgroundPage
   },
@@ -233,7 +233,7 @@ export const toggleVariants = stylex.create({
   solid: {},
   outline: {
     borderColor: {
-      default: colors.borderNeutralFaded,
+      default: colors.borderControl,
       '[data-pressed]:not([data-disabled])': togglePressed.edge,
       ':disabled': colors.borderDisabled,
       '[data-disabled]': colors.borderDisabled,

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
 // oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
+import buttonSource from '../../base/button/button.stylex.ts?raw'
+// oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
+import progressSource from '../../base/progress/progress.stylex.ts?raw'
+// oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
+import sliderSource from '../../base/slider/slider.stylex.ts?raw'
+// oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
+import toggleSource from '../../base/toggle/toggle.stylex.ts?raw'
+// oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
 import lightSource from '../colors.stylex.ts?raw'
 // oxlint-disable-next-line import/default -- Vite's `?raw` query: the file's text, as the default export
 import darkSource from '../themes.ts?raw'
@@ -47,6 +55,23 @@ const luminance = ([r, g, b]: Rgb) =>
 const ratioOf = (a: Rgb, b: Rgb) => {
   const [la, lb] = [luminance(a), luminance(b)]
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+}
+
+/** OKLab distance of two sRGB colors, times 100: about 2 is just noticeable, 10 is plainly another color. */
+function deltaE(a: Rgb, b: Rgb): number {
+  const lab = ([r, g, bl]: Rgb) => {
+    const [lr, lg, lb] = [toLinear(r), toLinear(g), toLinear(bl)]
+    const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb)
+    const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb)
+    const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb)
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+    ] as const
+  }
+  const [x, y] = [lab(a), lab(b)]
+  return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])
 }
 
 type Tokens = Record<string, string>
@@ -174,6 +199,12 @@ describe.each(Object.entries(themes))('%s theme', (_name, theme) => {
     it.each(['backgroundPage', 'backgroundElevationOverlay'])('the focus ring on %s', (surface) => {
       expect(contrast(theme, 'foregroundPrimary', surface, surface)).toBeGreaterThanOrEqual(3)
     })
+
+    // The edge of an outline Button, Badge, Alert, Toast, or Toggle in a role.
+    it.each(roles)('the %s edge on the page and on its faded fill', (role) => {
+      expect(contrast(theme, `border${role}`, 'backgroundPage')).toBeGreaterThanOrEqual(3)
+      expect(contrast(theme, `border${role}`, `background${role}Faded`)).toBeGreaterThanOrEqual(3)
+    })
   })
 })
 
@@ -215,6 +246,62 @@ describe.each(Object.entries(themes))('%s theme, chart palette', (_name, theme) 
 
   it('has eight distinct colors', () => {
     expect(new Set(names.map((name) => theme[name])).size).toBe(8)
+  })
+})
+
+/** The text of the style that starts at `from`, up to the `},` that closes it. */
+function styleOf(source: string, from: string): string {
+  const start = source.indexOf(from)
+  if (start === -1) throw new Error(`No "${from}" style`)
+  return source.slice(start, source.indexOf('\n  },', start))
+}
+
+describe.each(Object.entries(themes))('%s theme, tracks', (_name, theme) => {
+  // A track is a part that carries meaning at 0% and 30% (1.4.11): either its fill is 3:1 against the
+  // page, or Progress, Meter, and Slider draw a `borderControl` hairline around it, which the pair
+  // above holds at 3:1.
+  it('a track is 3:1 against the page, or its stylesheets draw the hairline', () => {
+    const hairline = [progressSource, sliderSource].every((source) =>
+      styleOf(source, '  track: {').includes('colors.borderControl')
+    )
+    expect(contrast(theme, 'backgroundTrack', 'backgroundPage') >= 3 || hairline).toBe(true)
+  })
+})
+
+describe('the dark scrim', () => {
+  // Dark pages are near black, so a half-black scrim barely dims what is behind a dialog. The text
+  // of the page under the scrim must sit well apart from the text of the dialog drawn over it.
+  it('sets the dimmed page text 6:1 apart from the dialog text', () => {
+    const text = paint(dark, 'foregroundNeutral', [0, 0, 0])
+    const keep = 1 - oklchToSrgb(dark.scrim ?? '').alpha
+    const dimmed: Rgb = [text[0] * keep, text[1] * keep, text[2] * keep]
+    expect(ratioOf(text, dimmed)).toBeGreaterThanOrEqual(6)
+  })
+
+  it('is its own value, not the light one', () => {
+    expect(readTokens(...blocks[2]).scrim).toBeDefined()
+  })
+})
+
+describe('the edges that identify a control', () => {
+  it('an outline Button and an outline Toggle draw their neutral edge in borderControl', () => {
+    expect(
+      styleOf(buttonSource, '  neutral: {\n    backgroundColor: { default: colors.backgroundPage')
+    ).toContain('borderColor: { default: colors.borderControl')
+    expect(styleOf(toggleSource, '  outline: {\n    borderColor')).toContain(
+      'default: colors.borderControl'
+    )
+    expect(styleOf(toggleSource, '  neutral: {\n    tint')).toContain('edge: colors.borderControl')
+  })
+})
+
+describe('the warning hue', () => {
+  // Warning text beside primary text read as one color (OKLab 2.9 in light): status leaned on the
+  // icon alone. The distance is of the colors as drawn on the page.
+  it('light warning text is plainly another color than primary text', () => {
+    const warning = paint(light, 'foregroundWarning', [1, 1, 1])
+    const primary = paint(light, 'foregroundPrimary', [1, 1, 1])
+    expect(deltaE(warning, primary)).toBeGreaterThanOrEqual(10)
   })
 })
 

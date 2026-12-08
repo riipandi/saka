@@ -63,25 +63,25 @@ Each table shows the token's light and dark value. A swatch sits on that theme's
 
 ### Background
 
-Fills for surfaces and controls. `backgroundPage` is the canvas behind everything. `backgroundElevationBase` is a card and `backgroundElevationOverlay` is a floating surface (popover, menu, tooltip, dialog), so in dark mode a higher surface is also a lighter one. `backgroundTrack` is the track of Progress, Meter, and Slider, dark enough in both themes for the primary fill to read against it.
+Fills for surfaces and controls. `backgroundPage` is the canvas behind everything. `backgroundElevationBase` is a card and `backgroundElevationOverlay` is a floating surface (popover, menu, tooltip, dialog), so in dark mode a higher surface is also a lighter one. `backgroundTrack` is the track of Progress, Meter, and Slider: the primary fill reads against it, and the track itself gets a `borderControl` hairline because the fill alone is 1.2:1 against the page.
 
 <ColorTokens group='background' />
 
 ### Border
 
-Borders, dividers, and outlines. `borderNeutralFaded` is the divider, and `borderNeutral` is the stronger edge. `borderControl` is the edge of a form control, held at 3:1 against the page for WCAG 1.4.11.
+Borders, dividers, and outlines. `borderNeutralFaded` is the divider, and `borderNeutral` is the stronger edge. `borderControl` is the edge of a form control, an outline Button or Toggle, and the hairline round the track of Progress, Meter, and Slider, held at 3:1 against the page for WCAG 1.4.11. `border<Role>` is the edge of an outline Button, Badge, Toggle, Alert, or Toast in that role, held at 3:1 against the page and against its own faded fill; the light `borderWarning` is therefore darker than the `backgroundWarning` fill.
 
 <ColorTokens group='border' />
 
 ### Foreground
 
-Text and icons on the page and on faded fills. `foregroundNeutral` is body text, `foregroundNeutralFaded` is secondary text, and the colored roles mark links and status.
+Text and icons on the page and on faded fills. `foregroundNeutral` is body text, `foregroundNeutralFaded` is secondary text, and the colored roles mark links and status. In light mode `foregroundWarning` is an ochre (hue 100) so it stays 10 or more OKLab points (times 100) from `foregroundPrimary`; at the fill's own hue it read as the same terracotta.
 
 <ColorTokens group='foreground' />
 
 ### Scrim and chart colors
 
-`scrim` is the backdrop of a modal (Dialog, Alert Dialog, Sheet, Drawer). `chart1` to `chart8` are the categorical series colors, in the order a chart assigns them: blue and orange first, the pair that survives the common color-vision deficiencies, then hues spread around the wheel. Each holds 3:1 against the page in both themes.
+`scrim` is the backdrop of a modal (Dialog, Alert Dialog, Sheet, Drawer): half black in light mode, and 0.7 black in dark mode, where the page is near black and half of it would barely dim what is behind. `chart1` to `chart8` are the categorical series colors, in the order a chart assigns them: blue and orange first, the pair that survives the common color-vision deficiencies, then hues spread around the wheel. Each holds 3:1 against the page in both themes.
 
 <ColorTokens group='other' />
 
@@ -260,7 +260,7 @@ A look that more than one component shares is a StyleX recipe, not a copy. Compo
 
 ### Color and contrast
 
-- Text on the page is 4.5:1 and the parts that identify a control (its edge, the focus ring, a track's indicator) are 3:1, in both themes (WCAG 2.2 AA). `src/styles/_tests_/contrast.test.ts` checks the pairs, and it fails if a `foreground*` or `onBackground*` text token has no pair.
+- Text on the page is 4.5:1 and the parts that identify a control (its edge, the edge of each role, the focus ring, a track's hairline and its indicator) are 3:1, in both themes (WCAG 2.2 AA). `src/styles/_tests_/contrast.test.ts` checks the pairs, and it fails if a `foreground*` or `onBackground*` text token has no pair.
 - Text on a solid fill is `onBackground<Role>`. Colored text on the page is `foreground<Role>`.
 - Primary marks the main action, links, selection, and the focus ring. Status colors keep their meaning when the primary changes.
 - Status never relies on color alone: add an icon or a label.

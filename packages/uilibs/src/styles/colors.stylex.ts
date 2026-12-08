@@ -46,14 +46,14 @@ export const colors = stylex.defineVars({
   borderPrimaryFaded: 'oklch(0.94 0.025 39.4)',
   borderPrimary: 'oklch(0.51 0.125 39.4)',
   borderWarningFaded: 'oklch(0.94 0.04 80)',
-  borderWarning: 'oklch(0.78 0.22 80)',
+  borderWarning: 'oklch(0.65 0.22 80)',
   foregroundCritical: 'oklch(0.52 0.205 20.28)',
   foregroundDisabled: 'oklch(0.65 0 89.88)',
   foregroundNeutralFaded: 'oklch(0.51 0 89.88)',
   foregroundNeutral: 'oklch(0.24 0 89.88)',
   foregroundPositive: 'oklch(0.5 0.13 151.8)',
   foregroundPrimary: 'oklch(0.52 0.128 39.4)',
-  foregroundWarning: 'oklch(0.52 0.22 80)',
+  foregroundWarning: 'oklch(0.5 0.14 100)',
   scrim: 'oklch(0 0 0 / 0.5)',
 
   // Categorical series colors for charts, in the order a chart assigns them: blue and orange first (the

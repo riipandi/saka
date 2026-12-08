@@ -4,7 +4,7 @@ created: 2026-12-08T14:01:44+07:00
 plan: plan-00023-uilibs-readiness-remediation
 ---
 
-# Handover: uilibs readiness phases 1 to 5 landed, next is phase 6
+# Handover: uilibs readiness phases 1 to 6 landed, next is phase 7
 
 ## What this session did
 
@@ -17,18 +17,20 @@ The owner asked for a readiness audit of `packages/uilibs` (`audit-00006-ui-uili
 - `5b312b5b` fix(uilibs): keep picked files in the native form (the phase 2 FileUpload follow-up: the input clears when the picker opens, not after reading).
 - `702b042a` fix(theme): boot the theme from the shell before first paint (phase 3: `theme-boot.js` built by the webapp, inlined by `apps/server/src/spa.rs`, `ThemeScript` removed).
 - `5afeabd4` fix(uilibs): draw selection states in forced colors and calm reorder motion (phase 4: `highlightedItem` and `ring` carry the forced-colors cue, `expectForcedColors` proves it, `Sortable` and `Kanban` read reduced motion, read-only gets the default cursor).
+- Phase 6 (`fix(styles): separate warning from primary and lift edges to 3:1`): see `git log` for the hash. The light `foregroundWarning` is an ochre (`oklch(0.5 0.14 100)`), `borderWarning` is `oklch(0.65 0.22 80)`, the dark `scrim` is 0.7 black, Progress, Meter, and Slider tracks draw a `borderControl` outline hairline, an outline Button and Toggle take `borderControl`, a highlighted Badge composes `buttonHighlighted`, `theme-color` and the manifest are `#0d0d0d`, and `rebrand.ts` warns near the status hues.
 - Phase 5 (`fix(uilibs): name every control and announce errors and status`): see `git log` for the hash. `FieldError` is polite live, `ScrollArea` names its viewport, the labels moved into `labels` (`notifications`, `selectionClear`, the pager group names, `cellDirty`, `cellInvalid`, `CommandInput` `search`, the portext link and image placeholders), Kanban columns are groups, `AccessibleName` makes an icon-only `Button` and a `ResizableHandle` need a name by type, ThemeSwitcher keeps one name and a polite status.
 
 The branch sits on `docs/uilibs-readiness-audit` (audit, plan, and the `.claude/settings.json` allowlist), which has no PR yet.
 
 ## Resume
 
-1. Phase 5 ("Names, live regions, labels": F-07, F-08, F-21, F-22, F-24, the ThemeSwitcher part of F-23) is done and pushed.
-2. The entry CSS budget may rise (D15, phase 8).
-3. Run phase 6 ("Color tokens and contrast": F-09, F-10, F-11, the scrim, outline, `theme-color`, and Calendar-surface parts of F-34) through the `executor` agent next, with `painter` reviewing, then continue phases 7 to 14 in order, one commit per phase, push after each; stop after phase 14 and recommend the PR.
+1. Phase 6 ("Color tokens and contrast": F-09, F-10, F-11, the scrim, outline, and `theme-color` parts of F-34) is done and pushed (`fix(styles): separate warning from primary and lift edges to 3:1`, see `git log`); `painter` reviews its look next and decides the light Calendar surface.
+2. The entry CSS budget may rise (D15, phase 8); it measured 18.566 KB gzip against 18.6 after phase 6.
+3. Run phase 7 ("Callback names and defaults": F-35) through the `executor` agent next, then continue phases 8 to 14 in order, one commit per phase, push after each; stop after phase 14 and recommend the PR.
 
 ## What stayed open / the trap
 
+- Phase 6 traps: the dark `foregroundWarning` is still 7.9 from primary (D6 names only the light token); an outline Badge neutral edge is `borderNeutralFaded` (1.2:1, text carries it; a Badge is not a control); the light Calendar has no visible surface because `backgroundElevationBase` is the page color in light, and `painter` decides whether it gets a border; the range-middle fill (1.07:1) belongs to phase 11; the dark scrim threshold in `contrast.test.ts` (6:1 between the page text under the scrim and the dialog text) is a design choice, not a WCAG bar.
 - `vite dev` has no theme boot script of its own: it serves whatever the last build left in `apps/server/frontend/theme-boot.js`, so a dev reload shows one frame of the default theme and a stale file bakes old class names.
 - A future CSP must hash the inline boot script (F-36, phase 10).
 - `oxc-transform-react` 0.158 is above `@vitejs/plugin-react`'s optional peer range (`<0.157`); kept because every gate passes.

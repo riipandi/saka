@@ -2,6 +2,7 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { X } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
+import { buttonHighlighted } from '../../base/button/button.stylex'
 import { markSize } from '../../styles/glyph'
 import type { ColorRole, ControlSize, Glyph, PartProps } from '../../styles/types'
 import { focusRing } from '../../styles/utils.stylex'
@@ -40,7 +41,7 @@ export interface BadgeProps extends PartProps<useRender.ComponentProps<'span'>, 
   icon?: Glyph
   /** A glyph after the label, before the dismiss button. */
   endIcon?: Glyph
-  /** Fades the badge to show it is the current one, such as the hovered item of a list; Reshaped does the same. */
+  /** Holds the hover fill of the variant and role, to show it is the current badge, such as the hovered item of a list. */
   highlighted?: boolean
   /**
    * Adds a trailing dismiss button that calls this. Do not combine it with a link `render`:
@@ -74,6 +75,7 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const glyph = markSize[size]
+  const role = color ?? (variant === 'solid' ? 'primary' : 'neutral')
   return useRender({
     defaultTagName: 'span',
     props: mergeProps<'span'>(
@@ -83,8 +85,8 @@ export function Badge({
         variants[variant],
         badgeSizes[size],
         !rounded && s.squared,
-        highlighted && s.highlighted,
-        colorStyles[variant][color ?? (variant === 'solid' ? 'primary' : 'neutral')],
+        colorStyles[variant][role],
+        highlighted && buttonHighlighted[variant][role],
         style
       ),
       {

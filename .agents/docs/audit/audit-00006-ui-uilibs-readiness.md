@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T16:28:15+07:00
+updated_at: 2026-12-08T17:02:28+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,7 +36,7 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 21, fixed: 15, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 18, fixed: 18, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 29
     unverified: 7
 cleanup_candidates: 6
@@ -111,9 +111,9 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-06 | medium | defect | `src/extra/sortable/sortable.tsx:236,413`, `src/extra/kanban/kanban.tsx:530-531` | Unescaped ids in CSS selectors crash drag | verified | fixed |
 | F-07 | medium | a11y | `src/base/field/field.tsx:152-156` | Default `FieldError` is not announced | verified | fixed |
 | F-08 | medium | a11y | `src/base/scroll-area/scroll-area.tsx:44-49` | ScrollArea viewport is a focusable, unnamed div that cannot be named | verified | fixed |
-| F-09 | medium | color | `src/styles/colors.stylex.ts` (`foregroundWarning`) | Light warning text is nearly the same color as primary (ΔE 2.9) | verified | open |
-| F-10 | medium | contrast | `badge.stylex.ts:19`, `colors.stylex.ts:46`, `data-grid.stylex.ts:578-595` | Badge `highlighted`, `borderWarning`, and grid column checkbox fall below WCAG | verified | open |
-| F-11 | medium | contrast | `colors.stylex.ts:33` (`backgroundTrack`) | Progress, Meter, and Slider tracks are 1.2:1 against the page | verified | open |
+| F-09 | medium | color | `src/styles/colors.stylex.ts` (`foregroundWarning`) | Light warning text is nearly the same color as primary (ΔE 2.9) | verified | fixed |
+| F-10 | medium | contrast | `badge.stylex.ts:19`, `colors.stylex.ts:46`, `data-grid.stylex.ts:578-595` | Badge `highlighted`, `borderWarning`, and grid column checkbox fall below WCAG | verified | fixed |
+| F-11 | medium | contrast | `colors.stylex.ts:33` (`backgroundTrack`) | Progress, Meter, and Slider tracks are 1.2:1 against the page | verified | fixed |
 | F-12 | medium | performance | `packages/webapp/scripts/entry-size.mjs`, `.github/workflows/` | Entry has about 2% headroom and the budget is not enforced in CI | verified | open |
 | F-13 | medium | privacy / supply chain | `src/assets/fontface.css:23` | Arabic face loads from jsDelivr on a floating tag; the header says self-hosted | verified | open |
 | F-14 | medium | DX / docs | `.storybook/stories/introduction.mdx:16` | Getting started omits the StyleX compiler, CSS entry, layers, `:dir()`, and fonts | verified | open |
@@ -240,6 +240,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Impact:** Alert, Badge, Toast, and Button variants for warning and primary are hard to tell apart. Status then leans on the icon or label alone.
 - **Fix:** Token decision (Q7). Lower the chroma and shift the hue of the light `foregroundWarning`.
 - **Confidence:** high, measured.
+- **Status:** fixed (plan-00023 phase 6). The light `foregroundWarning` is `oklch(0.5 0.14 100)` (`#776300`, an ochre): OKLab ΔE 11.2 from `foregroundPrimary` (was 2.9), 5.91:1 on the page and 5.48:1 on its faded fill. `contrast.test.ts` fails below ΔE 10. The dark pair stays at 7.9 (D6 names only the light token).
 
 ### F-10 Contrast misses in three places
 
@@ -248,6 +249,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Data grid column-visibility checkbox:** `data-grid.stylex.ts:578-580,595` uses `borderNeutralFaded`, 1.20:1, then `opacity: 0.5` on top. Its comment says it matches Checkbox, which uses `borderControl`.
 - **Evidence:** measured.
 - **Fix:** Add `border<Role>` pairs to `contrast.test.ts`. Token values are the owner's decision.
+- **Status:** fixed (plan-00023 phase 6). The light `borderWarning` is `oklch(0.65 0.22 80)` (3.29:1 on the page, 3.05:1 on its faded fill; was 2.03 and 1.88), and `contrast.test.ts` has a `border<Role>` pair per role, in both themes (only Warning failed). Badge `highlighted` composes `buttonHighlighted[variant][color]` instead of `opacity: 0.8` (solid fills 3.24 to 3.57:1 in light, 4.02 critical in dark, become 4.55 to 6.47:1; the `States` story asserts opacity 1 and a changed fill). The grid column-visibility checkbox draws `borderControl` (4.28:1 light, 5.77:1 dark; was 1.20:1 at half opacity) and `optionBoxUnchecked` is gone.
 
 ### F-11 Progress, Meter, and Slider tracks barely show
 
@@ -256,6 +258,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Problem:** The test checks the fill against the track, not the track against the page.
 - **Scenario:** At 0% or 30%, nothing shows where the bar ends.
 - **Fix:** Design policy (Q7). Either add a `borderControl` hairline or darken the track.
+- **Status:** fixed (plan-00023 phase 6). `track` in `progress.stylex.ts` (Progress and Meter) and `slider.stylex.ts` draws a 1px `borderControl` outline (4.28:1 light, 5.77:1 dark against the page; forced colors keep `CanvasText`); `backgroundTrack` stays, so the primary fill still reads against it (X-04). `contrast.test.ts` asserts a track is either 3:1 or carries the hairline.
 
 ### F-12 Entry budget headroom and CI
 
@@ -411,6 +414,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - The catalog's portext prop sentence has drifted.
   - The hooks have no docs page.
 - **F-34 Visual consistency.**
+  - **Status (plan-00023 phase 6):** the outline Button edge (`borderNeutralFaded`, 1.20:1; the 1.32 figure is `borderNeutral`, the pressed outline Toggle edge) and the outline Toggle edge are `borderControl` now; the dark `scrim` is its own value (`oklch(0 0 0 / 0.7)`); `theme-color`, the dark `theme-color` media entry in `apps/server/stub/head.html`, and the manifest are `#0d0d0d`; `rebrand.ts` warns within 15 degrees of the critical, warning, and positive hues. Not changed: the light Calendar has `backgroundElevationBase`, which is the page color in light by token design (a surface would need a border or shadow, so it waits for `painter`), the range-middle fill (1.07:1) and the other items wait for phase 11. Disabled text stays exempt (D1).
   - Outline Button's edge is 1.32:1 next to Input's 4.28:1.
   - Disabled text is 2.61:1 in dark mode (exempt, but faint).
   - The dark `scrim` is not themed.

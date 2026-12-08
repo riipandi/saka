@@ -11,7 +11,9 @@
  * hue with less room in the sRGB gamut (yellow at high chroma) can still clip a color, so run
  * `pnpm --filter uilibs exec vitest run --project unit` after it and lower the chroma of a token that
  * fails. The result is rounded to four places, so going back to the old hue lands near the old values,
- * not on them: revert with git. It adds no dependency and writes nothing but those two files.
+ * not on them: revert with git. It warns, and still writes, when the new hue lands within 15 degrees
+ * of the critical, warning, or positive hue: primary then reads as that status (a button and an
+ * alert in the same color). It adds no dependency and writes nothing but those two files.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -43,6 +45,26 @@ if (!Number.isFinite(base)) {
   process.exit(1)
 }
 const delta = hue - base
+
+// The hue of each status role is read from its `background` and `foreground` tokens, so a status that
+// moves its own hue moves the warning with it.
+const hueGap = (a: number, b: number) =>
+  Math.min(Math.abs(a - b) % 360, 360 - (Math.abs(a - b) % 360))
+for (const role of ['Critical', 'Warning', 'Positive']) {
+  const hues = ['background', 'foreground'].map((group) =>
+    Number(
+      new RegExp(`^\\s*${group}${role}:\\s*'oklch\\(\\s*[\\d.]+\\s+[\\d.]+\\s+([\\d.]+)`, 'm').exec(
+        sources[0]!
+      )?.[1]
+    )
+  )
+  const gap = Math.min(...hues.filter(Number.isFinite).map((statusHue) => hueGap(hue, statusHue)))
+  if (gap <= 15) {
+    console.warn(
+      `Warning: hue ${hue} is ${Math.round(gap)} degrees from the ${role.toLowerCase()} hue (${hues.join(', ')}); primary and ${role.toLowerCase()} will read alike.`
+    )
+  }
+}
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
