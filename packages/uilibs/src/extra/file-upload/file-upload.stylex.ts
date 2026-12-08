@@ -73,6 +73,15 @@ export const fileUploadStyles = stylex.create({
     backgroundColor: colors.backgroundPrimaryHighlightedFaded,
     borderColor: colors.borderPrimary
   },
+  // The drag-over tint and edge colour are repainted by forced colors, so the layer also draws an
+  // outline there. Composed on the layer only: the root is not the part that is drawn.
+  dragOver: {
+    outline: {
+      default: 'none',
+      ':has(:focus-visible)': `${stroke.ring2} solid ${colors.foregroundPrimary}`,
+      '@media (forced-colors: active)': `${stroke.ring2} solid Highlight`
+    }
+  },
   headless: {
     cursor: 'default'
   },

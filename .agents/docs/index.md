@@ -65,6 +65,7 @@ Findings that outlive a turn. The directory lists only files with `open` or `con
 | File                               | Status                                  | Subject                                                                                                              |
 | ---------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `issue-00001-workspace-hygiene.md` | considering (6 resolved, 1 considering) | Workspace hygiene: everything resolved except the location of domain modules (`modules/` vs `apps/server/modules/`). |
+| `issue-00017-uilibs-selection-leftovers.md` | open (2) | Two selection cues the forced-colors pass left open: the data grid's cell-selection overlay computes `position: static` on an unpinned cell (no range edge or anchor ring in any mode), and the Portext slash menu row has no highlight cue in forced colors. |
 
 ## Roadmap (`.agents/docs/roadmap/`)
 
@@ -80,7 +81,7 @@ Session compactions, `handover-<nnnnn>-<topic>.md`, titled `# Handover: <summary
 
 | File | Status | Subject |
 | --- | --- | --- |
-| `handover-00026-uilibs-readiness-paused-after-theme-boot.md` | partial | Plan 00023 phases 1 to 3 landed (deps, behavior defects, theme boot from the shell); paused by the owner before phase 4; resume order and open traps. |
+| `handover-00026-uilibs-readiness-paused-after-theme-boot.md` | partial | Plan 00023 phases 1 to 4 landed (deps, behavior defects, theme boot from the shell, forced colors and reduced motion); next is phase 5; resume order and open traps. |
 
 ## Audits (`.agents/docs/audit/`)
 

@@ -89,7 +89,8 @@ export const calendarStyles = stylex.create({
   dayBtnRangeEnd: {
     backgroundColor: {
       ':hover': colors.backgroundPrimary,
-      default: colors.backgroundPrimary
+      default: colors.backgroundPrimary,
+      '@media (forced-colors: active)': 'Highlight'
     },
     borderEndStartRadius: 0,
     borderStartStartRadius: 0,
@@ -97,24 +98,28 @@ export const calendarStyles = stylex.create({
     borderStartEndRadius: radius.medium,
     color: {
       ':hover': fixedColors.onBackgroundPrimary,
-      default: fixedColors.onBackgroundPrimary
+      default: fixedColors.onBackgroundPrimary,
+      '@media (forced-colors: active)': 'HighlightText'
     }
   },
   dayBtnRangeMiddle: {
     backgroundColor: {
       ':hover': colors.backgroundNeutralFaded,
-      default: colors.backgroundNeutralFaded
+      default: colors.backgroundNeutralFaded,
+      '@media (forced-colors: active)': 'Highlight'
     },
     borderRadius: 0,
     color: {
       ':hover': colors.foregroundNeutral,
-      default: colors.foregroundNeutral
+      default: colors.foregroundNeutral,
+      '@media (forced-colors: active)': 'HighlightText'
     }
   },
   dayBtnRangeStart: {
     backgroundColor: {
       ':hover': colors.backgroundPrimary,
-      default: colors.backgroundPrimary
+      default: colors.backgroundPrimary,
+      '@media (forced-colors: active)': 'Highlight'
     },
     borderEndStartRadius: radius.medium,
     borderEndEndRadius: 0,
@@ -122,18 +127,21 @@ export const calendarStyles = stylex.create({
     borderStartEndRadius: 0,
     color: {
       ':hover': fixedColors.onBackgroundPrimary,
-      default: fixedColors.onBackgroundPrimary
+      default: fixedColors.onBackgroundPrimary,
+      '@media (forced-colors: active)': 'HighlightText'
     }
   },
   dayBtnSelected: {
     backgroundColor: {
       ':hover': colors.backgroundPrimary,
-      default: colors.backgroundPrimary
+      default: colors.backgroundPrimary,
+      '@media (forced-colors: active)': 'Highlight'
     },
     borderRadius: radius.medium,
     color: {
       ':hover': fixedColors.onBackgroundPrimary,
-      default: fixedColors.onBackgroundPrimary
+      default: fixedColors.onBackgroundPrimary,
+      '@media (forced-colors: active)': 'HighlightText'
     }
   },
   disabled: {

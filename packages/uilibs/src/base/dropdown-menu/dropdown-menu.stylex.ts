@@ -82,7 +82,13 @@ export const dropdownMenuStyles = stylex.create({
   },
   itemCritical: {
     '::before': {
-      backgroundColor: { default: 'transparent', '[data-highlighted]': colors.foregroundCritical }
+      backgroundColor: {
+        default: 'transparent',
+        '[data-highlighted]': {
+          default: colors.foregroundCritical,
+          '@media (forced-colors: active)': 'Highlight'
+        }
+      }
     },
     backgroundColor: {
       default: 'transparent',

@@ -12,6 +12,7 @@ import {
   expectHighlightedItem
 } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
+import { expectForcedColors } from '../../contracts/motion'
 import { gone, untilGone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
@@ -483,6 +484,10 @@ export const Open = meta.story({
     const list = await screen.findByRole('listbox')
     await waitFor(() => expect(list).toBeVisible())
     await expect(within(list).getAllByRole('option')).toHaveLength(fruits.length)
+    // Forced colors drop the ring's shadow, so the popup draws its edge as an outline.
+    const popup = list.closest('[data-side]')
+    if (!popup) throw new Error('The list sits in a popup')
+    await expectForcedColors(popup, ['outline'])
   }
 })
 

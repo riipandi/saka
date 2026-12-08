@@ -925,9 +925,18 @@ export const dataGridPaginationStyles = stylex.create({
     padding: 0
   },
   pageButtonMuted: { color: colors.foregroundNeutralFaded },
+  // The current page is a tint, which forced colors repaint to the page: it fills with `Highlight`.
   pageButtonActive: {
-    backgroundColor: colors.backgroundNeutralHighlightedFaded,
-    color: colors.foregroundNeutral
+    backgroundColor: {
+      default: colors.backgroundNeutralHighlightedFaded,
+      '@media (forced-colors: active)': 'Highlight'
+    },
+    color: {
+      default: colors.foregroundNeutral,
+      '@media (forced-colors: active)': 'HighlightText'
+    },
+    // Left on, Chromium paints a `Canvas` backplate behind the label of a `Highlight` fill.
+    forcedColorAdjust: { default: 'auto', '@media (forced-colors: active)': 'none' }
   },
   arrowButton: {
     fontSize: fontSize.body2,

@@ -83,3 +83,4 @@ These attributes are set on the inner file input by `Field`, not on the root. Th
 - A picked file stays in the native input, so a native form submit sends it. The input is emptied when the picker opens, so choosing the same file again is still a change. A dropped file never reaches the input: it reaches the app only through `onChange`, so read `value` and send it yourself. `inputAttributes.onChange` still runs, before `onChange`.
 - The file input is visually hidden but still focusable. Keyboard focus draws a 2 px ring on the drop zone; a click does not.
 - A disabled upload ignores drops and does not highlight.
+- While a file is dragged over the zone, forced colors repaint its tint, so the zone also draws a 2px `Highlight` outline.

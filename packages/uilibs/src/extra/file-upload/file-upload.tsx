@@ -185,6 +185,7 @@ export function FileUpload({
                 inline && styles.layerCompact,
                 layerClass,
                 highlighted && styles.highlighted,
+                highlighted && styles.dragOver,
                 disabled && styles.disabled
               )}
             >

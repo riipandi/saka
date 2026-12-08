@@ -64,6 +64,7 @@ import {
   useSyncExternalStore
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useMediaQuery } from '../../hooks/use-media-query'
 import { zIndex } from '../../styles/tokens.stylex'
 import type { PartProps, StyleProp, WithoutStyling } from '../../styles/types'
 import { focusRing } from '../../styles/utils.stylex'
@@ -139,6 +140,10 @@ const dropAnimationConfig: DropAnimation = {
     styles: { active: { opacity: '0.4' } }
   })
 }
+
+// dnd-kit writes its slide as an inline `transition` and runs the drop as a script animation, so
+// no stylesheet rule can reach either: a reader who asks for less motion switches them off here.
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 
 /**
  * Client-mount gate for the `createPortal` calls below, which need
@@ -220,6 +225,7 @@ function Sortable<T>({
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
   const [activeWidth, setActiveWidth] = useState<number | undefined>(undefined)
   const mounted = useSyncExternalStore(subscribeToNothing, getIsMounted, getIsMountedOnServer)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
 
   const contextValue = useMemo(
     () => ({
@@ -348,7 +354,10 @@ function Sortable<T>({
         </SortableContext>
         {mounted &&
           createPortal(
-            <DragOverlay dropAnimation={dropAnimationConfig} zIndex={zIndex.dragOverlay}>
+            <DragOverlay
+              dropAnimation={reducedMotion ? null : dropAnimationConfig}
+              zIndex={zIndex.dragOverlay}
+            >
               {overlayContent}
             </DragOverlay>,
             document.body
@@ -370,6 +379,7 @@ export interface SortableItemProps extends DivRenderProps {
 function SortableItem({ value, style, render, disabled, ...props }: SortableItemProps) {
   const isOverlay = useContext(IsOverlayContext)
   const { setActiveWidth } = useContext(SortableInternalContext)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
 
   const {
     setNodeRef,
@@ -383,7 +393,9 @@ function SortableItem({ value, style, render, disabled, ...props }: SortableItem
   } = useSortable({
     id: value,
     disabled: disabled || isOverlay,
-    animateLayoutChanges
+    animateLayoutChanges,
+    // `null` drops the slide; `undefined` keeps dnd-kit's default.
+    transition: reducedMotion ? null : undefined
   })
 
   // With a handle in the item, the handle is the drag control and the item is only the row:
@@ -529,6 +541,7 @@ export interface SortableOverlayProps extends WithoutStyling<
 function SortableOverlay({ children, ...props }: SortableOverlayProps) {
   const { activeId, modifiers } = useContext(SortableInternalContext)
   const mounted = useSyncExternalStore(subscribeToNothing, getIsMounted, getIsMountedOnServer)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
 
   const content =
     activeId && children
@@ -541,7 +554,7 @@ function SortableOverlay({ children, ...props }: SortableOverlayProps) {
 
   return createPortal(
     <DragOverlay
-      dropAnimation={dropAnimationConfig}
+      dropAnimation={reducedMotion ? null : dropAnimationConfig}
       modifiers={modifiers}
       zIndex={zIndex.dragOverlay}
       {...props}

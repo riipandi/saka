@@ -9,7 +9,7 @@ import {
   expectControlHeights,
   expectDisabledLook
 } from '../../contracts/control-sizes'
-import { expectPressSink, mediaRules } from '../../contracts/motion'
+import { expectForcedColors, expectPressSink, mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { Toggle } from './toggle'
 import { toggleSizes, toggleVariants } from './toggle.stylex'
@@ -111,6 +111,10 @@ export const Variants = meta.story({
           return `${pressed.backgroundColor}|${pressed.color}|${pressed.boxShadow}`
         })
       await expect(new Set(looks).size).toBe(3)
+      // Forced colors repaint a pressed fill to the page: it takes a system color.
+      for (const selected of selectedNames.filter((name) => name !== 'rest')) {
+        await expectForcedColors(toggle(variant, selected), ['background-color'])
+      }
       // An outline edge is drawn inside the box, so pressing never resizes the toggle.
       await expect(toggle(variant, 'outline').getBoundingClientRect().width).toBeCloseTo(
         toggle(variant, 'ghost').getBoundingClientRect().width,

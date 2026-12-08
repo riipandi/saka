@@ -137,3 +137,4 @@ Takes the dnd-kit `DragOverlay` props except `style` and `className`; they pass 
 - Without a `SortableItemHandle` the whole item is the drag control, so it cannot hold a button, switch, or link of its own. Add a handle to free the item.
 - An item is announced by its `aria-label` or text, never its id.
 - `SortableOverlay` renders nothing on the server and during hydration.
+- Under `prefers-reduced-motion: reduce` the items jump to their place while one is lifted and the dropped item does not slide back: dnd-kit's transition and drop animation are inline and script driven, so the component reads the media query and switches them off.

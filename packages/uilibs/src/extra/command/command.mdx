@@ -155,3 +155,4 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 - `CommandInput` draws no focus ring on purpose: the field is always focused while the palette is open, so the caret is the indicator.
 - `CommandShortcut` only shows text. It registers no hotkey; the story uses `@tanstack/react-hotkeys` for that.
 - Under a coarse pointer (a phone or a tablet in the hand) the search text of `CommandInput` is 16 px, so iOS does not zoom the page when the field takes the focus.
+- The highlighted item's start-edge bar is drawn in the system `Highlight` color in forced colors, which repaint the fill and the theme color to the page.

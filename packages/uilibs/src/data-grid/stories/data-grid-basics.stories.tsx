@@ -23,6 +23,7 @@ import {
 import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { Button } from '../../base/button'
+import { expectForcedColors } from '../../contracts/motion'
 import { Card, CardContent } from '../../extra/card'
 import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
@@ -192,6 +193,12 @@ export const Pagination = meta.story({
     await expect(pages.getByRole('button', { name: 'Go to next page' })).toBeVisible()
     await expect(pages.queryByRole('combobox')).toBeNull()
     await expect(pages.queryByText(/of 10/)).toBeNull()
+    // The current page is a tint, which forced colors repaint to the page: it takes a system color.
+    const current = pages
+      .getAllByRole('button')
+      .find((b) => b.getAttribute('aria-current') === 'page')
+    if (!current) throw new Error('No current page button')
+    await expectForcedColors(current, ['background-color'])
   }
 })
 

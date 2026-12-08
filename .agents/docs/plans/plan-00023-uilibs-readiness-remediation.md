@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T13:59:58+07:00
+updated: 2026-12-08T15:18:30+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -17,8 +17,8 @@ phases:
       note: F-02, F-05 fixed and the theme parts of F-28 and F-32; one `writeRootTheme` serves the boot script and the provider, `theme-boot.js` (2.1 KB) is inlined in the shell head, and a Playwright probe finds the dark theme before React mounts; commit 5b312b5b (FileUpload keeps picked files in the native form, the owner's follow-up to phase 2) landed before it
     - id: 4
       title: Forced colors, reduced-motion reorder, read-only look
-      status: pending
-      note: —
+      status: done
+      note: F-04, F-20, and the read-only part of F-23 fixed, each with a play or unit test that failed first; `ring` gives every shadowed popup a 1px CanvasText outline (the audit named only Combobox, but every popup lost its edge), Toggle and the grid's page button need forcedColorAdjust none because Chromium backs a Highlight fill's label with Canvas; two gaps went to issue-00017 (the grid selection overlay is unpositioned in every mode, and the Portext slash row keeps no cue)
     - id: 5
       title: Names, live regions, labels
       status: pending

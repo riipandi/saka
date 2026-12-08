@@ -22,6 +22,7 @@ import {
 import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { pressUntil } from '../../contracts/keyboard'
+import { expectForcedColors } from '../../contracts/motion'
 import { Badge } from '../../extra/badge'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../../extra/card'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../../extra/input-group'
@@ -579,6 +580,13 @@ export const SpreadsheetFill = meta.story({
     await expect(cellAt(1, 'category')).toHaveTextContent(productData[1]!.category)
     // The selection grew over source plus filled cells.
     await expect(canvasElement.querySelectorAll('td[data-cell-selected]')).toHaveLength(3)
+
+    // Forced colors repaint the tint, so the range's outer edge and the anchor cell take a system color.
+    const edge = canvasElement.querySelector('td[data-cell-edge-top]')
+    const anchor = canvasElement.querySelector('td[data-cell-focused]')
+    if (!edge || !anchor) throw new Error('No range edge or anchor cell')
+    await expectForcedColors(edge, ['border-top-color'], '::before')
+    await expectForcedColors(anchor, ['outline'])
   }
 })
 

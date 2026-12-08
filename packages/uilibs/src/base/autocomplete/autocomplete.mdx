@@ -171,3 +171,5 @@ Every part except `Autocomplete`, `AutocompleteCollection` and `AutocompleteValu
 - The CSS variables are set on the positioner that `AutocompleteContent` renders, so the popup and its children inherit them.
 - `AutocompleteContent` positions against the input unless you pass `anchor`.
 - Under a coarse pointer (a phone or a tablet in the hand) the `small` and `medium` text of the input is 16 px, as `large` is, so iOS does not zoom the page when the field takes the focus; the height is the size's own.
+- The highlighted item's start-edge bar is drawn in the system `Highlight` color in forced colors, which repaint the fill and the theme color to the page.
+- Forced colors drop shadows, so the popup draws its edge as a 1px `CanvasText` outline there.

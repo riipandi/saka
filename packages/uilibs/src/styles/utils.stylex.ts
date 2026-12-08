@@ -13,17 +13,31 @@ import { stroke, unit } from './tokens.stylex'
  * Use it on popups instead of a border: Base UI's align-item-with-trigger math ignores borders (a
  * border shifts the aligned text by its width), and a ring paints outside the box, overlapping the
  * trigger's border for a single crisp edge. `page` is the 2px page-colored separator of an
- * overlapping group (`AvatarGroup`), with no shadow.
+ * overlapping group (`AvatarGroup`), with no shadow. Forced colors drop shadows, so the three edges
+ * that carry one also draw a 1px `CanvasText` outline there, and the default outline is `none`, as
+ * every popup already sets it.
  */
 export const ring = stylex.create({
   outline: {
-    boxShadow: `0 0 0 ${stroke.ring1} ${colors.borderNeutralFaded}, ${shadow.outline}`
+    boxShadow: `0 0 0 ${stroke.ring1} ${colors.borderNeutralFaded}, ${shadow.outline}`,
+    outline: {
+      default: 'none',
+      '@media (forced-colors: active)': `${stroke.ring1} solid CanvasText`
+    }
   },
   raised: {
-    boxShadow: `0 0 0 ${stroke.ring1} ${colors.borderNeutralFaded}, ${shadow.raised}`
+    boxShadow: `0 0 0 ${stroke.ring1} ${colors.borderNeutralFaded}, ${shadow.raised}`,
+    outline: {
+      default: 'none',
+      '@media (forced-colors: active)': `${stroke.ring1} solid CanvasText`
+    }
   },
   overlay: {
-    boxShadow: `0 0 0 ${stroke.ring1} ${colors.borderNeutralFaded}, ${shadow.overlay}`
+    boxShadow: `0 0 0 ${stroke.ring1} ${colors.borderNeutralFaded}, ${shadow.overlay}`,
+    outline: {
+      default: 'none',
+      '@media (forced-colors: active)': `${stroke.ring1} solid CanvasText`
+    }
   },
   page: {
     boxShadow: `0 0 0 ${stroke.ring2} ${colors.backgroundPage}`

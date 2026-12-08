@@ -158,3 +158,5 @@ The positioning props go to the positioner.
 - Name a standalone `SelectTrigger` with `aria-label` or `aria-labelledby`; it shows only the value or placeholder. Inside a `Field` the `FieldLabel` names it.
 - With `alignItemWithTrigger` the popup only fades out and skips the scale-in pose, because the overlay repositions on open.
 - The CSS variables are set on the positioner that `SelectContent` renders, so the popup and its children inherit them.
+- The highlighted item's start-edge bar is drawn in the system `Highlight` color in forced colors, which repaint the fill and the theme color to the page.
+- Forced colors drop shadows, so the popup draws its edge as a 1px `CanvasText` outline there.

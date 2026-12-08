@@ -6,6 +6,7 @@ import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { Field, FieldError, FieldLabel } from '../../base/field'
 import { cellOf } from '../../contracts/control-sizes'
+import { expectForcedColors } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { FileUpload, FileUploadTrigger } from './file-upload'
@@ -361,6 +362,27 @@ export const OnChange = meta
       })
     }
   })
+
+/** A file dragged over the zone tints it, and forced colors repaint the tint, so the zone also draws an outline. */
+export const DragOver = meta.story({
+  name: 'Drag over',
+  render: () => (
+    <FileUpload name='permit' style={styles.width}>
+      Drop the wand permit here
+    </FileUpload>
+  ),
+  play: async ({ canvasElement }) => {
+    const label = canvasElement.querySelector('input[type="file"]')?.closest('label')
+    const area = label?.parentElement
+    if (!label || !area) throw new Error('Drop area not found')
+    const rest = getComputedStyle(label).backgroundColor
+    area.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true }))
+    await waitFor(() => expect(getComputedStyle(label).backgroundColor).not.toBe(rest))
+    await expectForcedColors(label, ['outline'])
+    area.dispatchEvent(new DragEvent('dragleave', { bubbles: true, cancelable: true }))
+    await waitFor(() => expect(getComputedStyle(label).backgroundColor).toBe(rest))
+  }
+})
 
 /** A drop bypasses the input, so `accept` and `multiple` are applied to it by hand. */
 export const DropRespectsAccept = meta.story({

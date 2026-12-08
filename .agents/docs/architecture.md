@@ -968,3 +968,27 @@ Alternatives considered:
 - `useLayoutEffect` in the library: still paints one wrong frame.
 - A docs-only correction: leaves the flash and the dev-mode crash.
 - Resolving `darkThemeClass` with a Vite SSR server, as the route table does: heavier than a second bundle of a real entry file, and it would not prove the bundle the browser runs.
+
+### Selection states keep a cue in forced colors, reorder motion obeys the reader, and read-only is drawn
+
+Context (2026-12-08): five interactive states vanished under `forced-colors: active` (the highlighted option, the checked Radio dot, a pressed Toggle, a picked Calendar day, the grid's active cell and page button, the FileUpload drag-over), every popup lost its edge because the ring is a shadow, dnd-kit's inline slide and script drop animation ignored `prefers-reduced-motion`, and no style marked a read-only control (audit-00006 F-04, F-20, F-23; plan-00023 D1, D2).
+
+Decisions:
+
+- D1: a state drawn by a fill or a shadow takes a `forced-colors` branch in a system color (`Highlight`, `HighlightText`, `CanvasText`, `GrayText`), nested in the value like any other condition. The shared pieces carry it once: `highlightedItem` (the start-edge bar becomes `Highlight`) and `ring` (the three shadowed elevations draw a 1px `CanvasText` outline, default `none`, because every popup already set `outline: none`).
+- D2: a `Highlight` fill under text opts out of the adjustment (`forcedColorAdjust: 'none'`) on Toggle (pressed) and the grid's current page button, because Chromium paints a `Canvas` backplate behind the label of those, and `HighlightText` on `Canvas` is invisible. Calendar's day is exempt without it, so it does not set it. The opt-out also keeps authored colors, so the pressed Toggle zeroes its inset ring shadow and sets its edge to `Highlight`.
+- D3: `expectForcedColors(element, properties, pseudo?)` in `src/contracts/motion.ts` is the proof, because a play cannot emulate the media query: it reads the shipped rules (`mediaRules` takes an optional `::before`). `expectHighlightedItem` calls it, so every menu, select, combobox, autocomplete, and command story proves the bar.
+- D4: `Sortable` and `Kanban` read `(prefers-reduced-motion: reduce)` through `useMediaQuery` and pass `transition: null` to `useSortable` and `dropAnimation={null}` to `DragOverlay`; a stylesheet rule cannot reach dnd-kit's inline `transition` or its script animation. `extra/_tests_/reorder-motion.test.tsx` stands one media list in for the query and proves both (the slide and `Element.animate`) in both states.
+- D5: a read-only control keeps its value and takes `cursor: default` from `controlPress` (Checkbox, Radio, Switch) and `controlBase` (the native `readonly` attribute, or `data-readonly` on a Base UI trigger). No token changes; the look is the cursor.
+
+Consequences:
+
+- (positive) the states and popup edges stay visible in forced colors in light and dark; reduced motion no longer slides items.
+- (negative) the Portext slash menu row turns the bar off and keeps no cue in forced colors, and the data grid range perimeter has `Highlight` 2px edges in CSS but does not draw in any mode until the cell overlay is positioned (both `issue-00017`).
+- (negative) a real Windows High Contrast pass stays with roadmap RI-2; the proof here is emulation plus shipped-rule reads.
+
+Alternatives considered:
+
+- A forced-colors border on each popup recipe: one `ring` change covers every popup.
+- `HighlightText` without the opt-out: invisible text on the Chromium backplate.
+- Reading `matchMedia` in a story play: the play cannot change the media query and the hook caches its list.

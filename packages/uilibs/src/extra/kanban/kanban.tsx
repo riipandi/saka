@@ -57,6 +57,7 @@ import {
   useSyncExternalStore
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useMediaQuery } from '../../hooks/use-media-query'
 import { zIndex } from '../../styles/tokens.stylex'
 import type { PartProps, StyleProp } from '../../styles/types'
 import { focusRing } from '../../styles/utils.stylex'
@@ -145,6 +146,10 @@ const dropAnimationConfig: DropAnimation = {
     }
   })
 }
+
+// dnd-kit writes its slide as an inline `transition` and runs the drop as a script animation, so
+// no stylesheet rule can reach either: a reader who asks for less motion switches them off here.
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 
 /**
  * Client-mount gate for the `createPortal` call in KanbanOverlay.
@@ -640,6 +645,7 @@ export interface KanbanColumnProps extends DivRenderProps {
 
 function KanbanColumn({ value, style, render, disabled, ...props }: KanbanColumnProps) {
   const isOverlay = useContext(IsOverlayContext)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
   const {
     setNodeRef,
     transform,
@@ -651,7 +657,9 @@ function KanbanColumn({ value, style, render, disabled, ...props }: KanbanColumn
   } = useSortable({
     id: value,
     disabled: disabled || isOverlay,
-    animateLayoutChanges
+    animateLayoutChanges,
+    // `null` drops the slide; `undefined` keeps dnd-kit's default.
+    transition: reducedMotion ? null : undefined
   })
 
   const context = useContext(KanbanContext)
@@ -764,6 +772,7 @@ export interface KanbanItemProps extends DivRenderProps {
 
 function KanbanItem({ value, style, render, disabled, ...props }: KanbanItemProps) {
   const isOverlay = useContext(IsOverlayContext)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
   const {
     setNodeRef,
     transform,
@@ -775,7 +784,9 @@ function KanbanItem({ value, style, render, disabled, ...props }: KanbanItemProp
   } = useSortable({
     id: value,
     disabled: disabled || isOverlay,
-    animateLayoutChanges
+    animateLayoutChanges,
+    // `null` drops the slide; `undefined` keeps dnd-kit's default.
+    transition: reducedMotion ? null : undefined
   })
 
   const runtimeStyle: CSSProperties = {
@@ -875,6 +886,7 @@ function KanbanOverlay({ children, style, ...props }: KanbanOverlayProps) {
   const { activeId, modifiers } = context
   const { activeNodeRect } = useDndContext()
   const mounted = useSyncExternalStore(subscribeToNothing, getIsMounted, getIsMountedOnServer)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
 
   const variant = activeId ? (context.isColumn(activeId) ? 'column' : 'item') : 'item'
   const content =
@@ -896,7 +908,7 @@ function KanbanOverlay({ children, style, ...props }: KanbanOverlayProps) {
 
   return createPortal(
     <DragOverlay
-      dropAnimation={dropAnimationConfig}
+      dropAnimation={reducedMotion ? null : dropAnimationConfig}
       modifiers={modifiers}
       zIndex={zIndex.dragOverlay}
       {...props}

@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T13:59:58+07:00
+updated_at: 2026-12-08T15:18:30+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,7 +36,7 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 29, fixed: 7, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 27, fixed: 9, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 29
     unverified: 7
 cleanup_candidates: 6
@@ -106,7 +106,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-01 | high | defect | `src/extra/calendar/calendar.tsx:110-112` | Calendar month and year dropdowns jump to January or 1900 | verified | fixed |
 | F-02 | high | defect / docs | `src/theme/theme-script.tsx:1,113`, `theme.tsx:181` | Theme is never applied before first paint in the SPA; docs claim it is | verified (mechanism) | fixed |
 | F-03 | high | performance | `src/assets/fontface.css:5`, `apps/server/src/transport/spa.rs:20-23` | A 947 KB font is preloaded on every first visit, plus 720 KB of obliques, outside the budget | verified | open |
-| F-04 | medium | a11y (forced colors) | `src/styles/popup.stylex.ts:102-124` and others | Highlighted option, checked Radio, pressed Toggle, selected day, and grid selection vanish in forced colors | verified | open |
+| F-04 | medium | a11y (forced colors) | `src/styles/popup.stylex.ts:102-124` and others | Highlighted option, checked Radio, pressed Toggle, selected day, and grid selection vanish in forced colors | verified | fixed |
 | F-05 | medium | defect | `src/theme/theme-script.tsx:1` | `ThemeProvider` throws outside a `RouterProvider` in development builds | verified | fixed |
 | F-06 | medium | defect | `src/extra/sortable/sortable.tsx:236,413`, `src/extra/kanban/kanban.tsx:530-531` | Unescaped ids in CSS selectors crash drag | verified | fixed |
 | F-07 | medium | a11y | `src/base/field/field.tsx:152-156` | Default `FieldError` is not announced | verified | open |
@@ -122,10 +122,10 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-17 | medium | performance | `src/extra/input-phone/input-phone.tsx:14,111` | InputPhone bundles every flag (232 KB raw, 50 KB gzip) and renders about 250 SVGs | verified | open |
 | F-18 | medium | docs / tests | `input-phone.mdx`, `file-upload.mdx`, `alert.mdx`, `charts.mdx`, and others | Components with naming rules or keys lack an Accessibility section or a Keyboard or Open story | verified | open |
 | F-19 | medium | defect / a11y | `src/extra/file-upload/file-upload.tsx:80-106` | FileUpload leaves the input stale, omits dropped files from the form, and rejects silently | verified | fixed |
-| F-20 | low | a11y (motion) | `sortable.tsx:379-381`, `kanban.tsx:138-160` | Reorder slide ignores `prefers-reduced-motion` | verified | open |
+| F-20 | low | a11y (motion) | `sortable.tsx:379-381`, `kanban.tsx:138-160` | Reorder slide ignores `prefers-reduced-motion` | verified | fixed |
 | F-21 | low | i18n | `toast.tsx:157-196`, `calendar.tsx:238`, `data-grid-cell-editor.tsx:196,232`, `link-popover.tsx:73` | English strings outside `labels` | verified | open |
 | F-22 | low | a11y (names) | `kanban.tsx:660-700`, `data-grid-table-pager.tsx:113-148`, `badge.tsx:94-100`, `command.tsx:127`, `resizable.tsx:67-70` | Missing or generic accessible names | unverified | open |
-| F-23 | low | a11y / UX | `theme-switcher.tsx:46-72`, all `*.stylex.ts` | ThemeSwitcher name changes with state; read-only is never drawn | unverified | open |
+| F-23 | low | a11y / UX | `theme-switcher.tsx:46-72`, all `*.stylex.ts` | ThemeSwitcher name changes with state; read-only is never drawn | verified (read-only part) | open (read-only part fixed, plan-00023 phase 4) |
 | F-24 | low | a11y (color only) | `data-grid-table.stylex.ts:306-345`, `alert.tsx` | Grid row and cell status and Alert tone rely on color | unverified | open |
 | F-25 | low | defect | `command.tsx:41-62`, `carousel.tsx:133`, `kanban.tsx:263`, `data-grid-table-pager.tsx:66-67` | Edge cases: Command remount, stale Carousel RTL, Kanban key order, pager count mismatch | verified | fixed |
 | F-26 | low | performance | `portext/react/use-portext-view.ts:~160`, `portext/core/convert.ts:797-805` | Full `docToPt` on every transaction | verified | open |
@@ -190,6 +190,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **Scope note:** This is not roadmap RI-2. That item parks a real-OS pass; these defects show in emulation.
 - **Fix:** Add `'@media (forced-colors: active)'` branches that use `Highlight` or `CanvasText`, either as an outline or as the fill. Add a forced-colors check to the story gate for these states. The axe gate cannot see them.
 - **Confidence:** high.
+- **Status:** fixed (plan-00023 phase 4). `highlightedItem` and the critical menu item draw their bar in `Highlight`; `ring` draws a 1px `CanvasText` outline for its dropped shadow (the tree shows every `PopupShell` popup lost its edge, not only Combobox); the Radio dot, the pressed Toggle and ToggleGroup item (fill `Highlight`, label `HighlightText`, with `forcedColorAdjust: none` because Chromium backs a `Highlight` fill's label with a `Canvas` plate), the Calendar day and range, the grid's active cell (inset `Highlight` outline) and current page button, and the FileUpload drag-over (2px `Highlight` outline) take system colors. `expectForcedColors` (`contracts/motion.ts`) reads the shipped rules, and 18 stories failed before the fix. Chromium emulation (`forcedColors: 'active'`, light and dark) shows each state differing from rest. Two gaps are in `issue-00017`: the grid range edge has the right CSS but the selection overlay is unpositioned in every mode, and the Portext slash row keeps no cue.
 
 ### F-05 `ThemeProvider` throws outside a `RouterProvider` in development
 
@@ -330,6 +331,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - dnd-kit's inline `transition: transform 200ms` beats the StyleX reduce branch, and `dropAnimation` is unconditional.
   - Verified with emulated `reducedMotion: 'reduce'`.
   - Fix: drop the transition when `matchMedia` reports reduce, and pass `dropAnimation={null}`.
+  - **Status:** fixed (plan-00023 phase 4). `Sortable` and `Kanban` read the media query through `useMediaQuery` and pass `transition: null` to `useSortable` (no inline slide, no layout animation) and `dropAnimation={null}` to `DragOverlay`. `extra/_tests_/reorder-motion.test.tsx` fails without either half (the slide stays `transform 200ms`, `Element.animate` runs on drop) and passes with both, for both components.
 - **F-21 English strings outside `labels`.**
   - The Toast viewport name is Base UI's hard-coded "Notifications".
   - Calendar `labels` is react-day-picker's function map, and its aria names stay English under `locale`.
@@ -344,6 +346,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 - **F-23 State without a stable name or cue.**
   - ThemeSwitcher's `aria-label` changes with state and the result is never announced.
   - No `[data-readonly]` style exists anywhere, so read-only Checkbox, Radio, and Switch look live.
+  - **Status:** read-only part fixed (plan-00023 phase 4): `controlPress` and `controlBase` give a read-only control (`[data-readonly]`, or the native `readonly` attribute) `cursor: default`; the `States` stories of Checkbox, Radio, Switch, and Input gained a `read only` row that failed before. The ThemeSwitcher name part is open until phase 5.
 - **F-24 Color carries meaning.**
   - Grid `dirty`, `new`, and `invalid` are tints or a 5 px triangle, with no `aria-invalid` and no text.
   - Alert tone has no non-color cue without `icon`, and the docs do not warn.

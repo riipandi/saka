@@ -4,7 +4,7 @@ created: 2026-12-08T14:01:44+07:00
 plan: plan-00023-uilibs-readiness-remediation
 ---
 
-# Handover: uilibs readiness phases 1 to 3 landed, paused before phase 4
+# Handover: uilibs readiness phases 1 to 4 landed, next is phase 5
 
 ## What this session did
 
@@ -21,8 +21,8 @@ The branch sits on `docs/uilibs-readiness-audit` (audit, plan, and the `.claude/
 
 ## Resume
 
-1. Run phase 4 ("Forced colors, reduced motion, read-only": F-04, F-20, the read-only part of F-23) through the `executor` agent, then `painter` reviews it in light and dark. Commit: `fix(uilibs): draw selection states in forced colors and calm reorder motion`.
-2. Continue phases 5 to 14 in order, one commit per phase, push after each; stop after phase 14 and recommend the PR.
+1. Phase 4 ("Forced colors, reduced motion, read-only": F-04, F-20, the read-only part of F-23) is done: commit `fix(uilibs): draw selection states in forced colors and calm reorder motion` (hash in the plan note), pushed.
+2. Run phase 5 ("Names, live regions, labels": F-07, F-08, F-21, F-22, the ThemeSwitcher part of F-23, F-24) through the `executor` agent next, then continue phases 6 to 14 in order, one commit per phase, push after each; stop after phase 14 and recommend the PR.
 
 ## What stayed open / the trap
 
@@ -31,4 +31,7 @@ The branch sits on `docs/uilibs-readiness-audit` (audit, plan, and the `.claude/
 - `oxc-transform-react` 0.158 is above `@vitejs/plugin-react`'s optional peer range (`<0.157`); kept because every gate passes.
 - `bootTheme` is exported only from the subpath `uilibs/theme/theme-boot`, not the `uilibs/theme` barrel, so the barrel does not pull it in.
 - Firefox, Safari, and Mobile Safari e2e runs wait for phase 14.
+- `issue-00017` holds two gaps phase 4 found and left: the data grid selection overlay computes `position: static` on an unpinned cell (range edge and anchor ring draw on no range in any mode), and the Portext slash row has no highlight cue in forced colors. The owner decides; phase 14 should list them.
+- A `Highlight` fill under text needs `forcedColorAdjust: 'none'` on a Toggle or a Button-based part, or Chromium paints a `Canvas` backplate behind the label (`frontend.md`, "Proving motion").
+- The new `extra/_tests_/reorder-motion.test.tsx` rests on `useMediaQuery` caching its list: the test stands one list in for the query, so a hook that stops caching needs the test revisited.
 - Owner checks still waiting: hand-check the Storybook Interactions toolbar after the Storybook upgrade (phase 1).

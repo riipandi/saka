@@ -216,3 +216,5 @@ It takes the `DropdownMenuContent` props and data attributes, with other default
 - `DropdownMenuContent` already wraps itself in a portal and positioner. Do not wrap it in a portal.
 - A disabled item dims but keeps the default cursor, unlike a form control.
 - `icon` is decoration: the item is still named by its label alone.
+- The highlighted item's start-edge bar is drawn in the system `Highlight` color in forced colors, which repaint the fill and the theme color to the page. The critical item's bar follows.
+- Forced colors drop shadows, so the popup draws its edge as a 1px `CanvasText` outline there.

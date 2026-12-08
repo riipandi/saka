@@ -94,3 +94,5 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 
 - `RadioGroupItem` has no text. Put each item in a `label` or a horizontal `Field`, and name the group with `aria-label`.
 - An item renders a `span`, not an `input`, so `:disabled` never matches; style the disabled look with `[data-disabled]`.
+- In forced colors the checked dot is drawn in the system `Highlight` color (`GrayText` when disabled), because forced colors drop fills.
+- A read-only option keeps its value and shows the default cursor, as a disabled one shows `not-allowed`.

@@ -6,6 +6,7 @@ import { glyphSize } from '../styles/glyph'
 import { type } from '../styles/type.stylex'
 import type { ControlSize, DenseControlSize } from '../styles/types'
 import { visuallyHidden } from '../styles/utils.stylex'
+import { expectForcedColors } from './motion'
 
 /** The height a control of each size has, in px (`controlSizes`). */
 export const controlHeights = { small: 32, medium: 36, large: 40 } as const satisfies Record<
@@ -203,8 +204,9 @@ export async function expectDockedTo(element: Element, edge: 'top' | 'right' | '
 
 /**
  * Asserts the keyboard-highlighted option or menu item draws its state (`highlightedItem` in
- * `styles/popup.stylex.ts`): a fill and a 2px bar on the start edge. When given an unhighlighted
- * sibling, asserts it draws neither, so the state is told apart from the rest of the list.
+ * `styles/popup.stylex.ts`): a fill and a 2px bar on the start edge, and the bar in a system color
+ * under forced colors, which repaint the fill and the theme color to the page. When given an
+ * unhighlighted sibling, asserts it draws neither, so the state is told apart from the rest of the list.
  */
 export async function expectHighlightedItem(item: Element, rest?: Element) {
   await waitFor(async () => {
@@ -214,6 +216,7 @@ export async function expectHighlightedItem(item: Element, rest?: Element) {
     await expect(bar.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
     await expect(bar.width).toBe('2px')
   })
+  await expectForcedColors(item, ['background-color'], '::before')
   if (rest) {
     await expect(rest).not.toHaveAttribute('data-highlighted')
     await expect(getComputedStyle(rest).backgroundColor).toBe('rgba(0, 0, 0, 0)')

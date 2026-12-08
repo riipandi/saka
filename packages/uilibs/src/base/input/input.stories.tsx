@@ -132,7 +132,10 @@ export const States = meta.story({
     }
   },
   render: () => (
-    <Axis axis='state' rows={['default', 'disabled', 'invalid', 'disabled invalid'] as const}>
+    <Axis
+      axis='state'
+      rows={['default', 'disabled', 'read only', 'invalid', 'disabled invalid'] as const}
+    >
       {(state) =>
         state === 'invalid' ? (
           <Field invalid>
@@ -145,6 +148,7 @@ export const States = meta.story({
             aria-label={`Seal ${state}`}
             placeholder='Sealed by the Ministry'
             disabled={state === 'disabled' || state === 'disabled invalid'}
+            readOnly={state === 'read only'}
             data-invalid={state === 'disabled invalid' ? '' : undefined}
           />
         )
@@ -157,6 +161,11 @@ export const States = meta.story({
     await expectDisabledLook(disabled, { text: true, edge: true })
     await userEvent.type(disabled, 'alohomora')
     await expect(disabled).toHaveValue('')
+
+    // Read-only is a different state from enabled: the cursor is not a text caret to type with.
+    const readOnly = canvas.getByRole('textbox', { name: 'Seal read only' })
+    await expect(readOnly).toHaveAttribute('readonly')
+    await expect(getComputedStyle(readOnly).cursor).toBe('default')
 
     const invalid = canvas.getByRole('textbox', { name: 'Owl post address' })
     await expect(invalid).toHaveAttribute('aria-invalid', 'true')

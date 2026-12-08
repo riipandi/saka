@@ -79,3 +79,4 @@ A `Toggle` is a `button` with `aria-pressed`. A toggle with only an icon has no 
 ## Caveats
 
 - A toggle with only an icon needs an `aria-label`.
+- In forced colors a pressed toggle is filled with `Highlight` and its label drawn in `HighlightText`, whatever its `variant` and `selectedVariant`. The toggle opts out of the forced-colors adjustment while pressed: left on, Chromium paints a `Canvas` backplate behind the label.

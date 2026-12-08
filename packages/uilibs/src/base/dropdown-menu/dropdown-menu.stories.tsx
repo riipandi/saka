@@ -4,6 +4,7 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { cellOf, expectDisabledLook, expectHighlightedItem } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
+import { expectForcedColors } from '../../contracts/motion'
 import { gone, untilGone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { Button } from '../button'
@@ -440,6 +441,8 @@ export const Open = meta.story({
     const menu = await screen.findByRole('menu')
     await waitFor(() => expect(menu).toBeVisible())
     await expect(within(menu).getByRole('menuitem', { name: 'Vault holder' })).toBeVisible()
+    // Forced colors drop the ring's shadow, so the popup draws its edge as an outline.
+    await expectForcedColors(menu, ['outline'])
   }
 })
 

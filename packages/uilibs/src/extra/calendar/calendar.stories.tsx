@@ -13,7 +13,7 @@ import { Field, FieldGroup, FieldLabel } from '../../base/field/field'
 import { Popover, PopoverContent, PopoverTrigger } from '../../base/popover/popover'
 import { cellOf } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
-import { mediaRules, watchTransitions } from '../../contracts/motion'
+import { expectForcedColors, mediaRules, watchTransitions } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { colors, fixedColors } from '../../styles/colors.stylex'
 import { stroke, unit } from '../../styles/tokens.stylex'
@@ -210,6 +210,18 @@ export const Modes = meta.story({
     await expect(count('range', '[data-range-start="true"]')).toBe(1)
     await expect(count('range', '[data-range-end="true"]')).toBe(1)
     await expect(count('range', '[data-range-middle="true"]')).toBe(3)
+
+    // Forced colors repaint every fill to the page, so each picked day takes a system color.
+    for (const [mode, selector] of [
+      ['single', '[data-selected-single="true"]'],
+      ['range', '[data-range-start="true"]'],
+      ['range', '[data-range-middle="true"]'],
+      ['range', '[data-range-end="true"]']
+    ] as const) {
+      const day = cellOf(canvasElement, 'mode', mode).querySelector(selector)
+      if (!day) throw new Error(`No ${selector} day in ${mode}`)
+      await expectForcedColors(day, ['background-color'])
+    }
   }
 })
 
