@@ -9,8 +9,8 @@ phases:
       note: "size prop, per-size track and thumb, centered 24 px target, Sizes story (box, target, forced colors); no context needed (parts render inside Slider)"
     - id: 2
       title: Stories, docs, and the size gate
-      status: pending
-      note: —
+      status: done
+      note: "Sizes docs example, caveat, catalog row; the Playground control, API row, and forced-colors check landed with phase 1 because check-ui-docs and the Sizes play need them; live check light, dark, forced colors"
     - id: 3
       title: Docs sync, ledger close, handover
       status: pending
