@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-08T04:23:45+07:00
-updated: 2026-12-08T16:28:15+07:00
+updated: 2026-12-08T16:29:15+07:00
 phases:
     - id: 1
       title: Update every webapp and uilibs dependency to latest, majors included
@@ -22,7 +22,7 @@ phases:
     - id: 5
       title: Names, live regions, labels
       status: done
-      note: "commit: see `git log` for the phase 5 message; F-07, F-08, F-21, F-22, F-24 and the ThemeSwitcher part of F-23 fixed, each with a play or type test that failed first; an icon-only `Button` is the one with `icon` and no children (a bare `<Button />` is a `render` target whose parent gives the text, dozens of call sites), `aria-invalid` only on a `grid` cell (a plain table's `cell` may not carry it), the grid corner mark followed the row status and now follows the cell, and the image dialog placeholder moved to a label with the link one; row-level new/dirty/deleted tints still have no text twin"
+      note: "commit 9b8994e4; F-07, F-08, F-21, F-22, F-24 and the ThemeSwitcher part of F-23 fixed, each with a play or type test that failed first; an icon-only `Button` is the one with `icon` and no children (a bare `<Button />` is a `render` target whose parent gives the text, dozens of call sites), `aria-invalid` only on a `grid` cell (a plain table's `cell` may not carry it), the grid corner mark followed the row status and now follows the cell, and the image dialog placeholder moved to a label with the link one; row-level new/dirty/deleted tints still have no text twin"
 
     - id: 6
       title: Color tokens and contrast pairs
@@ -162,6 +162,8 @@ The recommendation-based decisions are written out below so no phase guesses.
   - Most versions come from the `catalog:` in `pnpm-workspace.yaml`. A catalog bump also moves `packages/emails`, `packages/e2e`, and `packages/plugins`, so their gates run too.
   - A pre-release pin (`tsrs` `7.1.0-beta.tsrs8`) moves to the newest pre-release of the same line. `pnpm outdated` reports none of the direct dependencies a major behind on 2026-12-08; `@tanstack/react-hotkeys` goes from 0.29.6 to 0.35.0, which can break.
   - Rejected: patch-only updates, which the owner declined.
+- **D15 (2026-12-08): the entry CSS budget may rise.** The owner allowed it after the nav gap fix left the entry CSS at 18.5 of 18.6 KB gzip. Phase 8 sets the CSS limits from the measured build plus about 10% and states the numbers in its commit.
+- **D16 (2026-12-08): two owner-requested fixes ride the branch outside the phases.** `issue-00017` (grid selection overlay positioned on its cell, Portext slash row cue in forced colors) landed as `21043bf5`, and the nav gap hit areas (each nav item owns the gap before it, so a pointer between two links still hits one) as `77d92126`. Both were built in worktrees and cherry-picked after phase 5.
 
 ## Shape and enforcement points
 
@@ -299,6 +301,7 @@ The recommendation-based decisions are written out below so no phase guesses.
      - The preload key in `spa.rs` and the stub manifest key in `build.rs` follow the new file.
      - The Arabic face is self-hosted through the D5 package, and the "self-hosted" header becomes true.
      - `entry-size.mjs` counts preloaded font bytes against a font budget set from the new measurement plus 10%.
+     - The CSS limits rise to the measured entry CSS plus about 10% (D15).
      - The `frontend.md` budget numbers match the script.
      - A CI job runs `pnpm --filter webapp build && pnpm --filter webapp size`.
    - Validation:
