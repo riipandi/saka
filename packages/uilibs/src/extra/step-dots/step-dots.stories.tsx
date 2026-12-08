@@ -205,7 +205,7 @@ export const WithCarousel = meta.story({
       source: {
         code: `const [index, setIndex] = useState(0)
 
-<Carousel aria-label='Spells' onChange={setIndex}>
+<Carousel aria-label='Spells' onValueChange={setIndex}>
   {spells.map((name) => (
     <div key={name}>{name}</div>
   ))}
@@ -220,7 +220,7 @@ export const WithCarousel = meta.story({
     const spells = ['Lumos', 'Accio', 'Protego', 'Alohomora']
     return (
       <div {...stylex.props(styles.stack)}>
-        <Carousel aria-label='Spells' onChange={setIndex}>
+        <Carousel aria-label='Spells' onValueChange={setIndex}>
           {spells.map((name) => (
             <div key={name} {...stylex.props(styles.slide)}>
               {name}

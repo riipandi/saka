@@ -7,9 +7,9 @@ import type { PartProps } from '../../styles/types'
 import { visuallyHidden } from '../../styles/utils.stylex'
 import { fileUploadStyles as styles } from './file-upload.stylex'
 
-export interface FileUploadChangeArgs {
+/** What `onValueChange` receives after the files: the field `name` and the event that brought them. Since v0.12.0. */
+export interface FileUploadChangeDetails {
   name: string
-  value: File[]
   event: React.ChangeEvent<HTMLInputElement> | React.DragEvent<HTMLDivElement>
 }
 
@@ -35,9 +35,9 @@ export interface FileUploadProps extends PartProps<
   children?: React.ReactNode | ((props: { highlighted?: boolean }) => React.ReactNode)
   /**
    * Callback when files are chosen or dropped. A picked file also stays in the native input, so a
-   * form submit sends it; a dropped file reaches the app only here.
+   * form submit sends it; a dropped file reaches the app only here. Since v0.12.0.
    */
-  onChange?: (args: FileUploadChangeArgs) => void
+  onValueChange?: (files: File[], details: FileUploadChangeDetails) => void
   /** Callback with the files turned away by `accept`, or beyond the first without `multiple`. Since v0.12.0. */
   onReject?: (files: File[]) => void
   /** Strings the component reads out; English by default. Since v0.12.0. */
@@ -80,7 +80,7 @@ export function FileUpload({
   variant = 'outline',
   inline = false,
   disabled = false,
-  onChange,
+  onValueChange,
   onReject,
   labels,
   inputAttributes,
@@ -107,7 +107,7 @@ export function FileUpload({
     const rejected = picked.filter((file) => !files.includes(file))
     setStatus(rejected.length > 0 ? names.rejected(rejected.length) : '')
     if (rejected.length > 0) onReject?.(rejected)
-    if (files.length > 0) onChange?.({ name, value: files, event })
+    if (files.length > 0) onValueChange?.(files, { name, event })
   }
 
   const handleDragEnter = () => {

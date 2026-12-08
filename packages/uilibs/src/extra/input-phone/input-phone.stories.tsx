@@ -133,7 +133,7 @@ export const States = meta.story({
             aria-label={`Owl line ${state}`}
             defaultCountry='US'
             {...(state === 'readOnly'
-              ? { value: '+12135551234', onChange: () => {}, readOnly: true }
+              ? { value: '+12135551234', onValueChange: () => {}, readOnly: true }
               : { placeholder: '(555) 013-1692', disabled: state === 'disabled' })}
           />
         )
@@ -202,6 +202,24 @@ export const International = meta.story({
   }
 })
 
+/** `onValueChange` reports the E.164 value as it forms, and `''` when the field is cleared. */
+export const ReportsValue = meta.story({
+  name: 'Reports value',
+  args: { onValueChange: fn() },
+  render: ({ onValueChange }) => (
+    <div {...stylex.props(styles.wrap)}>
+      <InputPhone aria-label='Phone number' defaultCountry='US' onValueChange={onValueChange} />
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const field = canvas.getByRole('textbox')
+    await userEvent.type(field, '2135551234')
+    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith('+12135551234'))
+    await userEvent.clear(field)
+    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(''))
+  }
+})
+
 export const RestrictedCountries = meta.story({
   parameters: {
     docs: {
@@ -222,7 +240,7 @@ export const WithDefaultValue = meta.story({
   name: 'With default value',
   render: () => (
     <div {...stylex.props(styles.wrap)}>
-      <InputPhone aria-label='Phone number' value='+12135551234' onChange={() => {}} />
+      <InputPhone aria-label='Phone number' value='+12135551234' onValueChange={() => {}} />
     </div>
   ),
   play: async ({ canvas }) => {

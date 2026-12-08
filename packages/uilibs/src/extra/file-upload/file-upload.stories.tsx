@@ -83,7 +83,7 @@ export const Playground = meta.story({
         <FileUpload
           {...args}
           name={args.name}
-          onChange={(change) => setFiles((prev) => [...prev, ...change.value])}
+          onValueChange={(chosen) => setFiles((prev) => [...prev, ...chosen])}
         >
           <div {...stylex.props(styles.col)}>
             <Mic {...stylex.props(styles.icon)} strokeWidth={1.8} />
@@ -275,15 +275,15 @@ export const Headless = meta.story({
   parameters: {
     docs: {
       source: {
-        code: `<FileUpload name='file' inline onChange={…}>
+        code: `<FileUpload name='file' inline onValueChange={…}>
   <div>Owl order</div>
 </FileUpload>
 
-<FileUpload name='file-2' variant='headless' onChange={…}>
+<FileUpload name='file-2' variant='headless' onValueChange={…}>
   <Button variant='outline'>Upload wand permit</Button>
 </FileUpload>
 
-<FileUpload name='file-4' variant='headless' inline onChange={…}>
+<FileUpload name='file-4' variant='headless' inline onValueChange={…}>
   {(props) => (
     <Button variant={props.highlighted ? 'solid' : 'faded'}>Upload potion license</Button>
   )}
@@ -294,16 +294,16 @@ export const Headless = meta.story({
   args: { name: 'file' },
   render: () => (
     <div {...stylex.props(styles.stack)}>
-      <FileUpload name='file' inline onChange={console.log}>
+      <FileUpload name='file' inline onValueChange={console.log}>
         <div {...stylex.props(styles.padded)}>Owl order</div>
       </FileUpload>
-      <FileUpload name='file-2' variant='headless' onChange={console.log}>
+      <FileUpload name='file-2' variant='headless' onValueChange={console.log}>
         <Button variant='outline'>Upload wand permit</Button>
       </FileUpload>
-      <FileUpload name='file-3' variant='headless' inline onChange={console.log}>
+      <FileUpload name='file-3' variant='headless' inline onValueChange={console.log}>
         <Button>Upload broom license</Button>
       </FileUpload>
-      <FileUpload name='file-4' variant='headless' inline onChange={console.log}>
+      <FileUpload name='file-4' variant='headless' inline onValueChange={console.log}>
         {(props) => (
           <Button variant={props.highlighted ? 'solid' : 'faded'}>Upload potion license</Button>
         )}
@@ -326,7 +326,7 @@ export const Height = meta.story({
   )
 })
 
-export const OnChange = meta
+export const OnValueChange = meta
   .type<{
     args: {
       name: string
@@ -334,11 +334,11 @@ export const OnChange = meta
     }
   }>()
   .story({
-    name: 'name, onChange',
+    name: 'name, onValueChange',
     args: { name: 'test-name', handleChange: fn() },
     render: ({ name, handleChange }) => (
       <div data-testid='root' {...stylex.props(styles.width)}>
-        <FileUpload name={name} onChange={handleChange}>
+        <FileUpload name={name} onValueChange={handleChange}>
           Content
         </FileUpload>
       </div>
@@ -355,9 +355,8 @@ export const OnChange = meta
       await expect(input.files).toHaveLength(1)
 
       await expect(args.handleChange).toHaveBeenCalledTimes(1)
-      await expect(args.handleChange).toHaveBeenCalledWith({
+      await expect(args.handleChange).toHaveBeenCalledWith([file], {
         name: 'test-name',
-        value: [file],
         event: expect.objectContaining({ target: input })
       })
     }
@@ -387,7 +386,7 @@ export const DragOver = meta.story({
 /** A drop bypasses the input, so `accept` and `multiple` are applied to it by hand. */
 export const DropRespectsAccept = meta.story({
   name: 'Drop respects accept',
-  args: { name: 'photos', onChange: fn() },
+  args: { name: 'photos', onValueChange: fn() },
   render: (args) => (
     <FileUpload
       {...args}
@@ -410,12 +409,10 @@ export const DropRespectsAccept = meta.story({
     for (const file of files) dataTransfer.items.add(file)
     area.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }))
     // `multiple` is not set, so only the first accepted file is kept.
-    await expect(args.onChange).toHaveBeenCalledTimes(1)
-    await expect(args.onChange).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: 'photos',
-        value: [expect.objectContaining({ name: 'sirius.png' })]
-      })
+    await expect(args.onValueChange).toHaveBeenCalledTimes(1)
+    await expect(args.onValueChange).toHaveBeenCalledWith(
+      [expect.objectContaining({ name: 'sirius.png' })],
+      expect.objectContaining({ name: 'photos' })
     )
   }
 })
@@ -423,7 +420,7 @@ export const DropRespectsAccept = meta.story({
 /** A file outside `accept`, or beyond the first without `multiple`, is reported and announced. */
 export const RejectsFiles = meta.story({
   name: 'Rejects files',
-  args: { name: 'permit', onChange: fn(), onReject: fn() },
+  args: { name: 'permit', onValueChange: fn(), onReject: fn() },
   render: (args) => (
     <FileUpload
       {...args}
@@ -444,7 +441,7 @@ export const RejectsFiles = meta.story({
     dataTransfer.items.add(permit)
     area.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }))
     await expect(args.onReject).toHaveBeenCalledWith([cursed])
-    await expect(args.onChange).toHaveBeenCalledWith(expect.objectContaining({ value: [permit] }))
+    await expect(args.onValueChange).toHaveBeenCalledWith([permit], expect.anything())
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('1 file was not accepted.')
     )
@@ -456,9 +453,13 @@ const attributeChange = fn()
 /** A picked file leaves the input empty, so picking the same file again is a change, and `inputAttributes.onChange` still runs. */
 export const PickedFiles = meta.story({
   name: 'Picked files',
-  args: { name: 'permit', onChange: fn() },
-  render: ({ name, onChange }) => (
-    <FileUpload name={name} onChange={onChange} inputAttributes={{ onChange: attributeChange }}>
+  args: { name: 'permit', onValueChange: fn() },
+  render: ({ name, onValueChange }) => (
+    <FileUpload
+      name={name}
+      onValueChange={onValueChange}
+      inputAttributes={{ onChange: attributeChange }}
+    >
       Pick the permit
     </FileUpload>
   ),
@@ -468,13 +469,13 @@ export const PickedFiles = meta.story({
     if (!(input instanceof HTMLInputElement)) throw new Error('FileUpload input not rendered')
     const permit = new File(['x'], 'permit.pdf', { type: 'application/pdf' })
     await userEvent.upload(input, permit)
-    await expect(args.onChange).toHaveBeenCalledWith(expect.objectContaining({ value: [permit] }))
+    await expect(args.onValueChange).toHaveBeenCalledWith([permit], expect.anything())
     await expect(attributeChange).toHaveBeenCalledTimes(1)
     await expect(input.files).toHaveLength(1)
     await expect(input.files?.[0]).toBe(permit)
     // The picker opening empties the input, so the same file is a change again.
     await userEvent.upload(input, permit)
-    await expect(args.onChange).toHaveBeenCalledTimes(2)
+    await expect(args.onValueChange).toHaveBeenCalledTimes(2)
     await expect(input.files?.[0]).toBe(permit)
   }
 })

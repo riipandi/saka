@@ -2,7 +2,7 @@
 title: "Audit: uilibs readiness before adoption"
 status: approved
 created_at: 2026-12-08T01:51:24+07:00
-updated_at: 2026-12-08T17:02:28+07:00
+updated_at: 2026-12-08T17:27:27+07:00
 completed_at: null
 scope:
     type: feature
@@ -36,7 +36,7 @@ findings:
     total: 36
     by_severity: { critical: 0, high: 3, medium: 16, low: 15, info: 2 }
     by_status:
-        { open: 18, fixed: 18, deferred: 0, wont_fix: 0, false_positive: 0 }
+        { open: 17, fixed: 19, deferred: 0, wont_fix: 0, false_positive: 0 }
     verified: 29
     unverified: 7
 cleanup_candidates: 6
@@ -137,7 +137,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
 | F-32 | low | tests | `src/theme/*`, `scripts/rebrand.ts`, `src/portext`, `data-grid-footers.stories.tsx` | Theme runtime, rebrand, and portext RTL untested; low-coverage files | verified | open |
 | F-33 | low | docs hygiene | various | Comments cite audit IDs; `StoryObj`; 64 Canvas without snippet; stale counts and budgets | verified | open |
 | F-34 | low | design | various tokens and stylex files | Smaller visual consistency items | unverified | open |
-| F-35 | info | API | various | Inconsistent change-callback names and surprising defaults | verified | open |
+| F-35 | info | API | various | Inconsistent change-callback names and surprising defaults | verified | fixed |
 | F-36 | info | security (cross-area) | `crates/vixum/src/lib.rs:172-175` | No CSP or security headers; `UIProvider` nonce unused | verified | open |
 
 ### F-01 Calendar month and year dropdowns jump to January or 1900
@@ -431,6 +431,7 @@ Captures and scratch repros live in `/tmp/uilibs-audit/`, `/tmp/uiaudit/`, and `
   - The 5 s Toast auto-dismiss is undocumented.
   - `useCopy` does not announce a re-copy.
   - `useMediaQuery` calls `use()` outside render; it works on React 19.3 but is undocumented.
+  - **Status:** fixed (plan-00023 phase 7). All five verified in the tree. InputPhone `input-phone.tsx:34`, FileUpload `file-upload.tsx:40` (`(files, { name, event })`, `FileUploadChangeDetails`), Carousel `carousel.tsx:49`, and the Portext `PortextLanguagePicker` `language-picker.tsx:56` take `onValueChange`; the `InputPhone` `ReportsValue` story, the FileUpload and Carousel stories, and the portext language test prove each. `InputPassword` `input-password.tsx:93` defaults `autoComplete` to `current-password` (the `AutoComplete` story failed first; an undefined prop keeps the default, and the webapp already sets `new-password` in the sign-up and reset routes). `toast.mdx` states the 5 s default, `use-media-query.ts:93-98` states the React 19.3 floor, and `useCopy` (`copy-button.tsx`) clears its status for 100 ms before a repeat copy (`use-copy.test.tsx` failed first). `onCountryChange`, `onVisibleChange`, Calendar `onSelect`, and the Portext editor `onChange` keep their names.
 - **F-36 No CSP or security headers (cross-area).**
   - `crates/vixum` sets only content-type and cache-control.
   - A future CSP must allow for the shell's inline style, Base UI's style tags, the `UIProvider` nonce (not passed by `__root.tsx:30`), F-13, embed frames, and `img-src https:`.

@@ -266,11 +266,11 @@ export const InteractiveSlides = meta.story({
   }
 })
 
-export const OnChange = meta.story({
+export const OnValueChange = meta.story({
   parameters: {
     docs: {
       source: {
-        code: `<Carousel aria-label='Spells with a readout' visibleItems={2} onChange={setIndex}>
+        code: `<Carousel aria-label='Spells with a readout' visibleItems={2} onValueChange={setIndex}>
   <div>Expelliarmus</div>
   <div>Lumos</div>
   <div>Accio</div>
@@ -283,7 +283,7 @@ export const OnChange = meta.story({
     const [index, setIndex] = React.useState(0)
     return (
       <div {...stylex.props(styles.stack)}>
-        <Carousel aria-label='Spells with a readout' visibleItems={2} onChange={setIndex}>
+        <Carousel aria-label='Spells with a readout' visibleItems={2} onValueChange={setIndex}>
           {slides}
         </Carousel>
         <p {...stylex.props(type.body2, styles.readout)}>

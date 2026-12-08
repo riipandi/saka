@@ -30,8 +30,8 @@ type LibraryPhoneInputProps = React.ComponentProps<typeof BasePhoneInput.default
 export interface InputPhoneProps extends PartProps<LibraryPhoneInputProps, 'onChange' | 'value'> {
   /** E.164 phone value, e.g. `+12135551234`. Use for a controlled field. */
   value?: Value
-  /** Called with the E.164 value (or `''` when cleared). */
-  onChange?: (value: Value) => void
+  /** Called with the E.164 value (or `''` when cleared). Since v0.12.0. */
+  onValueChange?: (value: Value) => void
   /** Country shown initially. Defaults to `US`. */
   defaultCountry?: Country
   /** Restrict the country dropdown to these countries. */
@@ -241,7 +241,7 @@ export function InputPhone({
   invalid = false,
   disabled,
   readOnly,
-  onChange = () => {},
+  onValueChange = () => {},
   ...props
 }: InputPhoneProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null)
@@ -268,7 +268,7 @@ export function InputPhone({
         onCountryChange={onCountryChange}
         addInternationalOption={addInternationalOption}
         value={props.value || undefined}
-        onChange={(next?: Value) => onChange(next || '')}
+        onChange={(next?: Value) => onValueChange(next || '')}
       />
     </PhoneContext.Provider>
   )

@@ -26,7 +26,8 @@ The branch sits on `docs/uilibs-readiness-audit` (audit, plan, and the `.claude/
 
 1. Phase 6 ("Color tokens and contrast": F-09, F-10, F-11, the scrim, outline, and `theme-color` parts of F-34) is done and pushed (`fix(styles): separate warning from primary and lift edges to 3:1`, see `git log`); `painter` reviews its look next and decides the light Calendar surface.
 2. The entry CSS budget may rise (D15, phase 8); it measured 18.566 KB gzip against 18.6 after phase 6.
-3. Run phase 7 ("Callback names and defaults": F-35) through the `executor` agent next, then continue phases 8 to 14 in order, one commit per phase, push after each; stop after phase 14 and recommend the PR.
+3. Phase 7 ("Callback names and defaults": F-35) is done (`refactor(uilibs): name change callbacks onValueChange`, see `git log`). Commit `83e6d0b7` (`fix(styles): keep the light warning tokens in gamut`, the painter review of phase 6) moved the light `foregroundWarning` to `oklch(0.5 0.105 95)` and `borderWarning` to `oklch(0.65 0.14 78)`, both in gamut.
+4. Run phase 8 ("Fonts and the size budget in CI": F-03, F-12, F-13) through the `executor` agent next, then continue phases 9 to 14 in order, one commit per phase, push after each; stop after phase 14 and recommend the PR.
 
 ## What stayed open / the trap
 

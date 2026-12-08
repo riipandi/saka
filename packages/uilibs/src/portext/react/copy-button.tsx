@@ -8,14 +8,20 @@ import { Tip } from './toolbar/tips'
 /** How long the check stays in place of the copy glyph. */
 const copiedMillis = 2000
 
+/** The empty beat between two identical announcements: the live region must change to be heard again. */
+const repeatGapMillis = 100
+
 /**
  * Copying through the Clipboard API, and what the user is told about it. The glyph shows a check
  * for a moment, and `status` holds the words for a polite live region (`LiveStatus`). A failure (no
- * permission, an insecure page) is said the same way and changes nothing else.
+ * permission, an insecure page) is said the same way and changes nothing else. A copy while the
+ * words from the last one still show clears them for a moment first, since a live region does not
+ * announce the same text twice.
  */
 export function useCopy(words: { copied: string; failed: string }) {
   const [result, setResult] = React.useState<'copied' | 'failed' | null>(null)
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const shown = React.useRef(false)
   React.useEffect(() => () => clearTimeout(timer.current), [])
 
   const copy = async (text: string) => {
@@ -26,8 +32,16 @@ export function useCopy(words: { copied: string; failed: string }) {
       next = 'failed'
     }
     clearTimeout(timer.current)
+    if (shown.current) {
+      setResult(null)
+      await new Promise((resolve) => setTimeout(resolve, repeatGapMillis))
+    }
+    shown.current = true
     setResult(next)
-    timer.current = setTimeout(() => setResult(null), copiedMillis)
+    timer.current = setTimeout(() => {
+      shown.current = false
+      setResult(null)
+    }, copiedMillis)
   }
 
   return {

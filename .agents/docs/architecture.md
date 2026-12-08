@@ -992,3 +992,26 @@ Alternatives considered:
 - A forced-colors border on each popup recipe: one `ring` change covers every popup.
 - `HighlightText` without the opt-out: invisible text on the Chromium backplate.
 - Reading `matchMedia` in a story play: the play cannot change the media query and the hook caches its list.
+
+### Change callbacks are named onValueChange
+
+Context (2026-12-08): four components named their change callback `onChange` with four shapes (InputPhone a string, FileUpload one object holding `value`, Carousel an index, the Portext language picker an id), while the Base UI wrappers use `onValueChange(value, details)`; `InputPassword` defaulted `autoComplete` to `new-password`, which blocks autofill on a sign-in form; and `useCopy` set the same status text for a second copy, which a live region does not announce (audit-00006 F-35; plan-00023 D10).
+
+Decisions:
+
+- D10: InputPhone, FileUpload, Carousel, and the Portext language picker take `onValueChange(value, details?)`: the value first, any extra data second. FileUpload moves from `{ name, value, event }` to `(files, { name, event })`, and `FileUploadChangeArgs` becomes `FileUploadChangeDetails`. There is no alias for the old name; each caller moved in the same change.
+- `PartProps` keeps omitting `'onChange'` on these parts so a leftover `onChange` fails the type check instead of attaching a native listener.
+- Calendar keeps `onSelect` (react-day-picker's); `onCountryChange` and `onVisibleChange` keep their names, since they report something other than the value; the Portext editor's `onChange` is outside this change.
+- `InputPassword` defaults `autoComplete` to `current-password`; an undefined prop keeps the default.
+- `useCopy` clears the status for 100 ms before it repeats the words of a copy that still shows.
+
+Consequences:
+
+- (positive) one name for a change across the library; a sign-in password field offers the saved password.
+- (negative) a breaking rename for any outside caller; the library is private and early-stage, so there is none.
+
+Alternatives considered:
+
+- Keeping `onChange` and adding `onValueChange`: two names for one thing, against the no-shim rule.
+- Renaming Calendar's `onSelect`: its props pass through to react-day-picker.
+- Appending a non-breaking space to a repeated status: a hack that changes the words a reader hears.

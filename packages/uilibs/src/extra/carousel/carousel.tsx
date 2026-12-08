@@ -45,8 +45,8 @@ export interface CarouselProps extends PartProps<React.ComponentProps<'section'>
   gap?: UnitStep | (string & {})
   /** Shows the previous and next buttons over the strip. Keyboard and touch scrolling work without them. Default `true`. */
   showControls?: boolean
-  /** Called with the index of the first visible slide whenever it changes, from a button, a key, a swipe, or a scroll. */
-  onChange?: (index: number) => void
+  /** Called with the index of the first visible slide whenever it changes, from a button, a key, a swipe, or a scroll. Since v0.12.0. */
+  onValueChange?: (index: number) => void
   labels?: Partial<CarouselLabels>
 }
 
@@ -71,7 +71,7 @@ export function Carousel({
   visibleItems = 1,
   gap = 3,
   showControls = true,
-  onChange,
+  onValueChange,
   labels: labelsProp,
   style,
   children,
@@ -89,8 +89,8 @@ export function Carousel({
     atEnd: true
   })
   const [rtl, setRtl] = React.useState(false)
-  const onChangeRef = React.useRef(onChange)
-  onChangeRef.current = onChange
+  const onValueChangeRef = React.useRef(onValueChange)
+  onValueChangeRef.current = onValueChange
   const reportedRef = React.useRef(0)
 
   // The slide whose start edge is nearest the strip's start edge, from rects, so it reads the same
@@ -124,7 +124,7 @@ export function Carousel({
     )
     if (reportedRef.current !== index) {
       reportedRef.current = index
-      onChangeRef.current?.(index)
+      onValueChangeRef.current?.(index)
     }
   }, [])
 

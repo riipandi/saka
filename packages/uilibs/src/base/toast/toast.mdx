@@ -68,7 +68,7 @@ Each toast is a `dialog` named by its title; a toast without a title is named by
 | `Tab`    | From the region: to the newest toast, then to its action and close buttons. |
 | `Escape` | Closes the toast that holds focus and returns focus to where it was.        |
 
-- A toast with an action (`actionProps`) or a long message needs `timeout: 0` or a long `timeout`: a short toast can vanish before a keyboard user reaches it.
+- A toast dismisses itself after 5 seconds unless `timeout` says otherwise (on `ToastProvider` for every toast, or in the options of one). A toast with an action (`actionProps`) or a long message needs `timeout: 0` or a long `timeout`: a short toast can vanish before a keyboard user reaches it.
 - Keyboard behavior is Base UI's; see the Base UI [Toast](https://base-ui.com/react/components/toast) page for the rest.
 
 ## API reference

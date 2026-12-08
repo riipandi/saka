@@ -49,7 +49,8 @@ export const Playground = meta.story({
         'disabled',
         'defaultVisible',
         'showIcon',
-        'hideIcon'
+        'hideIcon',
+        'autoComplete'
       ]
     }
   },
@@ -59,6 +60,7 @@ export const Playground = meta.story({
     variant: { control: 'radio', options: controlVariantNames },
     toggleVariant: { control: 'radio', options: ['solid', 'faded', 'outline', 'ghost'] },
     toggleSize: { control: 'radio', options: ['xsmall', 'small'] },
+    autoComplete: { control: 'radio', options: ['current-password', 'new-password'] },
     disabled: { control: 'boolean' },
     defaultVisible: { control: 'boolean' },
     // A glyph is a component: the control lists names and `mapping` maps each to its glyph.
@@ -71,6 +73,7 @@ export const Playground = meta.story({
     variant: 'outline',
     toggleVariant: 'ghost',
     toggleSize: 'xsmall',
+    autoComplete: 'current-password',
     disabled: false,
     defaultVisible: false,
     showIcon: Eye,
@@ -202,6 +205,32 @@ export const Controlled = meta.story({
           External toggle
         </button>
       </div>
+    )
+  }
+})
+
+/** The default hint is for sign-in; a sign-up or reset form names `new-password`, and an undefined prop keeps the default. */
+export const AutoComplete = meta.story({
+  name: 'Auto complete',
+  render: () => (
+    <div {...stylex.props(styles.field)}>
+      <InputPassword aria-label='Sign in password' />
+      <InputPassword aria-label='Reset password' autoComplete='new-password' />
+      <InputPassword aria-label='Unset password' autoComplete={undefined} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByLabelText('Sign in password')).toHaveAttribute(
+      'autocomplete',
+      'current-password'
+    )
+    await expect(canvas.getByLabelText('Reset password')).toHaveAttribute(
+      'autocomplete',
+      'new-password'
+    )
+    await expect(canvas.getByLabelText('Unset password')).toHaveAttribute(
+      'autocomplete',
+      'current-password'
     )
   }
 })

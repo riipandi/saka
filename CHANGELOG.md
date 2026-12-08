@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An outline Button, an outline Toggle, and the data grid column-visibility checkbox draw a 3:1 edge, and the Progress, Meter, and Slider tracks get a hairline, so each shows where it ends. A highlighted Badge holds its hover fill instead of fading, which kept its text above 4.5:1.
 - The browser `theme-color` and the web manifest use the dark page color (`#0d0d0d`) instead of a blue slate.
 - `pnpm --filter uilibs rebrand` warns when the new hue lands within 15 degrees of the critical, warning, or positive hue.
+- Renamed: the change callback of InputPhone, FileUpload, Carousel, and the Portext language picker is `onValueChange(value, details?)` instead of `onChange`, like the Base UI wrappers. FileUpload now calls `onValueChange(files, { name, event })` where `onChange` got `{ name, value, event }`, and its `FileUploadChangeArgs` type is `FileUploadChangeDetails`. Calendar keeps `onSelect`.
+- `InputPassword` defaults `autoComplete` to `current-password`, so a sign-in form offers the saved password; a sign-up or reset form sets `new-password`.
+- Docs: the Toast page states the 5 second auto-dismiss and `useMediaQuery` states its React 19.3 floor.
+
+### Fixed
+
+- Portext: copying twice in a row says "Copied" again for a screen reader, instead of staying silent the second time.
 
 ## [0.11.0] - 2026-12-04
 

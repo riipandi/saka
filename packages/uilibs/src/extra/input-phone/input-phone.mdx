@@ -41,6 +41,12 @@ Wraps [react-phone-number-input](https://www.npmjs.com/package/react-phone-numbe
 
 <Canvas of={Stories.RestrictedCountries} />
 
+### Reading the value
+
+`onValueChange` reports the E.164 value as it forms, and `''` when the field is cleared.
+
+<Canvas of={Stories.ReportsValue} />
+
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs). On `InputPhone` it styles the group.
@@ -50,7 +56,7 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 | Prop                     | Description                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `value`                  | E.164 string, such as `+12135551234` <br /> Use it for a controlled field.                                                                                                                                                                                                                                                                        |
-| `onChange`               | `(value) => void` <br /> Called with the E.164 value, or `''` when cleared.                                                                                                                                                                                                                                                                       |
+| `onValueChange`          | `(value) => void` <br /> Called with the E.164 value, or `''` when cleared.                                                                                                                                                                                                                                                                       |
 | `defaultCountry`         | country code <br /> The country shown first. Default `US`.                                                                                                                                                                                                                                                                                        |
 | `countries`              | country codes <br /> Limits the country list. Default all countries.                                                                                                                                                                                                                                                                              |
 | `onCountryChange`        | `(country) => void` <br /> Called when the selected country changes.                                                                                                                                                                                                                                                                              |
@@ -71,6 +77,6 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 
 - Name the digits field with a `Field` label or an `aria-label`; `labels.selectCountry` names only the country button, and it includes the selected country's full name (`International` when none is).
 - `readOnly` also disables the country button, so the country cannot change.
-- `onChange` receives `''`, not `undefined`, when the field is cleared.
+- `onValueChange` receives `''`, not `undefined`, when the field is cleared.
 - The flag images ship with the package; the component makes no external requests for them.
 - Under a coarse pointer (a phone or a tablet in the hand) the `small` and `medium` text of the digits and of the country search is 16 px, as `large` is, so iOS does not zoom the page when the field takes the focus; the height is the size's own.
