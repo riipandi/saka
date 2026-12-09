@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../../base/popover/popo
 import { cellOf } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
 import { expectForcedColors, mediaRules, watchTransitions } from '../../contracts/motion'
+import { untilGone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { colors, fixedColors } from '../../styles/colors.stylex'
 import { stroke, unit } from '../../styles/tokens.stylex'
@@ -296,6 +297,8 @@ export const CaptionDropdowns = meta.story({
     await userEvent.click(canvas.getByRole('combobox', { name: /year/i }))
     await userEvent.click(await screen.findByRole('option', { name: '2020' }))
     await waitFor(() => expect(caption()).toBe('March 2020'))
+    // The gate runs after play: a list still fading out has no name for axe.
+    await untilGone(() => screen.queryByRole('listbox'))
   }
 })
 

@@ -1067,12 +1067,12 @@ export const TooltipShortcut = meta.story({
         Number.parseFloat(name.lineHeight)
       )
     }
-    // The caps share the name's middle line.
-    const text = document.createRange()
-    text.selectNodeContents(label.firstChild!)
+    // The caps share the name's middle line. The line box is the reference: the glyph box of the
+    // text (a `Range` rect) sits off the line's middle by the font's ascent and descent, which
+    // differs by engine and by fallback font.
     for (const cap of caps) {
       await expect(middleOf(cap.getBoundingClientRect())).toBeCloseTo(
-        middleOf(text.getBoundingClientRect()),
+        middleOf(label.getBoundingClientRect()),
         0
       )
     }
