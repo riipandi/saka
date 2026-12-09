@@ -8,6 +8,7 @@ import { stylexPlugin } from 'plugins/stylex'
 import { vixum } from 'plugins/vixum'
 import { defineConfig } from 'vite'
 import devtoolsJson from 'vite-plugin-devtools-json'
+import { themeBoot } from './scripts/theme-boot'
 
 // The Rust server is the only origin the browser opens (:3000, as in production):
 // it renders every document (there is no index.html; see packages/plugins/src/vixum.ts) and proxies
@@ -47,6 +48,7 @@ export default defineConfig(({ mode }) => ({
       target: 'react'
     }),
     stylex(mode),
+    themeBoot({ entry: resolve('app/theme-boot.ts'), plugins: () => [stylex(mode)] }),
     react({ compiler: true })
   ],
   envPrefix: ['VITE_', 'PUBLIC_'],

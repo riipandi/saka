@@ -25,6 +25,7 @@ import { PortextEditor, type PortextEditorHandle, type PortextEditorProps } from
 import {
   acceptanceLetter,
   alignedValue,
+  arabicLetter,
   cryptex,
   emptyValue,
   keyboardLetter,
@@ -344,6 +345,13 @@ const groupIsWhole = (group: Element) => {
  * line is not drawn, and the separators inside a line are. Nothing is drawn past the editor's frame.
  */
 export const Wrapping = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Letter' preset='full' defaultValue={letter} />`
+      }
+    }
+  },
   globals: desktop,
   render: () => (
     <Axis axis='width' rows={wrapWidths} wide>
@@ -416,6 +424,13 @@ export const Wrapping = meta.story({
  * ever at the end of a row, and the page does not grow wider.
  */
 export const Scrolling = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Letter' preset='full' defaultValue={letter} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor aria-label='Letter phone' preset='full' defaultValue={shortLetter} />
   ),
@@ -455,6 +470,22 @@ const narrowBox = stylex.create({
  * drawn past the frame.
  */
 export const NarrowBox = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Letter' preset='minimal' defaultValue={letter} />
+
+<PortextEditor aria-label='Letter' preset='compact' defaultValue={letter} />
+
+<PortextEditor
+  aria-label='Letter'
+  preset='full'
+  features={{ outputView: true }}
+  defaultValue={letter}
+/>`
+      }
+    }
+  },
   globals: desktop,
   render: () => (
     <Axis axis='preset' rows={viewPresets} wide>
@@ -522,6 +553,15 @@ export const NarrowBox = meta.story({
  * 24 px square to press). A play cannot turn a media query on, so it reads the rules the editor ships.
  */
 export const TouchScreen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Letter' preset='full' defaultValue={letter} />
+
+<PortextEditor aria-label='Letter' preset='compact' defaultValue={letter} />`
+      }
+    }
+  },
   render: () => (
     <Axis axis='preset' rows={['full', 'compact'] as const} wide>
       {(preset) => (
@@ -760,6 +800,17 @@ export const ContentWidths = meta.story({
 
 /** On a phone every width is the box: nothing is wider than the viewport and the text never scrolls sideways. */
 export const ContentWidthsPhone = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Letter' contentWidth='narrow' defaultValue={letter} />
+
+<PortextEditor aria-label='Letter' contentWidth='wide' defaultValue={letter} />
+
+<PortextEditor aria-label='Letter' contentWidth='full' defaultValue={letter} />`
+      }
+    }
+  },
   render: () => (
     <Axis axis='width' rows={contentWidths}>
       {(width) => (
@@ -787,6 +838,72 @@ export const ContentWidthsPhone = meta.story({
     }
     // The box is narrower than 44rem, so the three widths come out the same.
     await expect(sizes.size).toBe(1)
+  }
+})
+
+// ── Right to left ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * In a right to left page the writing area follows the reading direction: text starts at the right
+ * edge, the edge of a quote or a callout and the indent of a list sit on the start side, a task
+ * checkbox comes first, the toolbar starts at the right, and code stays left to right.
+ */
+export const RightToLeft = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<div dir='rtl'>
+  <PortextEditor aria-label='Letter' preset='full' defaultValue={letter} />
+</div>`
+      }
+    }
+  },
+  render: () => (
+    <div dir='rtl'>
+      <PortextEditor aria-label='Letter in Arabic' preset='full' defaultValue={arabicLetter} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const editor = await editorIn(canvasElement, 'Letter in Arabic')
+    const q = (selector: string) => {
+      const found = editor.querySelector<HTMLElement>(selector)
+      if (!found) throw new Error(`No ${selector}`)
+      return found
+    }
+
+    // Text starts at the right edge of its box.
+    const range = document.createRange()
+    range.selectNodeContents(q('p'))
+    const text = range.getBoundingClientRect()
+    const box = q('p').getBoundingClientRect()
+    await expect(getComputedStyle(q('p')).direction).toBe('rtl')
+    await expect(Math.abs(box.right - text.right)).toBeLessThan(1)
+    await expect(text.left - box.left).toBeGreaterThan(1)
+
+    // The edge of a quote and of a callout, and the indent of a list item, are on the right.
+    await expect(getComputedStyle(q('blockquote')).borderRightWidth).toBe('3px')
+    await expect(getComputedStyle(q('blockquote')).borderLeftWidth).toBe('0px')
+    const callout = q('[data-node-view-root]:has([data-portext-chrome] [role="combobox"])')
+    await expect(getComputedStyle(callout).borderRightWidth).toBe('3px')
+    await expect(getComputedStyle(callout).borderLeftWidth).toBe('0px')
+    const item = q('[data-list-item="bullet"]')
+    await expect(Number.parseFloat(getComputedStyle(item).paddingRight)).toBeGreaterThan(0)
+    await expect(getComputedStyle(item).paddingLeft).toBe('0px')
+
+    // A task checkbox sits at the right end of its row, ahead of its text.
+    const task = q('[data-list-item="task"]').getBoundingClientRect()
+    await expect(
+      task.right - q('input[type="checkbox"]').getBoundingClientRect().right
+    ).toBeLessThan(task.width / 4)
+
+    // The toolbar starts at the right: its first button is to the right of its last.
+    const buttons = [...canvasElement.querySelectorAll<HTMLElement>('[role="toolbar"] button')].map(
+      (button) => button.getBoundingClientRect()
+    )
+    await expect(buttons[0]!.right).toBeGreaterThan(buttons.at(-1)!.right)
+
+    // Code is read left to right whatever the page does.
+    await expect(getComputedStyle(q('.cm-content')).direction).toBe('ltr')
   }
 })
 
@@ -1097,6 +1214,26 @@ export const FullPageOpen = meta.story({
   }
 })
 
+const callerFrame = stylex.create({ rounded: { borderRadius: 12 } })
+
+/** The caller's `style` is applied after the full page frame, which sets its own `borderRadius: 0`. */
+export const FullPageCallerStyle = meta.story({
+  render: () => (
+    <PortextEditor
+      aria-label='Chapter'
+      preset='full'
+      defaultFullPage
+      defaultValue={acceptanceLetter}
+      style={callerFrame.rounded}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await editorIn(canvasElement, 'Chapter')
+    const region = await screen.findByRole('region', { name: regionName })
+    await expect(getComputedStyle(region).borderRadius).toBe('12px')
+  }
+})
+
 /** The boxes of `FullPageBarWidths`: a transform makes the fixed frame fill the box, not the window. */
 const fullPageBox = stylex.create({
   box: (width: number) => ({
@@ -1227,6 +1364,22 @@ const controlled = fn()
 
 /** The parent can own `fullPage`: a button of its own opens it, and the editor reports each change. */
 export const FullPageControlled = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `const [open, setOpen] = React.useState(false)
+
+<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  fullPage={open}
+  onFullPageChange={setOpen}
+  defaultValue={value}
+/>
+<Button onClick={() => setOpen(true)}>Write full page</Button>`
+      }
+    }
+  },
   beforeEach: () => controlled.mockClear(),
   render: () => <ControlledFullPage onChange={controlled} />,
   play: async ({ canvas }) => {
@@ -1245,6 +1398,13 @@ export const FullPageControlled = meta.story({
  * and so does the floating toolbar over a selection.
  */
 export const FullPageKeyboard = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => <FullPageEditor />,
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -1276,6 +1436,13 @@ export const FullPageKeyboard = meta.story({
 
 /** The text, the cursor, and the undo history are the same across the switch: typing, entering, and undoing takes the typing back. */
 export const FullPageHistory = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => <FullPageEditor />,
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -1454,6 +1621,13 @@ export const ZenOpen = meta.story({
  * is the same across the switches.
  */
 export const ZenKeyboard = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => <ZenEditor />,
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -1536,6 +1710,22 @@ const zenChanged = fn()
 
 /** The parent can own `zen`: a button of its own enters it, and the editor reports each change it makes. */
 export const ZenControlled = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `const [zen, setZen] = React.useState(false)
+
+<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  zen={zen}
+  onZenChange={setZen}
+  defaultValue={value}
+/>
+<Button onClick={() => setZen(true)}>Write in zen</Button>`
+      }
+    }
+  },
   beforeEach: () => zenChanged.mockClear(),
   render: () => <ControlledZen onChange={zenChanged} />,
   play: async ({ canvas }) => {
@@ -1630,6 +1820,13 @@ export const ZenShortcut = meta.story({
 
 /** `zenShortcut` takes any key in ProseMirror's notation; the default no longer does anything, and the tooltip follows. */
 export const ZenShortcutCustom = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' zenShortcut='Mod-Shift-j' defaultValue={value} />`
+      }
+    }
+  },
   render: () => <ZenEditor zenShortcut='Mod-Shift-j' tooltipDelay={0} />,
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -1653,6 +1850,13 @@ export const ZenShortcutCustom = meta.story({
 
 /** `zenShortcut={false}` turns the key off: it does nothing and the tooltip shows no caps. */
 export const ZenShortcutOff = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' zenShortcut={false} defaultValue={value} />`
+      }
+    }
+  },
   render: () => <ZenEditor zenShortcut={false} tooltipDelay={0} />,
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Chapter')

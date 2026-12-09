@@ -121,3 +121,124 @@ render: (args) => <Widget tone={args.tone} />
   assert.doesNotMatch(output, /`tone`/)
   assert.match(output, /8 finding\(s\)/)
 })
+
+// `ahead` goes before the API reference, where a page keeps its Accessibility section; `behind`
+// goes after it, where Caveats sit.
+const withText = (ahead: string, behind = '') =>
+  page(['| `tone` | `calm`, `loud` <br /> The mood. |']).replace(
+    '## API reference',
+    `${ahead}\n## API reference`
+  ) + behind
+
+// A folder in the shape of an overlay: a `PopupShell`, so the folder needs an `Open` story, and a
+// page with keys, so it needs a `Keyboard` story.
+const popup = {
+  'extra/widget/widget.tsx': `import { PopupShell } from '../../base/popup-shell'
+
+export interface WidgetProps {
+  tone?: 'calm' | 'loud'
+}
+
+export function Widget({ tone }: WidgetProps) {
+  return <PopupShell data-tone={tone} />
+}
+`
+}
+
+const accessibility = `## Accessibility
+
+| Key      | Action        |
+| -------- | ------------- |
+| \`Enter\`  | Opens it.     |
+`
+
+await it('passes a page whose section, keys, and stories agree', () => {
+  const { status, output } = check({
+    ...popup,
+    'base/popup-shell/popup-shell.tsx': 'export const PopupShell = () => <div />\n',
+    'extra/widget/widget.mdx': withText(accessibility),
+    'extra/widget/widget.stories.tsx': `const meta = preview.meta({ title: 'Extra Components/Widget' })
+
+export const Open = meta.story({ render: () => <Widget /> })
+
+export const Keyboard = meta.story({ render: () => <Widget /> })
+`
+  })
+  assert.equal(status, 0, output)
+})
+
+await it('reports a page that keeps keys and naming rules out of an Accessibility section', () => {
+  const { status, output } = check({
+    ...consistent,
+    // A `Key` table and a naming rule in Caveats, and no `## Accessibility` section.
+    'extra/widget/widget.mdx': withText(
+      `| Key     | Action    |
+| ------- | --------- |
+| \`Enter\` | Opens it. |
+`,
+      `
+## Caveats
+
+- Name it with an \`aria-label\`; a screen reader has nothing else to read.
+`
+    )
+  })
+  assert.equal(status, 1)
+  for (const finding of [
+    'Accessibility: the page has a `Key` table and no `## Accessibility` section',
+    'is an accessibility note and the page has no `## Accessibility` section'
+  ])
+    assert.ok(output.includes(finding), `missing: ${finding}\n${output}`)
+  assert.match(output, /2 finding\(s\)/)
+})
+
+await it('reports keys without a Keyboard story and a popup without an Open story', () => {
+  const { status, output } = check({
+    ...popup,
+    'base/popup-shell/popup-shell.tsx': 'export const PopupShell = () => <div />\n',
+    'extra/widget/widget.mdx': withText(accessibility),
+    'extra/widget/widget.stories.tsx': `const meta = preview.meta({ title: 'Extra Components/Widget' })
+
+export const Variants = meta.story({ render: () => <Widget /> })
+`
+  })
+  assert.equal(status, 1)
+  for (const finding of [
+    'Accessibility: the section lists keys and the folder has no `Keyboard` story',
+    'Accessibility: the folder draws a popup and has no `Open` story'
+  ])
+    assert.ok(output.includes(finding), `missing: ${finding}\n${output}`)
+  assert.match(output, /2 finding\(s\)/)
+})
+
+await it('finds the stories of a page in its stories folder, and a popup through a base import', () => {
+  const { status, output } = check({
+    // The widget draws no popup of its own: it imports a base component that does.
+    'extra/widget/widget.tsx': `import { Picker } from '../../base/picker'
+
+export interface WidgetProps {
+  tone?: 'calm' | 'loud'
+}
+
+export function Widget({ tone }: WidgetProps) {
+  return <Picker data-tone={tone} />
+}
+`,
+    'base/picker/picker.tsx': `import { PopupShell } from '../popup-shell'
+
+export const Picker = () => <PopupShell />
+`,
+    'base/popup-shell/popup-shell.tsx': 'export const PopupShell = () => <div />\n',
+    'extra/widget/widget.mdx': withText(accessibility),
+    'extra/widget/stories/widget.stories.tsx': `export const Keyboard = meta.story({ render: () => <Widget /> })
+`
+  })
+  assert.equal(status, 1)
+  // The keys are proved from `stories/`; only the missing `Open` story is reported.
+  assert.ok(
+    output.includes('Accessibility: the folder draws a popup and has no `Open` story'),
+    output
+  )
+  assert.doesNotMatch(output, /Keyboard/)
+  assert.match(output, /1 finding\(s\)/)
+})

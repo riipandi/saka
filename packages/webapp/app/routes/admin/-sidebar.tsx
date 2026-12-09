@@ -7,6 +7,8 @@ import { Button, buttonSquare } from 'uilibs/base/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from 'uilibs/base/tooltip'
 import { Icon } from 'uilibs/extra/icon'
 import { Stack } from 'uilibs/extra/stack'
+import { unit } from 'uilibs/styles/tokens.stylex'
+import { gapHitArea } from 'uilibs/styles/utils.stylex'
 import { Logo } from '#/components/logo'
 import { type NavItem, useIsCurrent } from '#/components/nav-sheet'
 import { NotificationsPopover } from '#/components/notifications'
@@ -22,7 +24,12 @@ import { AdminUserMenu } from './-user-menu'
 function NavEntry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const current = useIsCurrent(item)
   const { label, icon, to } = item
-  const style = [styles.item, current ? styles.itemCurrent : styles.itemIdle]
+  // The list's `gap={1}` between entries belongs to an entry, so a pointer crossing it keeps hover.
+  const style = [
+    gapHitArea.column(unit.x1),
+    styles.item,
+    current ? styles.itemCurrent : styles.itemIdle
+  ]
   // The label stays in the row and fades, so the icon never moves while the width animates.
   const content = (
     <>

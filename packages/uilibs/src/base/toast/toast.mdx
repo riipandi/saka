@@ -60,7 +60,7 @@ A colored toast shows its status in the edge, a faded tint of the surface, the t
 
 ## Accessibility
 
-Each toast is a `dialog` named by its title; a toast without a title is named by `labels.notification`, and the stack sits in a `region` named Notifications. The `Keyboard` story walks the keys below, and the `Open` story leaves a toast on screen so the accessibility check reads it.
+Each toast is a `dialog` named by its title; a toast without a title is named by `labels.notification`, and the stack sits in a `region` named by `labels.notifications`. The `Keyboard` story walks the keys below, and the `Open` story leaves a toast on screen so the accessibility check reads it.
 
 | Key      | Action                                                                      |
 | -------- | --------------------------------------------------------------------------- |
@@ -68,7 +68,7 @@ Each toast is a `dialog` named by its title; a toast without a title is named by
 | `Tab`    | From the region: to the newest toast, then to its action and close buttons. |
 | `Escape` | Closes the toast that holds focus and returns focus to where it was.        |
 
-- A toast with an action (`actionProps`) or a long message needs `timeout: 0` or a long `timeout`: a short toast can vanish before a keyboard user reaches it.
+- A toast dismisses itself after 5 seconds unless `timeout` says otherwise (on `ToastProvider` for every toast, or in the options of one). A toast with an action (`actionProps`) or a long message needs `timeout: 0` or a long `timeout`: a short toast can vanish before a keyboard user reaches it.
 - Keyboard behavior is Base UI's; see the Base UI [Toast](https://base-ui.com/react/components/toast) page for the rest.
 
 ## API reference
@@ -77,11 +77,11 @@ Each toast is a `dialog` named by its title; a toast without a title is named by
 
 ### Toaster
 
-| Prop             | Description                                                                                                                                                                             |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `position`       | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right` <br /> Where the stack sits on the screen. Default `bottom-right`.                                |
-| `swipeDirection` | `up`, `down`, `left`, `right` or an array of them <br /> Directions a toast can be swiped to dismiss. Default: toward the stack's own edges, `['down', 'right']` for `bottom-right`.    |
-| `labels`         | `{ close, notification, loading }` <br /> Names of the close button, of a toast without a title, and of the spinner in a loading toast. Default `Close`, `Notification`, and `Loading`. |
+| Prop             | Description                                                                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `position`       | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right` <br /> Where the stack sits on the screen. Default `bottom-right`.                                                                                       |
+| `swipeDirection` | `up`, `down`, `left`, `right` or an array of them <br /> Directions a toast can be swiped to dismiss. Default: toward the stack's own edges, `['down', 'right']` for `bottom-right`.                                                           |
+| `labels`         | `{ close, notification, loading, notifications }` <br /> Names of the close button, of a toast without a title, of the spinner in a loading toast, and of the stack's region. Default `Close`, `Notification`, `Loading`, and `Notifications`. |
 
 | Data attribute  | Description                                               |
 | --------------- | --------------------------------------------------------- |

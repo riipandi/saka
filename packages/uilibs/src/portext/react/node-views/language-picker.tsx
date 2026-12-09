@@ -53,7 +53,7 @@ export interface PortextLanguagePickerProps {
   /** The button's fill; `ghost` by default. */
   variant?: 'ghost' | 'faded'
   /** Called with the canonical id the user chose; `null` for plain text. */
-  onChange: (language: string | null) => void
+  onValueChange: (language: string | null) => void
   /** Where the focus goes when the popup closes: the code the block holds. */
   onClose: () => void
 }
@@ -68,7 +68,7 @@ export function PortextLanguagePicker({
   language,
   labels,
   variant = 'ghost',
-  onChange,
+  onValueChange,
   onClose
 }: PortextLanguagePickerProps) {
   const [open, setOpen] = React.useState(false)
@@ -138,7 +138,7 @@ export function PortextLanguagePicker({
                 style={s.item}
                 data-current={entry.id === current ? '' : undefined}
                 onClick={() => {
-                  onChange(entry.id === '' ? null : entry.id)
+                  onValueChange(entry.id === '' ? null : entry.id)
                   setOpen(false)
                 }}
               >

@@ -57,7 +57,16 @@ function scopeOf(root: HTMLElement) {
 }
 
 export const Playground = meta.story({
-  parameters: { controls: { disable: false, include: ['colorMode'] } },
+  parameters: {
+    controls: { disable: false, include: ['colorMode'] },
+    docs: {
+      source: {
+        code: `<ThemeScope colorMode='dark'>
+  <Panel />
+</ThemeScope>`
+      }
+    }
+  },
   argTypes: { colorMode: { control: 'radio', options: modes } },
   args: { colorMode: 'dark' },
   render: (args) => (
@@ -74,6 +83,23 @@ export const Playground = meta.story({
 
 /** A scope draws its own mode whatever the page is; `inverted` is the opposite of the page. */
 export const Modes = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ThemeScope colorMode='dark'>
+  <Panel />
+</ThemeScope>
+
+<ThemeScope colorMode='light'>
+  <Panel />
+</ThemeScope>
+
+<ThemeScope colorMode='inverted'>
+  <Panel />
+</ThemeScope>`
+      }
+    }
+  },
   args: { colorMode: 'dark' },
   render: () => (
     <Axis axis='mode' rows={modes}>
@@ -113,6 +139,18 @@ export const Modes = meta.story({
 
 /** `inverted` flips the enclosing scope, not the page. */
 export const Nested = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ThemeScope colorMode='dark'>
+  <Panel title='Outer, dark' />
+  <ThemeScope colorMode='inverted'>
+    <Panel title='Inner, inverted' />
+  </ThemeScope>
+</ThemeScope>`
+      }
+    }
+  },
   args: { colorMode: 'dark' },
   render: () => (
     <ThemeScope colorMode='dark' style={styles.panel}>
@@ -132,6 +170,18 @@ export const Nested = meta.story({
  * the body, so a dark scope opens dark popovers on a light page and the reverse.
  */
 export const Popups = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ThemeScope colorMode='dark'>
+  <Popover>
+    <PopoverTrigger render={<Button variant='outline' />}>Open dark</PopoverTrigger>
+    <PopoverContent aria-label='Popover in dark'>Wingardium Leviosa</PopoverContent>
+  </Popover>
+</ThemeScope>`
+      }
+    }
+  },
   args: { colorMode: 'dark' },
   render: () => (
     <Axis axis='mode' rows={['dark', 'light'] as const}>
@@ -173,6 +223,20 @@ export const Popups = meta.story({
 // The a11y gate runs after `play`, when Popups' popovers are closed again: this story keeps one
 // open in each mode so the gate checks the contrast of both.
 export const Open = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ThemeScope colorMode='dark'>
+  <Popover defaultOpen>
+    <PopoverTrigger render={<Button variant='outline' />}>Opened dark</PopoverTrigger>
+    <PopoverContent side='right' aria-label='Opened popover in dark'>
+      Lumos Maxima
+    </PopoverContent>
+  </Popover>
+</ThemeScope>`
+      }
+    }
+  },
   args: { colorMode: 'dark' },
   render: () => (
     <Axis axis='mode' rows={['dark', 'light'] as const}>

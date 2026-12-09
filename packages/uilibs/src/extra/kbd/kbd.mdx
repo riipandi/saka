@@ -46,6 +46,10 @@ import { Kbd, KbdGroup } from 'uilibs/extra/kbd'
 
 <Canvas of={Stories.AsElement} />
 
+## Accessibility
+
+`Kbd` is a native `kbd`; a screen reader reads its text, so write `Control` or a spoken name where a symbol such as `⌘` would be read badly. It takes no focus and answers no keys.
+
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs). No part adds data attributes.
@@ -58,6 +62,5 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 
 ## Caveats
 
-- `Kbd` is a native `kbd`; a screen reader reads its text, so write `Control` or a spoken name where a symbol such as `⌘` would be read badly.
 - `Kbd` only draws the key; it registers no shortcut. The listener is separate, such as `@tanstack/react-hotkeys`.
 - `Kbd` sets `pointer-events: none` and `user-select: none`, so a key cap cannot be selected or clicked.

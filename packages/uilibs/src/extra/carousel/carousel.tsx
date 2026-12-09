@@ -45,8 +45,8 @@ export interface CarouselProps extends PartProps<React.ComponentProps<'section'>
   gap?: UnitStep | (string & {})
   /** Shows the previous and next buttons over the strip. Keyboard and touch scrolling work without them. Default `true`. */
   showControls?: boolean
-  /** Called with the index of the first visible slide whenever it changes, from a button, a key, a swipe, or a scroll. */
-  onChange?: (index: number) => void
+  /** Called with the index of the first visible slide whenever it changes, from a button, a key, a swipe, or a scroll. Since v0.12.0. */
+  onValueChange?: (index: number) => void
   labels?: Partial<CarouselLabels>
 }
 
@@ -71,7 +71,7 @@ export function Carousel({
   visibleItems = 1,
   gap = 3,
   showControls = true,
-  onChange,
+  onValueChange,
   labels: labelsProp,
   style,
   children,
@@ -89,8 +89,8 @@ export function Carousel({
     atEnd: true
   })
   const [rtl, setRtl] = React.useState(false)
-  const onChangeRef = React.useRef(onChange)
-  onChangeRef.current = onChange
+  const onValueChangeRef = React.useRef(onValueChange)
+  onValueChangeRef.current = onValueChange
   const reportedRef = React.useRef(0)
 
   // The slide whose start edge is nearest the strip's start edge, from rects, so it reads the same
@@ -101,6 +101,7 @@ export function Carousel({
     if (!viewport) return
     const edge = viewport.getBoundingClientRect()
     const isRtl = rtlOf(viewport)
+    setRtl(isRtl)
     let index = 0
     for (const [at, slide] of Array.from(viewport.children).entries()) {
       const rect = slide.getBoundingClientRect()
@@ -123,14 +124,13 @@ export function Carousel({
     )
     if (reportedRef.current !== index) {
       reportedRef.current = index
-      onChangeRef.current?.(index)
+      onValueChangeRef.current?.(index)
     }
   }, [])
 
   React.useLayoutEffect(() => {
     const viewport = viewportRef.current
     if (!viewport) return undefined
-    setRtl(rtlOf(viewport))
     measure()
     if (typeof ResizeObserver === 'undefined') return undefined
     const observer = new ResizeObserver(measure)
@@ -159,8 +159,10 @@ export function Carousel({
     if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) {
       return
     }
-    const forward = rtl ? 'ArrowLeft' : 'ArrowRight'
-    const backward = rtl ? 'ArrowRight' : 'ArrowLeft'
+    // Read now, not from state: a `dir` flipped after mount changes no size, so nothing re-measures.
+    const isRtl = rtlOf(event.currentTarget)
+    const forward = isRtl ? 'ArrowLeft' : 'ArrowRight'
+    const backward = isRtl ? 'ArrowRight' : 'ArrowLeft'
     if (event.key === forward) step(1)
     else if (event.key === backward) step(-1)
     else if (event.key === 'Home') scrollToIndex(0)

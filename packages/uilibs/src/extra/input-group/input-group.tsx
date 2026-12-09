@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { Button, type ButtonProps } from '../../base/button'
+import { Button, type ButtonName, type ButtonProps } from '../../base/button'
 import {
   ButtonGroupContext,
   buttonGroupMember,
@@ -86,10 +86,11 @@ export function InputGroupButton({
   size = 'xsmall',
   style,
   ...props
-}: Omit<ButtonProps, 'size'> & {
-  /** A box smaller than a Button of the same name: `xsmall` 24px, `small` 32px. No children make it a square. */
-  size?: InputGroupButtonSize
-}) {
+}: Omit<ButtonProps, 'size'> &
+  ButtonName & {
+    /** A box smaller than a Button of the same name: `xsmall` 24px, `small` 32px. No children make it a square. */
+    size?: InputGroupButtonSize
+  }) {
   const square = React.Children.toArray(props.children).length === 0
   return (
     <Button

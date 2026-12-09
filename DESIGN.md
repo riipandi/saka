@@ -55,7 +55,11 @@ The frontmatter lists the main roles in each mode. The full set has background, 
 - Primary marks the main action, links, selection, and the focus ring, nothing else.
 - Text on a solid role fill is white, except on warning, where it is black.
 - Status pairs its color with an icon or a label.
-- Text holds 4.5:1 and control edges 3:1 against what they sit on, in both modes; a test checks every pair.
+- Text holds 4.5:1 and control edges 3:1 against what they sit on, in both modes; a test checks every pair, including the edge of each role.
+- An outline Button, an outline Toggle, and a track (Progress, Meter, Slider) draw their edge in the control-edge gray, so each shows where it ends.
+- Warning text is an ochre, not the terracotta of primary text, and the light warning edge is darker than the warning fill, so a role never borrows another's look.
+- The scrim behind a modal is darker in dark mode, where the page is already near black.
+- The browser's `theme-color` and the manifest follow the page color, `#ffffff` in light and `#0d0d0d` in dark.
 - A disabled control uses the disabled colors, never opacity.
 
 ## Typography
@@ -88,4 +92,4 @@ The catalog in Storybook (`packages/uilibs/.storybook/stories/components.mdx`) l
 
 ## Credits
 
-The token structure, color roles, and component props follow [Reshaped](https://reshaped.so). The typefaces are [Allo](https://allo.joshpuckett.me) and [Reddit Mono](https://fonts.google.com/specimen/Reddit+Mono), both under the SIL Open Font License. Icons are [Keyline Icons](https://keylineicons.com), released under the MIT license.
+The token structure, color roles, and component props follow [Reshaped](https://reshaped.so). The typefaces are [Allo](https://allo.joshpuckett.me), [Reddit Mono](https://fonts.google.com/specimen/Reddit+Mono), and [Noto Sans Arabic](https://fonts.google.com/noto/specimen/Noto+Sans+Arabic), all under the SIL Open Font License. Icons are [Keyline Icons](https://keylineicons.com), released under the MIT license.

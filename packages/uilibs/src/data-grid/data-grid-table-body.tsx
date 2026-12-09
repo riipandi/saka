@@ -10,7 +10,7 @@ import { Checkbox } from '../base/checkbox'
 import { Spinner } from '../extra/spinner'
 import { glyphSize } from '../styles/glyph'
 import type { StyleProp } from '../styles/types'
-import { focusRing } from '../styles/utils.stylex'
+import { focusRing, visuallyHidden } from '../styles/utils.stylex'
 import {
   getDataGridCellDomId,
   getDataGridCellSelectionCellAttrs,
@@ -440,9 +440,10 @@ function DataGridTableBodyRowCell<TData extends object>({
   rowStatus?: DataGridRowStatus | undefined
   table: DataGridTableInstance<TData>
 }) {
-  const { props, gridId } = useDataGrid<TData>()
+  const { props, gridId, labels } = useDataGrid<TData>()
 
   const { column, row } = cell
+  const cellStatus = props.getCellStatus?.(row.original, column.id)
   const isPinned = column.getIsPinned()
   const isLastStartPinned = isPinned === 'start' && column.getIsLastColumn('start')
   const isFirstEndPinned = isPinned === 'end' && column.getIsFirstColumn('end')
@@ -466,7 +467,9 @@ function DataGridTableBodyRowCell<TData extends object>({
       data-dense={props.tableLayout?.dense ? '' : undefined}
       data-pinned={isPinned || undefined}
       data-last-col={isLastStartPinned ? 'start' : isFirstEndPinned ? 'end' : undefined}
-      data-cell-status={props.getCellStatus?.(row.original, column.id)}
+      data-cell-status={cellStatus}
+      // Only a `grid` cell may carry `aria-invalid`; in a plain table the hidden text says it.
+      aria-invalid={cellSelectionOn && cellStatus === 'invalid' ? true : undefined}
       data-column-index={columnIndex}
       {...(selection ? selection : null)}
       onMouseDown={
@@ -544,8 +547,8 @@ function DataGridTableBodyRowCell<TData extends object>({
           s.tdPinnedDividerEnd,
         // The classic edited-cell corner mark, active only when
         // getCellStatus is wired: warning for "dirty", critical for "invalid".
-        props.getCellStatus && rowStatus && s.cellStatusMark,
-        props.getCellStatus && rowStatus === 'dirty' && s.cellStatusMarkDirty,
+        cellStatus && s.cellStatusMark,
+        cellStatus === 'dirty' && s.cellStatusMarkDirty,
         // CRUD status tints, pre-mixed over the background on pinned cells.
         rowStatus === 'deleted' && s.cellStatusDeleted,
         rowStatus === 'dirty' && isPinned && s.cellStatusDirtyPinned,
@@ -569,6 +572,7 @@ function DataGridTableBodyRowCell<TData extends object>({
         // the drag style's). Paint containment clips at the padding edge, which would erase the
         // ::before selection chrome on pinned cells, so a selection grid drops it.
         dndStyle,
+        props.tableLayout?.columnsPinnable && column.getCanPin() && isPinned && s.pinnedSticky,
         props.tableLayout?.columnsPinnable &&
           column.getCanPin() &&
           s.pinning(
@@ -592,6 +596,22 @@ function DataGridTableBodyRowCell<TData extends object>({
       ) : (
         children
       )}
+      {/* The corner mark is a color; this is the same fact for assistive technology. */}
+      {cellStatus ? (
+        <span {...stylex.props(visuallyHidden.root)}>
+          {cellStatus === 'invalid' ? labels.cellInvalid : labels.cellDirty}
+        </span>
+      ) : null}
+      {/* The row tint is a color too: the row's first cell says it for the whole row. */}
+      {rowStatus && row.getVisibleCells()[0]?.column.id === column.id ? (
+        <span {...stylex.props(visuallyHidden.root)}>
+          {rowStatus === 'new'
+            ? labels.rowNew
+            : rowStatus === 'deleted'
+              ? labels.rowDeleted
+              : labels.rowDirty}
+        </span>
+      ) : null}
       {props.tableLayout?.cellFillHandle &&
         selection?.['data-cell-edge-bottom'] &&
         selection['data-cell-edge-right'] && (

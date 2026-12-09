@@ -1,7 +1,6 @@
 import type { DragEndEvent } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { Mail, MapPin, User, Wallet } from '@keyline-icons/react'
-import type { StoryObj } from '@storybook/tanstack-react'
 import atoms from '@stylexjs/atoms'
 import * as stylex from '@stylexjs/stylex'
 import { useTable } from '@tanstack/react-table'
@@ -13,7 +12,7 @@ import type {
   TableState
 } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
-import { expect, userEvent, waitFor } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import {
   DataGrid,
   DataGridColumnHeader,
@@ -29,6 +28,7 @@ import {
 import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
 import { pressUntil } from '../../contracts/keyboard'
+import { live } from '../../contracts/overlay'
 import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
 
@@ -44,10 +44,7 @@ const meta = preview.meta({
   ]
 })
 
-type Canvas = Parameters<NonNullable<StoryObj['play']>>[0]['canvas']
-
-/** What dnd-kit's live region says: the keyboard drag announcement a screen reader hears. */
-const live = () => document.querySelector('[id^="DndLiveRegion"]')?.textContent ?? ''
+type Canvas = ReturnType<typeof within>
 
 function useDemoTable(
   columns: ColumnDef<DataGridFeatures, IBook>[],
@@ -420,6 +417,73 @@ export const DraggablePinnedColumns = meta.story({
     }
     // An unpinned column stays in the flow.
     await expect(getComputedStyle(cells('country', 'thead')).position).not.toBe('sticky')
+  }
+})
+
+/**
+ * A column that is not pinned still follows the drag while the table lets columns pin: the pinning
+ * geometry leaves the drag style's `transform` and layer alone, and a pinned cell sticks.
+ */
+export const DraggingBesidePinned = meta.story({
+  name: 'Dragging beside a pinned column',
+  render: () => {
+    const tableHolder: { current?: DataGridTableInstance<IBook> } = {}
+    const columns = useMemo(
+      () =>
+        bookColumns(false, () => tableHolder.current!).map((column) => ({
+          ...column,
+          enableColumnOrdering: true
+        })),
+      [tableHolder]
+    )
+    const table = useDemoTable(
+      columns,
+      5,
+      columns.map((column) => column.id ?? ''),
+      { columnPinning: { start: ['title'], end: [] } }
+    )
+    tableHolder.current = table
+    return (
+      <DataGrid
+        table={table}
+        recordCount={demoData?.length || 0}
+        tableLayout={{ columnsDraggable: true, columnsPinnable: true }}
+      >
+        <DataGridContainer>
+          <DataGridScrollArea table={table}>
+            <DataGridTableDnd aria-label='Novels' table={table} handleDragEnd={() => {}} />
+          </DataGridScrollArea>
+        </DataGridContainer>
+      </DataGrid>
+    )
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const header = (id: string) => {
+      const cell = canvasElement.querySelector(`thead th[data-col-id="${id}"]`)
+      if (!(cell instanceof HTMLElement)) throw new Error(`No header ${id}`)
+      return cell
+    }
+    // A pinned cell sticks, in the header and in the body.
+    await expect(getComputedStyle(header('title')).position).toBe('sticky')
+    const bodyCell = canvasElement.querySelector('tbody td[data-col-id="title"]')
+    if (!(bodyCell instanceof HTMLElement)) throw new Error('No body cell')
+    await expect(getComputedStyle(bodyCell).position).toBe('sticky')
+
+    await canvas.findByRole('table', { name: 'Novels' })
+    canvas.getByRole('button', { name: 'Drag to reorder author column' }).focus()
+    await pressUntil(' ', () => expect(live()).toBe('Picked up author.'), {
+      when: () => live() !== 'Picked up author.'
+    })
+    await pressUntil('{ArrowRight}', () => expect(live()).toBe('author moved over country.'), {
+      when: () => live() !== 'author moved over country.'
+    })
+    // The dragged header moved with the pointer's sensor and sits above its neighbors.
+    await waitFor(() => expect(getComputedStyle(header('author')).transform).not.toBe('none'))
+    await expect(getComputedStyle(header('author')).zIndex).not.toBe('auto')
+    await expect(getComputedStyle(header('author')).zIndex).not.toBe('0')
+    await pressUntil('{Escape}', () =>
+      expect(live()).toBe('Dragging cancelled. author returned to its place.')
+    )
   }
 })
 

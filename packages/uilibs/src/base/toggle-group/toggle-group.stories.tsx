@@ -9,6 +9,7 @@ import {
   expectDisabledLook
 } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
+import { expectForcedColors } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { Button } from '../button'
 import { toggleSizes } from '../toggle/toggle.stylex'
@@ -334,6 +335,11 @@ export const States = meta.story({
     for (const item of items(cellOf(canvasElement, 'state', 'default'))) {
       await expect(item).not.toBeDisabled()
     }
+    // The pressed item's fill is repainted to the page by forced colors: it takes a system color.
+    const [pressed] = items(cellOf(canvasElement, 'state', 'default'))
+    if (!pressed) throw new Error('Pressed item not found')
+    await expect(pressed).toHaveAttribute('data-pressed')
+    await expectForcedColors(pressed, ['background-color'])
   }
 })
 

@@ -4,6 +4,7 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { cellOf, expectDisabledLook, expectHighlightedItem } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
+import { highlightedOption } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { container, fontSize, fontFamily, radius, stroke } from '../../styles/tokens.stylex'
@@ -366,10 +367,7 @@ export const Open = meta.story({
 // animation, so the submenu keys are guarded on it.
 const focused = () => document.activeElement?.textContent ?? ''
 
-const highlightedInKeyboard = () =>
-  screen.queryAllByRole('menuitem').find((item) => item.hasAttribute('data-highlighted'))
-
-const highlightedName = () => highlightedInKeyboard()?.textContent ?? null
+const highlightedName = () => highlightedOption('menuitem')?.textContent ?? null
 
 /** Arrows, Home, and End move the highlight; Enter picks an item; ArrowRight opens a submenu; Escape closes. */
 export const Keyboard = meta.story({

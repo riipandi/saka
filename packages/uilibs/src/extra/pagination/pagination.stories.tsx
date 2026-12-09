@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { buttonSizes } from '../../base/button/button.stylex'
 import { denseControlSizeNames, expectBoxSizes } from '../../contracts/control-sizes'
+import { expectGapOwned } from '../../contracts/hit-area'
 import { Axis } from '../../contracts/story-axes'
 import {
   Pagination,
@@ -134,13 +135,20 @@ export const Sizes = meta.story({
     </Axis>
   ),
   // The page links are squares as tall as a dense control of their size.
-  play: async ({ canvasElement }) =>
-    expectBoxSizes(canvasElement, 'a', {
+  play: async ({ canvasElement }) => {
+    await expectBoxSizes(canvasElement, 'a', {
       xsmall: [28, 28],
       small: [32, 32],
       medium: [36, 36],
       large: [40, 40]
     })
+    // The 2px gap between two page links belongs to a link.
+    for (const list of canvasElement.querySelectorAll('ul')) {
+      const [first, second] = list.querySelectorAll('a')
+      if (!first || !second) throw new Error('Page links not found')
+      await expectGapOwned(first, second)
+    }
+  }
 })
 
 export const Simple = meta.story({

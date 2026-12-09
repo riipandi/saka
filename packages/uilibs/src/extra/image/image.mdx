@@ -65,6 +65,14 @@ A picture that only decorates takes `alt=''`. Its fallback is hidden from assist
 
 <Canvas of={Stories.NaturalHeight} />
 
+## Accessibility
+
+An image takes no focus and answers no keys. Its name is `alt`, which is required and has no default: write what the picture shows, or `''` on purpose.
+
+- With text in `alt`, the picture is a named `img`. With `alt=''` it is decorative and `aria-hidden`, and so is its fallback, so a picture that only decorates adds nothing to the reading order.
+- The fallback replaces the `img` until `src` changes; a failed picture does not retry on its own, and the box keeps its ratio so the page does not jump.
+- Under `prefers-reduced-motion` the picture appears without the fade.
+
 ## API reference
 
 `Image` also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
@@ -86,7 +94,6 @@ A picture that only decorates takes `alt=''`. Its fallback is hidden from assist
 
 ## Caveats
 
-- `alt` is required and has no default: write the name, or `''` on purpose.
 - The fallback replaces the `img` until `src` changes; a failed picture does not retry on its own.
 - Use [Avatar](?path=/docs/base-components-avatar--docs) for a person's picture with initials; Image is for content pictures that need a ratio.
 - Without `aspectRatio` and without a loaded picture, the fallback box is 80px high.

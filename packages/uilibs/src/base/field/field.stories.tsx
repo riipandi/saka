@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import type { ComponentProps } from 'react'
-import { expect } from 'storybook/test'
+import { expect, userEvent } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { expectDisabledLook, expectTypeRole } from '../../contracts/control-sizes'
 import { Axis } from '../../contracts/story-axes'
@@ -155,6 +155,31 @@ export const States = meta.story({
     await expect(
       canvas.getByRole('textbox', { name: 'Owl post address default' })
     ).not.toHaveAttribute('aria-invalid', 'true')
+  }
+})
+
+/** The field's own validation message is a polite live region, so one that appears on blur is read out. */
+export const BlurMessage = meta.story({
+  name: 'Blur message',
+  render: () => (
+    <Field
+      name='owl'
+      validationMode='onBlur'
+      validate={(value) => (value ? null : 'The owl needs an address to fly to.')}
+    >
+      <FieldLabel>Owl post address</FieldLabel>
+      <Input placeholder='hermione.granger@example.com' />
+      <FieldError />
+    </Field>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Owl post address' })
+    await userEvent.click(input)
+    await userEvent.tab()
+    // Focus has left the control, so only a live region tells the user what went wrong.
+    const message = await canvas.findByText(/./, { selector: '[aria-live]' })
+    await expect(message).toHaveAttribute('aria-live', 'polite')
+    await expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(message.id)
   }
 })
 

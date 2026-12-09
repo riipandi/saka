@@ -58,9 +58,9 @@ A control inside a slide keeps its own keys, and focusing one in a slide that is
 
 ### Reading the position
 
-`onChange` reports the index of the first visible slide, whether it came from a button, a key, a swipe, or a scroll. Use it to drive a row of dots or a counter outside the carousel.
+`onValueChange` reports the index of the first visible slide, whether it came from a button, a key, a swipe, or a scroll. Use it to drive a row of dots or a counter outside the carousel.
 
-<Canvas of={Stories.OnChange} />
+<Canvas of={Stories.OnValueChange} />
 
 ### Without controls
 
@@ -93,13 +93,13 @@ The carousel also takes `style`: StyleX styles that replace `className` and `sty
 
 ### Carousel
 
-| Prop           | Description                                                                                                                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `visibleItems` | `number` <br /> How many slides fit the strip at once, and how far the buttons and arrow keys move. Default `1`.                                                                               |
-| `gap`          | `UnitStep`, `string` <br /> The space between slides: a count of `unit` steps (`3` is 12px) or a CSS length. Default `3`.                                                                      |
-| `showControls` | `boolean` <br /> Shows the Previous and Next buttons. Default `true`.                                                                                                                          |
-| `onChange`     | `(index: number) => void` <br /> Called with the index of the first visible slide whenever it changes.                                                                                         |
-| `labels`       | `Partial<CarouselLabels>` <br /> `name`, `roleDescription`, `slideRoleDescription`, `slides`, `slide(index, total)`, `previous`, `next`, and `status(first, last, total)`. English by default. |
+| Prop            | Description                                                                                                                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `visibleItems`  | `number` <br /> How many slides fit the strip at once, and how far the buttons and arrow keys move. Default `1`.                                                                               |
+| `gap`           | `UnitStep`, `string` <br /> The space between slides: a count of `unit` steps (`3` is 12px) or a CSS length. Default `3`.                                                                      |
+| `showControls`  | `boolean` <br /> Shows the Previous and Next buttons. Default `true`.                                                                                                                          |
+| `onValueChange` | `(index: number) => void` <br /> Called with the index of the first visible slide whenever it changes.                                                                                         |
+| `labels`        | `Partial<CarouselLabels>` <br /> `name`, `roleDescription`, `slideRoleDescription`, `slides`, `slide(index, total)`, `previous`, `next`, and `status(first, last, total)`. English by default. |
 
 ## Caveats
 

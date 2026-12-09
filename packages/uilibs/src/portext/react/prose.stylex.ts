@@ -208,6 +208,8 @@ export const prose = stylex.create({
   codeBlock: {
     backgroundColor: colors.backgroundNeutral,
     borderRadius: radius.medium,
+    // Code reads left to right on a right to left page.
+    direction: 'ltr',
     fontFamily: fontFamily.monospace,
     fontSize: fontSize.body2,
     lineHeight: fontLineHeight.body2,

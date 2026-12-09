@@ -90,6 +90,7 @@ export { DataGridSelectionBar } from './data-grid-cell-editor'
 export {
   buildDataGridClearDetails,
   buildDataGridPasteDetails,
+  escapeDataGridFormulas,
   getDataGridActiveRegionGrid,
   getDataGridVisibleSelectedCellCount,
   invertDataGridCellsChange,

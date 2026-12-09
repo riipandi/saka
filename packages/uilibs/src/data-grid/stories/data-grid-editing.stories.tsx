@@ -22,6 +22,7 @@ import {
 import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { pressUntil } from '../../contracts/keyboard'
+import { expectForcedColors } from '../../contracts/motion'
 import { Badge } from '../../extra/badge'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../../extra/card'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../../extra/input-group'
@@ -428,6 +429,7 @@ export const SpreadsheetEditing = meta.story({
       columns,
       data,
       getRowId: (row: IProduct) => row.id,
+      initialState: { columnPinning: { start: ['id'], end: [] } },
       state: { pagination: { pageIndex: 0, pageSize: 8 } }
     })
     const getCellStatus = (_row: IProduct, columnId: string): DataGridCellStatus | undefined =>
@@ -496,6 +498,35 @@ export const SpreadsheetEditing = meta.story({
         </Card>
       </DataGrid>
     )
+  },
+  play: async ({ canvasElement }) => {
+    const cellAt = (rowIndex: number, columnId: string) => {
+      const row = canvasElement.querySelectorAll('tbody tr')[rowIndex]
+      const cell = row?.querySelector(`td[data-col-id="${columnId}"]`)
+      if (!(cell instanceof HTMLElement)) throw new Error(`No cell ${rowIndex} ${columnId}`)
+      return cell
+    }
+    // The range starts in the pinned SKU column and ends in a plain one.
+    const from = await waitFor(() => cellAt(0, 'id'))
+    const to = cellAt(1, 'category')
+    await expect(getComputedStyle(from).position).toBe('sticky')
+    await expect(getComputedStyle(to).position).toBe('relative')
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: from, coords: centerOf(from) },
+      { target: to, coords: centerOf(to) },
+      { keys: '[/MouseLeft]', target: to, coords: centerOf(to) }
+    ])
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('td[data-cell-selected]').length).toBeGreaterThan(1)
+    )
+    // The overlay draws the range edge and the anchor ring over its own cell: it needs a positioned
+    // cell to anchor to, or it stretches over the scroll area and rings the table instead.
+    for (const cell of canvasElement.querySelectorAll('td[data-cell-selected]')) {
+      const overlay = getComputedStyle(cell, '::before')
+      const box = cell.getBoundingClientRect()
+      await expect(Math.abs(Number.parseFloat(overlay.width) - box.width)).toBeLessThanOrEqual(2)
+      await expect(Math.abs(Number.parseFloat(overlay.height) - box.height)).toBeLessThanOrEqual(2)
+    }
   }
 })
 
@@ -503,6 +534,143 @@ const centerOf = (element: Element) => {
   const rect = element.getBoundingClientRect()
   return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }
 }
+
+const statusColumns: ColumnDef<DataGridFeatures, IBook>[] = [
+  { accessorKey: 'title', header: 'Title', size: 200 },
+  { accessorKey: 'author', header: 'Author', size: 160 },
+  { accessorKey: 'publisher', header: 'Publisher', size: 160 }
+]
+
+// The row is `dirty` as a whole, so a corner mark that followed the row would sit on every cell.
+const statusOf = (row: IBook, columnId: string): DataGridCellStatus | undefined =>
+  row.id === '1' && columnId === 'title'
+    ? 'invalid'
+    : row.id === '1' && columnId === 'author'
+      ? 'dirty'
+      : undefined
+
+const statusCell = (root: HTMLElement, column: string) => {
+  const cell = root.querySelector<HTMLElement>(`tbody tr:first-child td[data-col-id="${column}"]`)
+  if (!cell) throw new Error(`No ${column} cell`)
+  return cell
+}
+
+const cornerOf = (cell: HTMLElement) => getComputedStyle(cell, '::after')
+
+function StatusGrid({ label, cellSelection }: { label: string; cellSelection: boolean }) {
+  const table = useTable({
+    features: dataGridFeatures,
+    columns: statusColumns,
+    data: demoData.slice(0, 3),
+    getRowId: (row: IBook) => row.id
+  })
+  return (
+    <DataGrid
+      table={table}
+      recordCount={3}
+      getRowStatus={(row) => (row.id === '1' ? 'dirty' : undefined)}
+      getCellStatus={statusOf}
+      tableLayout={{ cellSelection }}
+    >
+      {cellSelection ? <DataGridCellSelection table={table} /> : null}
+      <DataGridContainer>
+        <DataGridScrollArea table={table}>
+          <DataGridTable aria-label={label} table={table} />
+        </DataGridScrollArea>
+      </DataGridContainer>
+    </DataGrid>
+  )
+}
+
+/**
+ * A corner mark is a color, so a cell that `getCellStatus` marks says it in hidden text too
+ * (`labels.cellInvalid`, `labels.cellDirty`), and an invalid cell of a `grid` carries `aria-invalid`.
+ * The mark follows the cell, not the row it sits in.
+ */
+export const CellStatus = meta.story({
+  name: 'Cell status',
+  render: () => (
+    <div {...stylex.props(s.stack)}>
+      <StatusGrid label='Plain table' cellSelection={false} />
+      <StatusGrid label='Selectable grid' cellSelection />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const table = await canvas.findByRole('table', { name: 'Plain table' })
+    const grid = await canvas.findByRole('grid', { name: 'Selectable grid' })
+    for (const root of [table, grid]) {
+      const invalid = statusCell(root, 'title')
+      const dirty = statusCell(root, 'author')
+      const plain = statusCell(root, 'publisher')
+      await expect(invalid).toHaveTextContent('Invalid')
+      await expect(dirty).toHaveTextContent('Edited')
+      await expect(plain).not.toHaveTextContent(/Invalid|Edited/)
+      // Only the cells with a status get a corner, each in its own color, though the row is dirty.
+      await expect(cornerOf(plain).content).not.toBe('""')
+      await expect(cornerOf(invalid).content).toBe('""')
+      await expect(cornerOf(dirty).content).toBe('""')
+      await expect(cornerOf(invalid).borderTopColor).not.toBe(cornerOf(dirty).borderTopColor)
+    }
+    // `aria-invalid` is a `gridcell` attribute: the plain table's `cell` has no use for it.
+    await expect(statusCell(grid, 'title')).toHaveAttribute('aria-invalid', 'true')
+    await expect(statusCell(grid, 'author')).not.toHaveAttribute('aria-invalid')
+    await expect(statusCell(table, 'title')).not.toHaveAttribute('aria-invalid')
+  }
+})
+
+const rowStatuses: Record<string, DataGridRowStatus> = { '1': 'new', '2': 'dirty', '3': 'deleted' }
+
+function RowStatusGrid({ label, cellSelection }: { label: string; cellSelection: boolean }) {
+  const table = useTable({
+    features: dataGridFeatures,
+    columns: statusColumns,
+    data: demoData.slice(0, 4),
+    getRowId: (row: IBook) => row.id
+  })
+  return (
+    <DataGrid
+      table={table}
+      recordCount={4}
+      getRowStatus={(row) => rowStatuses[row.id]}
+      tableLayout={{ cellSelection }}
+    >
+      {cellSelection ? <DataGridCellSelection table={table} /> : null}
+      <DataGridContainer>
+        <DataGridScrollArea table={table}>
+          <DataGridTable aria-label={label} table={table} />
+        </DataGridScrollArea>
+      </DataGridContainer>
+    </DataGrid>
+  )
+}
+
+/**
+ * A row tint is a color, so a row that `getRowStatus` marks says it in hidden text too
+ * (`labels.rowNew`, `labels.rowDirty`, `labels.rowDeleted`), in its first cell; a row with no
+ * status says nothing.
+ */
+export const RowStatus = meta.story({
+  name: 'Row status',
+  render: () => (
+    <div {...stylex.props(s.stack)}>
+      <RowStatusGrid label='Plain table' cellSelection={false} />
+      <RowStatusGrid label='Selectable grid' cellSelection />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const table = await canvas.findByRole('table', { name: 'Plain table' })
+    const grid = await canvas.findByRole('grid', { name: 'Selectable grid' })
+    for (const root of [table, grid]) {
+      const rows = root.querySelectorAll<HTMLElement>('tbody tr')
+      await expect(rows[0]).toHaveTextContent('New')
+      await expect(rows[1]).toHaveTextContent('Edited')
+      await expect(rows[2]).toHaveTextContent('Deleted')
+      // Said once, by the first cell: the other cells of the row stay as the data wrote them.
+      await expect(rows[1]?.querySelectorAll('td')[1]).not.toHaveTextContent('Edited')
+      await expect(rows[3]).not.toHaveTextContent(/New|Edited|Deleted/)
+    }
+  }
+})
 
 /**
  * Dragging the square at the corner of a selection down fills the rows it reaches with the
@@ -579,6 +747,85 @@ export const SpreadsheetFill = meta.story({
     await expect(cellAt(1, 'category')).toHaveTextContent(productData[1]!.category)
     // The selection grew over source plus filled cells.
     await expect(canvasElement.querySelectorAll('td[data-cell-selected]')).toHaveLength(3)
+
+    // Forced colors repaint the tint, so the range's outer edge and the anchor cell take a system color.
+    const edge = canvasElement.querySelector('td[data-cell-edge-top]')
+    const anchor = canvasElement.querySelector('td[data-cell-focused]')
+    if (!edge || !anchor) throw new Error('No range edge or anchor cell')
+    await expectForcedColors(edge, ['border-top-color'], '::before')
+    await expectForcedColors(anchor, ['outline'])
+  }
+})
+
+interface IClue {
+  id: string
+  clue: string
+}
+
+const clues: IClue[] = [
+  { id: 'c1', clue: '=Hogwarts!A1' },
+  { id: 'c2', clue: '-12.5' },
+  { id: 'c3', clue: 'Robert Langdon' }
+]
+
+/**
+ * With `escapeFormulas`, a copied field that a spreadsheet would run as a formula gets a leading
+ * apostrophe; a plain number and ordinary text are copied as they are.
+ */
+export const CopyEscapesFormulas = meta.story({
+  name: 'Copy escapes formulas',
+  render: () => {
+    const [copied, setCopied] = useState('')
+    const columns = useMemo<ColumnDef<DataGridFeatures, IClue>[]>(
+      () => [{ accessorKey: 'clue', header: 'Clue', size: 240 }],
+      []
+    )
+    const table = useTable({
+      features: dataGridFeatures,
+      columns,
+      data: clues,
+      getRowId: (row: IClue) => row.id
+    })
+    return (
+      <DataGrid
+        table={table}
+        recordCount={clues.length}
+        onCellsCopy={({ text }) => setCopied(text)}
+        tableLayout={{ cellSelection: true }}
+      >
+        <DataGridCellSelection table={table} escapeFormulas />
+        <DataGridContainer>
+          <DataGridScrollArea table={table}>
+            <DataGridTable aria-label='Clues' table={table} />
+          </DataGridScrollArea>
+        </DataGridContainer>
+        <output aria-label='Copied text'>{copied}</output>
+      </DataGrid>
+    )
+  },
+  play: async ({ canvasElement, canvas }) => {
+    const cellAt = (rowIndex: number) => {
+      const cell = canvasElement.querySelectorAll('tbody tr')[rowIndex]?.querySelector('td')
+      if (!(cell instanceof HTMLElement)) throw new Error(`No cell ${rowIndex}`)
+      return cell
+    }
+    const copy = async (rowIndex: number) => {
+      await userEvent.click(cellAt(rowIndex))
+      document.activeElement?.dispatchEvent(
+        new ClipboardEvent('copy', {
+          bubbles: true,
+          cancelable: true,
+          clipboardData: new DataTransfer()
+        })
+      )
+    }
+    const output = canvas.getByLabelText('Copied text')
+    await copy(0)
+    await waitFor(() => expect(output).toHaveTextContent("'=Hogwarts!A1"))
+    await copy(1)
+    await waitFor(() => expect(output).toHaveTextContent(/^-12\.5$/))
+    await copy(2)
+    await waitFor(() => expect(output).toHaveTextContent(/^Robert Langdon$/))
   }
 })
 

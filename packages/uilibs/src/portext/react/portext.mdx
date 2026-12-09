@@ -450,6 +450,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 - The drag handle's hover fade has no transition under reduced motion.
 - A table wider than the column scrolls in its own box, which is a tab stop so the keyboard can pan it; `Tab` from the text reaches it and `Shift + Tab` returns to the text.
 - The size grid is a `grid` named by `labels.tableGrid`; its cells are named by `labels.tableGridCell` (`N rows by M columns`), and the title (`labels.tableSize`) says the size.
+- On a right to left page (`dir='rtl'` on the page or a wrapper) the writing area follows it: text starts at the right edge, the edge of a quote or a callout and the indent of a list sit on the start side, a task checkbox comes first, and the toolbar starts at the right. Code stays left to right. The `RightToLeft` story proves it.
 
 ## API reference
 
@@ -461,7 +462,7 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `value`                     | `PortextValue`<br />The Portable Text, when the parent owns it. Pair it with `onChange`.                                                                                                                                                                                                                                                                                                                                      |
 | `defaultValue`              | `PortextValue`<br />The Portable Text the editor starts from, when it owns it.                                                                                                                                                                                                                                                                                                                                                |
-| `onChange`                  | `(value: PortextValue) => void`<br />Called once per edit with the Portable Text of the result, every block and span keyed. In the source view the markdown is converted and reported 150 ms after the last keystroke, and at once when the view switches or the editor unmounts.                                                                                                                                             |
+| `onChange`                  | `(value: PortextValue) => void`<br />Called once per edit with the Portable Text of the result, every block and span keyed. A block the edit did not touch is the same object as in the previous value, so treat the value as read-only and copy before changing it. In the source view the markdown is converted and reported 150 ms after the last keystroke, and at once when the view switches or the editor unmounts.    |
 | `view`                      | `rich`, `source`, `preview`, `output`<br />The view in front, when the parent owns it. Pair it with `onViewChange`. A view the features turn off shows `rich`.                                                                                                                                                                                                                                                                |
 | `defaultView`               | `rich`, `source`, `preview`, `output`<br />The view the editor starts in, when it owns it. Default `rich`.                                                                                                                                                                                                                                                                                                                    |
 | `onViewChange`              | `(view: PortextView) => void`<br />Called when the user switches view.                                                                                                                                                                                                                                                                                                                                                        |
@@ -507,6 +508,15 @@ The writing area is a `textbox` that is `aria-multiline`, named by the prop `ari
 | `data-portext-chrome`          | On the controls strip of a node view, which the editor's own events skip. |
 | `data-mention-id`              | On a mention chip: the mention's `id`.                                    |
 | `data-language`                | On the content of a code editor: its stored `language`.                   |
+
+## Security
+
+Content an author wrote is untrusted, whoever reads it.
+
+- The viewer and the editor draw only what the schema and the sanitizer allow: `isSafeLinkHref` and `isSafeImageSrc` (both exported from `uilibs/portext`) gate every link and image address, and an `inline` snippet is cut down to an allowlist. A remote image is asked to send no referrer (`referrerPolicy='no-referrer'`), so the host of the picture does not learn which page the reader is on. An embed frame and a snippet frame are lazy, and a snippet frame is sandboxed without `allow-same-origin`.
+- An `isolated` snippet still runs the author's JavaScript: it can loop forever or navigate its own frame to another address. The frame loads only once it is near the viewport. Treat the stored value as the author's code, and apply your own policy before you serve it as a page.
+- The value `onChange` reports, and the one `docToPt` returns, shares every block an edit did not touch with the previous value. It is not frozen: do not mutate it, copy before you change anything, or an earlier value changes with it.
+- The server decides what an image, an upload, or a snippet may be. The editor checks an address and the client's file type only.
 
 ## Caveats
 

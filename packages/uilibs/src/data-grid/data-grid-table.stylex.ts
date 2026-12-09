@@ -15,13 +15,16 @@ import {
 import { gridLayer } from './data-grid.stylex'
 
 /**
- * What a pinnable cell takes from its column, as `getPinningStyles` computes it; `null` leaves the
- * property to the cell's other styles.
+ * What a pinnable cell takes from its column, as `getPinningStyles` computes it. A dynamic style
+ * cannot skip a property: `null` in a later style REMOVES the same property of an earlier one, so
+ * `position`, `transform`, and `zIndex` are not applied from here (an unpinned cell would lose the
+ * `position: relative` its selection overlay anchors to, and a dragged one its transform and
+ * layer) and a pinned cell takes `pinnedSticky` instead. `transform` and `zIndex` stay in the
+ * type for a consumer that styles its own pinned cells.
  */
 export interface DataGridPinningStyle {
   insetInlineStart: string | null
   insetInlineEnd: string | null
-  position: 'sticky' | null
   transform: string | null
   contain: string | null
   width: number
@@ -99,17 +102,19 @@ export const dataGridTableStyles = stylex.create({
   rowNoBorder: { '--dg-row-border-b': '0px' },
   // A column's width, as a length or a number of px.
   colWidth: (width: number | string) => ({ width }),
-  // The geometry of a pinned cell. Listed last, after the drag style: it replaces what used to be
-  // an inline style, which beat every class.
+  // A pinned cell sticks in the pinned layer; listed after the cell's own styles, whose
+  // `position: relative` it replaces. `transform` and `zIndex` live here and not in `pinning`: an
+  // unpinned cell would set them to `null` in a style listed after the drag style, and a later
+  // `null` removes the drag's transform and raised layer.
+  pinnedSticky: { position: 'sticky', transform: 'translateZ(0)', zIndex: gridLayer.pinned },
+  // The geometry of a pinnable cell. Listed last, after the drag style: it replaces what used to
+  // be an inline style, which beat every class. It sets no property the drag style also sets.
   pinning: (pin: DataGridPinningStyle) => ({
     backgroundClip: pin.backgroundClip,
     contain: pin.contain,
     insetInlineEnd: pin.insetInlineEnd,
     insetInlineStart: pin.insetInlineStart,
-    position: pin.position,
-    transform: pin.transform,
-    width: pin.width,
-    zIndex: pin.zIndex
+    width: pin.width
   }),
   // A pinned header cell also sticks to the top of a sticky header.
   thPinnedStickyTop: { top: 0 },
@@ -305,7 +310,8 @@ export const dataGridTableStyles = stylex.create({
   // CRUD row-status tints (defaults; yield to tableStyles overrides).
   rowStatusDeleted: {
     backgroundColor: `color-mix(in srgb, ${colors.backgroundCritical} 5%, transparent)`,
-    opacity: 0.6
+    // Dimmed, and still 4.5:1: text at 0.6 reads 4.2:1 on the light page.
+    opacity: 0.7
   },
   rowStatusDirty: {
     backgroundColor: colors.backgroundWarningFaded
@@ -925,9 +931,18 @@ export const dataGridPaginationStyles = stylex.create({
     padding: 0
   },
   pageButtonMuted: { color: colors.foregroundNeutralFaded },
+  // The current page is a tint, which forced colors repaint to the page: it fills with `Highlight`.
   pageButtonActive: {
-    backgroundColor: colors.backgroundNeutralHighlightedFaded,
-    color: colors.foregroundNeutral
+    backgroundColor: {
+      default: colors.backgroundNeutralHighlightedFaded,
+      '@media (forced-colors: active)': 'Highlight'
+    },
+    color: {
+      default: colors.foregroundNeutral,
+      '@media (forced-colors: active)': 'HighlightText'
+    },
+    // Left on, Chromium paints a `Canvas` backplate behind the label of a `Highlight` fill.
+    forcedColorAdjust: { default: 'auto', '@media (forced-colors: active)': 'none' }
   },
   arrowButton: {
     fontSize: fontSize.body2,

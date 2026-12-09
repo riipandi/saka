@@ -1,7 +1,13 @@
 <!-- The manager is a separate page from the preview, so `assets/fontface.css` does not reach it.
      The woff2 files are the `allo-font` and `@fontsource-variable/reddit-mono` packages, copied by
      `staticDirs` in `main.ts`; the two faces the first paint needs are preloaded. -->
-<link rel="preload" as="font" type="font/woff2" crossorigin href="./allo-font/AlloVariable.woff2" />
+<link
+  rel="preload"
+  as="font"
+  type="font/woff2"
+  crossorigin
+  href="./allo-font/AlloVariableFriendly.woff2"
+/>
 <link
   rel="preload"
   as="font"
@@ -12,7 +18,7 @@
 <style>
   @font-face {
     font-family: 'Allo';
-    src: url('./allo-font/AlloVariable.woff2') format('woff2');
+    src: url('./allo-font/AlloVariableFriendly.woff2') format('woff2');
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;

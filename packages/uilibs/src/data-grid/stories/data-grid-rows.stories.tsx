@@ -19,6 +19,7 @@ import {
   DataGridContainer,
   DataGridPagination,
   DataGridScrollArea,
+  DataGridSelectionBar,
   DataGridTable,
   DataGridTableRowPin,
   DataGridTableRowSelect,
@@ -36,6 +37,7 @@ import { Avatar, AvatarFallback } from '../../base/avatar'
 import { Button, buttonSquare } from '../../base/button'
 import { pressUntil } from '../../contracts/keyboard'
 import { mediaRules } from '../../contracts/motion'
+import { live } from '../../contracts/overlay'
 import { Badge } from '../../extra/badge'
 import { Card, CardContent, CardFooter, CardHeader } from '../../extra/card'
 import { unit } from '../../styles/tokens.stylex'
@@ -122,9 +124,6 @@ function selectionColumns(
   ]
 }
 
-/** What dnd-kit's live region says: the keyboard drag announcement a screen reader hears. */
-const live = () => document.querySelector('[id^="DndLiveRegion"]')?.textContent ?? ''
-
 /** The `aria-label` of every control whose label starts with `prefix`, in document order. */
 function labelsStartingWith(root: HTMLElement, prefix: string) {
   return Array.from(root.querySelectorAll<HTMLElement>(`[aria-label^="${prefix}"]`)).map(
@@ -167,11 +166,20 @@ export const RowSelection = meta.story({
     tableHolder.current = table
 
     return (
-      <DataGrid table={table} recordCount={demoData.length} getRowLabel={(row) => row.title}>
+      <DataGrid
+        table={table}
+        recordCount={demoData.length}
+        getRowLabel={(row) => row.title}
+        labels={{
+          selectionClear: 'Clear the choice',
+          filterSelectedCount: (count) => `${count} chosen`
+        }}
+      >
         <div {...stylex.props(s.stack)}>
           <span {...stylex.props(s.muted)}>
             {selectedCount} of {demoData.length} selected
           </span>
+          <DataGridSelectionBar table={table} />
           <DataGridContainer>
             <DataGridScrollArea table={table}>
               <DataGridTable aria-label='Novels' table={table} />
@@ -193,6 +201,12 @@ export const RowSelection = meta.story({
     const titles = new Set(demoData.map((book) => `Select ${book.title}`))
     await expect(names.every((name) => titles.has(name))).toBe(true)
     await expect(canvas.getByRole('checkbox', { name: names[0] })).toBeVisible()
+
+    // The selection bar's count and Clear button come from `labels`, and Clear empties the selection.
+    await userEvent.click(canvas.getByRole('checkbox', { name: names[0] }))
+    await expect(await canvas.findByText('1 chosen')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear the choice' }))
+    await waitFor(() => expect(canvas.queryByText('1 chosen')).toBeNull())
   }
 })
 
@@ -808,6 +822,29 @@ export const DraggableRowsEndPinned = meta.story({
       if (!(cell instanceof HTMLElement)) throw new Error(`No ${selector} title cell`)
       await expect(cell.getBoundingClientRect().width).toBeCloseTo(width, 0)
     }
+    // The pinned cell sticks to the end edge.
+    const pinned = grid.querySelector('tbody tr td[data-col-id="title"]')
+    if (!(pinned instanceof HTMLElement)) throw new Error('No pinned cell')
+    await expect(getComputedStyle(pinned).position).toBe('sticky')
+    await expect(getComputedStyle(pinned).right).toBe('0px')
+
+    const first = demoData[0]!.title
+    canvas.getByRole('button', { name: `Drag to reorder ${first}` }).focus()
+    await pressUntil(' ', () => expect(live()).toBe(`Picked up ${first}.`), {
+      when: () => live() !== `Picked up ${first}.`
+    })
+    await pressUntil('{ArrowDown}', () => expect(live()).toContain(`${first} moved over`), {
+      when: () => !live().includes(`${first} moved over`)
+    })
+    // The held row keeps its drag look (a dashed outline, dimmed) while the table lets columns pin;
+    // the clone that follows the keys is the drag overlay.
+    const row = grid.querySelector('tbody tr[data-row-id]')
+    if (!(row instanceof HTMLElement)) throw new Error('No row')
+    await expect(getComputedStyle(row).outlineStyle).toBe('dashed')
+    await expect(getComputedStyle(row).opacity).toBe('0.4')
+    await pressUntil('{Escape}', () =>
+      expect(live()).toBe(`Dragging cancelled. ${first} returned to its place.`)
+    )
   }
 })
 
@@ -1145,7 +1182,7 @@ export const RightToLeft = meta.story({
       'svg'
     )!
     // `rotate(90deg)` in RTL; `rotate(-90deg)` in LTR.
-    // The end state of a 200 ms transition (the default 10 s wait covers a loaded runner, issue-00009).
+    // The end state of a 200 ms transition (the default 10 s wait covers a loaded runner).
     await waitFor(async () => {
       await expect(chevron.getAnimations()).toHaveLength(0)
       await expect(turn(chevron).b).toBeCloseTo(1)

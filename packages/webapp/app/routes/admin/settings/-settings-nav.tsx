@@ -13,6 +13,8 @@ import {
   SelectValue
 } from 'uilibs/base/select'
 import { Stack } from 'uilibs/extra/stack'
+import { unit } from 'uilibs/styles/tokens.stylex'
+import { gapHitArea } from 'uilibs/styles/utils.stylex'
 import { useIsCurrent } from '#/components/nav-sheet'
 import { useMessages } from '#/libraries/messages'
 import { styles as sidebar } from '#/styles/element/sidebar.stylex'
@@ -27,7 +29,11 @@ function AsideEntry({ page }: { page: Page }) {
       aria-current={current ? 'page' : undefined}
       variant='ghost'
       size='small'
-      style={[sidebar.item, current ? sidebar.itemCurrent : sidebar.itemIdle]}
+      style={[
+        gapHitArea.column(unit.x1),
+        sidebar.item,
+        current ? sidebar.itemCurrent : sidebar.itemIdle
+      ]}
     >
       {page.label}
     </Button>

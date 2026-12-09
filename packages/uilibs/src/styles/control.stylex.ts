@@ -91,7 +91,15 @@ export const controlBase = stylex.create({
     borderStyle: 'solid',
     borderWidth: stroke.ring1,
     color: { default: colors.foregroundNeutral, ...off(colors.foregroundDisabled) },
-    cursor: { default: null, ':disabled': 'not-allowed', '[data-disabled]': 'not-allowed' },
+    // A read-only control keeps its value and shows no caret or press affordance. A native field
+    // carries the `readonly` attribute; a Base UI trigger carries `data-readonly`.
+    cursor: {
+      default: null,
+      ':disabled': 'not-allowed',
+      '[data-disabled]': 'not-allowed',
+      '[readonly]:not(:disabled)': 'default',
+      '[data-readonly]:not([data-disabled])': 'default'
+    },
     fontFamily: fontFamily.body,
     outline: {
       default: 'none',
@@ -178,7 +186,13 @@ export const controlVariantsWithin = stylex.create({
  */
 export const controlPress = stylex.create({
   root: {
-    cursor: { default: 'pointer', ':disabled': 'not-allowed', '[data-disabled]': 'not-allowed' },
+    // A read-only control keeps its value and shows no press affordance.
+    cursor: {
+      default: 'pointer',
+      ':disabled': 'not-allowed',
+      '[data-disabled]': 'not-allowed',
+      '[data-readonly]:not([data-disabled])': 'default'
+    },
     outline: {
       default: 'none',
       ':focus-visible': `${stroke.ring2} solid ${colors.foregroundPrimary}`

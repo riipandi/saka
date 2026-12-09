@@ -63,13 +63,13 @@ Drag an item between columns while the overlay shows the ghost.
 
 ### Names
 
-The board is a region named by `labels.board`. Each column handle takes the column's `aria-label`, so the handles are told apart in a list of controls.
+The board is a region named by `labels.board`. Each column is a `group` named by its `aria-label` (else its `value`), so a card is read in the column that holds it, and each column handle takes the same name, so the handles are told apart in a list of controls.
 
 <Canvas of={Stories.Names} />
 
 ## Accessibility
 
-The board is a `region` named by `labels.board` and takes no Tab stop; the column handles and the items do. A handle is named `Reorder column <name>` from its column's `aria-label`. The `Keyboard` story drags an item and a column.
+The board is a `region` named by `labels.board` and takes no Tab stop; the column handles and the items do. A column is a `group` named by its `aria-label`, else its `value`. A handle is named `Reorder column <name>` from the same name. The `Names` story proves the names; the `Keyboard` story drags an item and a column.
 
 | Key                     | Action                                                                      |
 | ----------------------- | --------------------------------------------------------------------------- |
@@ -166,7 +166,9 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 ## Caveats
 
 - Item ids must be unique across every column, or dragging misbehaves.
+- Column ids must not look like integers (`'1'`, `'42'`). A JavaScript object lists integer-like keys first and in ascending order, so such columns would swap places whatever order `value` was built in; use a name or a prefix (`col-1`).
 - `KanbanColumn` takes no drag listeners itself; a column without a `KanbanColumnHandle` cannot be dragged.
 - `KanbanColumnContent` throws when its `value` is not a key of the root `value`.
 - `KanbanOverlay` renders nothing on the server and during hydration.
 - A column is announced by its `aria-label`, else its id; an item by its `aria-label` or text, never its id.
+- Under `prefers-reduced-motion: reduce` the cards and columns jump to their place while one is lifted and the dropped one does not slide back: dnd-kit's transition and drop animation are inline and script driven, so the component reads the media query and switches them off.

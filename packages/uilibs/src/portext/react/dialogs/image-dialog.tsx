@@ -79,8 +79,8 @@ function ImageForm({ labels, canUpload, file: initial, onChoose, onClose }: Form
           <FileUpload
             name='portext-image-file'
             inputAttributes={{ accept: 'image/*' }}
-            onChange={({ value }) => {
-              const chosen = value[0]
+            onValueChange={(files) => {
+              const chosen = files[0]
               if (!chosen) return
               if (!isImageFile(chosen)) {
                 setErrors((previous) => ({ ...previous, file: labels.imageNotAnImage }))
@@ -102,7 +102,7 @@ function ImageForm({ labels, canUpload, file: initial, onChoose, onClose }: Form
         <Input
           inputMode='url'
           autoComplete='off'
-          placeholder='https://hogwarts.edu/owl.png'
+          placeholder={labels.imageUrlPlaceholder}
           value={src}
           onChange={(event) => {
             setSrc(event.target.value)

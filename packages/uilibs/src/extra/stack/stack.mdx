@@ -49,6 +49,10 @@ Built on Base UI [useRender](https://base-ui.com/react/utils/use-render): `Stack
 
 <Canvas of={Stories.Render} />
 
+## Accessibility
+
+A `Stack` adds no roles and takes no focus. With `render` set to a list element, name the list (`aria-label`) and render `li` children.
+
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
@@ -67,4 +71,3 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 
 - A responsive value styles the viewport, not the container: a Stack in a narrow sidebar on a wide screen still gets its `large` values.
 - `gap` is the flex `gap`, so it appears only between children. Margins on children add to it.
-- With `render` set to a list element, name the list (`aria-label`) and render `li` children; the Stack adds no roles.

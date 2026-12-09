@@ -53,6 +53,25 @@ test.describe('admin sidebar', () => {
       .not.toBe('collapsed')
   })
 
+  test('the gap between two entries belongs to an entry', async ({ admin }) => {
+    await admin.openReady()
+    const [first, second] = [
+      admin.sidebar().getByRole('link').nth(0),
+      admin.sidebar().getByRole('link').nth(1)
+    ]
+    const [a, b] = [await first.boundingBox(), await second.boundingBox()]
+    if (!a || !b) throw new Error('Sidebar entries not found')
+    const gap = b.y - (a.y + a.height)
+    expect(gap).toBeGreaterThan(0)
+
+    // The point in the middle of the gap resolves to an entry, not to the list behind it.
+    const owner = await admin.page.evaluate(
+      ([x, y]) => document.elementFromPoint(x ?? 0, y ?? 0)?.getAttribute('href'),
+      [a.x + a.width / 2, a.y + a.height + gap / 2]
+    )
+    expect(owner).toMatch(/^\/admin/)
+  })
+
   test('opens expanded when the stored value is unknown', async ({ admin }) => {
     await admin.storeCollapse('folded')
     await admin.open()

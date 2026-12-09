@@ -63,6 +63,26 @@ interface DataGridEditorSession {
  * Clipboard text: pure, node-testable.
  * ------------------------------------------------------------------------- */
 
+// A number a spreadsheet reads as one, so `-12` survives a copy; everything else that opens like a
+// formula is not one.
+const plainNumber = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i
+
+/**
+ * `grid` with every field a spreadsheet would run as a formula made text: one that starts with `=`,
+ * `+`, `-`, `@`, a tab, or a carriage return (the OWASP list) gets a leading apostrophe, which Excel
+ * and Sheets hide. A plain number such as `-12.5` is left alone. Without this a cell an attacker
+ * filled with `=HYPERLINK(...)` runs once its copy is pasted into a sheet. The apostrophe stays in
+ * the text a paste back into the grid reads, so the grid leaves this to the consumer's choice.
+ * Since v0.12.0.
+ */
+function escapeDataGridFormulas(grid: string[][]): string[][] {
+  return grid.map((line) =>
+    line.map((field) =>
+      /^[=+\-@\t\r]/.test(field) && !plainNumber.test(field) ? `'${field}` : field
+    )
+  )
+}
+
 function serializeDataGridClipboardField(field: string): string {
   // Excel and Sheets quote a field containing a delimiter and double inner
   // quotes; everything else ships bare.
@@ -1051,6 +1071,7 @@ export {
   buildDataGridClearDetails,
   buildDataGridFillDetails,
   buildDataGridPasteDetails,
+  escapeDataGridFormulas,
   extendDataGridSelection,
   getDataGridActiveBound,
   getDataGridActiveRegionGrid,

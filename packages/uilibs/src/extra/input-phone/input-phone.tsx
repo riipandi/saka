@@ -11,7 +11,6 @@ import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import * as BasePhoneInput from 'react-phone-number-input'
 import type { Country, Value } from 'react-phone-number-input'
-import flags from 'react-phone-number-input/flags'
 import { comboboxCreateItems } from '../../base/combobox'
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput } from '../../base/combobox'
 import { ComboboxItem, ComboboxList, ComboboxTrigger } from '../../base/combobox'
@@ -24,14 +23,15 @@ import {
 } from '../../styles/control.stylex'
 import type { ControlSize, PartProps } from '../../styles/types'
 import { inputPhoneStyles as s } from './input-phone.stylex'
+import { hasFlag, titled, useFlag } from './phone-flags'
 
 type LibraryPhoneInputProps = React.ComponentProps<typeof BasePhoneInput.default>
 
 export interface InputPhoneProps extends PartProps<LibraryPhoneInputProps, 'onChange' | 'value'> {
   /** E.164 phone value, e.g. `+12135551234`. Use for a controlled field. */
   value?: Value
-  /** Called with the E.164 value (or `''` when cleared). */
-  onChange?: (value: Value) => void
+  /** Called with the E.164 value (or `''` when cleared). Since v0.12.0. */
+  onValueChange?: (value: Value) => void
   /** Country shown initially. Defaults to `US`. */
   defaultCountry?: Country
   /** Restrict the country dropdown to these countries. */
@@ -63,7 +63,7 @@ export interface InputPhoneLabels {
    * `International` when none is). Defaults to `Select country, <name>`.
    */
   selectCountry: (country: string) => string
-  /** Placeholder of the country search. Defaults to `Search country…`. */
+  /** Name and placeholder of the country search. Defaults to `Search country…`. */
   searchCountry: string
   /** Text shown when the search matches no country. Defaults to `No country found.` */
   noCountry: string
@@ -83,9 +83,9 @@ interface CountryEntry {
 interface CountrySelectProps {
   disabled?: boolean
   readOnly?: boolean
-  value: Country
+  value: Country | undefined
   options: CountryEntry[]
-  onChange: (country: Country) => void
+  onChange: (country: Country | undefined) => void
 }
 
 interface PhoneContextValue {
@@ -100,18 +100,51 @@ interface PhoneContextValue {
 const PhoneContext = React.createContext<PhoneContextValue | null>(null)
 
 /**
- * Flag SVG from the library's bundled flags (no external requests). `countryName` is the full name
- * and becomes the SVG title; a flag beside the name in text is `decorative`, so it is not read twice.
+ * Flag SVG of one country. Each flag is its own lazy chunk (`phone-flags.ts`), so a field downloads
+ * the flag it shows; a `lazy` flag (a row of the long list) waits until its row is in view. The box
+ * keeps its size while the chunk loads. `countryName` is the full name and becomes the SVG title; a
+ * flag beside the name in text is `decorative`, so it is not read twice.
  */
 function FlagComponent({
   country,
   countryName,
-  decorative
-}: BasePhoneInput.FlagProps & { decorative?: boolean }) {
-  const Flag = country ? flags[country] : undefined
+  decorative,
+  lazy
+}: Omit<BasePhoneInput.FlagProps, 'country'> & {
+  country?: Country
+  decorative?: boolean
+  lazy?: boolean
+}) {
+  const [near, setNear] = React.useState(!lazy)
+  const observe = React.useCallback(
+    (node: HTMLSpanElement | null) => {
+      if (!node || near) return undefined
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true)
+          observer.disconnect()
+        }
+      })
+      observer.observe(node)
+      return () => observer.disconnect()
+    },
+    [near]
+  )
+  const svg = useFlag(country, near)
+  if (svg) {
+    // Trust boundary: the package's own SVG for this country, plus the name, which `titled` escapes.
+    return (
+      <span
+        key='flag'
+        aria-hidden={decorative || undefined}
+        {...stylex.props(s.flag)}
+        dangerouslySetInnerHTML={{ __html: titled(svg, countryName ?? '') }}
+      />
+    )
+  }
   return (
-    <span aria-hidden={decorative || undefined} {...stylex.props(s.flag)}>
-      {Flag ? <Flag title={countryName} /> : <GlobeIcon {...stylex.props(s.flagFallback)} />}
+    <span key='box' ref={observe} aria-hidden={decorative || undefined} {...stylex.props(s.flag)}>
+      {!hasFlag(country) && <GlobeIcon {...stylex.props(s.flagFallback)} />}
     </span>
   )
 }
@@ -141,9 +174,10 @@ function CountrySelect({
   return (
     <Combobox
       items={collection}
-      value={selectedCountry ?? null}
+      value={selectedCountry ?? ''}
       onValueChange={(next) => {
-        if (next) onChange(next)
+        // The International entry has the empty value and means no country.
+        if (next != null) onChange(next || undefined)
       }}
     >
       <ComboboxTrigger
@@ -156,6 +190,8 @@ function CountrySelect({
         <FlagComponent country={selectedCountry} countryName={countryName} />
       </ComboboxTrigger>
       <ComboboxContent
+        // The popup is a dialog opened by the button, so it takes the button's name.
+        aria-label={labels.selectCountry(countryName)}
         anchor={containerRef ?? undefined}
         collisionAvoidance={{ side: 'none', align: 'shift' }}
         style={s.popup}
@@ -163,6 +199,7 @@ function CountrySelect({
         <div {...stylex.props(s.searchWrap)}>
           <Search {...stylex.props(s.searchIcon)} />
           <ComboboxInput
+            aria-label={labels.searchCountry}
             placeholder={labels.searchCountry}
             showTrigger={false}
             showClear={false}
@@ -172,17 +209,17 @@ function CountrySelect({
         </div>
         <ComboboxEmpty>{labels.noCountry}</ComboboxEmpty>
         <ComboboxList>
-          {(item: CountryEntry) =>
-            item.value ? (
-              <ComboboxItem key={item.value} value={item.value}>
-                <FlagComponent country={item.value} countryName={item.label} decorative />
-                <span {...stylex.props(s.countryLabel)}>{item.label}</span>
+          {(item: CountryEntry) => (
+            <ComboboxItem key={item.value ?? ''} value={item.value ?? ''}>
+              <FlagComponent country={item.value} countryName={item.label} decorative lazy />
+              <span {...stylex.props(s.countryLabel)}>{item.label}</span>
+              {item.value && (
                 <span {...stylex.props(s.countryCode)}>
                   +{BasePhoneInput.getCountryCallingCode(item.value)}
                 </span>
-              </ComboboxItem>
-            ) : null
-          }
+              )}
+            </ComboboxItem>
+          )}
         </ComboboxList>
       </ComboboxContent>
     </Combobox>
@@ -239,7 +276,7 @@ export function InputPhone({
   invalid = false,
   disabled,
   readOnly,
-  onChange = () => {},
+  onValueChange = () => {},
   ...props
 }: InputPhoneProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null)
@@ -266,7 +303,7 @@ export function InputPhone({
         onCountryChange={onCountryChange}
         addInternationalOption={addInternationalOption}
         value={props.value || undefined}
-        onChange={(next?: Value) => onChange(next || '')}
+        onChange={(next?: Value) => onValueChange(next || '')}
       />
     </PhoneContext.Provider>
   )

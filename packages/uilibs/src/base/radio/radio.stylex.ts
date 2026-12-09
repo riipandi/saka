@@ -35,9 +35,11 @@ export const radioStyles = stylex.create({
     }
   },
   indicator: {
+    // Forced colors repaint the dot to the page, so it takes a system color.
     backgroundColor: {
       default: colors.backgroundPrimary,
-      '[data-disabled]': colors.foregroundDisabled
+      '[data-disabled]': colors.foregroundDisabled,
+      '@media (forced-colors: active)': { default: 'Highlight', '[data-disabled]': 'GrayText' }
     },
     borderRadius: radius.full,
     display: 'block',

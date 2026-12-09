@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { expect, fn, userEvent, waitFor, mocked } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { cellOf, expectBoxSizes, expectDisabledLook } from '../../contracts/control-sizes'
-import { mediaRules, pose } from '../../contracts/motion'
+import { expectForcedColors, mediaRules, pose } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { fontFamily, fontSize, radius, stroke } from '../../styles/tokens.stylex'
@@ -103,7 +103,9 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   }
 })
 
-const states = ['default', 'disabled', 'invalid'] as const
+const dot = (radio: HTMLElement) => radio.querySelector<HTMLElement>(':scope > span')
+
+const states = ['default', 'disabled', 'read only', 'invalid'] as const
 
 export const States = meta.story({
   parameters: {
@@ -131,6 +133,7 @@ export const States = meta.story({
           <RadioGroup
             defaultValue='a'
             disabled={state === 'disabled'}
+            readOnly={state === 'read only'}
             aria-label={`Dossier ${state}`}
           >
             <label {...stylex.props(styles.label, state === 'disabled' && styles.disabled)}>
@@ -157,6 +160,21 @@ export const States = meta.story({
     await userEvent.click(second)
     await expect(second).toHaveAttribute('aria-checked', 'false')
     await expect(first).toHaveAttribute('aria-checked', 'true')
+
+    // The checked dot is a fill, which forced colors repaint to the page: it takes a system color.
+    const checked = items('default').find((item) => item.getAttribute('aria-checked') === 'true')
+    const mark = checked instanceof HTMLElement ? dot(checked) : null
+    if (!mark) throw new Error('A checked radio renders its dot')
+    await expectForcedColors(mark, ['background-color'])
+
+    // Read-only is a different state from enabled: the value stays, and the cursor is not a press.
+    const [kept, other] = items('read only')
+    if (!kept || !other) throw new Error('Read-only radios not found')
+    await expect(kept).toHaveAttribute('data-readonly')
+    await expect(getComputedStyle(kept).cursor).toBe('default')
+    await expect(getComputedStyle(items('default')[0]!).cursor).toBe('pointer')
+    await userEvent.click(other)
+    await expect(kept).toHaveAttribute('aria-checked', 'true')
 
     for (const item of items('invalid')) await expect(item).toHaveAttribute('data-invalid')
     for (const item of items('default')) await expect(item).not.toHaveAttribute('data-invalid')
@@ -285,10 +303,22 @@ export const Sizes = meta.story({
     })
 })
 
-const dot = (radio: HTMLElement) => radio.querySelector<HTMLElement>(':scope > span')
-
 /** The dot scales and fades in and out, and reduced motion keeps the fade and drops the scale. */
 export const Motion = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<RadioGroup defaultValue='Gryffindor' aria-label='House'>
+  <label>
+    <RadioGroupItem value='Gryffindor' /> Gryffindor
+  </label>
+  <label>
+    <RadioGroupItem value='Slytherin' /> Slytherin
+  </label>
+</RadioGroup>`
+      }
+    }
+  },
   render: () => (
     <RadioGroup defaultValue='Gryffindor' aria-label='House'>
       {['Gryffindor', 'Slytherin'].map((house) => (

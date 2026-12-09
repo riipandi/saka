@@ -6,7 +6,7 @@ import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { expectHighlightedItem } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
-import { gone } from '../../contracts/overlay'
+import { gone, highlightedIndex, highlightedOption } from '../../contracts/overlay'
 import { shadow } from '../../styles/colors.stylex'
 import { container } from '../../styles/tokens.stylex'
 import { Kbd, KbdGroup } from '../kbd'
@@ -246,9 +246,6 @@ export const Scrollable = meta.story({
 
 const picked = fn()
 
-const highlighted = () =>
-  screen.getAllByRole('option').find((option) => option.hasAttribute('data-highlighted'))
-
 /**
  * `selected` makes the list a choice: it opens with that item highlighted and in view, so the arrows
  * move from it and Enter keeps it.
@@ -287,10 +284,10 @@ export const Selected = meta.story({
   play: async () => {
     picked.mockClear()
     const input = await screen.findByRole('combobox')
-    await waitFor(() => expect(highlighted()).toHaveTextContent('Protego'))
+    await waitFor(() => expect(highlightedOption()).toHaveTextContent('Protego'))
     // In view: the row lies inside the list's box, which is far down a 41 item list.
     const list = screen.getByRole('listbox').getBoundingClientRect()
-    const row = highlighted()!.getBoundingClientRect()
+    const row = highlightedOption()!.getBoundingClientRect()
     await expect(row.top).toBeGreaterThanOrEqual(list.top - 1)
     await expect(row.bottom).toBeLessThanOrEqual(list.bottom + 1)
     await expect(input).toHaveValue('')
@@ -388,7 +385,7 @@ export const TranslatedDialog = meta.story({
       labels={{ title: 'Palet perintah', description: 'Cari perintah untuk dijalankan' }}
     >
       <Command items={commands} itemToStringValue={itemLabel}>
-        <CommandInput placeholder='Cari…' />
+        <CommandInput placeholder='Cari…' labels={{ search: 'Cari perintah' }} />
         <CommandList>
           {(item: CommandEntry) => (
             <CommandItem key={item.value} value={item}>
@@ -402,6 +399,8 @@ export const TranslatedDialog = meta.story({
   play: async () => {
     const dialog = await screen.findByRole('dialog', { name: 'Palet perintah' })
     await expect(dialog).toHaveAccessibleDescription('Cari perintah untuk dijalankan')
+    // The search field has its own name, translated by its `labels`, not the placeholder.
+    await expect(within(dialog).getByRole('combobox', { name: 'Cari perintah' })).toBeVisible()
 
     // The dialog's own ring is the edge: the palette inside draws none, and the dialog lifts with
     // the overlay shadow token, the same as any other dialog.
@@ -456,6 +455,8 @@ export const Open = meta.story({
     const dialog = await screen.findByRole('dialog', { name: 'Command Palette' })
     await waitFor(() => expect(dialog).toBeVisible())
     await expect(within(dialog).getAllByRole('option')).toHaveLength(commands.length)
+    // A placeholder is not a name: the field is named `Search` by default.
+    await expect(within(dialog).getByRole('combobox', { name: 'Search' })).toBeVisible()
   }
 })
 
@@ -463,8 +464,6 @@ export const Open = meta.story({
 const run = fn()
 
 const options = () => screen.queryAllByRole('option')
-
-const index = () => options().findIndex((option) => option.hasAttribute('data-highlighted'))
 
 /** The arrows move a visible highlight through the list, typing filters it, Enter runs the highlighted command, and Escape closes the palette. */
 export const Keyboard = meta.story({
@@ -478,24 +477,24 @@ export const Keyboard = meta.story({
     await waitFor(() => expect(input).toHaveFocus())
 
     // ArrowDown highlights a command and then the next; ArrowUp goes back. The input keeps focus.
-    await pressUntil('{ArrowDown}', () => expect(index()).toBeGreaterThanOrEqual(0), {
-      when: () => index() < 0
+    await pressUntil('{ArrowDown}', () => expect(highlightedIndex()).toBeGreaterThanOrEqual(0), {
+      when: () => highlightedIndex() < 0
     })
-    const first = index()
-    await pressUntil('{ArrowDown}', () => expect(index()).toBe(first + 1), {
-      when: () => index() === first
+    const first = highlightedIndex()
+    await pressUntil('{ArrowDown}', () => expect(highlightedIndex()).toBe(first + 1), {
+      when: () => highlightedIndex() === first
     })
     // The highlight fades in, so its colors are read once settled.
     await waitFor(() => expectHighlightedItem(options()[first + 1]!, options()[first]))
-    await pressUntil('{ArrowUp}', () => expect(index()).toBe(first), {
-      when: () => index() === first + 1
+    await pressUntil('{ArrowUp}', () => expect(highlightedIndex()).toBe(first), {
+      when: () => highlightedIndex() === first + 1
     })
     await expect(input).toHaveFocus()
 
     // Typing filters the list, and `autoHighlight` highlights the first match.
     await userEvent.type(input, 'potions')
     await waitFor(() => expect(options()).toHaveLength(1))
-    await waitFor(() => expect(index()).toBe(0))
+    await waitFor(() => expect(highlightedIndex()).toBe(0))
 
     // One press: the highlighted command is the only match (asserted above). Enter runs it and
     // the palette stays open, because closing is the page's choice: `Command` does not close itself.

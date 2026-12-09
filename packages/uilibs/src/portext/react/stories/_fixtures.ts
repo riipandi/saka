@@ -320,6 +320,18 @@ export const code = (language: string, text: string): PortextBlock => ({
   code: text
 })
 
+/** A letter in Arabic: a heading, a paragraph, a quote, a bullet list, a task, a callout, and code. */
+export const arabicLetter: PortextValue = [
+  block('القاعة الكبرى', { style: 'h2' }),
+  block('فتح هاري بوتر الرسالة وقرأها على ضوء الشمعة.'),
+  block('لا يليق بنا أن نغرق في الأحلام وننسى أن نعيش.', { style: 'blockquote' }),
+  block('ثلاثة أثواب عمل بسيطة', { listItem: 'bullet', level: 1 }),
+  block('عصا واحدة', { listItem: 'bullet', level: 1 }),
+  block('اشترِ الكتب', { listItem: 'task', level: 1, checked: true }),
+  callout('note', 'حجر الفيلسوف محفوظ في بنك غرينغوتس.'),
+  code('js', "const wand = 'holly'")
+]
+
 export const snippet = (
   fields: Partial<Pick<PortextSnippet, 'html' | 'css' | 'js' | 'mode'>>
 ): PortextSnippet => ({

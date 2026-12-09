@@ -72,7 +72,7 @@ export function CodeBlockView() {
               language={language}
               labels={labels}
               variant='faded'
-              onChange={(next) => setAttrs({ language: next })}
+              onValueChange={(next) => setAttrs({ language: next })}
               onClose={() => viewRef.current?.focus()}
             />
           ) : (

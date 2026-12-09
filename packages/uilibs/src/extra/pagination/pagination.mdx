@@ -132,3 +132,4 @@ A `PaginationLink` fixed at size `medium`. It takes the other `PaginationLink` p
 - Each part reads only its own `labels`. Pass the same object to `Pagination`, `PaginationPrevious`, `PaginationNext`, and `PaginationEllipsis` to translate them together.
 - With an empty `previous` or `next`, the link keeps its accessible name from `previousPage` or `nextPage`.
 - `PaginationLink` always renders a plain `a` and has no `render` prop.
+- The gap between two links still belongs to a link: each link's hit area reaches back across the gap before it, so hover holds and a click lands there. The ellipsis is not a link and keeps its own box.

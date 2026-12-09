@@ -1,9 +1,11 @@
 import type * as stylex from '@stylexjs/stylex'
 import {
+  type AppHotkeyBinding,
   type Hotkey,
   detectPlatform,
   isHotkeySequence,
   parseHotkey,
+  resolvePlatformHotkey,
   useAppHotkeys,
   useFormatForDisplay
 } from '@tanstack/react-hotkeys'
@@ -12,17 +14,23 @@ import { Kbd, KbdGroup } from 'uilibs/extra/kbd'
 
 interface ShortcutProps {
   /** `Mod+K` is `⌘ K` on macOS and `Ctrl K` elsewhere; a sequence is one key after another. */
-  hotkey: Hotkey | null | undefined
+  hotkey: AppHotkeyBinding | undefined
   /** Hides the keys from assistive technology when the control already names its shortcut. */
   hidden?: boolean
   style?: stylex.StyleXStyles
+}
+
+/** The hotkey a binding has on this platform: a per-platform binding picks its entry. */
+function bindingHotkey(binding: AppHotkeyBinding | undefined): Hotkey | null {
+  return resolvePlatformHotkey(binding)
 }
 
 /**
  * A hotkey as `aria-keyshortcuts` writes it: `Meta+K` on macOS, `Control+K` elsewhere (`Mod` is not
  * a key name). A sequence is the keys pressed one after another, space separated.
  */
-export function ariaKeyShortcuts(hotkey: Hotkey | null | undefined) {
+export function ariaKeyShortcuts(binding: AppHotkeyBinding | undefined) {
+  const hotkey = bindingHotkey(binding)
   if (!hotkey) return undefined
   const platform = detectPlatform()
   const chord = (step: string) => {
@@ -38,8 +46,9 @@ export function ariaKeyShortcuts(hotkey: Hotkey | null | undefined) {
  * A hotkey as the words a control's accessible name can end with (`Search ⌘ K`): the same parts the
  * keycaps show, so the name contains the visible text (WCAG 2.5.3) and follows the user's binding.
  */
-export function useShortcutText(hotkey: Hotkey | null | undefined) {
+export function useShortcutText(binding: AppHotkeyBinding | undefined) {
   const formatForDisplay = useFormatForDisplay()
+  const hotkey = bindingHotkey(binding)
   if (!hotkey) return ''
   const keys = isHotkeySequence(hotkey)
     ? formatForDisplay(hotkey, { parts: true }).flat()
@@ -48,8 +57,9 @@ export function useShortcutText(hotkey: Hotkey | null | undefined) {
 }
 
 /** A hotkey as keycaps, labelled for the user's platform. */
-export function Shortcut({ hotkey, hidden, style }: ShortcutProps) {
+export function Shortcut({ hotkey: binding, hidden, style }: ShortcutProps) {
   const formatForDisplay = useFormatForDisplay()
+  const hotkey = bindingHotkey(binding)
   if (!hotkey) return null
 
   const keys = isHotkeySequence(hotkey)

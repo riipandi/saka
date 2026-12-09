@@ -30,11 +30,17 @@ fn main() {
             &manifest,
             r#"{
                 "stub": {"file": "assets/stub.js", "isEntry": true},
-                "allo-font/fonts/webfonts/AlloVariable.woff2": {"file": "assets/stub.woff2"},
+                "allo-font/fonts/webfonts/AlloVariableFriendly.woff2": {"file": "assets/stub.woff2"},
                 "reddit-mono/files/reddit-mono-latin-wght-normal.woff2": {"file": "assets/stub.woff2"}
             }"#,
         )
         .expect("write the stub manifest");
+    }
+    // `spa.rs` inlines the theme boot script; an unbuilt SPA has none, so the document gets an
+    // empty one. `vite build` writes the real file.
+    let theme_boot = dir.join("theme-boot.js");
+    if !theme_boot.exists() {
+        fs::write(&theme_boot, "").expect("write the empty theme boot script");
     }
     let routes = dir.join("routes.json");
     if !routes.exists() {

@@ -140,4 +140,7 @@ The popup. It takes the `DropdownMenuContent` props and data attributes, with ot
 ## Caveats
 
 - `MenubarTrigger` renders a `menuitem` inside the `menubar` role, not a `button`. Query it by that role.
-- The `Playground` and `Open` stories are skipped in WebKit. There axe reports `aria-required-children` on the menubar because Base UI's focus guards lack `aria-hidden`. It is an upstream issue with no component change and the gate runs in Chromium only (audit finding F-12).
+- The `Playground` and `Open` stories are skipped in WebKit. There axe reports `aria-required-children` on the menubar because Base UI's focus guards lack `aria-hidden`. It is an upstream issue with no component change and the gate runs in Chromium only.
+- The highlighted item's start-edge bar is drawn in the system `Highlight` color in forced colors, which repaint the fill and the theme color to the page.
+- Forced colors drop shadows, so the popup draws its edge as a 1px `CanvasText` outline there.
+- The gap between two triggers still belongs to a trigger: each trigger's hit area reaches back across the gap before it, so hover holds and a click lands there.

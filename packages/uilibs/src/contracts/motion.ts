@@ -1,12 +1,19 @@
 import { expect } from 'storybook/test'
 
-/** Every style rule inside a media query that mentions `query` (`prefers-reduced-motion`) and applies to the element. */
-export function mediaRules(element: Element, query: string) {
+/**
+ * Every style rule inside a media query that mentions `query` (`prefers-reduced-motion`) and applies to
+ * the element, or to its `pseudo` element (`::before`) when one is named.
+ */
+export function mediaRules(element: Element, query: string, pseudo?: '::before' | '::after') {
   const found: CSSStyleRule[] = []
+  const applies = (selector: string) =>
+    pseudo
+      ? selector.endsWith(pseudo) && element.matches(selector.slice(0, -pseudo.length))
+      : element.matches(selector)
   const walk = (rules: CSSRuleList, inside: boolean) => {
     for (const rule of Array.from(rules)) {
       if (rule instanceof CSSStyleRule) {
-        if (inside && element.matches(rule.selectorText)) found.push(rule)
+        if (inside && applies(rule.selectorText)) found.push(rule)
       } else if (rule instanceof CSSMediaRule) {
         walk(rule.cssRules, inside || rule.conditionText.includes(query))
       } else if (rule instanceof CSSGroupingRule) {
@@ -16,6 +23,26 @@ export function mediaRules(element: Element, query: string) {
   }
   for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules, false)
   return found
+}
+
+const systemColor =
+  /\b(highlight|highlighttext|canvastext|buttontext|buttonborder|graytext|linktext)\b/i
+
+/**
+ * Asserts a state drawn by a fill, a shadow, or a tint keeps a cue under `forced-colors: active`,
+ * where the browser repaints every authored color and drops shadows: a rule of that media query that
+ * applies to the element (or its `pseudo` element, in the state it is in now) sets one of
+ * `properties` to a system color. A play cannot emulate the media query, so the shipped rules are read.
+ */
+export async function expectForcedColors(
+  element: Element,
+  properties: string[],
+  pseudo?: '::before' | '::after'
+) {
+  const drawn = mediaRules(element, 'forced-colors', pseudo).some((rule) =>
+    properties.some((property) => systemColor.test(rule.style.getPropertyValue(property)))
+  )
+  await expect(drawn, `no forced-colors rule sets ${properties.join(' or ')}`).toBe(true)
 }
 
 /**

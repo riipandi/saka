@@ -4,7 +4,8 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { cellOf, expectDisabledLook, expectHighlightedItem } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
-import { gone, untilGone } from '../../contracts/overlay'
+import { expectForcedColors } from '../../contracts/motion'
+import { gone, highlightedOption, untilGone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { Button } from '../button'
 import {
@@ -440,14 +441,14 @@ export const Open = meta.story({
     const menu = await screen.findByRole('menu')
     await waitFor(() => expect(menu).toBeVisible())
     await expect(within(menu).getByRole('menuitem', { name: 'Vault holder' })).toBeVisible()
+    // Forced colors drop the ring's shadow, so the popup draws its edge as an outline.
+    await expectForcedColors(menu, ['outline'])
   }
 })
 
-const highlighted = () =>
-  screen.queryAllByRole('menuitem').find((item) => item.hasAttribute('data-highlighted'))
 const popup = () => screen.queryByRole('menu')
 
-const highlightedName = () => highlighted()?.textContent ?? null
+const highlightedName = () => highlightedOption('menuitem')?.textContent ?? null
 
 /** Enter, Space, or ArrowDown opens the menu; the arrows, Home, End, and typeahead move a visible highlight; Escape closes it and returns focus. */
 export const Keyboard = meta.story({

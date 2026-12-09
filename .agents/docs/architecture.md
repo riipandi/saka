@@ -1,6 +1,6 @@
 # Architecture
 
-updated: 2026-12-04T00:29:59+07:00
+updated: 2026-12-08T21:05:00+07:00
 
 The architecture and the reasoning behind it. The layout lives in `shape.md`; the binding rules derived from these decisions live in `rules.md`, `backend.md`, and `frontend.md`; this file keeps the why, so a settled decision is not re-litigated.
 
@@ -411,7 +411,7 @@ Decision (D1 to D10 of the plan):
 - D1: the test window is `initialGlobals.viewport = { value: 'phone', isRotated: false }`, set only under test so the Storybook UI stays fluid; a story that needs room sets a `desktop` object global. The addon reads `globals.viewport.value`, so the string form the removal warning suggests leaves the window at 1200 px and the overflow gate passes without measuring; the preview's `afterEach` fails a story whose `window.innerWidth` is not the width its global names. Rejected: keeping `defaultViewport`, an unconditional global (it would shrink the UI canvas), the string form.
 - D2: the `RightToLeft` story keeps asserting the end state with a 10 s wait, and its two `findAllByRole` calls do too; one full WebKit run failed it at 2 s once and the cause is a hypothesis.
 - D3: the dots component is `StepDots`; `ProgressIndicator` is the Base UI part only. Rejected: renaming the Base UI part (it breaks the part naming), `DotIndicator`, `ProgressDots`.
-- D4: the page font is read through a defined custom property name: a `defineVars` key that starts with `--` sets its own name, so `fontFamilyName` (`--font-body`) lets `globals.css` read the token with one CSS rule and no JavaScript. Rejected: `ThemeProvider` or `ThemeScript` (entry JavaScript, after first paint), a `--` key inside `fontFamily` itself.
+- D4: the page font is read through a defined custom property name: a `defineVars` key that starts with `--` sets its own name, so `fontFamilyName` (`--font-body`) lets `globals.css` read the token with one CSS rule and no JavaScript (`pageColorName` joined it in plan-00023 phase 11 for the body colors). Rejected: `ThemeProvider` or `ThemeScript` (entry JavaScript, after first paint), a `--` key inside `fontFamily` itself.
 - D5: three differences from the APG are kept: Enter on a separator resets the width instead of collapsing the pane, Space activates a clickable row, and clickable rows are `row`s in a plain `table` without a grid role.
 - D6: a grid focused with no active cell draws the library ring through CSS; the cell's 1 px edge stays the indicator once a cell is active. Rejected: focusing the first cell on entry (it fires `onCellSelectionChange` on a bare Tab), a thicker cell ring.
 - D7: the resize direction is the computed `direction` of the handle; the table option is not read. D9: no backward compatibility. D10: a finding is reproduced by a failing play before its fix.
@@ -869,7 +869,7 @@ Decisions:
 - D2: the official skills are installed as copies in `.agents/skills/`, pinned in `skills-lock.json`, and the generated `storybook-skills` section of `AGENTS.md` stays so `storybook upgrade` maintains it. Since 2026-12-03 (owner) the copies are git-ignored like the TanStack links: they are upstream's files, `storybook automigrate skills` restores them from the lock, and committing them added churn on every Storybook upgrade. Rejected at first: ignoring them, because no package restores them; the CLI does.
 - D3: `typescript` is `npm:@typescript/typescript6@^6.0.2` in the catalog and a `uilibs` devDependency, because Storybook 11's server-side docgen needs `typescript` 5.9 or 6.x and rejects TypeScript 7. Type-checking stays with `tsrs`.
 - D4: the story order moved to `storySorts` in `main.ts` (`story-sort-to-main`); the manager's `layout` and `sidebar` keys were already nested, so `set-config-layout` had nothing to move. The Interactions toolbar workaround reads `renderOptions.autoplay` and `currentRender`, both unchanged in 11.0.1.
-- D5: `@vitejs/plugin-react` 6.3 accepts `oxc-transform-react` `>=0.152 <0.157`, so the catalog pins `^0.156.0`. oxlint 1.96's `typescript/consistent-return` stays on: the eight sites it flagged (the `return setError(...)` and `return resolve()` early-return idiom) were rewritten as a call and a bare `return`, with no disable comment; its three other new findings carry a disable at the site.
+- D5: `@vitejs/plugin-react` 6.3 accepts `oxc-transform-react` `>=0.152 <0.157`, so the catalog pinned `^0.156.0` (superseded by "Every webapp and uilibs dependency moves to its latest release" below). oxlint 1.96's `typescript/consistent-return` stays on: the eight sites it flagged (the `return setError(...)` and `return resolve()` early-return idiom) were rewritten as a call and a bare `return`, with no disable comment; its three other new findings carry a disable at the site.
 - D6: every story file is CSF 4 (`preview.meta()` and `meta.story()`, `definePreview` with the a11y and docs addons, `defineMain`), converted by Storybook's `csf-factories` codemod with relative imports (subpath imports would add an `imports` map and a second alias beside the banned `#/`), then reformatted by oxfmt; `type Story` and the `Meta` and `StoryObj` imports are gone, and `check-docs.ts` reads the `.story(` call. Rejected: a staged migration with CSF 3 and 4 side by side, which two story shapes in one tree would make permanent. Hand fixes: `CategoryBar` is a plain function with its own story, `FileUpload`'s consumer-handler story keeps its second mock at module scope, the table `Playground` needed `Table` to omit the native `align` attribute, as it already omits `border`, because the story-only `align` of the cells clashed with it.
 
 Consequences:
@@ -931,3 +931,205 @@ Alternatives considered:
 - A gate over Portext fields only — rejected: a base field in a host zooms the same way. A device run only, without a gate — rejected: the next field regresses silently. `maximum-scale=1` in the viewport meta — rejected: it blocks pinch zoom, an accessibility failure.
 - Verifying the keyboard case without a change — rejected: the frame fits, but the line being typed can still sit on its bottom edge. Adjusting the sticky toolbar outside full page — rejected: wider than the issue, and the page scroll already brings the caret up there.
 - A manual iOS Simulator run — rejected: a simulated keyboard is weaker evidence than the phone. Automated touch through `idb` or `cua-driver` — rejected: a tool the owner did not approve.
+
+### Every webapp and uilibs dependency moves to its latest release
+
+Context (2026-12-08): the owner asked for every dependency of `packages/webapp` and `packages/uilibs` at its latest release, majors and 0.x minors included, before the uilibs readiness fixes land, so each fix targets the updated APIs (plan-00023 D14).
+
+Decisions:
+
+- D1: the `pnpm-workspace.yaml` catalog and the two `package.json` files move together (`pnpm up --latest --filter webapp --filter uilibs`), with the lockfile. `pnpm outdated --filter webapp --filter uilibs` prints nothing. Notable moves: `@tanstack/react-hotkeys` 0.29.6 to 0.35.0, `@inlang/paraglide-js` 3.2.2 to 3.5.0, `valibot` 1.5.0 to 1.6.0, `@tanstack/react-router` 1.170.46 to 1.171.0, Storybook 11.0.1 to 11.0.3, `oxc-transform-react` 0.156.0 to 0.158.0, `tsrs` 7.1.0-beta.tsrs8 to 7.1.0-rc.1.
+- D2: `@tanstack/hotkeys` 0.47 rejects `Shift` with a symbol key, so `help.shortcuts` is `Mod+Shift+[Slash]` and `settings.open` is `Mod+Shift+[Comma]`: the same physical keys the library fell back to before, so the keys users press do not change. An app hotkey's binding may now be a per-platform object; `Shortcut`, `ariaKeyShortcuts`, and `useShortcutText` resolve it with `resolvePlatformHotkey`.
+- D3: `oxc-transform-react` 0.158.0 is outside `@vitejs/plugin-react` 6.3.1's optional peer range (`>=0.152.0 <0.157.0`), and 6.3.1 is its latest release, so `pnpm peers check` reports one unmet peer. The webapp build with the React Compiler, the story run in Chromium (both with and without `STORYBOOK_COMPILER=1`), and the E2E run pass on 0.158.0. Move back to `^0.156.0` if a plugin release or a Compiler fault says the range is real.
+
+Consequences:
+
+- (positive) every later phase of plan-00023 targets the current APIs.
+- (negative) one declared peer range is exceeded on purpose (D3) until `@vitejs/plugin-react` widens it.
+
+### The theme boots from the shell, before the first paint
+
+Context (2026-12-08): the app is a client-rendered SPA in a Rust shell, so `ThemeScript` (TanStack `ScriptOnce`) never rendered on the client, the theme was applied in a passive effect after the first paint, and `ThemeProvider` threw outside a `RouterProvider` under the `development` condition (audit-00006 F-02, F-05; plan-00023 D3, D4).
+
+Decisions:
+
+- D1: `uilibs/theme/theme-boot` exports `bootTheme(options)`. It reads the stored theme (the storage adapters of `theme-storage.ts`), checks it against `themes` plus `system` while `enableSystem` (`readStoredTheme`), resolves `system` through `matchMedia`, and writes the root through `writeRootTheme` in `theme-utils.ts`. `ThemeProvider` calls the same `readStoredTheme` and `writeRootTheme`, and the cross-tab handler validates with `isKnownTheme`, so the boot script and the provider cannot drift. `themeDefaults` is the one set of option defaults for both. A stored value that is not a theme falls back to `defaultTheme`; the cookie key was already escaped by `cookieStorageAdapter`.
+- D2: the webapp build emits the script. `packages/webapp/scripts/theme-boot.ts` (a Vite plugin, build only) runs a nested Vite build of `app/theme-boot.ts` as an `iife` with the app's StyleX plugin, so `darkThemeClass` is resolved at build time to the hashes the app's stylesheet defines (checked against the built CSS), and emits `apps/server/frontend/theme-boot.js` (about 2 KB). `app/theme-boot.ts` and the root `ThemeProvider` both read `themeConfig` (`app/libraries/theme.ts`), so the shell and the app share the attribute and the default.
+- D3: the server inlines the file in the shell head (`spa.rs`, `include_str!`) after `stub/head.html` and before every stylesheet; `build.rs` writes an empty file when the SPA is not built. `ThemeScript`, `theme-script.tsx`, and the runtime `@tanstack/react-router` dependency of `uilibs` are gone (`@tanstack/react-router` stays a devDependency: the Link stories and docs import it).
+- D4: no SSR is planned. `isServer` guards stay where they are cheap, and `theming.mdx` says the provider assumes a client-rendered page. `theme-boot.test.tsx` holds the parity (stored light, dark, system under both system preferences, cookie and localStorage, unknown and malformed stored values, a key with regular expression characters) and mounts the provider without a router.
+
+Consequences:
+
+- (positive) a user with `dark` stored gets the dark tokens in the first frame; the provider no longer needs a router; one source writes the theme.
+- (negative) a script crosses the package boundary: a future CSP must hash it (audit-00006 F-36); `vite dev` has no boot script, so a dev reload flashes the default theme once; the script is also served as a public file at `/theme-boot.js`; a custom storage adapter has no boot script.
+
+Alternatives considered:
+
+- `useLayoutEffect` in the library: still paints one wrong frame.
+- A docs-only correction: leaves the flash and the dev-mode crash.
+- Resolving `darkThemeClass` with a Vite SSR server, as the route table does: heavier than a second bundle of a real entry file, and it would not prove the bundle the browser runs.
+
+### Selection states keep a cue in forced colors, reorder motion obeys the reader, and read-only is drawn
+
+Context (2026-12-08): five interactive states vanished under `forced-colors: active` (the highlighted option, the checked Radio dot, a pressed Toggle, a picked Calendar day, the grid's active cell and page button, the FileUpload drag-over), every popup lost its edge because the ring is a shadow, dnd-kit's inline slide and script drop animation ignored `prefers-reduced-motion`, and no style marked a read-only control (audit-00006 F-04, F-20, F-23; plan-00023 D1, D2).
+
+Decisions:
+
+- D1: a state drawn by a fill or a shadow takes a `forced-colors` branch in a system color (`Highlight`, `HighlightText`, `CanvasText`, `GrayText`), nested in the value like any other condition. The shared pieces carry it once: `highlightedItem` (the start-edge bar becomes `Highlight`) and `ring` (the three shadowed elevations draw a 1px `CanvasText` outline, default `none`, because every popup already set `outline: none`).
+- D2: a `Highlight` fill under text opts out of the adjustment (`forcedColorAdjust: 'none'`) on Toggle (pressed) and the grid's current page button, because Chromium paints a `Canvas` backplate behind the label of those, and `HighlightText` on `Canvas` is invisible. Calendar's day is exempt without it, so it does not set it. The opt-out also keeps authored colors, so the pressed Toggle zeroes its inset ring shadow and sets its edge to `Highlight`.
+- D3: `expectForcedColors(element, properties, pseudo?)` in `src/contracts/motion.ts` is the proof, because a play cannot emulate the media query: it reads the shipped rules (`mediaRules` takes an optional `::before`). `expectHighlightedItem` calls it, so every menu, select, combobox, autocomplete, and command story proves the bar.
+- D4: `Sortable` and `Kanban` read `(prefers-reduced-motion: reduce)` through `useMediaQuery` and pass `transition: null` to `useSortable` and `dropAnimation={null}` to `DragOverlay`; a stylesheet rule cannot reach dnd-kit's inline `transition` or its script animation. `extra/_tests_/reorder-motion.test.tsx` stands one media list in for the query and proves both (the slide and `Element.animate`) in both states.
+- D5: a read-only control keeps its value and takes `cursor: default` from `controlPress` (Checkbox, Radio, Switch) and `controlBase` (the native `readonly` attribute, or `data-readonly` on a Base UI trigger). No token changes; the look is the cursor.
+
+Consequences:
+
+- (positive) the states and popup edges stay visible in forced colors in light and dark; reduced motion no longer slides items.
+- (resolved, `issue-00017`) the Portext slash row now sets `data-plain-highlight`, which keeps the bar in forced colors, and the data grid cell overlay anchors to its cell (the pin geometry no longer emits `position`), so the range perimeter and the anchor ring draw in every mode.
+- (negative) a real Windows High Contrast pass stays with roadmap RI-2; the proof here is emulation plus shipped-rule reads.
+
+Alternatives considered:
+
+- A forced-colors border on each popup recipe: one `ring` change covers every popup.
+- `HighlightText` without the opt-out: invisible text on the Chromium backplate.
+- Reading `matchMedia` in a story play: the play cannot change the media query and the hook caches its list.
+
+### Change callbacks are named onValueChange
+
+Context (2026-12-08): four components named their change callback `onChange` with four shapes (InputPhone a string, FileUpload one object holding `value`, Carousel an index, the Portext language picker an id), while the Base UI wrappers use `onValueChange(value, details)`; `InputPassword` defaulted `autoComplete` to `new-password`, which blocks autofill on a sign-in form; and `useCopy` set the same status text for a second copy, which a live region does not announce (audit-00006 F-35; plan-00023 D10).
+
+Decisions:
+
+- D10: InputPhone, FileUpload, Carousel, and the Portext language picker take `onValueChange(value, details?)`: the value first, any extra data second. FileUpload moves from `{ name, value, event }` to `(files, { name, event })`, and `FileUploadChangeArgs` becomes `FileUploadChangeDetails`. There is no alias for the old name; each caller moved in the same change.
+- `PartProps` keeps omitting `'onChange'` on these parts so a leftover `onChange` fails the type check instead of attaching a native listener.
+- Calendar keeps `onSelect` (react-day-picker's); `onCountryChange` and `onVisibleChange` keep their names, since they report something other than the value; the Portext editor's `onChange` is outside this change.
+- `InputPassword` defaults `autoComplete` to `current-password`; an undefined prop keeps the default.
+- `useCopy` clears the status for 100 ms before it repeats the words of a copy that still shows.
+
+Consequences:
+
+- (positive) one name for a change across the library; a sign-in password field offers the saved password.
+- (negative) a breaking rename for any outside caller; the library is private and early-stage, so there is none.
+
+Alternatives considered:
+
+- Keeping `onChange` and adding `onValueChange`: two names for one thing, against the no-shim rule.
+- Renaming Calendar's `onSelect`: its props pass through to react-day-picker.
+- Appending a non-breaking space to a repeated status: a hack that changes the words a reader hears.
+
+### Phone flags load per country and Portext converts a block once per node
+
+Context (2026-12-08): InputPhone imported `react-phone-number-input/flags`, so every page that used the field downloaded all 250 flags (232 KB raw, 50 KB gzip) and the Storybook chunk was 446 KB; `docToPt` walked the whole document on every transaction, 2.1 ms at 5,000 blocks in Chromium on Apple Silicon (6.8 ms in the audit run, four to six times that on a phone), and read every key of the document first (audit-00006 F-17, F-26; plan-00023 phase 9, D8).
+
+Decisions:
+
+- Flags come from `country-flag-icons/string/3x2/<XX>.js`, one module per country, through `import.meta.glob` (`extra/input-phone/phone-flags.ts`). The React flags are one module that holds all 250, so a dynamic import of one still pulls the 229 KB barrel (measured: 258 chunks of 160 bytes that all import it); a string module per flag splits into 257 chunks of 0.2 to 5.4 KB. The markup is the package's own file, set with `dangerouslySetInnerHTML` after the country name is escaped into a `<title>`.
+- A row of the country list loads its flag when it scrolls into view (`IntersectionObserver`), so opening the list asks for the rows on screen, not 250 files. The flag box keeps its size until the markup arrives.
+- `docToPt` keeps a module `WeakMap<Node, PortextBlock>` for top-level blocks. ProseMirror nodes are immutable and an edit shares the untouched ones, so those blocks are read. A block is stored only when no key was generated for it (a generated key depends on the generator and on every other key of the document), and a hit whose key a sibling took in the meantime is converted again, so a pasted duplicate still gets a new key. The document's stored keys are read on the first generated key, not on every call.
+- The map is bounded by the nodes that are alive: it holds no node, the values are plain data, and a node nothing references takes its entry with it, so two editors share nothing but equal nodes, which convert to equal blocks (D8: author content is never kept past its document). The flag map holds at most one string per country.
+- Selection-only transactions already skipped the emit (`transaction.docChanged`, `use-portext-view.ts`); the shell still re-renders on them because the toolbar and the floating menus read `state.selection`, so that part of F-26 is not changed.
+
+Consequences:
+
+- (positive) the field's chunk is 257 KB instead of 446 KB (61 KB instead of 106 KB gzip) and a page downloads one flag of about 1 KB; the conversion after a one-block edit is 0.3 ms at 5,000 blocks and 0.05 ms at 1,000.
+- (negative) the value `onChange` reports shares the blocks an edit did not touch with the previous value, so a consumer that mutates one corrupts the next (documented, not frozen); the first conversion of a document costs about 40% more (3.2 ms against 2.2 ms at 5,000 blocks) for the cache write; a flag can appear a moment after its row.
+
+Alternatives considered:
+
+- A dynamic import of the React flags per country: no saving, one shared 229 KB chunk.
+- Virtualizing the country list: still out of scope (the trigger is a measured jank on a low-end phone).
+- Freezing every cached block: would turn a silent corruption into a thrown error, but it changes the value's contract for every consumer, which the plan's "no API change" undo forbids.
+- Caching in `textBlockToPt` too: the top-level block is the unit an edit replaces, and a table or callout is converted whole.
+
+### Global CSS paints the body, a solid Button keeps an edge in forced colors, and neutral edges are exempt
+
+Context (2026-12-08): `reset.css` had two rules that sat in `:where()` with a pseudo-element (compiled to `:where(){…}`, never applied) and one that named a custom property nothing defines; `globals.css` sized the body by `100vh` and set no background or text color; a solid or faded Button showed only its text under `forced-colors: active`; the disabled Slider range vanished there; a Calendar range's middle days were 1.07:1 against the page; the Portext frame applied the caller's `style` before its full page frame; PreviewCard was `radius.large` while the other anchored popups are `radius.medium` (audit-00006 F-31, F-34, issue-00018; plan-00023 D1, D6).
+
+Decisions:
+
+- D1: the dead reset rules are deleted (Firefox, Chromium, and WebKit already render `::placeholder` at opacity 1, probed 2026-12-08). The body is `min-height: 100dvh` with `background-color: var(--color-page)` and `color: var(--color-text)`; `pageColorName` in `colors.stylex.ts` is a `defineVars` whose `--` keys give plain CSS a stable name for `backgroundPage` and `foregroundNeutral` (the `fontFamilyName` mechanism), with no new color value and no JavaScript.
+- D2: a solid or faded Button spreads `forcedEdge` (transparent, no style, zero width; `ButtonBorder`, solid, 1px under `forced-colors`), so its box is unchanged outside forced colors. A border, not an outline: the outline is the focus ring. Outline and ghost fills are left: an outline has its own edge, a ghost has none by design. `expectForcedColors` reads `buttonborder` as a system color.
+- D3: the disabled branch of a forced-colors fill nests inside the media query (`'@media (forced-colors: active)': { default: 'Highlight', '[data-disabled]': 'GrayText' }`): a sibling `[data-disabled]` key out-ranks the media rule, so the disabled Slider range was repainted to the page. The Slider story proves it by reading the disabled range's rules for `GrayText`.
+- D4: each middle day of a Calendar range draws a `borderPrimary` edge above and below (3:1 against the page and the Calendar surface in both themes, `contrast.test.ts`), joined to the `Highlight` fill in forced colors. The ends stay solid primary. No token changes.
+- D5: the neutral edge of an Alert and an outline Badge (`borderNeutralFaded`, 1.20:1 in light) stays and is exempt from 3:1: neither is a control or a state a user must find, and the text inside is 4.5:1. `contrast.test.ts` states why neutral is not in its role list and pins the Alert's text on its surface; `design-system.mdx` records the exemption.
+- D6: the Portext frame composes `style` last; PreviewCard is `radius.medium`; `hitSize`, `minTarget`, and `measureControl` are no longer exported (their only users are in their own files); one `highlightedOption`/`highlightedIndex` pair in `contracts/overlay.ts` replaces eight story finders; `live` reads `DndLiveRegion` for the two data grid stories and Sortable and Kanban; `otp-field` and `file-upload` reuse `visuallyHidden.root` (the OTP label's `margin: -1` pushed past the page edge in RTL, the shared recipe does not).
+
+Consequences:
+
+- (positive) a bare page and the overscroll area follow the theme; every solid and faded Button, and a disabled Slider, stay visible in forced colors; a range's body is a 3:1 cue.
+- (negative) the first two reset rules still list `*::before` and `*::after` inside `:where()`, which the parser drops (pseudo-elements pick up `box-sizing` from `globals.css` and no border reset); a real Windows High Contrast pass stays with roadmap RI-2.
+- (open) Slider takes no `size` prop and the light Calendar has no surface of its own (`issue-00018`): each is a public look or API decision for the owner.
+
+Alternatives considered:
+
+- An `outline` for the Button edge: it is the focus ring's property, so the fill would replace one with the other.
+- A permanent 1px border on every solid and faded Button: it changes the box in every mode for a forced-colors cue.
+- Holding the neutral Alert edge to 3:1 with `borderControl`: it would turn a quiet notice into a boxed control look for a part that identifies nothing.
+- Raising the middle day fill until it reaches 3:1: a heavy band that fights the label and the solid ends.
+
+### A row status has text, a drag style outlives pinning, code stays left to right, and the docs check reads accessibility
+
+Context (2026-12-08): a data grid row marked `new`, `dirty`, or `deleted` showed its state only as a tint, and the deleted row's text fell to 4.2:1 under its 0.6 opacity; the dynamic `pinning` style set `transform` and `zIndex` to `null` for an unpinned cell, listed after the drag style, so a dragged column lost its transform and layer; code blocks (the viewer's `pre`, the editor's CodeMirror) took the page's `rtl`, so a right to left page mirrored the code; the InputPhone country list was a `dialog` with no name, which no story had opened; 25 of 78 component pages had no `## Accessibility` section, 17 of them with a naming or announcement note in Caveats; the notifications list in the webapp was a named-nothing tab stop (audit-00006 F-14, F-15, F-18, F-32, F-33, issue-00018; plan-00023 D1, D11).
+
+Decisions:
+
+- D1: `labels.rowNew`, `labels.rowDirty`, and `labels.rowDeleted` (English `New`, `Edited`, `Deleted`) are hidden text in the first cell of a row `getRowStatus` marks, once per row, mirroring `labels.cellDirty` and `labels.cellInvalid`. The deleted row is dimmed to 0.7 opacity, which holds 4.5:1 on the light page.
+- D2: the dynamic `pinning` style carries only geometry (insets, width, `contain`, `backgroundClip`). `position`, `transform`, and `zIndex` of a pinned cell are the static `pinnedSticky`, which is listed after the drag style as before, so a pinned cell still wins over a drag and an unpinned one keeps the drag's `transform` and layer. `getPinningStyles` keeps its public return shape. A row drag never reached this style (it sits on the `tr`), checked in the `Draggable rows, end pinned column` story.
+- D3: a code block reads left to right whatever the page does: `prose.codeBlock` sets `direction: ltr`, and the CodeMirror `codeTheme` of the code block, the snippet, and the Output view sets it on the editor root. The markdown source view follows the page, because it holds prose.
+- D4: `scripts/check-docs.ts` reads accessibility from the page: a `Key` table or a naming or announcement note in Caveats with no `## Accessibility` section fails, a section with keys and no `Keyboard` story fails, and a folder that draws a popup (its own `PopupShell`, or an import of a base component that does) with no `Open` story fails. The data grid is the one `known` exception (a table whose popups are the base components'). Pages with nothing to say about names, roles, or announcements (Card, Container, Empty, Hidden, Label, Text, ThemeScope, AspectRatio) keep no section.
+- D5: the InputPhone country popup is named by `labels.selectCountry(name)`, as the button that opens it (the `Open` story failed axe with `aria-dialog-name`); the Calendar month list has an `Open` story. The webapp notifications list is `aria-labelledby` the popover heading, a `region` while it overflows, with no new message.
+- D6: `scripts/rebrand.ts` takes an optional folder (`rebrand <hue> <dir>`) so `rebrand.test.ts` can run it over a fixture, and CI runs that test beside the docs checker's.
+
+Consequences:
+
+- (positive) a screen reader hears a row's status; a dragged column moves beside a pinned one; Arabic pages keep code readable; the gate that failed on an unnamed popup now runs for every folder that opens one; `getPinningStyles` consumers lose nothing.
+- (negative) `transform: translateZ(0)` and the pinned layer are written twice (`getPinningStyles` for a consumer's own cells, `pinnedSticky` for the library's), so a change to one needs the other; a row marked in a grid that virtualizes its columns loses the row text when its first cell scrolls out of the window.
+
+Alternatives considered:
+
+- Dropping `transform` and `zIndex` from `getPinningStyles`: a public helper with a unit test, and a consumer's own pinned cell would lose its layer.
+- Putting the row text in a `tr` attribute or a column: a `tr` cannot hold text, and a column changes the grid's shape.
+- Enforcing a section on every page: Card, Stack, and similar pages have nothing to say, so a rule that needs a filler section teaches nothing.
+
+### Fonts are self-hosted and budgeted, and the size check and the update bot run in CI
+
+Context (2026-12-08): the page preloaded the full Allo face (946,988 B, 6.4 times the gzipped entry JS, with an unused roundness axis) plus nine oblique faces, the Arabic face came from jsDelivr on a floating tag while `fontface.css` claimed fonts were self-hosted, fonts were not counted by `entry-size.mjs`, no workflow built the webapp or ran `just size` (the entry sat at 97 to 98% of every limit), `minimumReleaseAge` was `0`, and no update bot ran (audit-00006 F-03, F-12, F-13, F-29; plan-00023 D5, D13, D15).
+
+Decisions:
+
+- D5: the page loads `allo-font/friendly` (same family name, 384,604 B, no `ROND` axis). The obliques stay as `@font-face` rules, so the browser fetches one only when italic text is on the page. The Arabic face is bundled from `@fontsource-variable/noto-sans-arabic` (OFL 1.1, no dependencies), so the built CSS names no CDN and a strict `font-src 'self'` holds. The preload key in `spa.rs` and the stub manifest key in `build.rs` follow the file.
+- D5: `packages/webapp/scripts/entry-size.mjs` counts the preloaded fonts, reading the list from `preload_fonts` in `spa.rs` so the two cannot drift (415.1 KB against 457 KB: Allo friendly 384.6 plus Reddit Mono latin 30.5, plus about 10%).
+- D15: the entry CSS limits rose to 74.4 KB raw and 20.4 KB gzip (measured 67.6 and 18.5, plus about 10%); a limit is raised on purpose with the reason in the commit.
+- D13: `.github/workflows/ci-webapp.yml` runs `pnpm --filter webapp build` and `size` on every change to the webapp, `uilibs`, or `plugins` (a new file: no workflow built the webapp before). `minimumReleaseAge` is deleted, so pnpm's one-day default applies (a lockfile entry younger than a day cannot be installed until it ages). `.github/dependabot.yml` covers npm, cargo, and the workflows. `@dnd-kit` stays and is watched through roadmap RI-7 (the unlock is an advisory or a React break). `country-flag-icons` stays in `dependencies`: InputPhone reads its files through Vite at the consumer's build.
+- Not done: a fonttools subset pipeline.
+
+Consequences:
+
+- (positive) a first visit downloads about 560 KB less font; a font or CSS regression fails CI; every face is self-hosted.
+- (negative) a lockfile written from a release published within the day fails `pnpm install --frozen-lockfile` until it ages; the entry JS limits (480 KB raw, 152 KB gzip) are unchanged and still have little headroom.
+
+Alternatives considered:
+
+- A fonttools subset pipeline: a new build tool, more than the plan needed.
+- Committing a subset Arabic file: a binary to maintain by hand.
+- Keeping `minimumReleaseAge: 0`: an install takes a package published minutes ago.
+
+### The target is WCAG 2.2 AA in four browsers, and the token policy follows it
+
+Context (2026-12-08): the audit could not say which standard or which browsers a finding is measured against, and token values (a warning that read as the primary hue, 1.2:1 track and outline edges, an unthemed dark scrim) had no policy (audit-00006 F-09, F-10, F-11, F-34; plan-00023 D1, D6, D12).
+
+Decisions:
+
+- D1: the target is WCAG 2.2 AA. Reduced-motion reorder (an AAA criterion) is fixed anyway because the fix is cheap; disabled text (2.61:1 in dark) stays as it is, because WCAG exempts inactive controls; a neutral Alert and an outline Badge edge (1.2:1) are dividers, not controls, so they are exempt from 3:1 (the text inside is 4.5:1).
+- D6: the light `foregroundWarning` keeps an OKLab distance of at least 10 (ΔE times 100) from `foregroundPrimary` and 4.5:1 on the page (it is `oklch(0.5 0.105 95)`, 11.1); the light `borderWarning` is `oklch(0.65 0.14 78)`, 3:1 on the page and its faded fill; an outline Button, an outline Toggle, and the data grid checkbox take `borderControl`; the Progress, Meter, and Slider tracks draw a `borderControl` hairline instead of a darker fill, so the fill still reads against the track; Badge `highlighted` composes the `background*Highlighted` tokens; the dark `scrim` is its own value (0.7 black). `contrast.test.ts` pairs every `border<Role>` with the page and its faded fill, and every track with the page, and fails a warning that drifts under the distance.
+- D12: supported browsers are the four Playwright projects, latest stable (Chromium, Firefox, Safari, Mobile Safari). Supported assistive technology follows roadmap RI-1 (VoiceOver with Safari, NVDA with Firefox); a real screen reader, Windows High Contrast, and device pass stay parked there (RI-1 to RI-3), and a `browserslist` stays parked as RI-6.
+
+Consequences:
+
+- (positive) a finding has a bar to be measured against, and a token change has a test that fails first.
+- (negative) the dark warning is still 7.9 from primary (D6 names only the light token); emulated forced colors is the proof until the real OS pass.
+
+Alternatives considered:
+
+- WCAG 2.1 AA: it misses the 2.2 target-size and focus-appearance checks the library already meets.
+- Leaving tracks and outlines quiet: it contradicts 1.4.11.
+- Darkening the track fill instead of a hairline: the primary fill would stop reading against it.

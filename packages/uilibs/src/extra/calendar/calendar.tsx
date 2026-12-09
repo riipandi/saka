@@ -106,10 +106,11 @@ const CalendarWeekNumber = ({
  * change event; Base UI's Select only gives us the value. A detached
  * `<select>` element supplies the honest target the event shape requires,
  * and the remaining fields describe the not-yet-dispatched event truthfully.
+ * The select needs the option: a `<select>` with none keeps `value` at `''`.
  */
 function selectChangeEvent(value: string): React.ChangeEvent<HTMLSelectElement> {
   const target = document.createElement('select')
-  target.value = value
+  target.append(new Option(value, value, true, true))
   const nativeEvent = new Event('change')
   return {
     nativeEvent,

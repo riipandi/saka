@@ -345,6 +345,7 @@ function DataGridTableVirtualPinnedPlaceholderCell<TData extends object>({
           isPinned === 'end' &&
           isFirstEndPinned &&
           s3.pinnedDividerEnd,
+        props.tableLayout?.columnsPinnable && column.getCanPin() && isPinned && s.pinnedSticky,
         props.tableLayout?.columnsPinnable &&
           column.getCanPin() &&
           s.pinning(getPinningStyles(column)),

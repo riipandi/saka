@@ -20,9 +20,11 @@
   }
 
   body {
-    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     padding: 0;
+    background-color: var(--color-page);
+    color: var(--color-text);
     font-family: var(--font-body);
   }
 }

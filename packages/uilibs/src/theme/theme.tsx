@@ -1,11 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { darkThemeClass } from '../styles/themes'
-import { ThemeScript } from './theme-script'
 import { getStorageAdapter } from './theme-storage'
-import { disableAnimation, getSystemTheme, handleAttribute, isServer, MEDIA } from './theme-utils'
+import {
+  disableAnimation,
+  getSystemTheme,
+  isKnownTheme,
+  isServer,
+  MEDIA,
+  readStoredTheme,
+  themeDefaults,
+  writeRootTheme
+} from './theme-utils'
 import type { ThemeProviderProps, UseThemeProps } from './types'
 
-const colorSchemes = ['light', 'dark']
+// One array, so the options below stay referentially stable between renders.
+const defaultThemes = [...themeDefaults.themes]
 
 /** Resolve the active system preference to a concrete color scheme. */
 function resolveSystemTheme(value: string): 'dark' | 'light' | undefined {
@@ -21,12 +29,12 @@ const defaultContext: UseThemeProps = { setTheme: () => {}, themes: [] }
 export const useTheme = () => useContext(ThemeContext) ?? defaultContext
 
 export const ThemeProvider = ({
-  themes = ['light', 'dark'],
+  themes = defaultThemes,
   disableTransitionOnChange = false,
-  enableColorScheme = true,
-  enableSystem = true,
-  defaultTheme = 'system',
-  attribute = 'data-theme',
+  enableColorScheme = themeDefaults.enableColorScheme,
+  enableSystem = themeDefaults.enableSystem,
+  defaultTheme = themeDefaults.defaultTheme,
+  attribute = themeDefaults.attribute,
   storage = 'localStorage',
   children,
   forcedTheme,
@@ -56,8 +64,6 @@ export const ThemeProvider = ({
   )
 }
 
-const defaultThemes = ['light', 'dark']
-
 const Theme = ({
   forcedTheme,
   disableTransitionOnChange = false,
@@ -75,7 +81,7 @@ const Theme = ({
 
   const [theme, setThemeState] = useState(() => {
     if (isServer) return defaultTheme
-    return storageAdapter.getItem(storageKey) || defaultTheme
+    return readStoredTheme(storageAdapter, storageKey, themes, enableSystem, defaultTheme)
   })
   const [resolvedTheme, setResolvedTheme] = useState(() =>
     theme === 'system' ? getSystemTheme() : theme
@@ -92,30 +98,15 @@ const Theme = ({
         resolved = getSystemTheme()
       }
 
-      const name = value ? value[resolved] : resolved
       const enable = disableTransitionOnChange ? disableAnimation() : null
-      const d = document.documentElement
 
-      if (Array.isArray(attribute)) {
-        attribute.forEach((attr) => handleAttribute(attr, d, attrs, name))
-      } else {
-        handleAttribute(attribute, d, attrs, name)
-      }
-
-      // Toggle the compiled dark theme class. Themes are applied to the root
-      // element (not a wrapper): dialogs and popovers portal out and would
-      // escape a subtree theme. Light values are the `defineVars` defaults,
-      // so the class is only needed when dark.
-      for (const cls of darkThemeClass.split(' ')) {
-        if (cls) d.classList.toggle(cls, resolved === 'dark')
-      }
-
-      if (enableColorScheme) {
-        const fallback = colorSchemes.includes(defaultTheme) ? defaultTheme : null
-        const colorScheme = colorSchemes.includes(resolved) ? resolved : fallback
-        // @ts-expect-error -- colorScheme is `''` for non light/dark themes
-        d.style.colorScheme = colorScheme
-      }
+      writeRootTheme(document.documentElement, resolved, {
+        attribute,
+        attrs,
+        value,
+        enableColorScheme,
+        defaultTheme
+      })
 
       enable?.()
     },
@@ -169,13 +160,13 @@ const Theme = ({
 
     return storageAdapter.subscribe(storageKey, (newValue) => {
       // If default theme set, use it if storage === null (happens on storage manual deletion)
-      if (!newValue) {
+      if (!isKnownTheme(newValue, themes, enableSystem)) {
         setTheme(defaultTheme)
       } else {
         setThemeState(newValue) // Direct state update to avoid loops
       }
     })
-  }, [storageAdapter, storageKey, defaultTheme, setTheme])
+  }, [storageAdapter, storageKey, defaultTheme, setTheme, themes, enableSystem])
 
   // Whenever theme or forcedTheme changes, apply it
   useEffect(() => {
@@ -194,23 +185,5 @@ const Theme = ({
     [theme, setTheme, forcedTheme, resolvedTheme, enableSystem, themes]
   )
 
-  return (
-    <ThemeContext.Provider value={providerValue}>
-      <ThemeScript
-        {...{
-          forcedTheme,
-          storageKey,
-          attribute,
-          enableSystem,
-          enableColorScheme,
-          defaultTheme,
-          value,
-          themes,
-          storage
-        }}
-      />
-
-      {children}
-    </ThemeContext.Provider>
-  )
+  return <ThemeContext.Provider value={providerValue}>{children}</ThemeContext.Provider>
 }

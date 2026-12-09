@@ -119,6 +119,27 @@ export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
 })
 
 export const ToastPromise = meta.type<{ args: { latency: number } }>().story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ToastProvider>
+  <Button
+    variant='outline'
+    onClick={() =>
+      toast.promise(save(), {
+        loading: 'Sealing the cryptex…',
+        success: 'Cryptex sealed',
+        error: 'The cryptex jammed'
+      })
+    }
+  >
+    Seal the cryptex
+  </Button>
+  <Toaster />
+</ToastProvider>`
+      }
+    }
+  },
   args: { latency: 2000 },
   name: 'Promise',
   render: ({ latency }) => (
@@ -438,7 +459,7 @@ export const CloseLabel = meta.story({
       <Button variant='outline' onClick={() => toast('Howler silenced', { timeout: 0 })}>
         Silence
       </Button>
-      <Toaster labels={{ close: 'Dismiss' }} />
+      <Toaster labels={{ close: 'Dismiss', notifications: 'Owl post' }} />
     </ToastProvider>
   ),
   play: async ({ canvas }) => {
@@ -447,6 +468,8 @@ export const CloseLabel = meta.story({
     // Base UI keeps the close button out of the accessibility tree until the stack is focused,
     // so it is found by its attribute, not by role.
     await expect(toastRoot?.querySelector('button')).toHaveAttribute('aria-label', 'Dismiss')
+    // The stack's own name is a label too, not Base UI's hard-coded English.
+    await expect(await screen.findByRole('region', { name: 'Owl post' })).toBeInTheDocument()
   }
 })
 

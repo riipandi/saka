@@ -37,6 +37,10 @@ Built on Base UI [Separator](https://base-ui.com/react/components/separator). Pr
 
 <Canvas of={Stories.Inset} />
 
+## Accessibility
+
+A `Separator` has the `separator` role and an `aria-orientation`, so a screen reader announces the division. It takes no focus and answers no keys, so it needs no name.
+
 ## API reference
 
 `Separator` also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
@@ -52,7 +56,3 @@ Built on Base UI [Separator](https://base-ui.com/react/components/separator). Pr
 | Data attribute     | Description                 |
 | ------------------ | --------------------------- |
 | `data-orientation` | `horizontal` or `vertical`. |
-
-## Caveats
-
-- A `Separator` has the `separator` role and an `aria-orientation`, so a screen reader announces the division. It takes no focus and answers no keys, so it needs no name.

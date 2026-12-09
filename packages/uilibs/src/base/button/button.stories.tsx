@@ -12,7 +12,7 @@ import {
   expectDisabledLook,
   expectGlyphSizes
 } from '../../contracts/control-sizes'
-import { expectPressSink, mediaRules } from '../../contracts/motion'
+import { expectForcedColors, expectPressSink, mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { colors, fixedColors } from '../../styles/colors.stylex'
 import { radius, unit } from '../../styles/tokens.stylex'
@@ -192,6 +192,14 @@ export const Colors = meta.story({
         getComputedStyle(parent).color
       )
     }
+
+    // Forced colors repaint a solid or faded fill to the page: without an edge of its own the
+    // button shows only its text, so every color of both fills takes one.
+    for (const variant of ['solid', 'faded']) {
+      for (const color of [...roleNames, 'media', 'inherit']) {
+        await expectForcedColors(buttonOf(variant, color), ['border-color'])
+      }
+    }
   }
 })
 
@@ -337,6 +345,13 @@ export const States = meta.story({
 
 /** A press sinks the button by 2%; reduced motion keeps the colors and drops the sink. */
 export const Press = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<Button onClick={openCryptex}>Open the cryptex</Button>`
+      }
+    }
+  },
   render: (args) => <Button onClick={args.onClick}>Open the cryptex</Button>,
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Open the cryptex' })

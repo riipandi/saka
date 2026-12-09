@@ -18,17 +18,23 @@ export const sliderStyles = stylex.create({
     backgroundColor: colors.backgroundTrack,
     borderRadius: radius.full,
     flexGrow: 1,
-    // Forced colors drop backgrounds: the track gets an edge and the range a system color.
-    outline: { default: 'none', '@media (forced-colors: active)': '1px solid CanvasText' },
+    // The track fill alone is 1.2:1 against the page: a `borderControl` hairline marks where the range
+    // ends (WCAG 1.4.11). Forced colors drop backgrounds: the edge turns system text and the range a system color.
+    outline: {
+      default: `${stroke.ring1} solid ${colors.borderControl}`,
+      '@media (forced-colors: active)': '1px solid CanvasText'
+    },
     overflow: 'hidden',
     position: 'relative',
     userSelect: 'none'
   },
   range: {
+    // A forced-colors rule beside `[data-disabled]` would lose to it, so the disabled range would be
+    // repainted to the page and vanish: the media query holds its own disabled branch.
     backgroundColor: {
       default: colors.backgroundPrimary,
       '[data-disabled]': colors.foregroundDisabled,
-      '@media (forced-colors: active)': 'Highlight'
+      '@media (forced-colors: active)': { default: 'Highlight', '[data-disabled]': 'GrayText' }
     },
     userSelect: 'none'
   },

@@ -57,6 +57,7 @@ import {
   useSyncExternalStore
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useMediaQuery } from '../../hooks/use-media-query'
 import { zIndex } from '../../styles/tokens.stylex'
 import type { PartProps, StyleProp } from '../../styles/types'
 import { focusRing } from '../../styles/utils.stylex'
@@ -64,6 +65,7 @@ import {
   dragAccessibility,
   defaultDragLabels,
   nameOfElement,
+  selectorValue,
   useDraggableName,
   type DragLabels
 } from '../sortable/drag-announcements'
@@ -144,6 +146,10 @@ const dropAnimationConfig: DropAnimation = {
     }
   })
 }
+
+// dnd-kit writes its slide as an inline `transition` and runs the drop as a script animation, so
+// no stylesheet rule can reach either: a reader who asks for less motion switches them off here.
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 
 /**
  * Client-mount gate for the `createPortal` call in KanbanOverlay.
@@ -527,8 +533,8 @@ function Kanban<T>({
   const nameOfDraggable = useCallback(
     (id: UniqueIdentifier) =>
       isColumn(id)
-        ? nameOfElement(`[data-slot="kanban-column"][data-value="${id}"]`, id, false)
-        : nameOfElement(`[data-slot="kanban-item"][data-value="${String(id)}"]`, id),
+        ? nameOfElement(`[data-slot="kanban-column"][data-value="${selectorValue(id)}"]`, id, false)
+        : nameOfElement(`[data-slot="kanban-item"][data-value="${selectorValue(id)}"]`, id),
     [isColumn]
   )
 
@@ -639,6 +645,7 @@ export interface KanbanColumnProps extends DivRenderProps {
 
 function KanbanColumn({ value, style, render, disabled, ...props }: KanbanColumnProps) {
   const isOverlay = useContext(IsOverlayContext)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
   const {
     setNodeRef,
     transform,
@@ -650,7 +657,9 @@ function KanbanColumn({ value, style, render, disabled, ...props }: KanbanColumn
   } = useSortable({
     id: value,
     disabled: disabled || isOverlay,
-    animateLayoutChanges
+    animateLayoutChanges,
+    // `null` drops the slide; `undefined` keeps dnd-kit's default.
+    transition: reducedMotion ? null : undefined
   })
 
   const context = useContext(KanbanContext)
@@ -689,6 +698,10 @@ function KanbanColumn({ value, style, render, disabled, ...props }: KanbanColumn
               disabled && kanbanStyles.columnDisabled,
               style
             ),
+            // A card is read in the column that holds it; the name is the one the handle and the
+            // drag announcements use, so a consumer's `aria-labelledby` replaces it through `props`.
+            role: 'group',
+            'aria-label': value,
             'data-slot': 'kanban-column',
             'data-value': value,
             'data-dragging': isOverlay ? true : isSortableDragging,
@@ -763,6 +776,7 @@ export interface KanbanItemProps extends DivRenderProps {
 
 function KanbanItem({ value, style, render, disabled, ...props }: KanbanItemProps) {
   const isOverlay = useContext(IsOverlayContext)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
   const {
     setNodeRef,
     transform,
@@ -774,7 +788,9 @@ function KanbanItem({ value, style, render, disabled, ...props }: KanbanItemProp
   } = useSortable({
     id: value,
     disabled: disabled || isOverlay,
-    animateLayoutChanges
+    animateLayoutChanges,
+    // `null` drops the slide; `undefined` keeps dnd-kit's default.
+    transition: reducedMotion ? null : undefined
   })
 
   const runtimeStyle: CSSProperties = {
@@ -874,6 +890,7 @@ function KanbanOverlay({ children, style, ...props }: KanbanOverlayProps) {
   const { activeId, modifiers } = context
   const { activeNodeRect } = useDndContext()
   const mounted = useSyncExternalStore(subscribeToNothing, getIsMounted, getIsMountedOnServer)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
 
   const variant = activeId ? (context.isColumn(activeId) ? 'column' : 'item') : 'item'
   const content =
@@ -895,7 +912,7 @@ function KanbanOverlay({ children, style, ...props }: KanbanOverlayProps) {
 
   return createPortal(
     <DragOverlay
-      dropAnimation={dropAnimationConfig}
+      dropAnimation={reducedMotion ? null : dropAnimationConfig}
       modifiers={modifiers}
       zIndex={zIndex.dragOverlay}
       {...props}

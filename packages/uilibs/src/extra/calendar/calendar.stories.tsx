@@ -5,7 +5,7 @@ import * as React from 'react'
 import type { DayButton } from 'react-day-picker'
 import type { DateRange } from 'react-day-picker'
 import { arSA } from 'react-day-picker/locale'
-import { expect, userEvent, waitFor } from 'storybook/test'
+import { expect, screen, userEvent, waitFor } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button/button'
 import { buttonFills } from '../../base/button/button.stylex'
@@ -13,7 +13,8 @@ import { Field, FieldGroup, FieldLabel } from '../../base/field/field'
 import { Popover, PopoverContent, PopoverTrigger } from '../../base/popover/popover'
 import { cellOf } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
-import { mediaRules, watchTransitions } from '../../contracts/motion'
+import { expectForcedColors, mediaRules, watchTransitions } from '../../contracts/motion'
+import { untilGone } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { colors, fixedColors } from '../../styles/colors.stylex'
 import { stroke, unit } from '../../styles/tokens.stylex'
@@ -210,6 +211,28 @@ export const Modes = meta.story({
     await expect(count('range', '[data-range-start="true"]')).toBe(1)
     await expect(count('range', '[data-range-end="true"]')).toBe(1)
     await expect(count('range', '[data-range-middle="true"]')).toBe(3)
+
+    // Forced colors repaint every fill to the page, so each picked day takes a system color.
+    for (const [mode, selector] of [
+      ['single', '[data-selected-single="true"]'],
+      ['range', '[data-range-start="true"]'],
+      ['range', '[data-range-middle="true"]'],
+      ['range', '[data-range-end="true"]']
+    ] as const) {
+      const day = cellOf(canvasElement, 'mode', mode).querySelector(selector)
+      if (!day) throw new Error(`No ${selector} day in ${mode}`)
+      await expectForcedColors(day, ['background-color'])
+    }
+
+    // The faded fill of a middle day is 1.07:1 against the page, so the range also draws an edge above
+    // and below each middle day (WCAG 1.4.11: the selected state needs a 3:1 cue of its own).
+    for (const day of cellOf(canvasElement, 'mode', 'range').querySelectorAll(
+      '[data-range-middle="true"]'
+    )) {
+      const { borderTopWidth, borderBottomWidth, borderTopColor } = getComputedStyle(day)
+      await expect([borderTopWidth, borderBottomWidth]).toEqual(['1px', '1px'])
+      await expect(borderTopColor).not.toBe('rgba(0, 0, 0, 0)')
+    }
   }
 })
 
@@ -252,6 +275,52 @@ export const Layouts = meta.story({
         )
       }
     }
+  }
+})
+
+/** The month and year dropdowns move the calendar to what was picked, not to January 1900. */
+export const CaptionDropdowns = meta.story({
+  parameters: {
+    docs: {
+      source: { code: `<Calendar mode='single' captionLayout='dropdown' defaultMonth={jan} />` }
+    }
+  },
+  render: () => (
+    <Calendar mode='single' captionLayout='dropdown' defaultMonth={jan} labels={nav('dropdown')} />
+  ),
+  play: async ({ canvas }) => {
+    const caption = () => canvas.getByRole('status').textContent
+    await expect(caption()).toBe('January 2026')
+    await userEvent.click(canvas.getByRole('combobox', { name: /month/i }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Mar' }))
+    await waitFor(() => expect(caption()).toBe('March 2026'))
+    await userEvent.click(canvas.getByRole('combobox', { name: /year/i }))
+    await userEvent.click(await screen.findByRole('option', { name: '2020' }))
+    await waitFor(() => expect(caption()).toBe('March 2020'))
+    // The gate runs after play: a list still fading out has no name for axe.
+    await untilGone(() => screen.queryByRole('listbox'))
+  }
+})
+
+// The a11y gate runs after `play`: this story leaves the month list open so the gate checks it.
+export const Open = meta.story({
+  parameters: {
+    docs: {
+      source: { code: `<Calendar mode='single' captionLayout='dropdown' defaultMonth={jan} />` }
+    }
+  },
+  render: () => (
+    <Calendar mode='single' captionLayout='dropdown' defaultMonth={jan} labels={nav('dropdown')} />
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: /month/i }))
+    const list = await screen.findByRole('listbox')
+    await waitFor(() => expect(list).toBeVisible())
+    await expect(await screen.findByRole('option', { name: 'Mar' })).toBeVisible()
+    // Forced colors drop the ring's shadow, so the popup draws its edge as an outline.
+    const popup = list.closest('[data-side]')
+    if (!popup) throw new Error('The list sits in a popup')
+    await expectForcedColors(popup, ['outline'])
   }
 })
 

@@ -283,7 +283,14 @@ export const Sizes = meta.story({
     })
 })
 
-const states = ['unchecked', 'checked', 'indeterminate', 'disabled', 'invalid'] as const
+const states = [
+  'unchecked',
+  'checked',
+  'indeterminate',
+  'disabled',
+  'read only',
+  'invalid'
+] as const
 
 export const States = meta.story({
   parameters: {
@@ -324,9 +331,10 @@ export const States = meta.story({
           <Label>
             <Checkbox
               aria-label={`Select all Marauders ${state}`}
-              defaultChecked={state === 'checked' || state === 'disabled'}
+              defaultChecked={state === 'checked' || state === 'disabled' || state === 'read only'}
               indeterminate={state === 'indeterminate'}
               disabled={state === 'disabled'}
+              readOnly={state === 'read only'}
             />
             Select all Marauders {state}
           </Label>
@@ -350,12 +358,27 @@ export const States = meta.story({
     await userEvent.click(disabled)
     await expect(disabled).toHaveAttribute('aria-checked', 'true')
 
+    // Read-only is a different state from enabled: the value stays, and the cursor is not a press.
+    const readOnly = box('read only')
+    await expect(readOnly).toHaveAttribute('data-readonly')
+    await expect(getComputedStyle(readOnly).cursor).toBe('default')
+    await expect(getComputedStyle(box('unchecked')).cursor).toBe('pointer')
+    await userEvent.click(readOnly)
+    await expect(readOnly).toHaveAttribute('aria-checked', 'true')
+
     await expect(box('invalid')).toHaveAttribute('data-invalid')
   }
 })
 
 /** The check scales and fades in and out, and reduced motion keeps the fade and drops the scale. */
 export const Motion = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<Checkbox defaultChecked aria-label='Accept the Hogwarts letter' />`
+      }
+    }
+  },
   render: () => <Checkbox defaultChecked aria-label='Accept the Hogwarts letter' />,
   play: async ({ canvas }) => {
     const box = canvas.getByRole('checkbox', { name: 'Accept the Hogwarts letter' })

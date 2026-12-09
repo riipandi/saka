@@ -126,3 +126,4 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 - `TabsContent` is a tab stop and draws the focus ring.
 - The indicator appears after Base UI measures the selected tab, so the first paint of a list can draw it a frame after the labels.
 - A `size='xsmall'` pill tab is 20px tall; its hit area adds 2px above and below to reach 24px. An underline tab at `xsmall` is already 28px.
+- In a pill list the gap between two tabs still belongs to a tab: each tab's hit area reaches back across the gap before it, so hover holds and a click lands there. The underline lists have no gap.

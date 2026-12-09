@@ -6,7 +6,7 @@ import preview from '../../../../.storybook/preview'
 import { Button } from '../../../base/button'
 import { cellOf } from '../../../contracts/control-sizes'
 import { pressUntil } from '../../../contracts/keyboard'
-import { mediaRules } from '../../../contracts/motion'
+import { expectForcedColors, mediaRules } from '../../../contracts/motion'
 import { untilGone } from '../../../contracts/overlay'
 import { Axis } from '../../../contracts/story-axes'
 import { colors } from '../../../styles/colors.stylex'
@@ -493,6 +493,16 @@ export const SlashOpen = meta.story({
     await expectActiveOption(editor, /^Text/)
     await expect(editor).toHaveFocus()
     await expect(editor).toHaveAttribute('aria-controls', list.id)
+    // The row's own fill is its highlight, so the bar is off; in forced colors the fill is
+    // repainted to the page, and the bar comes back as the only cue.
+    const row = document.getElementById(editor.getAttribute('aria-activedescendant')!)!
+    await expect(getComputedStyle(row, '::before').display).toBe('none')
+    await expectForcedColors(row, ['background-color'], '::before')
+    await expect(
+      mediaRules(row, 'forced-colors', '::before').some(
+        (rule) => rule.style.getPropertyValue('display') === 'block'
+      )
+    ).toBe(true)
   }
 })
 
@@ -618,6 +628,13 @@ const slashTitles = () =>
  * closes the menu. Escape closes the menu and leaves the text.
  */
 export const SlashKeyboard = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Letter' preset='full' placeholder='Type / for blocks' />`
+      }
+    }
+  },
   render: () => slash('full'),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Letter')
@@ -851,6 +868,13 @@ export const BubbleOpen = meta.story({
 
 /** Edit changes the address in the bubble; Remove takes the link off the text. */
 export const Bubble = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Note' preset='full' defaultValue={note} />`
+      }
+    }
+  },
   render: () => <PortextEditor aria-label='Note' preset='full' defaultValue={diagramNote} />,
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Note')
@@ -864,6 +888,8 @@ export const Bubble = meta.story({
     await expect(field).toHaveValue('https://www.vatican.va')
     await waitFor(() => expect(field).toHaveFocus())
     await userEvent.clear(field)
+    // The example address is a label with a reserved host, not a real domain.
+    await expect(field).toHaveAttribute('placeholder', 'https://example.com')
     await userEvent.type(field, 'https://www.hogwarts.edu')
     await userEvent.click(within(form).getByRole('button', { name: 'Apply' }))
     await waitFor(() =>
@@ -892,6 +918,13 @@ export const Bubble = meta.story({
  * picker, and no item wraps: "Heading 1" stays on one line.
  */
 export const StylePickerOpen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Letter' preset='full' defaultValue={letter} />`
+      }
+    }
+  },
   render: () => <PortextEditor aria-label='Letter' preset='full' defaultValue={vaticanBlocks} />,
   play: async ({ canvasElement, canvas }) => {
     await editorIn(canvasElement, 'Letter')
@@ -931,6 +964,9 @@ export const StylePickerOpen = meta.story({
     await expect(previewOf('Quote').fontStyle).toBe('normal')
   }
 })
+
+/** The popup of the Italic tooltip. */
+const italicPopup = () => screen.getByText('Italic').closest('[data-side]')
 
 /**
  * Tooltips open after 700 ms, so a pointer that crosses the toolbar opens none; once one is open
@@ -973,10 +1009,11 @@ export const Tooltips = meta.story({
     await userEvent.hover(bold)
     const first = await screen.findByText('Bold')
     await waitFor(() => expect(first).toBeVisible())
-    // Its neighbor opens without the delay: well inside 700 ms.
+    // Its neighbor opens without the delay: Base UI marks a tooltip that skipped it `data-instant`,
+    // which the first one, opened after the delay, does not carry.
+    await expect(first.closest('[data-side]')).not.toHaveAttribute('data-instant')
     await userEvent.hover(italic)
-    // (it is in the page within 400 ms; the fade-in then makes it visible)
-    await waitFor(() => expect(screen.getByText('Italic')).toBeInTheDocument(), { timeout: 400 })
+    await waitFor(() => expect(italicPopup()).toHaveAttribute('data-instant', 'delay'))
     await waitFor(() => expect(screen.getByText('Italic')).toBeVisible())
     await userEvent.unhover(italic)
     await untilGone(() => screen.queryByText('Italic'))
@@ -1030,12 +1067,12 @@ export const TooltipShortcut = meta.story({
         Number.parseFloat(name.lineHeight)
       )
     }
-    // The caps share the name's middle line.
-    const text = document.createRange()
-    text.selectNodeContents(label.firstChild!)
+    // The caps share the name's middle line. The line box is the reference: the glyph box of the
+    // text (a `Range` rect) sits off the line's middle by the font's ascent and descent, which
+    // differs by engine and by fallback font.
     for (const cap of caps) {
       await expect(middleOf(cap.getBoundingClientRect())).toBeCloseTo(
-        middleOf(text.getBoundingClientRect()),
+        middleOf(label.getBoundingClientRect()),
         0
       )
     }

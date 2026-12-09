@@ -89,6 +89,13 @@ function getMql(query: string): MediaQueryList | null {
   return mql
 }
 
+/**
+ * Whether the viewport matches `query`: a breakpoint name, a `{ min, max, pointer }` object, or a
+ * raw media query. It needs React 19.3 or later, which ships `browser()` in `react-dom`: the hook
+ * passes it to `use` so a server render defers the subtree to the browser. It calls `use` from the
+ * `useSyncExternalStore` callbacks, which React 19.3 allows but does not document, so a React
+ * upgrade must keep `use-media-query.test.ts` green.
+ */
 export function useMediaQuery(query: BreakpointQuery | MediaQueryInput | (string & {})): boolean {
   const mediaQuery = parseQuery(query)
 

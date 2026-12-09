@@ -266,11 +266,11 @@ export const InteractiveSlides = meta.story({
   }
 })
 
-export const OnChange = meta.story({
+export const OnValueChange = meta.story({
   parameters: {
     docs: {
       source: {
-        code: `<Carousel aria-label='Spells with a readout' visibleItems={2} onChange={setIndex}>
+        code: `<Carousel aria-label='Spells with a readout' visibleItems={2} onValueChange={setIndex}>
   <div>Expelliarmus</div>
   <div>Lumos</div>
   <div>Accio</div>
@@ -283,7 +283,7 @@ export const OnChange = meta.story({
     const [index, setIndex] = React.useState(0)
     return (
       <div {...stylex.props(styles.stack)}>
-        <Carousel aria-label='Spells with a readout' visibleItems={2} onChange={setIndex}>
+        <Carousel aria-label='Spells with a readout' visibleItems={2} onValueChange={setIndex}>
           {slides}
         </Carousel>
         <p {...stylex.props(type.body2, styles.readout)}>
@@ -360,6 +360,33 @@ export const RightToLeft = meta.story({
     await expect(previous.getBoundingClientRect().left).toBeGreaterThan(
       next.getBoundingClientRect().left
     )
+  }
+})
+
+/** The direction is read when a key is pressed, so a page that flips `dir` after mount keeps working. */
+export const DirectionChange = meta.story({
+  name: 'Direction change',
+  parameters: {
+    docs: {
+      source: {
+        code: `<div dir={direction}>
+  <Carousel aria-label='Spells that change direction'>…</Carousel>
+</div>`
+      }
+    }
+  },
+  render: () => (
+    <div data-testid='wrapper' dir='ltr'>
+      <Carousel aria-label='Spells that change direction'>{slides}</Carousel>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    canvas.getByTestId('wrapper').setAttribute('dir', 'rtl')
+    const strip = canvas.getByRole('group', { name: 'Slides' })
+    strip.focus()
+    await waitFor(() => expect(strip).toHaveFocus())
+    await userEvent.keyboard('{ArrowLeft}')
+    await waitFor(() => expect(statusOf(canvas)).toBe('Slide 2 of 6'))
   }
 })
 

@@ -36,34 +36,65 @@ export const togglePressed = stylex.defineVars({
   ring: 'none'
 })
 
-// `ghost` and `outline` rest transparent and tint on hover; `solid` rests on a neutral fill.
+// `ghost` and `outline` rest transparent and tint on hover; `solid` rests on a neutral fill. Forced
+// colors repaint every fill to the page, so a pressed toggle is `Highlight` there, whatever its fill.
+// It opts out of the adjustment: left on, Chromium paints a `Canvas` backplate behind the label of a
+// `Highlight` fill, and `HighlightText` on `Canvas` is invisible.
 export const toggleRest = stylex.create({
   quiet: {
     backgroundColor: {
       default: 'transparent',
       [hover]: colors.backgroundNeutral,
-      '[data-pressed]': togglePressed.background
+      '[data-pressed]': togglePressed.background,
+      '@media (forced-colors: active)': { default: 'transparent', '[data-pressed]': 'Highlight' }
     },
-    boxShadow: { default: 'none', '[data-pressed]': togglePressed.ring },
+    boxShadow: {
+      default: 'none',
+      '[data-pressed]': togglePressed.ring,
+      '@media (forced-colors: active)': { default: 'none', '[data-pressed]': 'none' }
+    },
+    forcedColorAdjust: {
+      default: 'auto',
+      '@media (forced-colors: active)': { default: 'auto', '[data-pressed]': 'none' }
+    },
     color: {
       default: colors.foregroundNeutral,
       '[data-pressed]:not([data-disabled])': togglePressed.color,
       ':disabled': colors.foregroundDisabled,
-      '[data-disabled]': colors.foregroundDisabled
+      '[data-disabled]': colors.foregroundDisabled,
+      '@media (forced-colors: active)': {
+        default: 'CanvasText',
+        '[data-pressed]': 'HighlightText',
+        '[data-disabled]:not([data-pressed])': 'GrayText'
+      }
     }
   },
   solid: {
     backgroundColor: {
       default: colors.backgroundNeutral,
       [hover]: colors.backgroundNeutralHighlighted,
-      '[data-pressed]': togglePressed.background
+      '[data-pressed]': togglePressed.background,
+      '@media (forced-colors: active)': { default: 'transparent', '[data-pressed]': 'Highlight' }
     },
-    boxShadow: { default: 'none', '[data-pressed]': togglePressed.ring },
+    boxShadow: {
+      default: 'none',
+      '[data-pressed]': togglePressed.ring,
+      '@media (forced-colors: active)': { default: 'none', '[data-pressed]': 'none' }
+    },
+    forcedColorAdjust: {
+      default: 'auto',
+      '@media (forced-colors: active)': { default: 'auto', '[data-pressed]': 'none' }
+    },
     color: {
       default: colors.foregroundNeutral,
       '[data-pressed]:not([data-disabled])': togglePressed.color,
       ':disabled': colors.foregroundDisabled,
-      '[data-disabled]': colors.foregroundDisabled
+      '[data-disabled]': colors.foregroundDisabled,
+      '@media (forced-colors: active)': {
+        default: 'CanvasText',
+        '[data-pressed]': 'HighlightText',
+        '[data-disabled]:not([data-pressed])': 'GrayText'
+      }
     }
   }
 })
@@ -72,7 +103,7 @@ const roles = {
   neutral: {
     tint: colors.backgroundNeutral,
     text: colors.foregroundNeutral,
-    edge: colors.borderNeutral,
+    edge: colors.borderControl,
     fill: colors.foregroundNeutral,
     onFill: colors.backgroundPage
   },
@@ -202,10 +233,14 @@ export const toggleVariants = stylex.create({
   solid: {},
   outline: {
     borderColor: {
-      default: colors.borderNeutralFaded,
+      default: colors.borderControl,
       '[data-pressed]:not([data-disabled])': togglePressed.edge,
       ':disabled': colors.borderDisabled,
-      '[data-disabled]': colors.borderDisabled
+      '[data-disabled]': colors.borderDisabled,
+      '@media (forced-colors: active)': {
+        default: 'CanvasText',
+        '[data-pressed]:not([data-disabled])': 'Highlight'
+      }
     },
     borderStyle: 'solid',
     borderWidth: stroke.ring1

@@ -252,6 +252,28 @@ function CodeFramesDemo() {
  * edge, and the same room between them. The Output view fills its panel edge to edge.
  */
 export const CodeFrames = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Frame block'
+  preset='full'
+  features={{ snippets: true }}
+  defaultValue={value}
+/>
+
+<PortextViewer value={value} />
+
+<PortextEditor
+  aria-label='Frame output'
+  preset='full'
+  features={{ outputView: true }}
+  defaultView='output'
+  defaultValue={value}
+/>`
+      }
+    }
+  },
   globals: desktop,
   render: () => <CodeFramesDemo />,
   play: async ({ canvasElement, canvas }) => {
@@ -352,6 +374,17 @@ export const SystemModes = meta.story({
 
 /** The language picker: a search field and every language, the current one checked. */
 export const LanguagePickerOpen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  defaultValue={[{ _type: 'code', _key: 'cryptex', language: 'javascript', code: "log('VITRU')" }]}
+/>`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -412,14 +445,18 @@ export const LanguagePickerEnter = meta.story({
     await canvas.findByRole('textbox', { name: 'Code, JavaScript' })
     await userEvent.click(canvas.getByRole('button', { name: 'Language: JavaScript' }))
     await screen.findByPlaceholderText('Search languages…')
-    await expect(await highlightedLanguage()).toEqual({ name: 'JavaScript', visible: true })
+    await waitFor(async () =>
+      expect(await highlightedLanguage()).toEqual({ name: 'JavaScript', visible: true })
+    )
     await userEvent.keyboard('{Enter}')
     await untilGone(() => screen.queryByRole('dialog', { name: 'Language' }))
     await expect(canvas.getByRole('button', { name: 'Language: JavaScript' })).toBeVisible()
 
     await userEvent.click(canvas.getByRole('button', { name: 'Language: Plain text' }))
     await screen.findByPlaceholderText('Search languages…')
-    await expect(await highlightedLanguage()).toEqual({ name: 'Plain text', visible: true })
+    await waitFor(async () =>
+      expect(await highlightedLanguage()).toEqual({ name: 'Plain text', visible: true })
+    )
     await userEvent.keyboard('{Enter}')
     await untilGone(() => screen.queryByRole('dialog', { name: 'Language' }))
     await expect(canvas.getByRole('button', { name: 'Language: Plain text' })).toBeVisible()
@@ -443,6 +480,13 @@ const crest = [
 
 /** An image block. One that cannot load keeps its box and names itself by its alt text. */
 export const Image = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => <PortextEditor aria-label='Chapter' preset='full' defaultValue={crest} />,
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -454,6 +498,18 @@ export const Image = meta.story({
 
 /** The image dialog: a file or an address, and alt text, which is required. */
 export const ImageDialogOpen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  defaultValue={value}
+  onUploadImage={(file) => upload(file)}
+/>`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -572,6 +628,18 @@ export const ImageUpload = meta.story({
 
 /** A rejected upload says so and inserts no image. */
 export const ImageUploadRejected = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  defaultValue={value}
+  onUploadImage={(file) => upload(file)} // a rejected promise shows the error in the dialog
+/>`
+      }
+    }
+  },
   render: () => <UploadDemo />,
   play: async ({ canvasElement }) => {
     const canvas = await startUpload(canvasElement)
@@ -625,6 +693,13 @@ export const Embed = meta.story({
 
 /** A callout's tone is a select above its text; the text is edited in place. */
 export const Callout = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -656,6 +731,13 @@ const wizardingSnippet = snippet({
  * frame (never `allow-same-origin`); inline keeps sanitized HTML only and hides the CSS and JS tabs.
  */
 export const Snippet = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' features={{ snippets: true }} defaultValue={value} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -702,6 +784,13 @@ export const Snippet = meta.story({
 
 /** The ⋮ menu: the two render modes, and a destructive Delete. */
 export const SnippetMenuOpen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' features={{ snippets: true }} defaultValue={value} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -721,6 +810,13 @@ export const SnippetMenuOpen = meta.story({
 
 /** A snippet in a 390 px page: the tab list scrolls sideways, so no label is cut. */
 export const SnippetTabs = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' features={{ snippets: true }} defaultValue={value} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -745,6 +841,13 @@ export const SnippetTabs = meta.story({
  * stays where it is.
  */
 export const Tables = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -771,6 +874,13 @@ export const Tables = meta.story({
 
 /** While the cursor is in a cell the table has a floating menu: row, column, header, and the rest. */
 export const TableMenuOpen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -797,6 +907,13 @@ export const TableMenuOpen = meta.story({
  * rectangle, the title reads its size, and Enter inserts it. The grid is left open here.
  */
 export const TableInsert = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor aria-label='Chapter' preset='full' defaultValue={[block('House points')]} />
   ),

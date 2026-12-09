@@ -98,3 +98,4 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 - `Checkbox` renders a `span`, not an `input`, so `:disabled` never matches; style the disabled look with `[data-disabled]`.
 - A checkbox has no text of its own. Wrap it in a `Label` or a horizontal `Field`, or give it an `aria-label`; a group also needs an `aria-label`.
 - A `parent` checkbox needs `allValues` on the group.
+- A read-only checkbox keeps its value and shows the default cursor, as a disabled one shows `not-allowed`.

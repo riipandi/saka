@@ -18,16 +18,17 @@ function iconOf(root: HTMLElement, name: (typeof icons)[number]) {
   return icon
 }
 
-/** Each state's name is a `labels` entry, so the button speaks the page's language. */
+/** The name of the button and each theme's name are `labels` entries, so the button speaks the page's language. */
 export const Labels = meta.story({
   parameters: {
     docs: {
       source: {
         code: `<ThemeSwitcher
   labels={{
-    toDark: 'Cast Nox',
-    toSystem: 'Follow the castle',
-    toLight: 'Cast Lumos'
+    switch: 'Cast a spell',
+    light: 'Lumos',
+    dark: 'Nox',
+    system: 'Follow the castle'
   }}
 />`
       }
@@ -35,33 +36,43 @@ export const Labels = meta.story({
   },
   render: () => (
     <ThemeSwitcher
-      labels={{ toDark: 'Cast Nox', toSystem: 'Follow the castle', toLight: 'Cast Lumos' }}
+      labels={{
+        switch: 'Cast a spell',
+        light: 'Lumos',
+        dark: 'Nox',
+        system: 'Follow the castle'
+      }}
     />
   ),
   play: async ({ canvas }) => {
-    // The first state is `system`: the button names the theme a press switches to.
-    const button = await canvas.findByRole('button', { name: 'Cast Lumos' })
+    // The first state is `system`; the name never changes, the status does.
+    const button = await canvas.findByRole('button', { name: 'Cast a spell' })
+    await expect(canvas.getByRole('status')).toHaveTextContent('Follow the castle')
     await userEvent.click(button)
-    await canvas.findByRole('button', { name: 'Cast Nox' })
-    await userEvent.click(canvas.getByRole('button', { name: 'Cast Nox' }))
-    await canvas.findByRole('button', { name: 'Follow the castle' })
+    await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Lumos'))
+    await userEvent.click(button)
+    await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Nox'))
+    await expect(button).toHaveAccessibleDescription('Nox')
   }
 })
 
-/** A press switches to the next theme and names the one after it; its icon follows. */
+/** A press switches to the next theme; the name stays and a live region says which theme is on. */
 export const Default = meta.story({
   parameters: { docs: { source: { code: `<ThemeSwitcher />` } } },
   render: () => <ThemeSwitcher />,
   play: async ({ canvas, canvasElement }) => {
     // The cycle is light, dark, system. The first press leaves `system`.
     const steps = [
-      ['Switch to light mode', 'system'],
-      ['Switch to dark mode', 'light'],
-      ['Switch to system mode', 'dark'],
-      ['Switch to light mode', 'system']
+      ['System theme', 'system'],
+      ['Light theme', 'light'],
+      ['Dark theme', 'dark'],
+      ['System theme', 'system']
     ] as const
-    for (const [index, [name, icon]] of steps.entries()) {
-      const button = await canvas.findByRole('button', { name })
+    for (const [index, [status, icon]] of steps.entries()) {
+      // One name through every state: a name that changed would drop the press from the reading.
+      const button = await canvas.findByRole('button', { name: 'Switch theme' })
+      await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent(status))
+      await expect(button).toHaveAccessibleDescription(status)
       await expect(iconOf(button, icon)).toHaveAttribute('data-current')
       // Only the current icon shows once the transition has run.
       await waitFor(() => {
@@ -106,22 +117,22 @@ export const Keyboard = meta.story({
   render: () => <ThemeSwitcher />,
   play: async ({ canvas }) => {
     // The first state is `system`; the cycle is light, dark, system.
-    const named = (name: string) => canvas.queryByRole('button', { name })
-    const button = await canvas.findByRole('button', { name: 'Switch to light mode' })
+    const button = await canvas.findByRole('button', { name: 'Switch theme' })
+    const status = () => canvas.getByRole('status')
 
     await pressUntil('{Tab}', () => expect(button).toHaveFocus(), {
       when: () => document.activeElement !== button
     })
 
-    // Enter leaves `system` for light, and the button names the next step.
-    await pressUntil('{Enter}', () => expect(named('Switch to dark mode')).toBeInTheDocument(), {
-      when: () => !named('Switch to dark mode')
+    // Enter leaves `system` for light, and the live region says so.
+    await pressUntil('{Enter}', () => expect(status()).toHaveTextContent('Light theme'), {
+      when: () => status().textContent !== 'Light theme'
     })
     await expect(button).toHaveFocus()
 
     // Space does the same: light to dark.
-    await pressUntil(' ', () => expect(named('Switch to system mode')).toBeInTheDocument(), {
-      when: () => !named('Switch to system mode')
+    await pressUntil(' ', () => expect(status()).toHaveTextContent('Dark theme'), {
+      when: () => status().textContent !== 'Dark theme'
     })
     await expect(button).toHaveFocus()
   }

@@ -188,7 +188,7 @@ function Profile({ defaultOpen }: { defaultOpen?: boolean }) {
   return (
     <PreviewCard defaultOpen={defaultOpen}>
       <PreviewCardTrigger render={<Button variant='ghost' />}>@dumbledore</PreviewCardTrigger>
-      <PreviewCardContent>
+      <PreviewCardContent data-testid='card'>
         <div {...stylex.props(styles.info)}>
           <span {...stylex.props(styles.name)}>@dumbledore</span>
           <span>Transfiguration professor at Hogwarts.</span>
@@ -205,6 +205,9 @@ export const Open = meta.story({
   play: async () => {
     const card = await screen.findByText('Transfiguration professor at Hogwarts.')
     await waitFor(() => expect(card).toBeVisible())
+
+    // An anchored popup rounds like the Popover and the menus (`radius.medium`).
+    await expect(getComputedStyle(await screen.findByTestId('card')).borderRadius).toBe('8px')
   }
 })
 

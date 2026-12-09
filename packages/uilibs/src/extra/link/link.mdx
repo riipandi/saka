@@ -96,6 +96,7 @@ A link is the platform's `a`, or the element you pass to `render`, so the keys a
 
 ## Caveats
 
+- `href` goes to the `<a>` as given, so an address a user typed (`javascript:alert(1)`, `data:`) runs on click. Check it first with `isSafeLinkHref` from `uilibs/portext`, which accepts `http`, `https`, `mailto`, `tel`, and relative addresses.
 - A link has no `disabled`: a disabled link is not a link. Render a `span`, or leave it out.
 - A link with `icon` or `endIcon` is `inline-flex`, so it no longer wraps with the text around it. Keep glyphs for stand-alone links.
 - Use the `underline` variant inside running text: color alone does not mark a link there (WCAG 1.4.1).

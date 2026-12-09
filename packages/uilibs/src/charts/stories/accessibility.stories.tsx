@@ -81,6 +81,19 @@ function SparkChart({ label }: { label: string }) {
 
 /** `description` on the container becomes the accessible description of every chart inside it. */
 export const Description = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ChartContainer
+  config={config}
+  description='Robert Langdon checkouts peak at 305 in February and fall to 173 in April.'
+>
+  <Chart definition={definition} ariaLabel='Monthly checkouts' height={200} idPrefix='checkouts' />
+  <ChartLegend />
+</ChartContainer>`
+      }
+    }
+  },
   name: 'Accessibility Description',
   render: () => (
     <ChartContainer config={checkoutConfig} description={description}>
@@ -97,6 +110,24 @@ export const Description = meta.story({
 
 /** Only a chart with a tooltip is a Tab stop, and it draws the library focus ring. */
 export const TabOrder = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ChartContainer config={config}>
+  <Chart definition={trend} ariaLabel='Langdon trend, no tooltip' height={80} idPrefix='trend' />
+</ChartContainer>
+
+<ChartContainer config={config}>
+  <Chart
+    definition={withTooltip}
+    ariaLabel='Monthly checkouts, with tooltip'
+    height={200}
+    idPrefix='checkouts'
+  />
+</ChartContainer>`
+      }
+    }
+  },
   name: 'Accessibility Tab order',
   render: () => (
     <div {...stylex.props(styles.stack)}>
@@ -138,8 +169,92 @@ export const TabOrder = meta.story({
   }
 })
 
+const tooltipNode = () => document.querySelector<HTMLElement>('.ts-chart-tooltip')
+
+/** The tooltip is shown and its text holds `text`. */
+const shows = (text: string) => async () => {
+  await expect(tooltipNode()).not.toBeNull()
+  await expect(tooltipNode()).not.toHaveAttribute('hidden')
+  await expect(tooltipNode()).toHaveTextContent(text)
+}
+
+/**
+ * The keys of a chart with a tooltip: Tab selects the first month, the arrows and Home and End move
+ * between months, Enter pins the tooltip, and Escape dismisses it.
+ */
+export const Keyboard = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ChartContainer config={config}>
+  <Chart definition={definition} ariaLabel='Monthly checkouts, keys' height={200} idPrefix='checkouts' />
+</ChartContainer>`
+      }
+    }
+  },
+  name: 'Accessibility Keyboard',
+  render: () => (
+    <div {...stylex.props(styles.stack)}>
+      <Button>Before the chart</Button>
+      <ChartContainer config={checkoutConfig}>
+        <CheckoutsChart label='Monthly checkouts, keys' />
+      </ChartContainer>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const chart = canvas.getByRole('img', { name: 'Monthly checkouts, keys' })
+    canvas.getByRole('button', { name: 'Before the chart' }).focus()
+    await userEvent.tab()
+    await expect(chart).toHaveFocus()
+    // Tab selects the first month.
+    await waitFor(shows('Jan'))
+
+    await userEvent.keyboard('{ArrowRight}')
+    await waitFor(shows('Feb'))
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(shows('Mar'))
+    await userEvent.keyboard('{ArrowLeft}')
+    await waitFor(shows('Feb'))
+    await userEvent.keyboard('{ArrowUp}')
+    await waitFor(shows('Jan'))
+    await userEvent.keyboard('{End}')
+    await waitFor(shows('Jun'))
+    await userEvent.keyboard('{Home}')
+    await waitFor(shows('Jan'))
+
+    // Enter pins the tooltip (it becomes sticky), and Escape dismisses it.
+    await expect(tooltipNode()).toHaveAttribute('data-sticky', 'false')
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(tooltipNode()).toHaveAttribute('data-sticky', 'true'))
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(tooltipNode()).toHaveAttribute('hidden'))
+  }
+})
+
 /** The values for a screen reader: the same rows as the chart, in a `Table` captioned after it. */
 export const AsTable = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<ChartContainer config={config}>
+  <Chart definition={definition} ariaLabel='Monthly checkouts chart' height={200} idPrefix='checkouts' />
+  <ChartLegend />
+</ChartContainer>
+
+<Table>
+  <TableCaption>Monthly checkouts, the data behind the chart</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Month</TableHead>
+      <TableHead>Robert Langdon</TableHead>
+      <TableHead>Harry Potter</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>{rows}</TableBody>
+</Table>`
+      }
+    }
+  },
   name: 'Accessibility As a table',
   render: () => (
     <div {...stylex.props(styles.stack)}>

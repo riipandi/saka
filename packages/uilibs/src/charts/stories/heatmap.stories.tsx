@@ -1,6 +1,5 @@
-import type { StoryObj } from '@storybook/tanstack-react'
 import * as stylex from '@stylexjs/stylex'
-import { expect, screen, userEvent, waitFor } from 'storybook/test'
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../base/tooltip'
 import { colors } from '../../styles/colors.stylex'
@@ -130,10 +129,8 @@ function Heatmap({ days, label, summary }: HeatmapProps) {
   )
 }
 
-type PlayContext = Parameters<NonNullable<StoryObj['play']>>[0]
-
 async function expectHeatmapStory(
-  { canvas }: PlayContext,
+  { canvas }: { canvas: ReturnType<typeof within> },
   days: readonly ReadingDay[],
   labelPattern: RegExp,
   summaryText: string

@@ -23,6 +23,7 @@ import {
 } from '../../styles/control.stylex'
 import { glyphSize } from '../../styles/glyph'
 import type { ControlSize, PartProps } from '../../styles/types'
+import { visuallyHidden } from '../../styles/utils.stylex'
 import { otpFieldSlotSizes, otpFieldStyles as s } from './otp-field.stylex'
 
 export interface OTPFieldLabels {
@@ -91,7 +92,7 @@ export function OTPField({
         {...stylex.props(s.root, style)}
       >
         {ariaLabel != null && ariaLabelledBy == null ? (
-          <span id={labelId} {...stylex.props(s.hiddenLabel)}>
+          <span id={labelId} {...stylex.props(visuallyHidden.root)}>
             {ariaLabel}
           </span>
         ) : null}

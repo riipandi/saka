@@ -126,6 +126,8 @@ export interface ToasterLabels extends CloseLabels {
   notification: string
   /** Name of the spinner in a loading toast (`toast.promise` while it is pending). Defaults to `Loading`. */
   loading: string
+  /** Name of the region around the stack, read when it takes focus. Defaults to `Notifications`. Since v0.12.0. */
+  notifications: string
 }
 
 function ToastList({
@@ -186,7 +188,7 @@ export interface ToasterProps extends StyleProp {
   position?: ToasterPosition
   /** Direction(s) a toast can be swiped to dismiss. Default: toward the stack's own edges, so `['down', 'right']` for `bottom-right`. */
   swipeDirection?: React.ComponentProps<typeof BaseToast.Root>['swipeDirection']
-  /** Accessible names of the close button and of a toast without a title; English by default. */
+  /** Accessible names of the close button, the stack, and a toast without a title; English by default. */
   labels?: Partial<ToasterLabels>
 }
 
@@ -206,7 +208,10 @@ export function Toaster({
   const side = position.endsWith('left') ? 'left' : position.endsWith('right') ? 'right' : null
   return (
     <BaseToast.Portal container={usePortalContainer()}>
-      <BaseToast.Viewport {...stylex.props(s.viewport, toastPositions[position], style)}>
+      <BaseToast.Viewport
+        aria-label={labels?.notifications ?? 'Notifications'}
+        {...stylex.props(s.viewport, toastPositions[position], style)}
+      >
         <ToastList
           swipeDirection={swipeDirection ?? (side ? [vertical, side] : vertical)}
           top={top}

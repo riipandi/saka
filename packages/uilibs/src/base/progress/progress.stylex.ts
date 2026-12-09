@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { colors } from '../../styles/colors.stylex'
-import { unit, radius } from '../../styles/tokens.stylex'
+import { unit, radius, stroke } from '../../styles/tokens.stylex'
 import { fontFamily, fontWeight, fontSize, fontLineHeight } from '../../styles/tokens.stylex'
 import { duration, easing } from '../../styles/tokens.stylex'
 
@@ -20,8 +20,12 @@ export const progressStyles = stylex.create({
     backgroundColor: colors.backgroundTrack,
     borderRadius: radius.full,
     display: 'flex',
-    // Forced colors drop backgrounds: the track gets an edge and the fill a system color.
-    outline: { default: 'none', '@media (forced-colors: active)': '1px solid CanvasText' },
+    // The track fill alone is 1.2:1 against the page: a `borderControl` hairline marks where the bar
+    // ends (WCAG 1.4.11). Forced colors drop backgrounds: the edge turns system text and the fill a system color.
+    outline: {
+      default: `${stroke.ring1} solid ${colors.borderControl}`,
+      '@media (forced-colors: active)': '1px solid CanvasText'
+    },
     overflowX: 'hidden',
     position: 'relative',
     width: '100%'

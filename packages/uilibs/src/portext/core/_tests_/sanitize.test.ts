@@ -69,11 +69,15 @@ afterEach(() => {
 
 describe('sanitizeInlineHtml: what is removed', () => {
   it('drops the event handler of an image and keeps the image', () => {
-    expect(clean('<img src=x onerror=alert(1)>')).toBe('<img src="x" loading="lazy">')
-    expect(clean('<IMG SRC=x ONERROR=alert(1)>')).toBe('<img src="x" loading="lazy">')
+    expect(clean('<img src=x onerror=alert(1)>')).toBe(
+      '<img src="x" loading="lazy" referrerpolicy="no-referrer">'
+    )
+    expect(clean('<IMG SRC=x ONERROR=alert(1)>')).toBe(
+      '<img src="x" loading="lazy" referrerpolicy="no-referrer">'
+    )
     // The parser reads an unquoted value up to the next space: this is one relative URL.
     expect(clean('<img/src=x/onerror=alert(1)>')).toBe(
-      '<img src="x/onerror=alert(1)" loading="lazy">'
+      '<img src="x/onerror=alert(1)" loading="lazy" referrerpolicy="no-referrer">'
     )
   })
 
@@ -175,15 +179,21 @@ describe('sanitizeInlineHtml: what is removed', () => {
       clean(
         '<img src="https://example.com/p.png" srcset="https://evil.example/a.png 2x" alt="Pyramid" width="640" height="x" class="big">'
       )
-    ).toBe('<img src="https://example.com/p.png" alt="Pyramid" width="640" loading="lazy">')
+    ).toBe(
+      '<img src="https://example.com/p.png" alt="Pyramid" width="640" loading="lazy" referrerpolicy="no-referrer">'
+    )
   })
 
   it('drops the source of an image that is not http, https, or relative', () => {
     expect(clean('<img src="data:image/svg+xml,<svg onload=alert(1)>">')).toBe(
-      '<img loading="lazy">'
+      '<img loading="lazy" referrerpolicy="no-referrer">'
     )
-    expect(clean('<img src="javascript:alert(1)">')).toBe('<img loading="lazy">')
-    expect(clean('<img src="blob:https://example.com/1">')).toBe('<img loading="lazy">')
+    expect(clean('<img src="javascript:alert(1)">')).toBe(
+      '<img loading="lazy" referrerpolicy="no-referrer">'
+    )
+    expect(clean('<img src="blob:https://example.com/1">')).toBe(
+      '<img loading="lazy" referrerpolicy="no-referrer">'
+    )
   })
 
   it('drops comments and keeps text as text', () => {

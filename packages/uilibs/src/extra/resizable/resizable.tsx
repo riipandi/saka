@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { Group as GroupPrimitive, Panel as PanelPrimitive } from 'react-resizable-panels'
 import { Separator as SeparatorPrimitive } from 'react-resizable-panels'
-import type { PartProps } from '../../styles/types'
+import type { AccessibleName, PartProps } from '../../styles/types'
 import { resizableStyles as s } from './resizable.stylex'
 
 type Orientation = 'horizontal' | 'vertical'
@@ -63,10 +63,11 @@ export function ResizableHandle({
   withHandle = false,
   style,
   ...props
-}: PartProps<React.ComponentProps<typeof SeparatorPrimitive>> & {
-  variant?: HandleVariant
-  withHandle?: boolean
-}) {
+}: PartProps<React.ComponentProps<typeof SeparatorPrimitive>> &
+  AccessibleName & {
+    variant?: HandleVariant
+    withHandle?: boolean
+  }) {
   const orientation = React.useContext(OrientationContext)
   const isVertical = orientation === 'vertical'
   const indicatorStyle = indicatorByVariant[variant][isVertical ? 'vertical' : 'horizontal']

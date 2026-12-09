@@ -32,6 +32,8 @@ export function ScrollArea({
   fade = false,
   orientation = 'vertical',
   scrollbarDisplay = 'hover',
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   ...props
 }: PartProps<React.ComponentProps<typeof BaseScrollArea.Root>> & {
   /** Display a fade mask on the sides of the area that can be scrolled towards. */
@@ -40,9 +42,23 @@ export function ScrollArea({
   orientation?: 'vertical' | 'horizontal' | 'both'
   scrollbarDisplay?: ScrollbarDisplay
 }) {
+  const named = ariaLabel !== undefined || ariaLabelledBy !== undefined
   return (
     <BaseScrollArea.Root {...props} {...stylex.props(s.root, style)}>
       <BaseScrollArea.Viewport
+        // The name goes on the viewport, the element that takes the Tab stop. Only a scrolling,
+        // named viewport is a region: a name on a plain div is prohibited ARIA.
+        render={(viewportProps, state) => {
+          const scrolls = named && (state.hasOverflowX || state.hasOverflowY)
+          return (
+            <div
+              {...viewportProps}
+              role={scrolls ? 'region' : undefined}
+              aria-label={scrolls ? ariaLabel : undefined}
+              aria-labelledby={scrolls ? ariaLabelledBy : undefined}
+            />
+          )
+        }}
         {...stylex.props(focusRing.root, s.viewport, fade && scrollAreaFadeStyles.fade)}
       >
         {children}

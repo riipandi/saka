@@ -10,6 +10,7 @@ import {
   expectHighlightedItem
 } from '../../contracts/control-sizes'
 import { pressUntil } from '../../contracts/keyboard'
+import { highlightedIndex } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { controlSizes, controlVariants } from '../../styles/control.stylex'
 import { Field, FieldError, FieldLabel } from '../field'
@@ -323,8 +324,6 @@ export const Keyboard = meta.story({
     const input = canvas.getByRole('combobox', { name: 'Spell' })
     // `aria-expanded` follows the open state at once; the listbox stays in the page while it fades out.
     const expanded = () => input.getAttribute('aria-expanded') === 'true'
-    const index = () =>
-      optionsInKeyboard().findIndex((option) => option.hasAttribute('data-highlighted'))
 
     await userEvent.tab()
     await expect(input).toHaveFocus()
@@ -333,19 +332,19 @@ export const Keyboard = meta.story({
     await pressUntil('{ArrowDown}', () => expect(screen.getByRole('listbox')).toBeVisible(), {
       when: () => !expanded()
     })
-    await pressUntil('{ArrowDown}', () => expect(index()).toBeGreaterThanOrEqual(0), {
-      when: () => index() < 0
+    await pressUntil('{ArrowDown}', () => expect(highlightedIndex()).toBeGreaterThanOrEqual(0), {
+      when: () => highlightedIndex() < 0
     })
-    const first = index()
-    await pressUntil('{ArrowDown}', () => expect(index()).toBe(first + 1), {
-      when: () => index() === first
+    const first = highlightedIndex()
+    await pressUntil('{ArrowDown}', () => expect(highlightedIndex()).toBe(first + 1), {
+      when: () => highlightedIndex() === first
     })
     // ArrowUp moves back.
-    await pressUntil('{ArrowUp}', () => expect(index()).toBe(first), {
-      when: () => index() === first + 1
+    await pressUntil('{ArrowUp}', () => expect(highlightedIndex()).toBe(first), {
+      when: () => highlightedIndex() === first + 1
     })
-    await pressUntil('{ArrowDown}', () => expect(index()).toBe(first + 1), {
-      when: () => index() === first
+    await pressUntil('{ArrowDown}', () => expect(highlightedIndex()).toBe(first + 1), {
+      when: () => highlightedIndex() === first
     })
     const highlighted = optionsInKeyboard()[first + 1]!
     await expectHighlightedItem(highlighted, optionsInKeyboard()[first])

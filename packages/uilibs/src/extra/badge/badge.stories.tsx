@@ -127,7 +127,7 @@ export const Sizes = meta.story({
   }
 })
 
-/** A badge that can be dismissed carries a named button; a highlighted one fades. */
+/** A badge that can be dismissed carries a named button; a highlighted one holds its hover fill. */
 export const States = meta.story({
   parameters: {
     docs: {
@@ -155,13 +155,17 @@ export const States = meta.story({
     </Axis>
   ),
   play: async ({ args, canvas }) => {
-    // Highlighted is the same badge, faded.
-    await expect(getComputedStyle(canvas.getByText('Floo Network')).opacity).toBe('0.8')
-    await expect(getComputedStyle(canvas.getByText('Owl Post')).opacity).toBe('1')
+    // Highlighted swaps the fill for the highlighted token; it never fades the badge, which dropped
+    // the solid fills below 4.5:1.
+    const highlighted = getComputedStyle(canvas.getByText('Floo Network'))
+    await expect(highlighted.opacity).toBe('1')
+    await expect(highlighted.backgroundColor).not.toBe(
+      getComputedStyle(canvas.getByText('Owl Post')).backgroundColor
+    )
 
-    // Only the dismissible badge has a button (the canvas overlay's own button is not named Dismiss).
-    await expect(canvas.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(1)
-    await userEvent.click(canvas.getByRole('button', { name: 'Dismiss' }))
+    // Only the dismissible badge has a button, named after the badge so two of them differ.
+    await expect(canvas.getAllByRole('button', { name: /^Dismiss/ })).toHaveLength(1)
+    await userEvent.click(canvas.getByRole('button', { name: 'Dismiss Detention' }))
     await expect(args.onDismiss).toHaveBeenCalledOnce()
   }
 })
@@ -201,7 +205,7 @@ export const DismissTarget = meta.story({
     </Axis>
   ),
   play: async ({ canvasElement }) => {
-    const buttons = canvasElement.querySelectorAll('[aria-label="Dismiss"]')
+    const buttons = canvasElement.querySelectorAll('[aria-label^="Dismiss"]')
     await expect(buttons).toHaveLength(3)
     for (const button of buttons) {
       await expectHitArea(button)
@@ -258,7 +262,7 @@ export const Keyboard = meta.story({
   ),
   play: async ({ canvas }) => {
     onDismissKey.mockClear()
-    const dismiss = canvas.getByRole('button', { name: 'Dismiss' })
+    const dismiss = canvas.getByRole('button', { name: 'Dismiss Detention' })
     await userEvent.tab()
     await waitFor(() => expect(dismiss).toHaveFocus())
     await userEvent.keyboard('{Enter}')

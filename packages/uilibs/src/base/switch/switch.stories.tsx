@@ -117,7 +117,7 @@ export const Description = meta.story({
   )
 })
 
-const states = ['off', 'on', 'disabled', 'invalid', 'disabled invalid'] as const
+const states = ['off', 'on', 'disabled', 'read only', 'invalid', 'disabled invalid'] as const
 
 export const States = meta.story({
   parameters: {
@@ -156,8 +156,9 @@ export const States = meta.story({
           <Label>
             <Switch
               aria-label={`Invisibility Cloak ${state}`}
-              defaultChecked={state === 'on'}
+              defaultChecked={state === 'on' || state === 'read only'}
               disabled={state === 'disabled' || state === 'disabled invalid'}
+              readOnly={state === 'read only'}
               data-invalid={state === 'disabled invalid' ? '' : undefined}
             />
             Invisibility Cloak {state}
@@ -180,6 +181,14 @@ export const States = meta.story({
     await expectDisabledLook(disabled, { fill: true })
     await userEvent.click(disabled)
     await expect(disabled).toHaveAttribute('aria-checked', 'false')
+
+    // Read-only is a different state from enabled: the value stays, and the cursor is not a press.
+    const readOnly = control('read only')
+    await expect(readOnly).toHaveAttribute('data-readonly')
+    await expect(getComputedStyle(readOnly).cursor).toBe('default')
+    await expect(getComputedStyle(control('off')).cursor).toBe('pointer')
+    await userEvent.click(readOnly)
+    await expect(readOnly).toHaveAttribute('aria-checked', 'true')
 
     await expect(control('invalid')).toHaveAttribute('data-invalid')
 

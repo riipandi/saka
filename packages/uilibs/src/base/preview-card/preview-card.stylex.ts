@@ -11,7 +11,7 @@ export const previewCardStyles = stylex.create({
   // Shared frames live in `popupFx` (positioner/shift/fade/pose).
   popup: {
     backgroundColor: colors.backgroundElevationOverlay,
-    borderRadius: radius.large,
+    borderRadius: radius.medium,
     color: colors.foregroundNeutral,
     fontFamily: fontFamily.body,
     fontSize: fontSize.body2,

@@ -95,16 +95,30 @@ export const popupFx = stylex.create({
  * The keyboard-highlighted option or menu item (`data-highlighted`), shared by Select, Combobox,
  * Autocomplete, the menus, and Command. The neutral fill alone is 1.1:1 against the popup, so the
  * mark that carries the state is a 2px `foregroundPrimary` bar on the start edge (3:1 or more in
- * both themes; `contrast.test.ts`). Compose it before the item's own style, and keep the item's
+ * both themes; `contrast.test.ts`), and `Highlight` under forced colors, which repaint the fill and the
+ * theme color to the page. Compose it before the item's own style, and keep the item's
  * `color` for its disabled state. An item that tints its own fill (a critical menu item) sets its
  * `backgroundColor` and the bar color itself.
  */
 export const highlightedItem = stylex.create({
   root: {
     '::before': {
-      backgroundColor: { default: 'transparent', '[data-highlighted]': colors.foregroundPrimary },
+      backgroundColor: {
+        default: 'transparent',
+        '[data-highlighted]': {
+          default: colors.foregroundPrimary,
+          '@media (forced-colors: active)': 'Highlight'
+        }
+      },
       borderRadius: radius.full,
       content: '""',
+      // A row with `data-plain-highlight` marks its highlight by its own fill alone, so the bar
+      // is off, except in forced colors, where the fill is repainted to the page and the bar is
+      // the only cue left.
+      display: {
+        default: 'block',
+        '[data-plain-highlight]': { default: 'none', '@media (forced-colors: active)': 'block' }
+      },
       insetBlock: unit.x1,
       insetInlineStart: 0,
       pointerEvents: 'none',

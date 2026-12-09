@@ -36,8 +36,9 @@ Built on Base UI [Scroll Area](https://base-ui.com/react/components/scroll-area)
 
 ## Accessibility
 
-The viewport of a `ScrollArea` is a tab stop while its content overflows, so a keyboard user can reach it and scroll with the browser's own keys; with nothing to scroll it is skipped. The `Keyboard` story proves the tab stop. It answers no keys of its own.
+The viewport of a `ScrollArea` is a tab stop while its content overflows, so a keyboard user can reach it and scroll with the browser's own keys; with nothing to scroll it is skipped. While it overflows, a viewport you named with `aria-label` or `aria-labelledby` is also a `region`, so the tab stop is announced with its name; the name goes to the viewport, not the root. The `Keyboard` story proves the tab stop and the name. It answers no keys of its own.
 
+- Name every scroll area that can overflow. Without a name the tab stop is silent: a screen reader announces an unnamed `div`.
 - The scrollbars are drawn over the content and take no focus.
 - Keyboard behavior is Base UI's; see the Base UI [Scroll Area](https://base-ui.com/react/components/scroll-area) page for the rest.
 
@@ -52,6 +53,8 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 | `fade`             | `boolean` <br /> Masks the edges that can be scrolled towards. Default `false`.                                                          |
 | `orientation`      | `vertical`, `horizontal`, `both` <br /> Which scrollbars are drawn, one per axis named. Default `vertical`.                              |
 | `scrollbarDisplay` | `visible`, `hover`, `scroll`, `hidden` <br /> When the bar shows: always, on hover or scroll, only on scroll, or never. Default `hover`. |
+| `aria-label`       | `string` <br /> The name of the scrolling viewport, which becomes a `region` while its content overflows.                                |
+| `aria-labelledby`  | `string` <br /> The id of the element that names the viewport, as `aria-label`.                                                          |
 
 | Data attribute                                 | Description                                                                |
 | ---------------------------------------------- | -------------------------------------------------------------------------- |

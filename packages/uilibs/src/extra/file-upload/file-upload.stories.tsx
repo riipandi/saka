@@ -1,11 +1,12 @@
 import { Mic } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { expect, fn, userEvent } from 'storybook/test'
+import { expect, fn, userEvent, waitFor } from 'storybook/test'
 import preview from '../../../.storybook/preview'
 import { Button } from '../../base/button'
 import { Field, FieldError, FieldLabel } from '../../base/field'
 import { cellOf } from '../../contracts/control-sizes'
+import { expectForcedColors } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
 import { FileUpload, FileUploadTrigger } from './file-upload'
@@ -82,7 +83,7 @@ export const Playground = meta.story({
         <FileUpload
           {...args}
           name={args.name}
-          onChange={(change) => setFiles((prev) => [...prev, ...change.value])}
+          onValueChange={(chosen) => setFiles((prev) => [...prev, ...chosen])}
         >
           <div {...stylex.props(styles.col)}>
             <Mic {...stylex.props(styles.icon)} strokeWidth={1.8} />
@@ -274,15 +275,15 @@ export const Headless = meta.story({
   parameters: {
     docs: {
       source: {
-        code: `<FileUpload name='file' inline onChange={…}>
+        code: `<FileUpload name='file' inline onValueChange={…}>
   <div>Owl order</div>
 </FileUpload>
 
-<FileUpload name='file-2' variant='headless' onChange={…}>
+<FileUpload name='file-2' variant='headless' onValueChange={…}>
   <Button variant='outline'>Upload wand permit</Button>
 </FileUpload>
 
-<FileUpload name='file-4' variant='headless' inline onChange={…}>
+<FileUpload name='file-4' variant='headless' inline onValueChange={…}>
   {(props) => (
     <Button variant={props.highlighted ? 'solid' : 'faded'}>Upload potion license</Button>
   )}
@@ -293,16 +294,16 @@ export const Headless = meta.story({
   args: { name: 'file' },
   render: () => (
     <div {...stylex.props(styles.stack)}>
-      <FileUpload name='file' inline onChange={console.log}>
+      <FileUpload name='file' inline onValueChange={console.log}>
         <div {...stylex.props(styles.padded)}>Owl order</div>
       </FileUpload>
-      <FileUpload name='file-2' variant='headless' onChange={console.log}>
+      <FileUpload name='file-2' variant='headless' onValueChange={console.log}>
         <Button variant='outline'>Upload wand permit</Button>
       </FileUpload>
-      <FileUpload name='file-3' variant='headless' inline onChange={console.log}>
+      <FileUpload name='file-3' variant='headless' inline onValueChange={console.log}>
         <Button>Upload broom license</Button>
       </FileUpload>
-      <FileUpload name='file-4' variant='headless' inline onChange={console.log}>
+      <FileUpload name='file-4' variant='headless' inline onValueChange={console.log}>
         {(props) => (
           <Button variant={props.highlighted ? 'solid' : 'faded'}>Upload potion license</Button>
         )}
@@ -325,7 +326,7 @@ export const Height = meta.story({
   )
 })
 
-export const OnChange = meta
+export const OnValueChange = meta
   .type<{
     args: {
       name: string
@@ -333,11 +334,11 @@ export const OnChange = meta
     }
   }>()
   .story({
-    name: 'name, onChange',
+    name: 'name, onValueChange',
     args: { name: 'test-name', handleChange: fn() },
     render: ({ name, handleChange }) => (
       <div data-testid='root' {...stylex.props(styles.width)}>
-        <FileUpload name={name} onChange={handleChange}>
+        <FileUpload name={name} onValueChange={handleChange}>
           Content
         </FileUpload>
       </div>
@@ -350,22 +351,42 @@ export const OnChange = meta
       await userEvent.upload(input, file)
 
       await expect(input).toHaveAttribute('name', 'test-name')
-      await expect(input.files?.[0]).toBe(file)
+      // The picked file stays in the input, so a native form submit sends it.
       await expect(input.files).toHaveLength(1)
 
       await expect(args.handleChange).toHaveBeenCalledTimes(1)
-      await expect(args.handleChange).toHaveBeenCalledWith({
+      await expect(args.handleChange).toHaveBeenCalledWith([file], {
         name: 'test-name',
-        value: [file],
         event: expect.objectContaining({ target: input })
       })
     }
   })
 
+/** A file dragged over the zone tints it, and forced colors repaint the tint, so the zone also draws an outline. */
+export const DragOver = meta.story({
+  name: 'Drag over',
+  render: () => (
+    <FileUpload name='permit' style={styles.width}>
+      Drop the wand permit here
+    </FileUpload>
+  ),
+  play: async ({ canvasElement }) => {
+    const label = canvasElement.querySelector('input[type="file"]')?.closest('label')
+    const area = label?.parentElement
+    if (!label || !area) throw new Error('Drop area not found')
+    const rest = getComputedStyle(label).backgroundColor
+    area.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true }))
+    await waitFor(() => expect(getComputedStyle(label).backgroundColor).not.toBe(rest))
+    await expectForcedColors(label, ['outline'])
+    area.dispatchEvent(new DragEvent('dragleave', { bubbles: true, cancelable: true }))
+    await waitFor(() => expect(getComputedStyle(label).backgroundColor).toBe(rest))
+  }
+})
+
 /** A drop bypasses the input, so `accept` and `multiple` are applied to it by hand. */
 export const DropRespectsAccept = meta.story({
   name: 'Drop respects accept',
-  args: { name: 'photos', onChange: fn() },
+  args: { name: 'photos', onValueChange: fn() },
   render: (args) => (
     <FileUpload
       {...args}
@@ -388,13 +409,74 @@ export const DropRespectsAccept = meta.story({
     for (const file of files) dataTransfer.items.add(file)
     area.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }))
     // `multiple` is not set, so only the first accepted file is kept.
-    await expect(args.onChange).toHaveBeenCalledTimes(1)
-    await expect(args.onChange).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: 'photos',
-        value: [expect.objectContaining({ name: 'sirius.png' })]
-      })
+    await expect(args.onValueChange).toHaveBeenCalledTimes(1)
+    await expect(args.onValueChange).toHaveBeenCalledWith(
+      [expect.objectContaining({ name: 'sirius.png' })],
+      expect.objectContaining({ name: 'photos' })
     )
+  }
+})
+
+/** A file outside `accept`, or beyond the first without `multiple`, is reported and announced. */
+export const RejectsFiles = meta.story({
+  name: 'Rejects files',
+  args: { name: 'permit', onValueChange: fn(), onReject: fn() },
+  render: (args) => (
+    <FileUpload
+      {...args}
+      name={args.name}
+      inputAttributes={{ accept: '.pdf' }}
+      style={styles.width}
+    >
+      Drop the permit here
+    </FileUpload>
+  ),
+  play: async ({ args, canvas, canvasElement }) => {
+    const area = canvasElement.querySelector('input[type="file"]')?.closest('label')?.parentElement
+    if (!area) throw new Error('Drop area not found')
+    const cursed = new File(['x'], 'cursed.exe', { type: 'application/x-msdownload' })
+    const permit = new File(['x'], 'permit.pdf', { type: 'application/pdf' })
+    const dataTransfer = new DataTransfer()
+    dataTransfer.items.add(cursed)
+    dataTransfer.items.add(permit)
+    area.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }))
+    await expect(args.onReject).toHaveBeenCalledWith([cursed])
+    await expect(args.onValueChange).toHaveBeenCalledWith([permit], expect.anything())
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('1 file was not accepted.')
+    )
+  }
+})
+
+const attributeChange = fn()
+
+/** A picked file leaves the input empty, so picking the same file again is a change, and `inputAttributes.onChange` still runs. */
+export const PickedFiles = meta.story({
+  name: 'Picked files',
+  args: { name: 'permit', onValueChange: fn() },
+  render: ({ name, onValueChange }) => (
+    <FileUpload
+      name={name}
+      onValueChange={onValueChange}
+      inputAttributes={{ onChange: attributeChange }}
+    >
+      Pick the permit
+    </FileUpload>
+  ),
+  play: async ({ args, canvasElement }) => {
+    attributeChange.mockClear()
+    const input = canvasElement.querySelector('input[type="file"]')
+    if (!(input instanceof HTMLInputElement)) throw new Error('FileUpload input not rendered')
+    const permit = new File(['x'], 'permit.pdf', { type: 'application/pdf' })
+    await userEvent.upload(input, permit)
+    await expect(args.onValueChange).toHaveBeenCalledWith([permit], expect.anything())
+    await expect(attributeChange).toHaveBeenCalledTimes(1)
+    await expect(input.files).toHaveLength(1)
+    await expect(input.files?.[0]).toBe(permit)
+    // The picker opening empties the input, so the same file is a change again.
+    await userEvent.upload(input, permit)
+    await expect(args.onValueChange).toHaveBeenCalledTimes(2)
+    await expect(input.files?.[0]).toBe(permit)
   }
 })
 

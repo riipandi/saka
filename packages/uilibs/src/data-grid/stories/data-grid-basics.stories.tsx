@@ -9,7 +9,7 @@ import type {
   SortingState
 } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
-import { expect, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import {
   DataGrid,
   DataGridContainer,
@@ -22,6 +22,8 @@ import {
 } from '../'
 import preview from '../../../.storybook/preview'
 import { Avatar, AvatarFallback } from '../../base/avatar'
+import { Button } from '../../base/button'
+import { expectForcedColors } from '../../contracts/motion'
 import { Card, CardContent } from '../../extra/card'
 import { CountryFlag, demoData, type IBook } from './_mocks'
 import { stackStyles as s } from './_mocks.stylex'
@@ -191,11 +193,70 @@ export const Pagination = meta.story({
     await expect(pages.getByRole('button', { name: 'Go to next page' })).toBeVisible()
     await expect(pages.queryByRole('combobox')).toBeNull()
     await expect(pages.queryByText(/of 10/)).toBeNull()
+    // The current page is a tint, which forced colors repaint to the page: it takes a system color.
+    const current = pages
+      .getAllByRole('button')
+      .find((b) => b.getAttribute('aria-current') === 'page')
+    if (!current) throw new Error('No current page button')
+    await expectForcedColors(current, ['background-color'])
+  }
+})
+
+/** Past the page-button limit, the two ellipsis buttons are named for the page they jump to. */
+export const PageGroups = meta.story({
+  name: 'Page groups',
+  parameters: { docs: { source: { code: `<DataGridPagination table={table} moreLimit={1} />` } } },
+  render: () => {
+    const columns = useMemo<ColumnDef<DataGridFeatures, IBook>[]>(
+      () => [
+        { accessorKey: 'title', header: 'Title', size: 200 },
+        { accessorKey: 'author', header: 'Author', size: 200 }
+      ],
+      []
+    )
+    const table = useDemoTable(columns)
+
+    return (
+      <DataGrid table={table} recordCount={demoData?.length || 0}>
+        <div {...stylex.props(s.stack)}>
+          <DataGridContainer>
+            <DataGridScrollArea table={table}>
+              <DataGridTable aria-label='Novels' table={table} />
+            </DataGridScrollArea>
+          </DataGridContainer>
+          <DataGridPagination table={table} moreLimit={1} />
+        </div>
+      </DataGrid>
+    )
+  },
+  play: async ({ canvas }) => {
+    const pages = within(await canvas.findByRole('navigation', { name: 'Pagination' }))
+    // One page button fits, so the next group is behind an ellipsis that says where it goes.
+    await userEvent.click(pages.getByRole('button', { name: 'Next pages, go to page 2' }))
+    await userEvent.click(
+      await pages.findByRole('button', { name: 'Previous pages, go to page 1' })
+    )
+    await expect(
+      await pages.findByRole('button', { name: 'Next pages, go to page 2' })
+    ).toBeVisible()
   }
 })
 
 /** Cell border. */
 export const CellBorder = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<DataGrid table={table} recordCount={books.length} tableLayout={{ cellBorder: true }}>
+  <DataGridContainer>
+    <DataGridScrollArea table={table}>
+      <DataGridTable aria-label='Novels' table={table} />
+    </DataGridScrollArea>
+  </DataGridContainer>
+</DataGrid>`
+      }
+    }
+  },
   name: 'Cell border',
   render: () => {
     const columns = useMemo<ColumnDef<DataGridFeatures, IBook>[]>(
@@ -509,6 +570,66 @@ const plainColumns: ColumnDef<DataGridFeatures, IBook>[] = [
   { accessorKey: 'title', header: 'Title', size: 220 },
   { accessorKey: 'author', header: 'Author', size: 180 }
 ]
+
+/** `recordCount` is the filtered count: a filter that leaves fewer pages than the current one brings the pager back in range. */
+export const PaginationFiltered = meta.story({
+  name: 'Pagination, filtered',
+  parameters: {
+    docs: {
+      source: {
+        code: `const rows = onlyDanBrown ? data.filter((row) => row.author === 'Dan Brown') : data
+
+<DataGrid table={table} recordCount={rows.length}>
+  …
+  <DataGridPagination table={table} />
+</DataGrid>`
+      }
+    }
+  },
+  render: () => {
+    const [onlyAngels, setOnlyAngels] = useState(false)
+    const rows = useMemo(
+      () => (onlyAngels ? demoData.filter((row) => row.title === 'Angels & Demons') : demoData),
+      [onlyAngels]
+    )
+    const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 5 })
+    const table = useTable({
+      features: dataGridFeatures,
+      columns: plainColumns,
+      data: rows,
+      pageCount: Math.ceil(rows.length / pagination.pageSize),
+      // Server-side paging keeps the page where it is when the count shrinks; the pager must not follow.
+      autoResetPageIndex: false,
+      getRowId: (row: IBook) => row.id,
+      state: { pagination },
+      onPaginationChange: setPagination
+    })
+
+    return (
+      <DataGrid table={table} recordCount={rows.length}>
+        <div {...stylex.props(s.stack)}>
+          <Button variant='outline' onClick={() => setOnlyAngels(true)}>
+            Only Angels &amp; Demons
+          </Button>
+          <DataGridContainer>
+            <DataGridScrollArea table={table}>
+              <DataGridTable aria-label='Novels' table={table} />
+            </DataGridScrollArea>
+          </DataGridContainer>
+          <DataGridPagination table={table} />
+        </div>
+      </DataGrid>
+    )
+  },
+  play: async ({ canvas }) => {
+    const pager = within(await canvas.findByRole('navigation', { name: 'Pagination' }))
+    await userEvent.click(pager.getByRole('button', { name: 'Go to page 2' }))
+    await expect(await canvas.findByText('6 - 10 of 10')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Only Angels & Demons' }))
+    await waitFor(() => expect(canvas.getByText('1 - 1 of 1')).toBeVisible())
+    await expect(canvas.getByRole('cell', { name: 'Angels & Demons' })).toBeVisible()
+  }
+})
 
 /** `border` on the container draws an edge around the grid; the default has none. */
 export const ContainerBorder = meta.story({

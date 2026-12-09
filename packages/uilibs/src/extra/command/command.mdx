@@ -84,7 +84,7 @@ Pass group objects that each hold their own `items`, and put a `CommandSeparator
 
 ## Accessibility
 
-The input is a `combobox` and the list a `listbox` of `option`s. `CommandDialog` is a `dialog` named and described by `labels.title` and `labels.description`, which are read but not shown. Focus stays in the input while the arrows move the highlight. The `Keyboard` story walks the keys below, and the `Open` story keeps the palette open so the accessibility check reads it.
+The input is a `combobox` named by `labels.search` (a placeholder is not a name) and the list a `listbox` of `option`s. `CommandDialog` is a `dialog` named and described by `labels.title` and `labels.description`, which are read but not shown. Focus stays in the input while the arrows move the highlight. The `Keyboard` story walks the keys below, and the `Open` story keeps the palette open so the accessibility check reads it.
 
 | Key         | Action                                                                                   |
 | ----------- | ---------------------------------------------------------------------------------------- |
@@ -126,6 +126,10 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 
 ### CommandInput
 
+| Prop     | Description                                                                                                                   |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `labels` | `{ search }` <br /> Name of the search field. Default `Search`. An `aria-label` or `aria-labelledby` of your own replaces it. |
+
 | Data attribute    | Description                              |
 | ----------------- | ---------------------------------------- |
 | `data-disabled`   | Present when the field is disabled.      |
@@ -149,8 +153,10 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 - `Command` sets `inline` and `open` itself and does not take them.
 - With `selected`, `value`, `defaultValue`, and `onValueChange` still mean the search text, as in Autocomplete, and the list's `autoHighlight` stays on unless it is `false` (`'always'` is not offered by the Combobox).
 - A selected item's row also takes `aria-selected` and `data-selected`.
+- Decide `selected` once: give it for the whole life of the component, `null` while nothing is chosen, or never. Moving it between `undefined` and a value swaps the Autocomplete root for the Combobox root, which remounts the list and loses the typed text and the scroll position.
 - A search matches the text from `itemToStringValue`, so include any keywords there.
 - On the page, `Command` draws its own 1px `borderNeutral` edge; inside a `CommandDialog` it draws none, because the dialog's ring and `shadow.overlay` are the edge.
 - `CommandInput` draws no focus ring on purpose: the field is always focused while the palette is open, so the caret is the indicator.
 - `CommandShortcut` only shows text. It registers no hotkey; the story uses `@tanstack/react-hotkeys` for that.
 - Under a coarse pointer (a phone or a tablet in the hand) the search text of `CommandInput` is 16 px, so iOS does not zoom the page when the field takes the focus.
+- The highlighted item's start-edge bar is drawn in the system `Highlight` color in forced colors, which repaint the fill and the theme color to the page.

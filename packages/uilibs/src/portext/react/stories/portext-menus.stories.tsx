@@ -74,6 +74,13 @@ export const Output = meta.story({
  * contrast on the panel is at least 3:1 in both themes. Tabbing back into the text shows it again.
  */
 export const OutputFocus = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' features={{ outputView: true }} defaultValue={value} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -162,6 +169,13 @@ const contextEditor = () => (
  * icon; a row shows a shortcut only where a key is bound.
  */
 export const ContextMenuOpen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => contextEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -206,6 +220,13 @@ export const ContextMenuOpen = meta.story({
 
 /** Inside a table cell the menu gains a Table submenu: row and column actions, header row, and reset widths. */
 export const ContextMenuTable = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => contextEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -238,6 +259,13 @@ export const ContextMenuTable = meta.story({
  * focus back in the editor.
  */
 export const ContextMenuKeyboard = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => contextEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -259,6 +287,13 @@ export const ContextMenuKeyboard = meta.story({
 
 /** Duplicate runs its command on the block under the caret. */
 export const ContextMenuDuplicate = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => contextEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -274,6 +309,13 @@ export const ContextMenuDuplicate = meta.story({
 
 /** With text selected the menu gains Format: the marks with their icons and keys, then Clear formatting. */
 export const ContextMenuFormat = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -312,6 +354,13 @@ export const ContextMenuFormat = meta.story({
 
 /** Inside a link the menu leads with the link actions in place of Add link. */
 export const ContextMenuLink = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -333,6 +382,13 @@ export const ContextMenuLink = meta.story({
 
 /** Insert offers the blocks the slash menu inserts that are not a turn into: a table and a divider here. */
 export const ContextMenuInsert = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -361,6 +417,13 @@ export const ContextMenuInsert = meta.story({
 
 /** Copy as Markdown writes the markdown of the selection to the clipboard: `**Langdon**` for a bold word. */
 export const ContextMenuCopyMarkdown = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -380,6 +443,13 @@ export const ContextMenuCopyMarkdown = meta.story({
 
 /** Paste as plain text inserts the text of the clipboard with the markdown syntax kept as typed. */
 export const ContextMenuPastePlain = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -427,6 +497,13 @@ const selectionRead = (canvas: ReturnType<typeof within>) =>
  * the selection still types. A caret hides the bar.
  */
 export const FloatingToolbar = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -515,6 +592,13 @@ export const FloatingToolbarSpacing = meta.story({
 
 /** Bold in the bar toggles the mark on the selection, as the top toolbar's Bold does. */
 export const FloatingToolbarBold = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -536,6 +620,13 @@ export const FloatingToolbarBold = meta.story({
 
 /** The text style menu turns the block into a heading. */
 export const FloatingToolbarStyle = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -549,6 +640,13 @@ export const FloatingToolbarStyle = meta.story({
 
 /** The bar stays away while the pointer is still dragging the selection, and shows when it is released. */
 export const FloatingToolbarDrag = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -563,6 +661,13 @@ export const FloatingToolbarDrag = meta.story({
 
 /** The bar steps aside for the context menu, and comes back when the menu closes. */
 export const FloatingToolbarMenu = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -580,6 +685,13 @@ export const FloatingToolbarMenu = meta.story({
 
 /** In a code editor the selection belongs to the code, so no bar shows. */
 export const FloatingToolbarCode = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => (
     <PortextEditor
       aria-label='Chapter'
@@ -603,6 +715,13 @@ export const FloatingToolbarCode = meta.story({
 
 /** The presets without the feature draw no bar over a selection. */
 export const FloatingToolbarOff = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' defaultValue={value} />`
+      }
+    }
+  },
   render: () => <PortextEditor aria-label='Chapter' defaultValue={richLetter} />,
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -618,6 +737,13 @@ export const FloatingToolbarOff = meta.story({
  * second Escape in the text puts the bar away for that selection.
  */
 export const FloatingToolbarKeyboard = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -650,6 +776,13 @@ export const FloatingToolbarKeyboard = meta.story({
  * bubble, and no format bar.
  */
 export const FloatingToolbarLink = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor aria-label='Chapter' preset='full' defaultValue={value} />`
+      }
+    }
+  },
   render: () => richEditor(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -725,6 +858,19 @@ export const Mentions = meta.story({
 
 /** The menu is open on `@`: every person the search found, the first highlighted. */
 export const MentionsOpen = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  features={{ mentions: true }}
+  onMentionSearch={findPeople}
+  defaultValue={value}
+/>`
+      }
+    }
+  },
   render: () => mentions(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -743,6 +889,19 @@ export const MentionsOpen = meta.story({
 
 /** While the search is pending the menu says so; a search that finds no one says that. */
 export const MentionsStates = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  features={{ mentions: true }}
+  onMentionSearch={findPeople}
+  defaultValue={value}
+/>`
+      }
+    }
+  },
   render: () => mentions(pending),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
@@ -755,6 +914,19 @@ export const MentionsStates = meta.story({
 
 /** A query nobody matches shows the empty state, and Escape closes the menu. */
 export const MentionsEmpty = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<PortextEditor
+  aria-label='Chapter'
+  preset='full'
+  features={{ mentions: true }}
+  onMentionSearch={findPeople}
+  defaultValue={value}
+/>`
+      }
+    }
+  },
   render: () => mentions(),
   play: async ({ canvasElement }) => {
     const editor = await editorIn(canvasElement, 'Chapter')

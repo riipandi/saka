@@ -176,7 +176,11 @@ function copyChildren(source: Node, target: Element, clean: Document) {
       element.setAttribute('target', '_blank')
       element.setAttribute('rel', 'noopener noreferrer')
     }
-    if (tag === 'img') element.setAttribute('loading', 'lazy')
+    if (tag === 'img') {
+      element.setAttribute('loading', 'lazy')
+      // A remote image must not learn which page, or which draft, the reader is on.
+      element.setAttribute('referrerpolicy', 'no-referrer')
+    }
     copyChildren(child, element, clean)
     target.append(element)
   }

@@ -6,8 +6,9 @@ import {
   expectControlHeights,
   expectHighlightedItem
 } from '../../contracts/control-sizes'
+import { expectGapOwned } from '../../contracts/hit-area'
 import { pressUntil } from '../../contracts/keyboard'
-import { gone } from '../../contracts/overlay'
+import { gone, highlightedOption } from '../../contracts/overlay'
 import { Axis } from '../../contracts/story-axes'
 import { controlSizes } from '../../styles/control.stylex'
 import {
@@ -31,7 +32,7 @@ const meta = preview.meta({
   component: Menubar
 })
 
-// F-12: axe fails the menubar in WebKit only (Base UI's focus guards), so the nightly WebKit run skips it.
+// Axe fails the menubar in WebKit only (Base UI's focus guards), so the nightly WebKit run skips it.
 // The popup placement lives on `MenubarContent`, so its props reach the story as args beside the bar's.
 type PlaygroundArgs = ComponentProps<typeof Menubar> &
   Pick<ComponentProps<typeof MenubarContent>, 'side' | 'sideOffset' | 'align' | 'alignOffset'>
@@ -328,7 +329,15 @@ export const Sizes = meta.story({
       )}
     </Axis>
   ),
-  play: async ({ canvasElement }) => await expectControlHeights(canvasElement)
+  play: async ({ canvasElement }) => {
+    await expectControlHeights(canvasElement)
+    // The 2px gap between two triggers belongs to a trigger.
+    for (const bar of canvasElement.querySelectorAll('[role="menubar"]')) {
+      const [first, second] = bar.querySelectorAll('[role="menuitem"]')
+      if (!first || !second) throw new Error('Menubar triggers not found')
+      await expectGapOwned(first, second)
+    }
+  }
 })
 
 function Bar({ defaultOpen }: { defaultOpen?: boolean }) {
@@ -358,7 +367,7 @@ function Bar({ defaultOpen }: { defaultOpen?: boolean }) {
   )
 }
 
-// F-12: the open popup brings Base UI's focus guards, which axe fails in WebKit only.
+// The open popup brings Base UI's focus guards, which axe fails in WebKit only.
 // The a11y gate runs after `play`, when a menu a play opened has closed again: this story keeps
 // the first menu open so the gate checks it.
 export const Open = meta.story({
@@ -372,9 +381,7 @@ export const Open = meta.story({
 })
 
 const popupInKeyboard = () => screen.queryByRole('menu')
-const highlightedName = () =>
-  screen.queryAllByRole('menuitem').find((item) => item.hasAttribute('data-highlighted'))
-    ?.textContent ?? null
+const highlightedName = () => highlightedOption('menuitem')?.textContent ?? null
 
 /** Tab enters the bar once, the arrows move between the triggers, and Enter, Space, or ArrowDown opens a menu. */
 export const Keyboard = meta.story({

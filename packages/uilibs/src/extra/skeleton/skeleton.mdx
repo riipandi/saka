@@ -51,6 +51,10 @@ A skeleton says nothing to assistive technology. Put the state on the container 
 
 <Canvas of={Stories.AsElement} />
 
+## Accessibility
+
+The block is an empty `div` with no role or name, so it tells assistive technology nothing about the loading state. Wrap loading content in a `role="status"` container with `aria-busy` and a visually hidden label, as in the example above.
+
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
@@ -67,4 +71,3 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 ## Caveats
 
 - A unit step must be one of `0`, `0.5`, `1`, `1.5`, `2` to `10`, then `12`, `14`, `16`, `18`, `20`; any other length is a string.
-- The block is an empty `div` with no role or name, so it tells assistive technology nothing about the loading state. Wrap loading content in a `role="status"` container with `aria-busy` and a visually hidden label, as in the example above.

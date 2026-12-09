@@ -51,6 +51,13 @@ The badge is centered on the corner of the element's box.
 
 <Canvas of={Stories.Rtl} />
 
+## Accessibility
+
+The badge takes no presses of its own and answers no keys. Say what it counts:
+
+- Name the control so the name includes it (`aria-label='Owl post, 3 unread'`) and pass `aria-hidden` to the `Badge`, or put the meaning in text only a screen reader sees inside the badge. A bare `3` beside an avatar says nothing.
+- A status dot is a `Badge` with no children, sized with `style`. Give it a name the same way, or hide it if the color is not the only carrier of the status.
+
 ## API reference
 
 `BadgeAnchor` also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
@@ -69,7 +76,5 @@ The badge is centered on the corner of the element's box.
 
 ## Caveats
 
-- Say what the badge counts. Either name the control so the name includes it (`aria-label='Owl post, 3 unread'`) and pass `aria-hidden` to the `Badge`, or put the meaning in text only a screen reader sees inside the badge. A bare `3` beside an avatar says nothing.
-- A status dot is a `Badge` with no children, sized with `style`. Give it a name the same way, or hide it if the color is not the only carrier of the status.
 - The badge does not take presses of its own, and sits above the element only by paint order. A badge that must be pressed belongs in the layout, not in a `BadgeAnchor`.
 - The wrapper is `inline-flex` and `fit-content`: wrapping a block that should fill its row needs a `style` that sets its width.

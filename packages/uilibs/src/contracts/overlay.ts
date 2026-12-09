@@ -1,4 +1,4 @@
-import { expect, waitFor } from 'storybook/test'
+import { expect, screen, waitFor } from 'storybook/test'
 
 /**
  * How long a wait for a popup, a drop animation, or an exit transition may take. A popup stays in
@@ -49,8 +49,18 @@ export function expectScrollsIntoView(element: HTMLElement, block: 'start' | 'en
   )
 }
 
-/** The text of the screen-reader announcement a keyboard drag makes. */
-export const live = () => document.querySelector('[aria-live]')?.textContent ?? ''
+/** The text of the screen-reader announcement a keyboard drag makes (dnd-kit's live region). */
+export const live = () => document.querySelector('[id^="DndLiveRegion"]')?.textContent ?? ''
+
+const isHighlighted = (item: Element) => item.hasAttribute('data-highlighted')
+
+/** The option or menu item the arrows moved to: the one Base UI marks `data-highlighted`. */
+export const highlightedOption = (role: 'option' | 'menuitem' = 'option') =>
+  screen.queryAllByRole(role).find(isHighlighted)
+
+/** Where `highlightedOption` sits among the items of `role`, or `-1` when none is highlighted. */
+export const highlightedIndex = (role: 'option' | 'menuitem' = 'option') =>
+  screen.queryAllByRole(role).findIndex(isHighlighted)
 
 /** Whether an item or column is lifted by a drag. */
 export const lifted = () => document.querySelector('[data-dragging="true"]') !== null

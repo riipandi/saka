@@ -21,19 +21,16 @@ These are the library's `dependencies`. The first line is what every app needs; 
 
 ```sh
 # Every app
-pnpm add @base-ui/react @stylexjs/stylex @keyline-icons/react allo-font react react-dom
+pnpm add @base-ui/react @stylexjs/stylex @keyline-icons/react allo-font @fontsource-variable/reddit-mono @fontsource-variable/noto-sans-arabic react react-dom
 
 # Atoms in a style (see Styling)
 pnpm add @stylexjs/atoms
-
-# ThemeProvider (its script runs before first paint)
-pnpm add @tanstack/react-router
 
 # Calendar
 pnpm add react-day-picker
 
 # Input Phone
-pnpm add react-phone-number-input
+pnpm add react-phone-number-input country-flag-icons
 
 # Data Grid
 pnpm add @tanstack/react-table @tanstack/react-virtual
@@ -54,9 +51,39 @@ pnpm add react-resizable-panels
 pnpm add @codemirror/commands @codemirror/lang-markdown @codemirror/language @codemirror/language-data @codemirror/state @codemirror/view @lezer/highlight @portabletext/html @portabletext/markdown @portabletext/react @portabletext/repair @portabletext/schema @portabletext/toolkit @portabletext/types @prosemirror-adapter/react prosemirror-commands prosemirror-dropcursor prosemirror-gapcursor prosemirror-history prosemirror-inputrules prosemirror-keymap prosemirror-model prosemirror-state prosemirror-tables prosemirror-transform prosemirror-view
 ```
 
+## Compile and import
+
+The library ships as source, so your build compiles it with the rest of your app. Three things must be in place before the first component renders.
+
+**Compile the StyleX.** Add the StyleX plugin for your bundler, with CSS layers on and `reset` listed before the plugin's own layers, so a component style always wins over the reset. Keep the real `:dir()` selector too: for an older browser target, the CSS compiler rewrites `:dir(rtl)` into a list of `:lang()` rules, and a style that flips with the reading direction then follows the language instead. The Vite setup, with `lightningcss` for the compiler:
+
+```ts
+// vite.config.ts
+import stylex from '@stylexjs/unplugin/vite'
+import { Features } from 'lightningcss'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    stylex({
+      useCSSLayers: { before: ['reset'], prefix: 'stylex' },
+      lightningcssOptions: { exclude: Features.DirSelector }
+    })
+  ]
+})
+```
+
+**Import the stylesheet once.** Put this at the top of the entry file, where the app starts. It brings the reset (in a `reset` layer, first), the three font families from the packages in the install line, and the `base` layer: `border-box` sizing, smooth scrolling unless the user asks for less motion, and the page color, text color, and font on `body`. Your bundler must handle CSS and `woff2` imports.
+
+```ts
+import 'uilibs/assets/globals.css'
+```
+
+**Set the reading direction.** Components use logical properties and `:dir()`, so `dir` on `<html>` (or on a subtree) turns the layout, and `UIProvider direction` tells the parts that read a direction in script. [Theming](?path=/docs/documentation-theming--docs), "Right to left", has the details. Leave `dir` unset only for a page that is always left to right.
+
 ## Set up
 
-Put `UIProvider` and `ThemeProvider` once at the root, and render `ThemeSwitcher` wherever the user should change theme. [Theming](?path=/docs/documentation-theming--docs) has the props, the dark theme, one-off scopes, and right-to-left text.
+Put `UIProvider` and `ThemeProvider` once at the root, and render `ThemeSwitcher` wherever the user should change theme. [Theming](?path=/docs/documentation-theming--docs) has the props, the dark theme, one-off scopes, and right-to-left text. The provider assumes a client-rendered page: it sets the theme when React mounts, and a page that must not flash the default theme boots it from its shell with `bootTheme` (see Theming, "Before first paint").
 
 ```tsx
 import { UIProvider } from 'uilibs/base/provider'
@@ -72,6 +99,17 @@ export function Root({ children }: { children: React.ReactNode }) {
     </UIProvider>
   )
 }
+```
+
+Mount `TooltipProvider` once if you use [Tooltip](?path=/docs/base-components-tooltip--docs), which sets the shared open delay, and `ToastProvider` with a single `Toaster` if you call `toast` ([Toast](?path=/docs/base-components-toast--docs)). Put both inside `ThemeProvider`, around `children`, so the toast viewport is on the page for every route.
+
+```tsx
+<TooltipProvider>
+  <ToastProvider>
+    {children}
+    <Toaster />
+  </ToastProvider>
+</TooltipProvider>
 ```
 
 ## Where to go next

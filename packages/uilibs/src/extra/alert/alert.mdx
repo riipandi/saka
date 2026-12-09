@@ -56,6 +56,15 @@ A glyph, an inline action, and a notice that runs out of its parent.
 
 <Canvas of={Stories.AsElement} />
 
+## Accessibility
+
+An alert has no role by default, so a page of static notices adds no live regions, and it takes no keys. Choose how it is announced:
+
+- Pass `announce` for a notice that shows up after load, such as a saved or failed message: it becomes a polite live region (`role='status'`).
+- Pass `role='alert'` for an error the user must act on at once.
+- The `color` alone says nothing to a user who cannot tell the colors apart or hears the page read out. Give the alert an `icon` or put the meaning in its text (a title such as `Warning`), never only in the tint.
+- `AlertTitle` is a real heading, so set `level` to fit the page's outline.
+
 ## API reference
 
 Every part also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
@@ -79,6 +88,4 @@ Every part also takes `style`: StyleX styles that replace `className` and `style
 
 ## Caveats
 
-- An alert has no role by default, so a page of static notices adds no live regions. Pass `announce` for a notice that shows up after load, such as a saved or failed message, and `role='alert'` for an error the user must act on at once.
 - `AlertAction` must be a direct child of `Alert`: `inline` moves only the actions it finds among the direct children.
-- `AlertTitle` is a real heading, so set `level` to fit the page's outline.

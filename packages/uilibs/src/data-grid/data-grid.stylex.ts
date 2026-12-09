@@ -138,11 +138,23 @@ export const dataGridCellSelectionStyles = stylex.create({
   selectedPinned: {
     backgroundColor: `color-mix(in oklab, ${colors.backgroundPrimary} 4%, ${colors.backgroundPage})`
   },
+  // Forced colors drop the tint that tells the anchor from the rest of the range, so the anchor
+  // takes an inset outline.
   focused: {
-    backgroundColor: 'transparent'
+    backgroundColor: 'transparent',
+    outline: {
+      default: 'none',
+      '@media (forced-colors: active)': `${stroke.ring2} solid Highlight`
+    },
+    outlineOffset: { default: 0, '@media (forced-colors: active)': `calc(-1 * ${stroke.ring2})` }
   },
   focusedPinned: {
-    backgroundColor: colors.backgroundPage
+    backgroundColor: colors.backgroundPage,
+    outline: {
+      default: 'none',
+      '@media (forced-colors: active)': `${stroke.ring2} solid Highlight`
+    },
+    outlineOffset: { default: 0, '@media (forced-colors: active)': `calc(-1 * ${stroke.ring2})` }
   },
   // Tint only: the dashed region outline is one overlay element drawn by
   // the fill session, so neighboring target cells never double their edges.
@@ -163,7 +175,10 @@ export const dataGridCellSelectionStyles = stylex.create({
       borderInlineStartWidth: 0,
       borderTopWidth: 0,
       borderStyle: 'solid',
-      borderColor: colors.foregroundPrimary,
+      borderColor: {
+        default: colors.foregroundPrimary,
+        '@media (forced-colors: active)': 'Highlight'
+      },
       bottom: 'var(--data-grid-overlay-bottom, -1px)',
       boxSizing: 'border-box',
       content: '""',
@@ -201,38 +216,62 @@ export const dataGridCellSelectionStyles = stylex.create({
   // divider (the merge order puts edges after dividers).
   edgeTop: {
     '::before': {
-      borderTopColor: colors.foregroundPrimary,
+      borderTopColor: {
+        default: colors.foregroundPrimary,
+        '@media (forced-colors: active)': 'Highlight'
+      },
       borderTopStyle: 'solid',
-      borderTopWidth: stroke.ring1
+      borderTopWidth: { default: stroke.ring1, '@media (forced-colors: active)': stroke.ring2 }
     }
   },
   edgeEnd: {
     '::before': {
-      borderInlineEndColor: colors.foregroundPrimary,
+      borderInlineEndColor: {
+        default: colors.foregroundPrimary,
+        '@media (forced-colors: active)': 'Highlight'
+      },
       borderInlineEndStyle: 'solid',
-      borderInlineEndWidth: stroke.ring1
+      borderInlineEndWidth: {
+        default: stroke.ring1,
+        '@media (forced-colors: active)': stroke.ring2
+      }
     }
   },
   edgeBottom: {
     '::before': {
-      borderBottomColor: colors.foregroundPrimary,
+      borderBottomColor: {
+        default: colors.foregroundPrimary,
+        '@media (forced-colors: active)': 'Highlight'
+      },
       borderBottomStyle: 'solid',
-      borderBottomWidth: stroke.ring1
+      borderBottomWidth: { default: stroke.ring1, '@media (forced-colors: active)': stroke.ring2 }
     }
   },
   edgeStart: {
     '::before': {
-      borderInlineStartColor: colors.foregroundPrimary,
+      borderInlineStartColor: {
+        default: colors.foregroundPrimary,
+        '@media (forced-colors: active)': 'Highlight'
+      },
       borderInlineStartStyle: 'solid',
-      borderInlineStartWidth: stroke.ring1
+      borderInlineStartWidth: {
+        default: stroke.ring1,
+        '@media (forced-colors: active)': stroke.ring2
+      }
     }
   },
   focusedRing: {
     '::before': {
-      borderBottomWidth: stroke.ring1,
-      borderInlineEndWidth: stroke.ring1,
-      borderInlineStartWidth: stroke.ring1,
-      borderTopWidth: stroke.ring1
+      borderBottomWidth: { default: stroke.ring1, '@media (forced-colors: active)': stroke.ring2 },
+      borderInlineEndWidth: {
+        default: stroke.ring1,
+        '@media (forced-colors: active)': stroke.ring2
+      },
+      borderInlineStartWidth: {
+        default: stroke.ring1,
+        '@media (forced-colors: active)': stroke.ring2
+      },
+      borderTopWidth: { default: stroke.ring1, '@media (forced-colors: active)': stroke.ring2 }
     }
   },
   // Boundary clamps: zero the overshoot where the overlay would be clipped
@@ -575,9 +614,9 @@ export const dataGridColumnFilterStyles = stylex.create({
   clearRow: { justifyContent: 'center' },
   optionBox: {
     alignItems: 'center',
-    // Unchecked border matches the base Checkbox (borderNeutralFaded), not
+    // Unchecked border matches the base Checkbox (borderControl), not
     // the source's always-primary outline.
-    borderColor: colors.borderNeutralFaded,
+    borderColor: colors.borderControl,
     borderRadius: radius.small,
     borderStyle: 'solid',
     borderWidth: stroke.ring1,
@@ -592,7 +631,6 @@ export const dataGridColumnFilterStyles = stylex.create({
     borderColor: colors.backgroundPrimary,
     color: fixedColors.onBackgroundPrimary
   },
-  optionBoxUnchecked: { opacity: 0.5 },
   optionCheckIcon: { height: unit.x4, width: unit.x4 },
   iconHidden: { visibility: 'hidden' },
   optionIcon: {

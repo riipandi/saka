@@ -377,6 +377,7 @@ function ImageView({
       width={typeof value.width === 'number' ? value.width : undefined}
       height={typeof value.height === 'number' ? value.height : undefined}
       loading='lazy'
+      referrerPolicy='no-referrer'
       {...stylex.props(prose.block, prose.image, last && prose.last)}
     />
   )

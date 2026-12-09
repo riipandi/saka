@@ -11,6 +11,15 @@
  *     row says it comes from Base UI (a pass-through the library never reads);
  *   - unnamed part: an exported component the page never mentions.
  *
+ * Accessibility (a page is read as a whole: the section, the keys, and the stories that prove them):
+ *   - no section: a page has a `Key` table, or a `## Caveats` item that states a naming or
+ *     announcement rule (`aria-label`, `aria-labelledby`, an accessible name, a screen reader, a
+ *     live region), and no `## Accessibility` section;
+ *   - no `Keyboard` story: the section has a `Key` table and the stories of the folder (or its
+ *     `stories/` folder) export no `Keyboard`;
+ *   - no `Open` story: the folder draws a popup (a `PopupShell`, or a base component that does)
+ *     and its stories export no `Open`.
+ *
  * Playgrounds (`export const Playground = meta.story({…})`, its `controls.include`; the CSF 4 factory
  * call, with `meta.type<…>()` before `.story` when the story adds args the component lacks):
  *   - dead control: an `include` name that `render` never reads (neither named, nor forwarded
@@ -19,7 +28,7 @@
  *   - hidden control: an `argTypes` entry that `include` does not list;
  *   - gap: a part the Playground renders has a documented scalar prop (`boolean`, `number`,
  *     `string`, or a list of values) or a glyph prop that `include` does not offer. Callbacks,
- *     `labels`, `style`, `render`, and other slots are never controls.
+ *     `labels`, `style`, `render`, `aria-*` names, and other slots are never controls.
  *
  * `known` holds the findings that stay open on purpose. An entry that no longer matches a finding
  * fails the run, so the list cannot rot.
@@ -37,6 +46,12 @@ interface Known {
 }
 
 const known: Known[] = [
+  {
+    file: 'data-grid/data-grid.mdx',
+    finding: 'Accessibility: the folder draws a popup and has no `Open` story',
+    reason:
+      'A table, not an overlay: its column menus and page-size select are the base popups, which their own `Open` stories cover.'
+  },
   {
     file: 'base/separator/separator.stories.tsx',
     finding: 'Playground: `Separator` documents `orientation` and `include` does not offer it',
@@ -216,6 +231,29 @@ function isScalar(type: string): boolean {
 const isGlyph = (type: string) => /^(glyph component|`(ComponentType|Glyph)\b)/.test(type)
 
 // ---------------------------------------------------------------------------------------------
+// Accessibility
+// ---------------------------------------------------------------------------------------------
+
+/** The text of the `## <heading>` section of a page, up to the next `## `, or `undefined`. */
+function sectionText(page: string, heading: string): string | undefined {
+  const start = new RegExp(`^## ${heading}\\s*$`, 'm').exec(page)
+  if (!start) return undefined
+  const rest = page.slice(start.index + start[0].length)
+  const end = rest.search(/^## /m)
+  return end < 0 ? rest : rest.slice(0, end)
+}
+
+const hasKeyTable = (text: string) => /^\|\s*Key\s*\|/m.test(text)
+
+/** A rule about a name or an announcement: it is an accessibility note wherever it is written. */
+const accessibilityNote =
+  /`aria-label(?:ledby)?`|accessible name|screen reader|live region|`role=['"](?:status|alert)['"]`/i
+
+/** Whether `name` is an exported story (`export const Keyboard = …`) in any of the sources. */
+const exportsStory = (sources: string[], name: string) =>
+  sources.some((source) => new RegExp(`export const ${name}\\b`).test(source))
+
+// ---------------------------------------------------------------------------------------------
 // Props a part declares itself
 // ---------------------------------------------------------------------------------------------
 
@@ -367,7 +405,17 @@ const neverControl = (name: string) =>
   name === 'i18n' ||
   name === 'name' ||
   name === 'id' ||
+  name.startsWith('aria-') ||
   /^on[A-Z]/.test(name)
+
+/** The folders that draw a popup of their own: their sources use `PopupShell` or a `.Positioner`. */
+const popupFolders = new Set(
+  files
+    .filter((file) => file.endsWith('.tsx') && !/\.(stories|test)\./.test(file))
+    .filter((file) => /\bPopupShell\b|\.Positioner\b/.test(stripComments(read(file))))
+    .map((file) => dirname(file))
+)
+const openChecked = new Set<string>()
 
 for (const page of pages) {
   const folder = dirname(page)
@@ -393,6 +441,43 @@ for (const page of pages) {
   const folderPages = pages.filter((other) => dirname(other) === folder).map(read)
   const sections = sectionsOf(text)
   const rel = relative(srcDir, page)
+
+  // The stories that can prove the page: the folder's own and those in its `stories/` folder.
+  const storySources = files
+    .filter(
+      (file) =>
+        file.endsWith('.stories.tsx') &&
+        (dirname(file) === folder || dirname(file) === join(folder, 'stories'))
+    )
+    .map(read)
+  const accessibility = sectionText(text, 'Accessibility')
+  if (accessibility === undefined) {
+    if (hasKeyTable(text))
+      report(rel, 'Accessibility: the page has a `Key` table and no `## Accessibility` section')
+    // A page without the section may not keep its naming rules in Caveats; with the section, a
+    // Caveats item may repeat one.
+    for (const line of (sectionText(text, 'Caveats') ?? '').split('\n')) {
+      if (line.startsWith('- ') && accessibilityNote.test(line)) {
+        report(
+          rel,
+          `Caveats: \`${line.slice(2, 42).trim()}…\` is an accessibility note and the page has no \`## Accessibility\` section`
+        )
+      }
+    }
+  } else if (hasKeyTable(accessibility) && !exportsStory(storySources, 'Keyboard')) {
+    report(rel, 'Accessibility: the section lists keys and the folder has no `Keyboard` story')
+  }
+  if (!openChecked.has(folder)) {
+    openChecked.add(folder)
+    const folderCode = sources.map((source) => source.text).join('\n')
+    const drawsPopup =
+      popupFolders.has(folder) ||
+      [...folderCode.matchAll(/from '(?:\.\.\/)+base\/([a-z-]+)/g)].some((match) =>
+        popupFolders.has(join(srcDir, 'base', match[1]!))
+      )
+    if (drawsPopup && !exportsStory(storySources, 'Open'))
+      report(rel, 'Accessibility: the folder draws a popup and has no `Open` story')
+  }
 
   for (const section of sections.filter((entry) => isIdentifier(entry.head))) {
     // A `<Part>Props` interface says what the part adds; the rest it destructures is inherited and

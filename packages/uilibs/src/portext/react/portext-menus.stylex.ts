@@ -79,10 +79,9 @@ export const portextMenuStyles = stylex.create({
   },
   // A row is a grid of three columns: an icon in a fixed square, the text, and the markdown hint.
   // Its height is fixed per size, so every row is the same and nothing in it moves with its
-  // content. The accent bar of `highlightedItem` is off: the highlight is the row's own fill, which
-  // sits inside the list's padding.
+  // content. The accent bar of `highlightedItem` is off (the row sets `data-plain-highlight`): the
+  // highlight is the row's own fill, which sits inside the list's padding.
   slashItem: {
-    '::before': { display: 'none' },
     alignItems: 'center',
     display: 'grid',
     gridTemplateColumns: 'auto minmax(0, 1fr) auto'

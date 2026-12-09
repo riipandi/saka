@@ -57,6 +57,11 @@ export interface InputPasswordProps extends PartProps<
   toggleVariant?: ButtonVariant
   /** Toggle button size. Defaults to `xsmall`. */
   toggleSize?: InputGroupButtonSize
+  /**
+   * Browser autofill hint. Defaults to `current-password`, for a sign-in form; a sign-up or reset
+   * form sets `new-password`. Since v0.12.0.
+   */
+  autoComplete?: React.ComponentProps<typeof InputGroupInput>['autoComplete']
 }
 
 /** Resolve a controlled or uncontrolled boolean. */
@@ -85,6 +90,7 @@ export function InputPassword({
   labels,
   toggleVariant = 'ghost',
   toggleSize = 'xsmall',
+  autoComplete = 'current-password',
   ...props
 }: InputPasswordProps) {
   const [visible, setVisible] = useUncontrolledState(visibleProp, defaultVisible)
@@ -100,7 +106,7 @@ export function InputPassword({
     <InputGroup size={size} variant={variant} style={style}>
       <InputGroupInput
         type={visible ? 'text' : 'password'}
-        autoComplete='new-password'
+        autoComplete={autoComplete}
         {...props}
       />
       <InputGroupAddon align='inline-end'>

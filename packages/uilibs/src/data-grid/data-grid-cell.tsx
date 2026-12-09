@@ -6,6 +6,7 @@ import { DataGridCellEditorOverlay } from './data-grid-cell-editor'
 import {
   buildDataGridClearDetails,
   buildDataGridPasteDetails,
+  escapeDataGridFormulas,
   extendDataGridSelection,
   getDataGridActiveBound,
   getDataGridActiveRegionGrid,
@@ -68,6 +69,7 @@ function squelchRangeDragClick(clickEvent: MouseEvent) {
 function DataGridCellSelection<TData extends object>({
   apiRef,
   clipboard = true,
+  escapeFormulas = false,
   keyboard = true,
   table
 }: {
@@ -75,6 +77,12 @@ function DataGridCellSelection<TData extends object>({
   apiRef?: RefObject<DataGridCellSelectionApi | null>
   /** Native copy, cut and paste handling. Defaults to true. */
   clipboard?: boolean
+  /**
+   * Copy and cut write a field that starts with `=`, `+`, `-`, or `@` with a leading apostrophe, so
+   * a spreadsheet it is pasted into reads text, not a formula. Off by default: the apostrophe also
+   * shows up when the text is pasted back into the grid. Since v0.12.0.
+   */
+  escapeFormulas?: boolean
   /**
    * Arrows (with Ctrl/Cmd edge jumps), Home/End, PageUp/PageDown, Enter,
    * F2, type-to-edit, Tab, Ctrl/Cmd+A, Delete, Escape. Defaults to true.
@@ -102,9 +110,9 @@ function DataGridCellSelection<TData extends object>({
   // tear down an active cell selection mid-drag. Written during render on
   // purpose - the value must be current for every consumer read within the
   // same commit.
-  const wiringRef = useRef({ context, table, apiRef })
+  const wiringRef = useRef({ context, table, apiRef, escapeFormulas })
   useEffect(() => {
-    wiringRef.current = { context, table, apiRef }
+    wiringRef.current = { context, table, apiRef, escapeFormulas }
   })
 
   useEffect(() => {
@@ -761,6 +769,12 @@ function DataGridCellSelection<TData extends object>({
       }
     }
 
+    // The text a copy carries: the active region, with formulas made text when asked.
+    const getCopyGrid = () => {
+      const grid = getDataGridActiveRegionGrid(getTable(), viewport)
+      return grid && wiringRef.current.escapeFormulas ? escapeDataGridFormulas(grid) : grid
+    }
+
     // Writes the active region to the system clipboard in both flavors.
     // Needed because a native copy event only fires for a text selection
     // or an editable target, and a focused grid is neither - Cmd/Ctrl+C
@@ -771,7 +785,7 @@ function DataGridCellSelection<TData extends object>({
       text: string
       grid: string[][]
     } | null> => {
-      const grid = getDataGridActiveRegionGrid(getTable(), viewport)
+      const grid = getCopyGrid()
       if (!grid) return null
       const text = serializeDataGridClipboardText(grid)
       try {
@@ -812,7 +826,7 @@ function DataGridCellSelection<TData extends object>({
     }
 
     const copySelection = (event: ClipboardEvent, cut: boolean): boolean => {
-      const grid = getDataGridActiveRegionGrid(getTable(), viewport)
+      const grid = getCopyGrid()
       if (!grid || !event.clipboardData) return false
       event.preventDefault()
       const text = serializeDataGridClipboardText(grid)

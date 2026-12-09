@@ -3,8 +3,9 @@ import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { Button, buttonSquare } from '../../base/button'
 import { glyphSize } from '../../styles/glyph'
+import { unit } from '../../styles/tokens.stylex'
 import type { DenseControlSize, PartProps } from '../../styles/types'
-import { mirrorInRtl, visuallyHidden } from '../../styles/utils.stylex'
+import { gapHitArea, mirrorInRtl, visuallyHidden } from '../../styles/utils.stylex'
 import { paginationStyles as s } from './pagination.stylex'
 
 /** Built-in words of the pagination parts; each part reads the keys it shows. */
@@ -81,7 +82,7 @@ function PageLink({
       size={size}
       aria-current={current ? 'page' : undefined}
       render={<a {...props} />}
-      style={[square && buttonSquare[size], style]}
+      style={[gapHitArea.row(unit.x0_5), square && buttonSquare[size], style]}
     >
       {children}
     </Button>

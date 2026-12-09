@@ -18,6 +18,8 @@ import {
   SheetTrigger
 } from 'uilibs/extra/sheet'
 import { Stack } from 'uilibs/extra/stack'
+import { unit } from 'uilibs/styles/tokens.stylex'
+import { gapHitArea } from 'uilibs/styles/utils.stylex'
 import { useMessages } from '#/libraries/messages'
 import { notWired } from '#/libraries/not-wired'
 import { styles } from '#/styles/element/nav-sheet.stylex'
@@ -56,6 +58,7 @@ function SheetEntry({
 }) {
   const current = useIsCurrent(item)
   const style = [
+    gapHitArea.column(dense ? unit.x1 : unit.x1_5),
     styles.sheetItem,
     dense && styles.sheetItemDense,
     secondary && styles.sheetItemSecondary,

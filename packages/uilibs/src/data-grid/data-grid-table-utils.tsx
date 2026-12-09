@@ -220,7 +220,6 @@ function getPinningStyles<TData extends object>(
     // (identical to left/right in LTR).
     insetInlineStart: isPinned === 'start' ? `${column.getStart('start')}px` : null,
     insetInlineEnd: isPinned === 'end' ? `${column.getAfter('end')}px` : null,
-    position: isPinned ? 'sticky' : null,
     transform: isPinned ? 'translateZ(0)' : null,
     contain: isPinned ? 'paint' : null,
     width: column.getSize(),

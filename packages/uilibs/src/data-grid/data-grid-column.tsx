@@ -147,10 +147,7 @@ function DataGridColumnFilter<TData extends object, TValue>({
                     {...stylex.props(focusRing.root, sFilter.optionRow)}
                   >
                     <div
-                      {...stylex.props(
-                        sFilter.optionBox,
-                        isSelected ? sFilter.optionBoxSelected : sFilter.optionBoxUnchecked
-                      )}
+                      {...stylex.props(sFilter.optionBox, isSelected && sFilter.optionBoxSelected)}
                     >
                       <Check
                         {...stylex.props(

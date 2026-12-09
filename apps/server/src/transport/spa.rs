@@ -14,11 +14,19 @@ use vixum::{Page, Route, Shell, Vixum};
 
 fn shell() -> Shell {
     Shell::new("en")
-        .head(include_str!("../../stub/head.html"))
+        // The theme boot script goes after the markup that carries `<meta charset>` (which must sit
+        // in the first 1024 bytes) and before every stylesheet the page adds, so the stored theme
+        // is on `<html>` before the first paint. It is empty until the SPA is built.
+        .head(concat!(
+            include_str!("../../stub/head.html"),
+            "<script>",
+            include_str!("../../frontend/theme-boot.js"),
+            "</script>"
+        ))
         .body(include_str!("../../stub/body.html"))
         // The body and code faces; the other Allo obliques load only where a page uses them.
         .preload_fonts(&[
-            "allo-font/fonts/webfonts/AlloVariable.woff2",
+            "allo-font/fonts/webfonts/AlloVariableFriendly.woff2",
             "reddit-mono/files/reddit-mono-latin-wght-normal.woff2",
         ])
 }
@@ -124,6 +132,8 @@ mod tests {
             .unwrap()
             .flatten()
             .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
+            // An empty file is not served: the stub build's empty theme boot script is one.
+            .filter(|entry| entry.metadata().is_ok_and(|meta| meta.len() > 0))
             .map(|entry| entry.file_name().to_string_lossy().into_owned())
             .filter(|name| name != "routes.json")
             .map(|name| format!("/{name}"))

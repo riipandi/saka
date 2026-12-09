@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+The `uilibs` readiness work: the defects a readiness audit found are fixed, the theme is applied before the first paint, the first visit downloads less, and every state keeps a cue in forced colors.
+
+### Added
+
+- Theme: the server shell applies the stored theme before the first paint (a 2 KB `theme-boot.js` the webapp build writes and the server inlines in the document head), so a user with dark stored no longer sees a light frame. `uilibs/theme/theme-boot` exports `bootTheme` for another host.
+- Data grid: `DataGridCellSelection` takes `escapeFormulas`, and `escapeDataGridFormulas` is exported. A copied or cut field that starts with `=`, `+`, `-`, or `@` gets a leading apostrophe, so a spreadsheet it is pasted into reads text instead of running a formula; a plain number such as `-12.5` is left alone. It is off by default, because the apostrophe also shows when the text is pasted back into the grid.
+- Data grid: a row marked new, edited, or deleted, and a cell marked edited or invalid, say so in text for a screen reader (`labels.rowNew`, `rowDirty`, `rowDeleted`, `cellDirty`, `cellInvalid`), and an invalid cell of a `grid` carries `aria-invalid`. The pager groups, the selection bar's Clear button, and the filtered count are in `labels` too.
+- FileUpload: `onReject(files)` and a polite status line report the files turned away by `accept` or `multiple`, on a drop and on a pick.
+- More strings are in `labels` with English defaults: the Toast region name, the Command and InputPhone search names, the InputPhone country list name, and the Portext link and image placeholders (`https://example.com`).
+- Docs: a "Compile and import" section in the Storybook introduction (the StyleX plugin and its CSS layers, `globals.css`, `:dir()`, where the providers mount), an `## Accessibility` section on 17 more component pages, a Hooks section in the catalog, `Open` and `Keyboard` stories for InputPhone, a `Keyboard` story for charts, and RTL stories for the Portext editor and viewer. The docs checker now fails a page that names keys or names in Caveats with no Accessibility section, a section with keys and no `Keyboard` story, and an overlay with no `Open` story.
+- CI: `.github/workflows/ci-webapp.yml` builds the webapp and runs the entry size check, and `.github/dependabot.yml` opens a weekly pull request for the npm, Cargo, and GitHub Actions updates.
+
+### Changed
+
+- Dependencies: every dependency of `packages/webapp` and `packages/uilibs` moved to its latest release, including Storybook 11.0.3, `@tanstack/react-hotkeys` 0.35, Paraglide 3.5, and Valibot 1.6. The two shortcuts that used `Shift` with a symbol (`help.shortcuts`, `settings.open`) are bound to the same physical keys through `[Slash]` and `[Comma]`, so the keys a user presses do not change.
+- Fonts: the page loads the friendly cut of Allo (385 KB, was the 947 KB full face), so a first visit downloads about 560 KB less, and the Arabic face is served from the app (`@fontsource-variable/noto-sans-arabic`) instead of jsDelivr, so no request leaves for a CDN and a strict `font-src 'self'` policy holds. The roundness axis of Allo is fixed. The entry size check counts the preloaded fonts, and its CSS limits rose to 74.4 KB raw and 20.4 KB gzip.
+- Renamed: the change callback of InputPhone, FileUpload, Carousel, and the Portext language picker is `onValueChange(value, details?)` instead of `onChange`, like the Base UI wrappers. FileUpload now calls `onValueChange(files, { name, event })` where `onChange` got `{ name, value, event }`, and its `FileUploadChangeArgs` type is `FileUploadChangeDetails`. Calendar keeps `onSelect`.
+- `InputPassword` defaults `autoComplete` to `current-password`, so a sign-in form offers the saved password; a sign-up or reset form sets `new-password`.
+- Colors: in light mode warning text is an ochre, so an Alert, Badge, Toast, or Button in warning no longer reads as the terracotta primary, and the warning edge is darker (3:1 against the page and its faded fill, was 2:1). In dark mode the modal scrim is darker, so the page behind a dialog recedes.
+- An outline Button, an outline Toggle, and the data grid column-visibility checkbox draw a 3:1 edge, and the Progress, Meter, and Slider tracks get a hairline, so each shows where it ends. A highlighted Badge holds its hover fill instead of fading, which kept its text above 4.5:1.
+- The browser `theme-color` and the web manifest use the dark page color (`#0d0d0d`) instead of a blue slate. `pnpm --filter uilibs rebrand` warns when the new hue lands within 15 degrees of the critical, warning, or positive hue.
+- The body takes the theme's page color and text color (a bare page, the overscroll area, and a page with no layout of its own follow the theme), and `globals.css` sizes the page by `100dvh`, which a phone's collapsing toolbar no longer overflows.
+- A Calendar range draws a primary edge above and below each middle day, because the faded fill alone was 1.07:1 against the page; a PreviewCard rounds like the Popover and the menus (8 px, was 10 px).
+- InputPhone: each country flag is its own small chunk, loaded when it is shown, so a page with the field downloads the flag it displays instead of all 250 (the field's chunk went from 446 KB to 257 KB, 106 KB to 61 KB gzip), and the country list loads a row's flag when the row scrolls into view.
+- Portext: the editor converts only the blocks an edit touched, so typing in a 5,000-block document costs about 0.3 ms per keystroke instead of 2 ms or more. A block the edit did not touch is the same object in the next value `onChange` reports, so treat that value as read-only.
+- ThemeSwitcher keeps one accessible name and says the theme in use in a polite status, instead of renaming itself with its state. A read-only Checkbox, Radio, Switch, or Input shows the default cursor.
+- The pnpm release-age setting is back to pnpm's default (one day) instead of `0`, so an install does not take a package published within the day.
+- Docs: the Toast page states the 5 second auto-dismiss, `useMediaQuery` states its React 19.3 floor, Calendar lists its fixed English names, Kanban asks for column ids that do not look like integers, Command asks for one `selected` mode, and Link, Breadcrumb, FileUpload, and the Portext page say that the address an app passes to `href` goes through `isSafeLinkHref`, that the server validates an uploaded file's content, and that the value `onChange` reports must not be mutated. The install list names `@fontsource-variable/reddit-mono`, `@fontsource-variable/noto-sans-arabic`, and `country-flag-icons`.
+
+### Fixed
+
+- Calendar: picking a month or a year in the dropdown caption moves to that month or year instead of January or 1900.
+- Theme: a stored theme that is not a known theme (a hand edit, an old key) is ignored instead of throwing, and `ThemeProvider` no longer throws in a development build with no router around it.
+- Forced colors: the highlighted option of a menu, select, combobox, autocomplete, or command, the checked Radio dot, a pressed Toggle, a picked Calendar day and range, the data grid's active cell and page button, the FileUpload drop target, the Portext slash menu row, and the edge of every popup keep a system-color cue; a `solid` or `faded` Button draws the system button border instead of showing only its text, and a disabled Slider keeps its range.
+- Sortable and Kanban: an item id that holds a quote, a backslash, or a bracket no longer breaks a drag, and reordering stops sliding items and animating the drop when the reader asks for reduced motion.
+- The data grid selection overlay sits on its cell in every mode, the pager no longer reads "51-7 of 7" after a filter, a dragged column keeps its transform beside a pinned column, a corner mark follows its cell instead of its row, and a deleted row's text keeps 4.5:1 contrast.
+- InputPhone: `addInternationalOption` shows the International entry and reports `undefined`; the country list has a name. An InputPhone country name that holds `$&` or markup is shown as the flag title text, not read as a replacement pattern.
+- FileUpload: a file picked in the dialog stays in the native input for a form submit, picking the same file again fires a change, and an `inputAttributes.onChange` runs.
+- Carousel reads the page direction when a key is pressed, so a change to right to left is followed.
+- Names and announcements: the default `FieldError` is a polite live region, a ScrollArea can be named and is a region while it overflows, the Kanban columns are named groups, the pager's two ellipsis buttons name their target page, a Badge dismiss button reads `Dismiss <text>`, and an unnamed icon-only Button or ResizableHandle fails to type-check. The webapp notifications list is a region named after its heading.
+- Portext: the caller's `style` on the editor wins over the full page frame; a code block stays left to right on a right to left page; a remote image asks the browser to send no referrer in the viewer, the editor, and an inline snippet; an isolated snippet frame is lazy; copying twice in a row says "Copied" again for a screen reader.
+- The navigation items own the gap before them, so a pointer between two links still hits one.
+
+### Removed
+
+- `ThemeScript` and its `theme-script.tsx` (the shell applies the theme now), and the runtime `@tanstack/react-router` dependency of `uilibs`.
+- Two dead `reset.css` rules (placeholder and search-field styles inside `:where()`, which never matched), and the `hitSize`, `minTarget`, and `measureControl` exports.
+
 ## [0.11.0] - 2026-12-04
 
 Every text field is 16 px on touch screens so iOS no longer zooms on focus, the Portext caret stays above the on-screen keyboard in full page, and Storybook gets flatter Data Components and Rich Text Editor groups and a Performance panel.

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+# The webapp's first-visit budget: build the SPA, then fail when the entry load (JS), the entry CSS,
+# or the preloaded fonts pass the limits in `packages/webapp/scripts/entry-size.mjs`. The same two
+# commands as `just size` after a build; it is not part of `just verify`, so this is its only gate.
+# The `uilibs` and `plugins` paths are listed because the entry bundles both.
+name: CI - Webapp
+
+on:
+  # A branch push is covered by its pull request run; only `main` runs on push.
+  push:
+    branches: [main]
+    paths: &paths
+      - 'packages/webapp/**'
+      - '!packages/webapp/**/*.md'
+      - 'packages/uilibs/**'
+      - '!packages/uilibs/**/*.md'
+      - 'packages/plugins/**'
+      - '!packages/plugins/**/*.md'
+      - 'apps/server/src/transport/spa.rs'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/ci-webapp.yml'
+      - '.github/actions/setup-sdk-node/**'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webapp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  size:
+    name: Entry size budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js and pnpm (Vite+) and install dependencies
+        uses: ./.github/actions/setup-sdk-node
+
+      - name: Build the webapp
+        run: pnpm --filter webapp build
+
+      - name: Check the entry size against its budget
+        run: pnpm --filter webapp size
