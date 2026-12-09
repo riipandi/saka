@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-The `uilibs` readiness work: the defects a readiness audit found are fixed, the theme is applied before the first paint, the first visit downloads less, and every state keeps a cue in forced colors.
+## [0.12.0] - 2026-12-09
+
+The `uilibs` readiness work: the defects a readiness audit found are fixed, the theme is applied before the first paint, the first visit downloads less, and every state keeps a cue in forced colors; the Slider gains a `size`.
 
 ### Added
 
@@ -24,7 +26,7 @@ The `uilibs` readiness work: the defects a readiness audit found are fixed, the 
 
 - Dependencies: every dependency of `packages/webapp` and `packages/uilibs` moved to its latest release, including Storybook 11.0.3, `@tanstack/react-hotkeys` 0.35, Paraglide 3.5, and Valibot 1.6. The two shortcuts that used `Shift` with a symbol (`help.shortcuts`, `settings.open`) are bound to the same physical keys through `[Slash]` and `[Comma]`, so the keys a user presses do not change.
 - Fonts: the page loads the friendly cut of Allo (385 KB, was the 947 KB full face), so a first visit downloads about 560 KB less, and the Arabic face is served from the app (`@fontsource-variable/noto-sans-arabic`) instead of jsDelivr, so no request leaves for a CDN and a strict `font-src 'self'` policy holds. The roundness axis of Allo is fixed. The entry size check counts the preloaded fonts, and its CSS limits rose to 74.4 KB raw and 20.4 KB gzip.
-- Renamed: the change callback of InputPhone, FileUpload, Carousel, and the Portext language picker is `onValueChange(value, details?)` instead of `onChange`, like the Base UI wrappers. FileUpload now calls `onValueChange(files, { name, event })` where `onChange` got `{ name, value, event }`, and its `FileUploadChangeArgs` type is `FileUploadChangeDetails`. Calendar keeps `onSelect`.
+- **Breaking (uilibs)**: the change callback of InputPhone, FileUpload, Carousel, and the Portext language picker is `onValueChange(value, details?)` instead of `onChange`, like the Base UI wrappers. FileUpload now calls `onValueChange(files, { name, event })` where `onChange` got `{ name, value, event }`, and its `FileUploadChangeArgs` type is `FileUploadChangeDetails`. Calendar keeps `onSelect`.
 - `InputPassword` defaults `autoComplete` to `current-password`, so a sign-in form offers the saved password; a sign-up or reset form sets `new-password`.
 - Colors: in light mode warning text is an ochre, so an Alert, Badge, Toast, or Button in warning no longer reads as the terracotta primary, and the warning edge is darker (3:1 against the page and its faded fill, was 2:1). In dark mode the modal scrim is darker, so the page behind a dialog recedes.
 - An outline Button, an outline Toggle, and the data grid column-visibility checkbox draw a 3:1 edge, and the Progress, Meter, and Slider tracks get a hairline, so each shows where it ends. A highlighted Badge holds its hover fill instead of fading, which kept its text above 4.5:1.
@@ -53,7 +55,7 @@ The `uilibs` readiness work: the defects a readiness audit found are fixed, the 
 
 ### Removed
 
-- `ThemeScript` and its `theme-script.tsx` (the shell applies the theme now), and the runtime `@tanstack/react-router` dependency of `uilibs`.
+- **Breaking (uilibs)**: `ThemeScript` and its `theme-script.tsx` (the shell applies the theme now), and the runtime `@tanstack/react-router` dependency of `uilibs`.
 - Two dead `reset.css` rules (placeholder and search-field styles inside `:where()`, which never matched), and the `hitSize`, `minTarget`, and `measureControl` exports.
 
 ## [0.11.0] - 2026-12-04
@@ -281,7 +283,8 @@ Adds Portext, a Portable Text editor and viewer, a round of new components and R
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
-[Unreleased]: https://github.com/riipandi/saka/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/riipandi/saka/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/riipandi/saka/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/riipandi/saka/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/riipandi/saka/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/riipandi/saka/compare/v0.8.0...v0.9.0
