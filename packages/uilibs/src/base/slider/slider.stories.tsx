@@ -2,11 +2,11 @@ import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import { expect, userEvent } from 'storybook/test'
 import preview from '../../../.storybook/preview'
-import { cellOf } from '../../contracts/control-sizes'
-import { mediaRules } from '../../contracts/motion'
+import { cellOf, controlSizeNames, expectBoxSizes } from '../../contracts/control-sizes'
+import { expectForcedColors, mediaRules } from '../../contracts/motion'
 import { Axis } from '../../contracts/story-axes'
 import { colors } from '../../styles/colors.stylex'
-import { container, fontFamily, fontSize } from '../../styles/tokens.stylex'
+import { container, fontFamily, fontSize, unit } from '../../styles/tokens.stylex'
 import { Slider } from './slider'
 
 const meta = preview.meta({
@@ -39,6 +39,23 @@ const styles = stylex.create({
     height: 160,
     display: 'flex',
     alignItems: 'center'
+  },
+  sizeRow: {
+    alignItems: 'center',
+    display: 'flex',
+    gap: 24
+  },
+  sizeSlider: {
+    flex: 1,
+    minWidth: 0
+  },
+  sizeVertical: {
+    alignItems: 'center',
+    display: 'flex',
+    height: container.xxsmall,
+    justifyContent: 'center',
+    // A vertical slider is as wide as its track; the room holds the thumb and its pointer target.
+    width: unit.x6
   }
 })
 
@@ -46,13 +63,14 @@ const thumbValue = (thumb: HTMLElement) => thumb.getAttribute('aria-valuenow')
 
 export const Playground = meta.story({
   parameters: {
-    controls: { disable: false, include: ['min', 'max', 'step', 'orientation', 'disabled'] }
+    controls: { disable: false, include: ['min', 'max', 'step', 'orientation', 'size', 'disabled'] }
   },
   argTypes: {
     min: { control: 'number' },
     max: { control: 'number' },
     step: { control: 'number' },
     orientation: { control: 'radio', options: ['horizontal', 'vertical'] },
+    size: { control: 'radio', options: ['small', 'medium', 'large'] },
     disabled: { control: 'boolean' }
   },
   args: {
@@ -61,6 +79,7 @@ export const Playground = meta.story({
     max: 100,
     step: 1,
     orientation: 'horizontal',
+    size: 'medium',
     disabled: false,
     'aria-label': 'Volume'
   },
@@ -112,6 +131,85 @@ export const Orientations = meta.story({
       if (!root) throw new Error(`No ${orientation} slider`)
       const { width, height } = root.getBoundingClientRect()
       await expect(width > height).toBe(orientation === 'horizontal')
+    }
+  }
+})
+
+export const Sizes = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<Slider size='small' defaultValue={[40]} aria-label='Volume small' />
+<Slider size='medium' defaultValue={[40]} aria-label='Volume medium' />
+<Slider size='large' defaultValue={[40]} aria-label='Volume large' />`
+      }
+    }
+  },
+  render: () => (
+    <Axis axis='size' rows={controlSizeNames}>
+      {(size) => (
+        <div {...stylex.props(styles.sizeRow)}>
+          <Slider
+            size={size}
+            defaultValue={[40]}
+            aria-label={`Volume ${size}`}
+            style={styles.sizeSlider}
+          />
+          <div {...stylex.props(styles.sizeVertical)}>
+            <Slider
+              size={size}
+              orientation='vertical'
+              defaultValue={[40]}
+              aria-label={`Volume ${size} vertical`}
+            />
+          </div>
+        </div>
+      )}
+    </Axis>
+  ),
+  play: async ({ canvasElement }) => {
+    const tracks = { small: 2, medium: 4, large: 6 }
+    const thumbs = { small: 10, medium: 12, large: 16 }
+    await expectBoxSizes(canvasElement, '[data-index]', {
+      small: [thumbs.small, thumbs.small],
+      medium: [thumbs.medium, thumbs.medium],
+      large: [thumbs.large, thumbs.large]
+    })
+    for (const size of controlSizeNames) {
+      const cell = cellOf(canvasElement, 'size', size)
+      for (const orientation of ['horizontal', 'vertical'] as const) {
+        const thumb = cell.querySelector(`[data-orientation="${orientation}"] [data-index]`)
+        const track = thumb?.parentElement?.firstElementChild
+        const range = track?.firstElementChild
+        const input = thumb?.querySelector('input')
+        if (!thumb || !track || !range || !input)
+          throw new Error(`No ${orientation} ${size} slider`)
+        // The track's thickness is its height when horizontal and its width when vertical.
+        const rect = track.getBoundingClientRect()
+        await expect(orientation === 'horizontal' ? rect.height : rect.width).toBe(tracks[size])
+
+        // The pointer target never shrinks below 24px (WCAG 2.5.8), however small the thumb.
+        const target = getComputedStyle(thumb, '::after')
+        await expect([target.width, target.height]).toEqual(['24px', '24px'])
+        // ...and it is centered on the thumb: a point 11px off center, outside a small thumb, still hits it.
+        thumb.scrollIntoView({ block: 'center' })
+        const { left, top, width, height } = thumb.getBoundingClientRect()
+        const [x, y] = [left + width / 2, top + height / 2]
+        for (const [dx, dy] of [
+          [-11, 0],
+          [11, 0],
+          [0, -11],
+          [0, 11]
+        ] as const) {
+          await expect(document.elementFromPoint(x + dx, y + dy)).toBe(thumb)
+        }
+        // The thumb's forced-colors ring is drawn while its input has focus.
+        await expectForcedColors(track, ['outline'])
+        await expectForcedColors(range, ['background-color'])
+        input.focus()
+        await expectForcedColors(thumb, ['outline'])
+        input.blur()
+      }
     }
   }
 })

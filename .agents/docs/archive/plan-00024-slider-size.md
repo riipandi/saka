@@ -1,27 +1,29 @@
 ---
-status: awaiting-approval
+status: done
 created: 2026-12-08T19:01:56+07:00
-updated: 2026-12-08T19:01:56+07:00
+updated: 2026-12-08T22:10:00+07:00
 phases:
     - id: 1
       title: Slider size contract and styles
-      status: pending
-      note: —
+      status: done
+      note: "size prop, per-size track and thumb, centered 24 px target, Sizes story (box, target, forced colors); no context needed (parts render inside Slider)"
     - id: 2
       title: Stories, docs, and the size gate
-      status: pending
-      note: —
+      status: done
+      note: "Sizes docs example, caveat, catalog row; the Playground control, API row, and forced-colors check landed with phase 1 because check-ui-docs and the Sizes play need them; live check light, dark, forced colors"
     - id: 3
       title: Docs sync, ledger close, handover
-      status: pending
-      note: —
+      status: done
+      note: "CHANGELOG entry, architecture.md control-size record, issue-00018 resolved and archived, plan archived, handover-00028"
     - id: 4
       title: Final validation
-      status: pending
-      note: —
+      status: done
+      note: "uilibs 281 files and 2770 tests, test-web 75, webapp build, size 470.4 of 480 KB; no commit"
 ---
 
 # Give the Slider a size — one `size` prop scaling the track and thumb, like every other control
+
+The owner approved the plan on 2026-12-08 ("kerjakan plan 24 dan issue 18").
 
 ## Objective
 
@@ -37,9 +39,9 @@ The readiness audit (`audit-00006`, F-34) and `issue-00018` found that `Slider` 
 
 ## Decisions
 
-- **D1 (2026-12-08): sizes are `small | medium | large`, default `medium`.** `medium` is today's geometry (track 4 px, thumb 12 px). `small` thins the track to 2 px and the thumb to 10 px; `large` thickens the track to 6 px and the thumb to 16 px, using existing `unit` steps (phase 1 confirms each value exists in `tokens.stylex.ts`; a missing step stops the phase, no new token). Rejected: `xsmall` (no dense context needs it) and a free numeric size (breaks the shared control vocabulary).
+- **D1 (2026-12-08): sizes are `small | medium | large`, default `medium`.** `medium` is today's geometry (track 4 px, thumb 12 px). `small` thins the track to 2 px and the thumb to 10 px; `large` thickens the track to 6 px and the thumb to 16 px, using the `unit` steps `x0_5`, `x1`, `x1_5` (tracks) and `x3`, `x4` (thumbs). `unit` has no 10 px step, so the `small` thumb composes two existing steps, `calc(${unit.x1_5} + ${unit.x1})` (coordinator decision, 2026-12-08). Rejected: `xsmall` (no dense context needs it), a free numeric size (breaks the shared control vocabulary), a new `unit.x2_5` token (a token change nobody asked for), and a 12 px `small` thumb (identical to `medium`, so only the track would differ).
 - **D2 (2026-12-08): the pointer target never shrinks below 24 px.** The `::after` target is `max(24px, thumb)` at every size, so `small` keeps WCAG 2.5.8; `large` grows it to the thumb.
-- **D3 (2026-12-08): size is a root prop read by the parts through the same context pattern as `Progress`.** No per-part `size` props.
+- **D3 (2026-12-08): size is a root prop; no per-part `size` props.** `Progress` reads it through a context because its track and indicator are exported parts; `Slider` renders every part itself, so it passes `size` to them directly and a context would add nothing.
 
 ## Execution rules
 

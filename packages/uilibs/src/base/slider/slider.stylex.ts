@@ -55,7 +55,6 @@ export const sliderStyles = stylex.create({
       ':active': sliderHaloShadow
     },
     flexShrink: 0,
-    height: unit.x3,
     // The halo is a box-shadow, which forced colors remove: the focus ring is an outline there.
     outline: {
       default: 'none',
@@ -69,16 +68,48 @@ export const sliderStyles = stylex.create({
     transitionDuration: duration.fast,
     transitionProperty: 'box-shadow',
     userSelect: 'none',
-    width: unit.x3,
-    // The visible thumb is 12px; the pointer target is 24px (WCAG 2.5.8).
+    // The pointer target is centered on the thumb; its size is set per size (WCAG 2.5.8).
     '::after': {
       content: '""',
-      insetBlock: `calc(-1 * ${unit.x1_5})`,
-      insetInline: `calc(-1 * ${unit.x1_5})`,
       position: 'absolute'
     }
   }
 })
+
+const thumbSize = {
+  small: `calc(${unit.x1_5} + ${unit.x1})`,
+  medium: unit.x3,
+  large: unit.x4
+}
+
+// The pointer target is 24px or the thumb when that is larger, so a small thumb stays WCAG 2.5.8 sized.
+// It is placed by insets, which stay centered when the target outgrows the thumb (an auto margin would not).
+const thumbBox = (size: string) => ({
+  height: size,
+  width: size,
+  '::after': { inset: `calc((100% - max(${unit.x6}, ${size})) / 2)` }
+})
+
+// `medium` is the slider as it was before sizes existed.
+export const sliderThumbSizes = stylex.create({
+  small: thumbBox(thumbSize.small),
+  medium: thumbBox(thumbSize.medium),
+  large: thumbBox(thumbSize.large)
+})
+
+// The thickness is a height when horizontal and a width when vertical.
+export const sliderTrackSizes = {
+  horizontal: stylex.create({
+    small: { height: unit.x0_5 },
+    medium: { height: unit.x1 },
+    large: { height: unit.x1_5 }
+  }),
+  vertical: stylex.create({
+    small: { width: unit.x0_5 },
+    medium: { width: unit.x1 },
+    large: { width: unit.x1_5 }
+  })
+}
 
 export const sliderRootOrientations = stylex.create({
   horizontal: {
@@ -103,12 +134,10 @@ export const sliderControlOrientations = stylex.create({
 
 export const sliderTrackOrientations = stylex.create({
   horizontal: {
-    height: unit.x1,
     width: '100%'
   },
   vertical: {
-    height: '100%',
-    width: unit.x1
+    height: '100%'
   }
 })
 

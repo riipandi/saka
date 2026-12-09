@@ -11,6 +11,7 @@ The `uilibs` readiness work: the defects a readiness audit found are fixed, the 
 
 ### Added
 
+- Slider: `size` takes `small`, `medium` (default, the look it had), or `large`, which set the track thickness and the thumb together (2 and 10 px, 4 and 12 px, 6 and 16 px). The pointer target stays 24 px at every size.
 - Theme: the server shell applies the stored theme before the first paint (a 2 KB `theme-boot.js` the webapp build writes and the server inlines in the document head), so a user with dark stored no longer sees a light frame. `uilibs/theme/theme-boot` exports `bootTheme` for another host.
 - Data grid: `DataGridCellSelection` takes `escapeFormulas`, and `escapeDataGridFormulas` is exported. A copied or cut field that starts with `=`, `+`, `-`, or `@` gets a leading apostrophe, so a spreadsheet it is pasted into reads text instead of running a formula; a plain number such as `-12.5` is left alone. It is off by default, because the apostrophe also shows when the text is pasted back into the grid.
 - Data grid: a row marked new, edited, or deleted, and a cell marked edited or invalid, say so in text for a screen reader (`labels.rowNew`, `rowDirty`, `rowDeleted`, `cellDirty`, `cellInvalid`), and an invalid cell of a `grid` carries `aria-invalid`. The pager groups, the selection bar's Clear button, and the filtered count are in `labels` too.

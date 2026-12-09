@@ -1,8 +1,8 @@
 ---
-status: considering
+status: resolved
 created: 2026-12-08T16:44:34+07:00
-updated: 2026-12-08T19:34:34+07:00
-summary: "Follow-ups from plan-00023: the Slider takes no `size` (deferred to plan-00024) and the light Calendar has no surface (wontfix by the owner); resolved in phase 12: grid row tints have hidden text, the webapp notifications ScrollArea is named, and the dynamic pinning style no longer strips a dragged column's transform and zIndex; resolved in phase 11: solid and faded Button edges in forced colors and the light neutral Alert and Badge edges."
+updated: 2026-12-08T22:10:00+07:00
+summary: "Follow-ups from plan-00023: the light Calendar has no surface (wontfix by the owner); resolved: the Slider takes `size` (plan-00024), and in phase 12: grid row tints have hidden text, the webapp notifications ScrollArea is named, and the dynamic pinning style no longer strips a dragged column's transform and zIndex; resolved in phase 11: solid and faded Button edges in forced colors and the light neutral Alert and Badge edges."
 count: 7
 ---
 
@@ -50,12 +50,11 @@ count: 7
 
 ## The Slider takes no size
 
-- status: considering (owner deferred it to its own plan, 2026-12-08)
+- status: resolved (2026-12-08)
   area: frontend/uilibs slider
-  summary: `Progress` and `Meter` take `size`, the Slider does not (`packages/uilibs/src/base/slider/slider.tsx` has none), so the track and the thumb are one height; `AGENTS.md` says a control takes `size` (audit-00006 F-34).
-  plan: plan-00024-slider-size (awaiting-approval).
-  trigger: the owner approves plan-00024.
-  note: adding `size` is a public API change (`slider.mdx`, the `Sizes` story, `controlSizes` composition) that plan-00023 does not name, so phase 11 left it.
+  summary: `Progress` and `Meter` take `size`, the Slider did not (`packages/uilibs/src/base/slider/slider.tsx` had none), so the track and the thumb were one height; `AGENTS.md` says a control takes `size` (audit-00006 F-34). The owner deferred it to its own plan on 2026-12-08.
+  resolution: plan-00024. `Slider` takes `size: 'small' | 'medium' | 'large'` (default `medium`, the old look): track 2, 4, or 6 px and thumb 10, 12, or 16 px, and the pointer target is 24 px at every size (`::after` placed by insets, which an auto margin would not center once the target outgrows the thumb). The `Sizes` story failed first (every thumb was 12 px) and now measures the track and thumb box per size, the target (computed size and a point 11 px off center still hits the thumb), and the forced-colors rules per size, for both orientations. The small thumb composes `unit.x1_5` and `unit.x1` because `unit` has no 10 px step.
+  trigger: None, closed.
 
 ## The light Calendar has no surface of its own
 
