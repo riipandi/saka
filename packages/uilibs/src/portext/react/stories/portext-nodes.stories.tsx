@@ -445,14 +445,18 @@ export const LanguagePickerEnter = meta.story({
     await canvas.findByRole('textbox', { name: 'Code, JavaScript' })
     await userEvent.click(canvas.getByRole('button', { name: 'Language: JavaScript' }))
     await screen.findByPlaceholderText('Search languages…')
-    await expect(await highlightedLanguage()).toEqual({ name: 'JavaScript', visible: true })
+    await waitFor(async () =>
+      expect(await highlightedLanguage()).toEqual({ name: 'JavaScript', visible: true })
+    )
     await userEvent.keyboard('{Enter}')
     await untilGone(() => screen.queryByRole('dialog', { name: 'Language' }))
     await expect(canvas.getByRole('button', { name: 'Language: JavaScript' })).toBeVisible()
 
     await userEvent.click(canvas.getByRole('button', { name: 'Language: Plain text' }))
     await screen.findByPlaceholderText('Search languages…')
-    await expect(await highlightedLanguage()).toEqual({ name: 'Plain text', visible: true })
+    await waitFor(async () =>
+      expect(await highlightedLanguage()).toEqual({ name: 'Plain text', visible: true })
+    )
     await userEvent.keyboard('{Enter}')
     await untilGone(() => screen.queryByRole('dialog', { name: 'Language' }))
     await expect(canvas.getByRole('button', { name: 'Language: Plain text' })).toBeVisible()

@@ -177,6 +177,8 @@ export const WithLabel = meta.story({
   )
 })
 
+const listbox = () => screen.queryByRole('listbox')
+
 /** The list ends with International, and picking it reports no country. */
 export const International = meta.story({
   name: 'International option',
@@ -202,6 +204,7 @@ export const International = meta.story({
     await expect(
       canvas.getByRole('combobox', { name: 'Select country, International' })
     ).toBeVisible()
+    await untilGone(listbox)
   }
 })
 
@@ -325,10 +328,9 @@ export const LazyFlags = meta.story({
         canvas.getByRole('combobox', { name: /Select country/ }).querySelector('svg title')
       ).toHaveTextContent(name)
     )
+    await untilGone(listbox)
   }
 })
-
-const listbox = () => screen.queryByRole('listbox')
 
 // The a11y gate runs after `play`: this story leaves the country list open so the gate checks it.
 export const Open = meta.story({
