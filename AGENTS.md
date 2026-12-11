@@ -41,7 +41,7 @@ Unclear: <decision>. A wrong pick means <cost>.
 - **Validation.** Run the gates in `shape.md` ("Commands") before claiming a change works. A server change also needs a probe against a running binary; webapp logic (stores, libraries, schemas) also runs `just test-web`. A change to what renders also needs a live check in light and dark: a component in Storybook (`just storybook`), a page in `just dev`.
 - **Owner check.** When finished work leaves something for the owner, end the reply with an `Owner check` section: a numbered list, each item saying what to do and why. It covers a check only the owner can do, a decision the agent needs, a command the agent was denied (as `! <command>`), and a push or cleanup waiting for approval. Leave it out when nothing waits. A subagent's report carries the same section, and the coordinator relays it.
 - **Library docs.** Check crates and packages against the docs of the locked version (docs.rs, changelogs, Context7, DeepWiki); the locked source wins.
-- **Audience.** `.agents/docs/` is for agents (English, `file:line` evidence). Human docs are `README.md`, `PRODUCT.md` (purpose, users, principles), `DESIGN.md` (the look), `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/`, and the Storybook pages in `packages/uilibs/.storybook/stories/`: no internals beyond what a contributor needs.
+- **Audience.** `.agents/docs/` is for agents (English, `file:line` evidence). Human docs are `README.md`, `docs/product.md` (purpose, users, principles), `docs/design.md` (the look), `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/`, and the Storybook pages in `packages/uilibs/.storybook/stories/`: no internals beyond what a contributor needs.
 
 ## Subagents
 
@@ -71,7 +71,7 @@ A skill advises; this file and `.agents/docs/` win. Project skills live in `.age
 - `triage-issue`: resolve a GitHub issue (number, URL, or search), verify it against the tree, decide the outcome, and plan or fix it with `Closes #N`.
 - `security-review`: before an auth, session, crypto, or storage change claims done.
 - Storybook (installed locally by `storybook automigrate skills`, git-ignored, pinned by `skills-lock.json`): `component-docs` before reusing a component, `write-stories` for stories, `test-stories` or `just storybook-tools test run --changed` to run them, `ui-review` to show a change; the generated `## Storybook` section below is maintained by `storybook upgrade`.
-- UI: `emil-design-eng` and `apple-design` when composing; `impeccable` for a polish pass (it reads `PRODUCT.md` and `DESIGN.md`); `clarity` for human prose.
+- UI: `emil-design-eng` and `apple-design` when composing; `impeccable` for a polish pass (it reads `docs/product.md` and `docs/design.md`); `clarity` for human prose.
 
 ## Git
 

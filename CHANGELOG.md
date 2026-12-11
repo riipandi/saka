@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: the product and design notes moved from the root to `docs/product.md` and `docs/design.md`, and `docs/index.md` lists every page.
+
 ## [0.13.0] - 2026-12-11
 
 Every frontend and Rust dependency at its latest release, with pnpm 12.29.0 and `connectrpc` 0.10.

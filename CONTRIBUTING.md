@@ -40,7 +40,7 @@ Before you open a pull request:
 - Run `just verify` (format, check, lint, Rust tests). For changes under `packages/`, also run `just typecheck`, and `just test-ui` and `just check-ui-docs` for the component library or `just test-web` for the app.
 - Add or update tests for the behavior you change.
 - Build UI from the components in Storybook, and style it with the design tokens, never a literal value. The Design System page in Storybook lists them; look at a change in light and dark mode.
-- Update the docs the change touches (`DESIGN.md` and the Storybook pages for a token or a component's look), and add an entry under `[Unreleased]` in `CHANGELOG.md`.
+- Update the docs the change touches (`docs/design.md` and the Storybook pages for a token or a component's look), and add an entry under `[Unreleased]` in `CHANGELOG.md`.
 - Write commit messages as `type(scope): what changed`, for example `fix(uilibs): keep the focus ring inside a clipped popup`.
 
 Report a security problem privately, as [SECURITY.md](.github/SECURITY.md) describes, never in a public issue.

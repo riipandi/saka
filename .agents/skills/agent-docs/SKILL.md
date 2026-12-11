@@ -16,7 +16,7 @@ This file carries the rules; `references/` carries the shapes. Read the matching
 ## Audiences
 
 - **Agent docs**: `AGENTS.md` (root and scoped), `.agents/docs/`. English, technical, `file:line` evidence, no padding. `index.md` is the map; `rules.md` ("Where a fact lives") says which file a fact belongs in.
-- **Human docs**: `README.md`, `PRODUCT.md`, `DESIGN.md`, `CONTRIBUTING.md`, `CHANGELOG.md` (Keep a Changelog, `[Unreleased]` first), `docs/`, and the Storybook pages in `packages/uilibs/.storybook/stories/`. No agent context or ledger references, no internals beyond what a contributor needs; one idea per paragraph. Use the `clarity` skill when available, otherwise `references/docs-tone-example.md`.
+- **Human docs**: `README.md`, `docs/product.md`, `docs/design.md`, `CONTRIBUTING.md`, `CHANGELOG.md` (Keep a Changelog, `[Unreleased]` first), `docs/`, and the Storybook pages in `packages/uilibs/.storybook/stories/`. No agent context or ledger references, no internals beyond what a contributor needs; one idea per paragraph. Use the `clarity` skill when available, otherwise `references/docs-tone-example.md`.
 
 ## Building the docs from nothing
 
@@ -81,7 +81,7 @@ When a task or phase completes, each line is synced or recorded n/a:
 1. The plan: document and phase statuses; archive when done.
 2. Issues: touched items flip with date and evidence; all-terminal files archive.
 3. Roadmap: taken or unlocked entries move their status.
-4. Human docs: every page whose subject the diff touched (`docs/`, `DESIGN.md` and `design-system.mdx` for a token or a look, the `[Unreleased]` section of `CHANGELOG.md` for a user-visible change).
+4. Human docs: every page whose subject the diff touched (`docs/`, `docs/design.md` and `design-system.mdx` for a token or a look, the `[Unreleased]` section of `CHANGELOG.md` for a user-visible change).
 5. Agent docs: the file `rules.md` ("Where a fact lives") names, scoped `AGENTS.md`, and the `index.md` rows.
 6. The handover, at a plan's close.
 
