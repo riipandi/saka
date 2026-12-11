@@ -71,6 +71,7 @@ A skill advises; this file and `.agents/docs/` win. Project skills live in `.age
 - `triage-issue`: resolve a GitHub issue (number, URL, or search), verify it against the tree, decide the outcome, and plan or fix it with `Closes #N`.
 - `security-review`: before an auth, session, crypto, or storage change claims done.
 - Storybook (installed locally by `storybook automigrate skills`, git-ignored, pinned by `skills-lock.json`): `component-docs` before reusing a component, `write-stories` for stories, `test-stories` or `just storybook-tools test run --changed` to run them, `ui-review` to show a change; the generated `## Storybook` section below is maintained by `storybook upgrade`.
+- `playwright-cli` ([microsoft/playwright-cli](https://github.com/microsoft/playwright-cli), installed per machine): every E2E and browser task (writing, running, and debugging the `packages/e2e` specs, live checks of a page or story in light and dark, reproductions, screenshots) goes through it, not an ad-hoc Playwright script; `just e2e-test` stays the gate.
 - UI: `emil-design-eng` and `apple-design` when composing; `impeccable` for a polish pass (it reads `docs/product.md` and `docs/design.md`); `clarity` for human prose.
 
 ## Git
