@@ -509,8 +509,18 @@ export function PortextContextMenu({
   ...items
 }: PortextContextMenuProps) {
   const { view, labels } = items
+  // A dialog chosen from the menu takes the focus itself; the menu returning it to the writing
+  // area when its exit transition ends (late on a loaded runner) would steal it back.
+  const opensDialog = React.useRef(false)
   return (
-    <ContextMenu open={open} onOpenChange={onOpenChange} disabled={!editable}>
+    <ContextMenu
+      open={open}
+      onOpenChange={(next) => {
+        if (next) opensDialog.current = false
+        onOpenChange(next)
+      }}
+      disabled={!editable}
+    >
       <ContextMenuTrigger
         {...trigger}
         // A long press in the text belongs to the platform: iOS selects the word and shows its own
@@ -532,10 +542,17 @@ export function PortextContextMenu({
           side={anchor ? 'bottom' : 'right'}
           collisionPadding={popupCollisionPadding}
           aria-label={labels.contextMenu}
-          finalFocus={() => view.dom}
+          finalFocus={() => (opensDialog.current ? false : view.dom)}
           style={s.contextPopup}
         >
-          <ContextItems {...items} view={view} />
+          <ContextItems
+            {...items}
+            view={view}
+            onDialog={(dialog) => {
+              opensDialog.current = true
+              items.onDialog(dialog)
+            }}
+          />
         </ContextMenuContent>
       ) : null}
     </ContextMenu>
