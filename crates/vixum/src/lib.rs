@@ -26,7 +26,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::Request;
-use axum::http::{HeaderValue, Method, StatusCode, header, request::Parts};
+use axum::http::{HeaderName, HeaderValue, Method, StatusCode, header, request::Parts};
 use axum::response::{IntoResponse, Response};
 use tower::ServiceExt;
 
@@ -40,6 +40,7 @@ use routes::Routes;
 pub struct Vixum {
     shell: Shell,
     mode: Mode,
+    headers: Vec<(HeaderName, HeaderValue)>,
 }
 
 enum Mode {
@@ -71,6 +72,7 @@ impl Vixum {
                 routes: routes::parse(routes)?,
                 assets,
             },
+            headers: Vec::new(),
         })
     }
 
@@ -84,7 +86,19 @@ impl Vixum {
         Ok(Self {
             shell,
             mode: Mode::Dev(Box::new(dev::Dev::new(origin, entry)?)),
+            headers: Vec::new(),
         })
+    }
+
+    /// Adds a response header to every document (not to the assets or the dev server's answers),
+    /// replacing the default of the same name. The caller owns the value: a
+    /// `Content-Security-Policy` is built where the app's sources are known, not here.
+    ///
+    /// Since v0.15.0.
+    #[must_use]
+    pub fn document_header(mut self, name: HeaderName, value: HeaderValue) -> Self {
+        self.headers.push((name, value));
+        self
     }
 
     /// A router that answers every request: a navigation with the document for the page
@@ -136,7 +150,7 @@ impl Vixum {
                 Err(reason) => return dev::unavailable(&reason),
             },
         };
-        document(html, &page)
+        document(html, &page, &self.headers)
     }
 }
 
@@ -165,8 +179,8 @@ fn is_build_metadata(path: &str) -> bool {
     path.starts_with("/.vite/") || path == "/routes.json"
 }
 
-fn document(html: String, page: &Page) -> Response {
-    (
+fn document(html: String, page: &Page, extra: &[(HeaderName, HeaderValue)]) -> Response {
+    let mut res = (
         page.status_code(),
         [
             (header::CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8")),
@@ -175,7 +189,11 @@ fn document(html: String, page: &Page) -> Response {
         ],
         Body::from(html),
     )
-        .into_response()
+        .into_response();
+    for (name, value) in extra {
+        res.headers_mut().insert(name.clone(), value.clone());
+    }
+    res
 }
 
 /// A document that cannot be set up: a build manifest or route table that does not parse, or a
@@ -278,6 +296,35 @@ mod tests {
             .into_router(|_: Parts, _: Route| async { Page::new("Saka") });
         let (status, _) = get_body(app, "/routes.json", "*/*").await;
         assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn a_document_header_is_on_documents_and_not_on_assets() {
+        let assets = Router::new().route("/assets/main-abc.js", get(|| async { "console.log('lumos')" }));
+        let app = Vixum::embedded(Shell::new("en"), MANIFEST, "null", assets)
+            .unwrap()
+            .document_header(
+                HeaderName::from_static("content-security-policy"),
+                HeaderValue::from_static("default-src 'self'"),
+            )
+            .into_router(|_: Parts, _: Route| async { Page::new("Saka") });
+        let policy = |uri: &'static str| {
+            let app = app.clone();
+            async move {
+                let res = app
+                    .oneshot(
+                        Request::get(uri)
+                            .header(header::ACCEPT, "*/*")
+                            .body(Body::empty())
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap();
+                res.headers().get("content-security-policy").cloned()
+            }
+        };
+        assert_eq!(policy("/vaults/713").await.unwrap(), "default-src 'self'");
+        assert!(policy("/assets/main-abc.js").await.is_none());
     }
 
     #[test]
