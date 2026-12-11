@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Portext: choosing an Insert item that opens a dialog (image, embed) from the toolbar or the context menu keeps the focus in that dialog; the closing menu no longer pulls it back to the editor.
+
 ## [0.14.0] - 2026-12-11
 
 A tidier repository root: the product and design notes live in `docs/`, and pnpm and Vite no longer warn about deprecated settings.
