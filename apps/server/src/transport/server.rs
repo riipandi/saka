@@ -4,9 +4,10 @@ use tokio::net::TcpListener;
 
 use crate::config::AppMode;
 
-/// Builds the app for `mode`, binds `addr`, and serves until Ctrl-C.
-pub(crate) async fn serve(addr: &str, mode: AppMode) -> io::Result<()> {
-    let app = super::router(mode).map_err(io::Error::other)?;
+/// Builds the app for `mode`, binds `addr`, and serves until Ctrl-C; `https` is whether the base URL
+/// is `https://` (`super::router`).
+pub(crate) async fn serve(addr: &str, mode: AppMode, https: bool) -> io::Result<()> {
+    let app = super::router(mode, https).map_err(io::Error::other)?;
     let listener = bind(addr).await?;
     tracing::info!(addr = %listener.local_addr()?, "listening");
     axum::serve(listener, app)

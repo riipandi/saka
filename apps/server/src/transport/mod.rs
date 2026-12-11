@@ -5,11 +5,13 @@
 
 mod http;
 mod rpc;
+pub(crate) mod security;
 pub(crate) mod server;
 mod spa;
 mod r#static;
 mod storybook;
 
+use axum::middleware;
 use axum::{Router, routing::get};
 
 use tower_http::catch_panic::CatchPanicLayer;
@@ -17,7 +19,9 @@ use tower_http::trace::TraceLayer;
 
 use crate::config::AppMode;
 
-pub(crate) fn router(mode: AppMode) -> Result<Router, vixum::Error> {
+/// `https` is whether the configured base URL is `https://` ([`security::is_https`]): it decides
+/// `Strict-Transport-Security`.
+pub(crate) fn router(mode: AppMode, https: bool) -> Result<Router, vixum::Error> {
     let mut app = Router::new()
         .route("/healthz", get(healthz))
         .nest("/api", http::router())
@@ -30,7 +34,9 @@ pub(crate) fn router(mode: AppMode) -> Result<Router, vixum::Error> {
         .merge(spa::router()?)
         // `/api` and `/rpc` catch their own panics as JSON first; this one only sees the SPA's.
         .layer(CatchPanicLayer::custom(r#static::internal_error))
-        .layer(TraceLayer::new_for_http()))
+        .layer(TraceLayer::new_for_http())
+        // Outermost, so the fallbacks and the panic pages carry the headers too.
+        .layer(middleware::from_fn_with_state(https, security::baseline)))
 }
 
 async fn healthz() -> &'static str {

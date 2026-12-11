@@ -63,7 +63,7 @@ mod tests {
     use crate::config::AppMode;
 
     async fn get(mode: AppMode, path: &str) -> axum::response::Response {
-        crate::transport::router(mode)
+        crate::transport::router(mode, false)
             .unwrap()
             .oneshot(
                 Request::get(path)
@@ -155,7 +155,7 @@ mod tests {
             assert_eq!(res.headers()[header::CACHE_CONTROL], "no-cache", "{path}");
 
             let etag = res.headers()[header::ETAG].clone();
-            let revalidated = crate::transport::router(AppMode::Development)
+            let revalidated = crate::transport::router(AppMode::Development, false)
                 .unwrap()
                 .oneshot(
                     Request::get(&path)

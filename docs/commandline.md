@@ -5,7 +5,7 @@
 ```sh
 serve                 Start the application server
    --bind string      Address to bind to (default: 0.0.0.0:3000)
-   --base-url string  Base URL (e.g. http://localhost:3000)
+   --base-url string  Base URL (e.g. http://localhost:3000); an https:// URL adds Strict-Transport-Security
    --help, -h         Show help
 
 health, hc             Check application health status

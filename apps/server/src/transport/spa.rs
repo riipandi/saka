@@ -88,7 +88,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_page_renders_the_server_document() {
-        let res = crate::transport::router(crate::config::AppMode::Production)
+        let res = crate::transport::router(crate::config::AppMode::Production, false)
             .unwrap()
             .oneshot(Request::get("/").body(Body::empty()).unwrap())
             .await
@@ -113,7 +113,7 @@ mod tests {
         if let Some(etag) = etag {
             req = req.header(header::IF_NONE_MATCH, etag);
         }
-        crate::transport::router(crate::config::AppMode::Production)
+        crate::transport::router(crate::config::AppMode::Production, false)
             .unwrap()
             .oneshot(req.body(Body::empty()).unwrap())
             .await

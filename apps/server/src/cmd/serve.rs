@@ -16,5 +16,5 @@ pub(super) async fn run(args: Args) -> io::Result<()> {
         .bind
         .or_else(|| std::env::var("BIND_ADDR").ok())
         .unwrap_or_else(|| "127.0.0.1:3000".to_string());
-    saka_server::serve(&addr).await
+    saka_server::serve(&addr, args.base_url.as_deref()).await
 }
