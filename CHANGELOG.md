@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependencies: every frontend dependency is at its latest release, including Vite 8.4.2, `tsrs` 7.1.0-rc.3, oxlint 1.97, oxfmt 0.82, `@keyline-icons/react` 3.4, and pnpm 12.29.0 (also in `deploy/Dockerfile` and `deploy/fly.toml.example`); no major release was pending.
 - Rust dependencies are at their latest releases, among them `connectrpc` 0.10 (no code change needed), `clap`, `serde_json`, `hyper-util`, and the locked `hyper`, `h2`, and `http`.
 
 ## [0.12.0] - 2026-12-09

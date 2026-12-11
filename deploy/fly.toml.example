@@ -14,7 +14,7 @@ dockerfile = "Dockerfile"
 [build.args]
 DISTROLESS_TAG = "nonroot"
 NODE_VERSION = "26.13"
-PNPM_VERSION = "12.25.1"
+PNPM_VERSION = "12.29.0"
 VP_VERSION = "1.7.0"
 RUST_VERSION = "1.100"
 
