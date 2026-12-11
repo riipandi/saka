@@ -1,7 +1,7 @@
 ---
 status: in-progress
 created: 2026-12-11T18:10:55+07:00
-updated: 2026-12-11T18:40:00+07:00
+updated: 2026-12-11T19:10:00+07:00
 phases:
     - id: 1
       title: Security headers on every response
@@ -13,8 +13,8 @@ phases:
       note: "frame-src gained three embed hosts D3 missed; backend.md synced here, the rest in phase 4"
     - id: 3
       title: Prove the policy in every engine
-      status: pending
-      note: —
+      status: done
+      note: "no violation on 31 routes x 2 schemes in 4 engines; negative controls pass; srcdoc inheritance verified"
     - id: 4
       title: Docs sync, ledger close, handover
       status: pending
@@ -38,7 +38,7 @@ phases:
 - **Dev mode.** `spa.rs:37` uses `Vixum::dev(...)` behind Vite, which injects inline module scripts and opens an HMR websocket.
 - **What the app loads** (from `issue-00019`): self-hosted fonts only, Portext images from any HTTPS host, Portext embeds from `www.youtube.com/embed` and `player.vimeo.com` (`packages/uilibs/src/portext/core/embed.ts:110-116`), the snippet frame as a `srcdoc` frame with its own policy, FileUpload previews as `blob:` URLs, StyleX dynamic values as inline `style` attributes, and Base UI `<style>` elements.
 - **Dependencies.** `tower-http` 0.7.1 with `catch-panic` and `trace` only; no `sha2` or `base64` crate in the workspace.
-- **Embed hosts (corrected 2026-12-11).** D3's `frame-src` listed YouTube and Vimeo; `packages/uilibs/src/portext/core/embed.ts:110-123` also builds frames for `platform.twitter.com`, `codepen.io`, and `www.figma.com`, so the policy allows all five (an embed the editor accepts must render). `media-src` and `blob:` stay for FileUpload previews and the viewer's media. The isolated-snippet `srcdoc` frame inherits this policy, so its inline scripts do not run under it; no webapp route renders a snippet today, and a route that does needs its own answer (recorded in phase 4's docs).
+- **Embed hosts (corrected 2026-12-11).** D3's `frame-src` listed YouTube and Vimeo; `packages/uilibs/src/portext/core/embed.ts:110-123` also builds frames for `platform.twitter.com`, `codepen.io`, and `www.figma.com`, so the policy allows all five (an embed the editor accepts must render). `media-src` and `blob:` stay for FileUpload previews and the viewer's media. The isolated-snippet `srcdoc` frame inherits this policy: verified in Chromium on 2026-12-11 with `playwright-cli` (an inline `<script>` in a sandboxed `srcdoc` frame did not run and logged `Executing inline script violates … script-src`). No webapp route renders a snippet today; a route that does needs its own answer (recorded in phase 4's docs).
 - **Base URL (corrected 2026-12-11).** The plan assumed a configured base URL; the tree had only `serve --base-url` in `apps/server/src/cmd/serve.rs`, parsed into `Args` and never read. Phase 1 passes it to `saka_server::serve` and `build_app`; HSTS follows `transport::security::is_https`. No environment variable was added (a new config key is the owner's call); behind a TLS-terminating proxy the flag is how the server learns it is public over HTTPS.
 
 ## Decisions
