@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-11
+
+A tidier repository root: the product and design notes live in `docs/`, and pnpm and Vite no longer warn about deprecated settings.
+
 ### Changed
 
 - Docs: the product and design notes moved from the root to `docs/product.md` and `docs/design.md`, and `docs/index.md` lists every page.
@@ -297,7 +301,8 @@ Adds Portext, a Portable Text editor and viewer, a round of new components and R
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
-[Unreleased]: https://github.com/riipandi/saka/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/riipandi/saka/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/riipandi/saka/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/riipandi/saka/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/riipandi/saka/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/riipandi/saka/compare/v0.10.0...v0.11.0
