@@ -89,9 +89,9 @@ Read [docs/deployment.md](./docs/deployment.md) for detailed documentation.
 
 ## Documentation
 
-- [docs/](./docs/index.md): the command line and deployment.
-- [PRODUCT.md](./PRODUCT.md): what the template is for and who it serves.
-- [DESIGN.md](./DESIGN.md): the look of the interface; every token is on the Design System page in Storybook (`just storybook`).
+- [docs/](./docs/index.md): the product, the design, the command line, and deployment.
+- [docs/product.md](./docs/product.md): what the template is for and who it serves.
+- [docs/design.md](./docs/design.md): the look of the interface; every token is on the Design System page in Storybook (`just storybook`).
 - [CHANGELOG.md](./CHANGELOG.md): what changed in each release.
 
 ## Contributions

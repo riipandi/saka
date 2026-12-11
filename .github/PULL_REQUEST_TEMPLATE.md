@@ -52,6 +52,6 @@ For a bug fix, the test that failed before the change and passes after it.
 - [ ] The branch is up to date with `main`, and the commits follow `type(scope): what changed`.
 - [ ] Tests cover the new or fixed behavior.
 - [ ] UI work reuses the Storybook components and design tokens (no literal colors or sizes), and stories cover the new states.
-- [ ] Docs the change touches are updated (README, `docs/`, `DESIGN.md`, Storybook pages).
+- [ ] Docs the change touches are updated (README, `docs/`, `docs/design.md`, Storybook pages).
 - [ ] `CHANGELOG.md` has an entry under `[Unreleased]` for a user-visible change.
 - [ ] No secrets, credentials, or personal data in the diff.

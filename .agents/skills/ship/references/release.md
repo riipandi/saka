@@ -16,7 +16,7 @@ Before 1.0 a breaking change is a minor bump, marked `**Breaking (<area>)**:` at
 
 ## No release when
 
-- No commit since the last tag touches a path a generated project receives (anything outside `.agents/`, `.claude/`, `.github/`, `AGENTS.md`, `CLAUDE.md`, and the scoped `AGENTS.md` files).
+- No commit since the last tag touches a path a generated project receives (anything outside `.agents/`, `.claude/`, `.github/`, `AGENTS.md`, and the scoped `AGENTS.md` files).
 - The tag `vX.Y.Z` already exists (`git ls-remote --tags origin vX.Y.Z`): the work is already released; report it.
 - The owner said `no-release`.
 

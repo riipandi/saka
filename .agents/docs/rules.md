@@ -16,10 +16,10 @@ The cross-area rules behind `AGENTS.md`. Area rules: `backend.md` (Rust: `apps/`
 | A shipped endpoint | `api/specs/<area>/*.hurl` (and `api/connect/*.proto` for RPC) and `docs/` |
 | A user-visible behavior | `docs/` |
 | A new or moved agent document | `index.md` |
-| A token value, a recipe, or a design rule | `packages/uilibs/.storybook/stories/design-system.mdx` and `DESIGN.md` |
-| A component's look | `DESIGN.md` ("Components") and the component's `<name>.mdx` |
+| A token value, a recipe, or a design rule | `packages/uilibs/.storybook/stories/design-system.mdx` and `docs/design.md` |
+| A component's look | `docs/design.md` ("Components") and the component's `<name>.mdx` |
 | A user-visible change | the `[Unreleased]` section of `CHANGELOG.md` (Keep a Changelog), and `README.md` when the front page changes |
-| Product purpose, users, principles | `PRODUCT.md` |
+| Product purpose, users, principles | `docs/product.md` |
 | Setup or contribution steps | `CONTRIBUTING.md` |
 
 ## Dependencies
@@ -38,7 +38,7 @@ The cross-area rules behind `AGENTS.md`. Area rules: `backend.md` (Rust: `apps/`
 ## Licenses
 
 - saka is `MIT OR Apache-2.0` (`LICENSE-MIT`, `LICENSE-APACHE`, `Cargo.toml` `license`).
-- Allo (`allo-font`), Reddit Mono (`@fontsource-variable/reddit-mono`), and Noto Sans Arabic (`@fontsource-variable/noto-sans-arabic`) are SIL Open Font License 1.1; Keyline Icons are MIT. They and Reshaped (the token structure) are credited in `design-system.mdx` ("Attribution") and `DESIGN.md`.
+- Allo (`allo-font`), Reddit Mono (`@fontsource-variable/reddit-mono`), and Noto Sans Arabic (`@fontsource-variable/noto-sans-arabic`) are SIL Open Font License 1.1; Keyline Icons are MIT. They and Reshaped (the token structure) are credited in `design-system.mdx` ("Attribution") and `docs/design.md`.
 
 ## Sample data
 

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: the product and design notes moved from the root to `docs/product.md` and `docs/design.md`, and `docs/index.md` lists every page.
+- Tooling: the peer rules for jsx-email and Vite moved from `peerDependencyRules`, which pnpm 13 drops, to `overrides` with `:peer` (jsx-email now shares the one `@types/react-dom` 19.3.0), and the webapp Vite config imports its helper with the `.ts` extension, as Vite's native config loader requires.
+
 ## [0.13.0] - 2026-12-11
 
 Every frontend and Rust dependency at its latest release, with pnpm 12.29.0 and `connectrpc` 0.10.

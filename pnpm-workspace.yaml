@@ -14,17 +14,11 @@ verifyDepsBeforeRun: false
 overrides:
   glob: "^14.0.6"
   vite@*: "catalog:"
-
-peerDependencyRules:
-  allowAny:
-    # jsx-email ships its own esbuild, older than the one Vite's optional peer names.
-    - esbuild
-    - vite
-  allowedVersions:
-    # jsx-email pins exact React type versions; any React 19 typings work.
-    "@types/react": "19"
-    "@types/react-dom": "19"
-    vite: "*"
+  # jsx-email pins exact React type versions; any React 19 typings work.
+  "jsx-email>@types/react:peer": "19"
+  "jsx-email>@types/react-dom:peer": "19"
+  # jsx-email ships its own esbuild, older than the one Vite's optional peer names.
+  "vite>esbuild:peer": "*"
 
 packageExtensions:
   # `dist/index.js` imports `NodeType` from prosemirror-model without declaring it; pnpm's strict

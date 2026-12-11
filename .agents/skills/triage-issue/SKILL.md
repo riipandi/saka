@@ -70,7 +70,7 @@ Pick one and say why in a sentence.
 | Needs info | a required piece is missing and you cannot reproduce without it | a comment draft that asks for exactly the missing items, numbered; label `triage` stays |
 | Duplicate | another issue covers it | a comment draft linking it; close as duplicate only with the owner's go-ahead |
 | Not a bug / works as designed | the tree and the docs agree with the current behavior | the comment draft quoting the doc or the decision; a docs issue if the docs were the confusing part |
-| Won't fix | it conflicts with a recorded decision or a product rule (`PRODUCT.md`) | the owner decides; draft both answers |
+| Won't fix | it conflicts with a recorded decision or a product rule (`docs/product.md`) | the owner decides; draft both answers |
 | Ready | verified, scoped, and nothing blocks it | the work plan in step 6 |
 
 Suggest labels (type, plus `good first issue` or `help wanted` when they fit, and removing `triage` once it is ready); apply them only when the owner said so.

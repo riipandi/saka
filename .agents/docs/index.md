@@ -22,7 +22,7 @@ Agent-only documentation. Start at the repo root `AGENTS.md` (workflow rules), t
 ## Terms
 
 - **Agent docs** — `.agents/docs/` (this ledger and the core documents), `AGENTS.md` (root and scoped), and the project skills in `.agents/skills/`: written for agents, English, with `file:line` evidence.
-- **Human docs** — `README.md`, `PRODUCT.md`, `DESIGN.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/`, and the Storybook pages in `packages/uilibs/.storybook/stories/`: written for people, no internals beyond what a contributor needs.
+- **Human docs** — `README.md`, `docs/product.md`, `docs/design.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/`, and the Storybook pages in `packages/uilibs/.storybook/stories/`: written for people, no internals beyond what a contributor needs.
 
 There is no `llms.txt`; "LLM docs" in an archived plan means agent docs.
 

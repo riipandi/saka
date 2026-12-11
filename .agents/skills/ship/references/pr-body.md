@@ -55,7 +55,7 @@ Drop `## Heads-up` and `## Notes` when empty. The last line is the PR trailer fr
 
 - **uilibs:** `fontface.css` imports Allo; headline tracking is relaxed for Allo's optical size.
 - **Storybook:** the Design System page, docs prose at 15px, and the manager chrome in Allo.
-- **Docs:** `CHANGELOG.md`, `frontend.md`, `DESIGN.md`.
+- **Docs:** `CHANGELOG.md`, `frontend.md`, `docs/design.md`.
 
 ## Testing
 
