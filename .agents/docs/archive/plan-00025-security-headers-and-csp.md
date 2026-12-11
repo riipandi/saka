@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-11T18:10:55+07:00
-updated: 2026-12-11T19:10:00+07:00
+updated: 2026-12-11T18:41:21+07:00
 phases:
     - id: 1
       title: Security headers on every response
@@ -17,12 +17,12 @@ phases:
       note: "no violation on 31 routes x 2 schemes in 4 engines; negative controls pass; srcdoc inheritance verified"
     - id: 4
       title: Docs sync, ledger close, handover
-      status: pending
-      note: —
+      status: done
+      note: "issue-00019 and this plan archived; handover-00029"
     - id: 5
       title: Final validation
-      status: pending
-      note: —
+      status: done
+      note: "all gates green, e2e in four projects; numbers in handover-00029"
 ---
 
 # Send security headers and a Content-Security-Policy — close issue-00019

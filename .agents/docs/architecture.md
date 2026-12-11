@@ -1133,3 +1133,28 @@ Alternatives considered:
 - WCAG 2.1 AA: it misses the 2.2 target-size and focus-appearance checks the library already meets.
 - Leaving tracks and outlines quiet: it contradicts 1.4.11.
 - Darkening the track fill instead of a hairline: the primary fill would stop reading against it.
+
+### Every response sends security headers and the app document an enforced Content-Security-Policy
+
+Context (2026-12-11): the server sent no security headers and no policy (audit-00006 F-36, `issue-00019`); the owner asked to act before the first deploy instead of waiting for it (plan-00025).
+
+Decisions:
+
+- D1: one axum middleware in `apps/server` (`transport/security.rs`, the outermost layer) sets `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microphone, geolocation, payment, and usb off), and `Cross-Origin-Opener-Policy: same-origin` on every response. `Strict-Transport-Security` (`max-age=31536000; includeSubDomains`) goes out only when `serve --base-url` is `https://`; the flag was parsed and ignored before, and no environment variable was added.
+- D2: the policy is enforced on the embedded SPA document only. Vite's dev document (inline module scripts, an HMR socket) and the dev-only `/storybook` mount send none; assets and the API rely on `nosniff`.
+- D3: `default-src 'self'; script-src 'self' 'sha256-<theme boot>'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self'; frame-src` the five Portext embed hosts (`www.youtube.com`, `player.vimeo.com`, `platform.twitter.com`, `codepen.io`, `www.figma.com`)`; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`. The plan listed only YouTube and Vimeo; `embed.ts` builds frames for all five, so all five are allowed.
+- D4: the webapp build computes the hash of the inline theme boot script (`scripts/theme-boot.ts`, Node `crypto`) and writes `theme-boot.sha256` beside `theme-boot.js`; `spa.rs` `include_str!`s it and `build.rs` writes the hash of an empty script when the SPA is not built (and stops on a real script with no hash). No crate or package was added; a Rust test carries its own SHA-256, checks it against known vectors, hashes the inlined script, and compares it with the header and the file.
+- D5: `vixum` stays generic: `Vixum::document_header(name, value)` adds a header to every document it renders (not to assets), and `apps/server` builds the policy and passes it in.
+
+Consequences:
+
+- (positive) a script injected into a page does not run; the page cannot be framed, and a source the app does not need is closed. `packages/e2e/screens/security/csp.spec.ts` fails a build on any violation in Chromium, Firefox, and WebKit, so a new font, host, or inline script is caught by the sweep, not a user.
+- (negative) `style-src 'unsafe-inline'` stays: StyleX writes dynamic values as inline `style` attributes, which a nonce cannot cover, so a per-request style nonce would still need `style-src-attr 'unsafe-inline'`; style injection is the lower-risk class. The sandboxed snippet frame (`srcdoc`) inherits the policy and its inline scripts do not run (verified in Chromium); no route renders a snippet yet, and one that does needs the frame served from a path with its own policy. The theme boot script cannot change without a rebuild of the server, which `include_str!` already forces. `Permissions-Policy` lists features by name, so a new browser feature is not covered until it is added.
+
+Alternatives considered:
+
+- Report-only first: no reporting endpoint exists, and the end-to-end sweep is the safety net.
+- A per-request nonce and `'strict-dynamic'`: the document is static apart from the head, the one inline script is hashable, and a nonce would not cover inline `style` attributes.
+- `tower-http`'s `set-header` feature: the headers are fixed data and HSTS depends on a runtime flag, so one small middleware is shorter than a layer per header and adds no feature.
+- A Rust SHA-256 crate for the hash: a new dependency; the build already runs Node.
+- `X-Frame-Options` (superseded by `frame-ancestors`) and `X-XSS-Protection` (obsolete).
