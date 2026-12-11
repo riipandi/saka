@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Rust dependencies are at their latest releases, among them `connectrpc` 0.10 (no code change needed), `clap`, `serde_json`, `hyper-util`, and the locked `hyper`, `h2`, and `http`.
+
 ## [0.12.0] - 2026-12-09
 
 The `uilibs` readiness work: the defects a readiness audit found are fixed, the theme is applied before the first paint, the first visit downloads less, and every state keeps a cue in forced colors; the Slider gains a `size`.
