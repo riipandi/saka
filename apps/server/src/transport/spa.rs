@@ -12,6 +12,8 @@ use axum::response::Response;
 use memory_serve::CacheControl;
 use vixum::{Page, Route, Shell, Vixum};
 
+use super::security;
+
 fn shell() -> Shell {
     Shell::new("en")
         // The theme boot script goes after the markup that carries `<meta charset>` (which must sit
@@ -44,7 +46,15 @@ pub(super) fn router() -> Result<Router, vixum::Error> {
         .layer(middleware::from_fn(immutable_assets));
     let manifest = include_str!("../../frontend/.vite/manifest.json");
     let routes = include_str!("../../frontend/routes.json");
-    Ok(Vixum::embedded(shell(), manifest, routes, assets)?.into_router(page))
+    // Only this document carries the policy: Vite's dev document needs inline module scripts and
+    // an HMR socket, and `/storybook` is a separate development surface.
+    let theme_boot_hash = include_str!("../../frontend/theme-boot.sha256").trim();
+    Ok(Vixum::embedded(shell(), manifest, routes, assets)?
+        .document_header(
+            header::CONTENT_SECURITY_POLICY,
+            security::content_security_policy(theme_boot_hash),
+        )
+        .into_router(page))
 }
 
 /// The head and status for each navigation. The title and description are the route's
@@ -88,7 +98,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_page_renders_the_server_document() {
-        let res = crate::transport::router(crate::config::AppMode::Production)
+        let res = crate::transport::router(crate::config::AppMode::Production, false)
             .unwrap()
             .oneshot(Request::get("/").body(Body::empty()).unwrap())
             .await
@@ -113,7 +123,7 @@ mod tests {
         if let Some(etag) = etag {
             req = req.header(header::IF_NONE_MATCH, etag);
         }
-        crate::transport::router(crate::config::AppMode::Production)
+        crate::transport::router(crate::config::AppMode::Production, false)
             .unwrap()
             .oneshot(req.body(Body::empty()).unwrap())
             .await

@@ -42,6 +42,20 @@ fn main() {
     if !theme_boot.exists() {
         fs::write(&theme_boot, "").expect("write the empty theme boot script");
     }
+    // The Content-Security-Policy allows the inline copy by its hash, which the same build writes
+    // beside it. The empty stub script has the hash below; a real script with no hash is a stale
+    // build that would be blocked in every browser, so it stops here.
+    let theme_boot_hash = dir.join("theme-boot.sha256");
+    if !theme_boot_hash.exists() {
+        let stub = fs::read(&theme_boot).expect("read the theme boot script").is_empty();
+        assert!(
+            stub,
+            "frontend/theme-boot.sha256 is missing: rebuild the SPA (`pnpm --filter webapp build`)"
+        );
+        // SHA-256 of zero bytes, base64.
+        fs::write(&theme_boot_hash, "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=")
+            .expect("write the stub theme boot hash");
+    }
     let routes = dir.join("routes.json");
     if !routes.exists() {
         fs::write(&routes, "null").expect("write the empty route table");

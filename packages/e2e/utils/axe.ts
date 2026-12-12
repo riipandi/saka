@@ -8,7 +8,8 @@ const source = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe
 
 /** One line per violation: the rule, how many nodes, and where the first is. */
 export async function axeViolations(page: Page): Promise<string[]> {
-  await page.addScriptTag({ content: source })
+  // A script tag with inline content would be blocked by the app's CSP; evaluate is not.
+  await page.evaluate(source)
   // Typed in the page, where `axe` is a global the injected script defines.
   return page.evaluate(async () => {
     const axe: {
