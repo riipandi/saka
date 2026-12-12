@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Security: every response from the server carries `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy`; `Strict-Transport-Security` is added when `serve --base-url` is an `https://` URL.
 - Security: the app page is served with an enforced Content-Security-Policy that allows its own scripts, styles, fonts, and connections, HTTPS images, and the video and design hosts the editor embeds, and nothing else. An end-to-end check fails on any violation in Chromium, Firefox, and Safari.
 
+### Fixed
+
+- Portext: choosing an Insert item that opens a dialog (image, embed) from the toolbar or the context menu keeps the focus in that dialog; the closing menu no longer pulls it back to the editor.
+
 ## [0.14.0] - 2026-12-11
 
 A tidier repository root: the product and design notes live in `docs/`, and pnpm and Vite no longer warn about deprecated settings.

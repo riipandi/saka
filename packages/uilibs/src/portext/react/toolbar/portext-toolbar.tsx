@@ -274,6 +274,9 @@ export function PortextToolbar({
   const run = (command: Command) => {
     if (view) command(view.state, view.dispatch, view)
   }
+  // A dialog opened from the Insert menu takes the focus itself; the menu returning it to the
+  // writing area when its exit transition ends (late on a loaded runner) would steal it back.
+  const opensDialog = React.useRef(false)
   const unavailable = (command: Command) => disabled || !canRun(state, command, view ?? undefined)
   const list = activeList(state)
   const activeBlock = activeStyle(state)
@@ -419,7 +422,11 @@ export function PortextToolbar({
           />
         ) : null}
         {full && insertItems.length > 0 ? (
-          <DropdownMenu>
+          <DropdownMenu
+            onOpenChange={(open) => {
+              if (open) opensDialog.current = false
+            }}
+          >
             <Tip
               label={labels.insert}
               render={
@@ -447,14 +454,18 @@ export function PortextToolbar({
             <DropdownMenuContent
               align='start'
               collisionPadding={popupCollisionPadding}
-              finalFocus={() => view?.dom ?? true}
+              finalFocus={() => (opensDialog.current ? false : (view?.dom ?? true))}
             >
               {insertItems.map(({ id, command, opens }) => (
                 <DropdownMenuItem
                   key={id}
                   icon={slashIcons[id]}
                   disabled={unavailable(command)}
-                  onClick={() => (opens ? onDialog(opens) : run(command))}
+                  onClick={() => {
+                    opensDialog.current = opens !== undefined
+                    if (opens) onDialog(opens)
+                    else run(command)
+                  }}
                 >
                   {labels.slashTitle(id)}
                 </DropdownMenuItem>
