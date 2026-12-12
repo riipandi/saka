@@ -30,8 +30,6 @@
         "ask": [
             "Bash(*migrate:down*)",
             "Bash(*migrate:reset*)",
-            "Bash(kill -9 *)",
-            "Bash(pkill -9 *)",
             "Bash(pnpm --filter * add *)",
             "Bash(pnpm --filter * remove *)",
             "Bash(pnpm add *)",
