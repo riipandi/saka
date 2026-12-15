@@ -30,7 +30,7 @@ packageExtensions:
 catalogMode: prefer
 
 catalog:
-  "@types/node": ^26.6.11
+  "@types/node": ^26.6.12
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
   "@vitejs/plugin-react": ^6.3.1
@@ -42,7 +42,7 @@ catalog:
   '@codemirror/language': ^6.13.1
   '@codemirror/language-data': ^6.5.2
   '@codemirror/state': ^6.7.6
-  '@codemirror/view': ^6.44.2
+  '@codemirror/view': ^6.44.3
   '@fontsource-variable/noto-sans-arabic': ^5.3.1
   '@fontsource-variable/reddit-mono': ^5.3.1
   '@formisch/react': ^1.2.0
@@ -54,9 +54,9 @@ catalog:
   '@jsx-email/plugin-minify': ^2.0.0
   '@jsx-email/plugin-pretty': ^2.0.0
   '@jsx-email/plugin-url': ^1.0.0
-  '@keyline-icons/react': ^3.4.0
+  '@keyline-icons/react': ^3.5.0
   '@lezer/highlight': ^1.2.5
-  '@playwright/test': ^1.65.2
+  '@playwright/test': ^1.66.0
   '@portabletext/html': ^2.0.4
   '@portabletext/markdown': ^2.9.7
   '@portabletext/react': ^8.0.2
@@ -65,24 +65,24 @@ catalog:
   '@portabletext/toolkit': ^6.1.1
   '@portabletext/types': ^4.0.3
   '@prosemirror-adapter/react': ^0.5.5
-  '@storybook/addon-a11y': 11.0.3
-  '@storybook/addon-docs': 11.0.3
-  '@storybook/addon-vitest': 11.0.3
-  '@storybook/tanstack-react': 11.0.3
+  '@storybook/addon-a11y': 11.0.5
+  '@storybook/addon-docs': 11.0.5
+  '@storybook/addon-vitest': 11.0.5
+  '@storybook/tanstack-react': 11.0.5
   '@stylexjs/atoms': ^0.19.2
   '@stylexjs/stylex': ^0.19.2
   '@stylexjs/unplugin': ^0.19.2
   '@tanstack/charts': ^1.5.0
   '@tanstack/devtools-vite': ^0.8.7
   '@tanstack/react-devtools': ^0.10.15
-  '@tanstack/react-hotkeys': ^0.35.0
+  '@tanstack/react-hotkeys': ^0.37.0
   '@tanstack/react-query': ^5.108.7
   '@tanstack/react-query-devtools': ^5.108.7
   '@tanstack/react-router': ^1.171.0
   '@tanstack/react-router-devtools': ^1.167.5
   '@tanstack/react-store': ^0.11.4
   '@tanstack/react-table': ^9.3.1
-  '@tanstack/react-virtual': ^3.14.33
+  '@tanstack/react-virtual': ^3.14.34
   '@tanstack/router-cli': ^1.168.2
   '@tanstack/router-plugin': ^1.170.1
   '@tanstack/store': ^0.11.3
@@ -91,7 +91,7 @@ catalog:
   date-fns: ^4.4.0
   jsx-email: ^3.2.1
   oxc-transform-react: ^0.158.0
-  playwright: ^1.65.2
+  playwright: ^1.66.0
   prosemirror-commands: ^1.7.2
   prosemirror-dropcursor: ^1.8.4
   prosemirror-gapcursor: ^1.4.1
@@ -106,7 +106,7 @@ catalog:
   react-dom: ^19.3.1
   react-resizable-panels: ^4.27.2
   react: ^19.3.1
-  storybook: 11.0.3
+  storybook: 11.0.5
   tsrs: 7.1.0-rc.3
   typescript: npm:@typescript/typescript6@^6.0.2
   valibot: ^1.6.0
