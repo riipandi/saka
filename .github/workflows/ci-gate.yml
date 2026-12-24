@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+# The one check the ruleset of `main` requires. The other CI workflows run only when their path
+# filter matches, and a required check that never starts blocks a pull request forever, so none of
+# them can be required directly. This one always runs, waits for the CI runs of the same commit, and
+# fails when one of them did not pass.
+# After rerunning a failed run, rerun this one too: it reports what it saw.
+name: CI - Gate
+
+on:
+  pull_request:
+
+permissions:
+  actions: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    # The ruleset names this job: a rename here must change the ruleset too.
+    name: All checks passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Wait for the CI runs of this commit and require each to pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # GitHub creates the runs of one event within seconds of each other, not at once.
+          SETTLE_SECONDS: 60
+        run: |
+          sleep "$SETTLE_SECONDS"
+          while true; do
+            # The newest run of each workflow: a reopened pull request leaves a cancelled older one.
+            if ! runs=$(gh run list --commit "$HEAD_SHA" --event pull_request --limit 100 \
+              --json databaseId,workflowName,status,conclusion,url \
+              --jq 'map(select(.workflowName != "CI - Gate")) | group_by(.workflowName)
+                | map(max_by(.databaseId)) | .[] | [.status, .conclusion, .workflowName, .url] | @tsv'); then
+              echo "Could not read the runs, trying again."
+              sleep 20
+              continue
+            fi
+            if ! grep -qv '^completed' <<<"${runs:-completed}"; then break; fi
+            sleep 20
+          done
+          echo "${runs:-No CI workflow matches the changed paths.}"
+          if grep -qvE '^completed.(success|skipped|neutral).' <<<"${runs:-completed success }"; then
+            echo "::error::A CI run of this commit did not pass."
+            exit 1
+          fi
