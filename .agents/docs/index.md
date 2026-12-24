@@ -65,7 +65,7 @@ Findings that outlive a turn. The directory lists only files with `open` or `con
 | File                               | Status                                  | Subject                                                                                                              |
 | ---------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `issue-00001-workspace-hygiene.md` | considering (6 resolved, 1 considering) | Workspace hygiene: everything resolved except the location of domain modules (`modules/` vs `apps/server/modules/`). |
-| `issue-00020-nightly-ui-library-failures.md` | open (1 resolved, 2 open, 1 considering) | The nightly `CI - UI Library` failures of December 2026: the fixed conversion time limit, two flaky unit tests, four one-off stories. |
+| `issue-00020-nightly-ui-library-failures.md` | open (2 resolved, 1 open, 1 considering) | The nightly `CI - UI Library` failures of December 2026: the fixed conversion time limit, two flaky unit tests (one fixed), four one-off stories. |
 
 ## Roadmap (`.agents/docs/roadmap/`)
 

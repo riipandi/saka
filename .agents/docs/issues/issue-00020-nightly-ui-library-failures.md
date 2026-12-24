@@ -1,8 +1,8 @@
 ---
 status: open
 created: 2026-12-25T01:03:08+07:00
-updated: 2026-12-25T01:03:08+07:00
-summary: "The nightly `CI - UI Library` run failed on 16 of the 21 nights from 2026-12-04 to 2026-12-24 and nothing recorded it: one wall-clock test (fixed), two flaky unit tests, and four one-off story failures."
+updated: 2026-12-25T01:27:17+07:00
+summary: "The nightly `CI - UI Library` run failed on 16 of the 21 nights from 2026-12-04 to 2026-12-24 and nothing recorded it: one wall-clock test (fixed), two flaky unit tests (one fixed), and four one-off story failures."
 count: 4
 ---
 
@@ -26,13 +26,13 @@ Counts are nights with a failing `schedule` run, read from `gh run view <id> --l
   plan: none yet
   trigger: the next nightly failure of this test, or the owner asks for it.
 
-## The drop animation test counts before the animation starts
+## The drop animation test dropped too late to animate
 
-- status: open
+- status: resolved (2026-12-25)
   area: packages/uilibs
-  summary: `src/extra/_tests_/reorder-motion.test.tsx` ("slides the other items and animates the drop by default", Sortable and Kanban) failed on 3 nights with zero drop animations: `dragFirstItemDown` waits a fixed 400 ms before it counts. Waiting for the first `animate` call in the default case, and keeping the fixed wait for the reduced-motion case, would remove the guess.
-  plan: none yet
-  trigger: the next nightly failure of this test, or the owner asks for it.
+  summary: `src/extra/_tests_/reorder-motion.test.tsx` ("slides the other items and animates the drop by default", Sortable and Kanban) failed on 3 nights, and once on the npm update of 2026-12-22, with zero drop animations. The 400 ms wait was not the cause: dnd-kit skips the drop animation when the overlay already rests on its target, and after a keyboard move a slow runner drops that late. A 400 ms pause before the keyboard drop reproduces the failure every time.
+  resolution: the test drags with the mouse and drops beside the target, so the overlay always has a way left to go; it passes with a 600 ms pause before the drop, and in all three engines.
+  trigger: None — closed.
 
 ## Four stories failed once each
 

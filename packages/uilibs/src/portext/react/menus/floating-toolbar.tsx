@@ -164,9 +164,9 @@ export function PortextFloatingToolbar({
                 collisionPadding={popupCollisionPadding}
                 finalFocus={() => view?.dom ?? true}
               >
-                <DropdownMenuRadioGroup
+                <DropdownMenuRadioGroup<PortextStyle | null>
                   value={activeStyle(state)}
-                  onValueChange={(next: PortextStyle) => run(setStyle(next))}
+                  onValueChange={(next) => next && run(setStyle(next))}
                 >
                   {portextStyles.map((value) => (
                     <DropdownMenuRadioItem key={value} value={value}>

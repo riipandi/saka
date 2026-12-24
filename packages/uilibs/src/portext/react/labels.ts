@@ -420,7 +420,8 @@ const degradationNames: Record<PortextDegradationType, string> = {
   'mention-to-text': 'mentions, which become plain text',
   'annotation-dropped': 'some formatting',
   'style-fallback': 'some formatting',
-  'list-item-fallback': 'some formatting'
+  'list-item-fallback': 'some formatting',
+  'code-spans-merged': 'the break between two code spans that touch'
 }
 
 const snippetNames = { html: 'HTML', css: 'CSS', js: 'JavaScript' } as const
