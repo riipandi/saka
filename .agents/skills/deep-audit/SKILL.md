@@ -56,7 +56,7 @@ Question format: follow "Ambiguous decisions" in the root `AGENTS.md` (concrete 
 
 ### Phase 0 - Scope and context
 
-Determine scope from the argument. Skim README, docs/ADRs, directory layout, dependency manifests, CI config. Summarize in 3-5 lines: stack, architecture, audited feature(s), assumptions. If a scope decision matters (whole system vs part, which environments may be exercised, whether databases or external services may be touched), ask now.
+Determine scope from the argument. Skim README, docs/ADRs, directory layout, dependency manifests, CI config. Summarize in chat, briefly enough to correct at a glance: stack, architecture, audited feature(s), assumptions. If a scope decision matters (whole system vs part, which environments may be exercised, whether databases or external services may be touched), ask now.
 
 ### Phase 1 - Feature and flow inventory
 
@@ -128,4 +128,4 @@ Write the report using `references/report-template.md`. It starts with YAML fron
 
 ## Style
 
-Be concise and specific. Avoid generic advice like "add validation" without saying where and why.
+Say where and why with every recommendation: "add validation" names neither.

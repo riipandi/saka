@@ -23,8 +23,7 @@ phases:
 
 # <Verb the outcome> — <the one-sentence scope>
 
-> Example plan document — generic names throughout. The shape is the
-> lesson; substitute the repository's real surfaces.
+> Example plan document — generic names throughout. The shape is the lesson; substitute the repository's real surfaces.
 
 ## Objective
 
@@ -57,7 +56,7 @@ phases:
 
 - **Atomic commit per phase** is authorized; each phase's heading names its suggested commit message; the owner's per-phase go-ahead authorizes that phase's commit and nothing else.
 - **Execution waits for the owner's explicit "continue with phase N".** When the phases have all landed, the agent stops and recommends the closing commit message with its paths — it does not commit the closing state on its own.
-- <Project policies restated as the owner grants them — migration policy, reset consent, compatibility windows. Absent a grant: additive migrations, no destructive operation, compatibility kept.>
+- <Project policies restated as the owner grants them — migration policy, reset consent. Absent a grant: additive migrations, no destructive operation.>
 - **The owner's parallel work is untouchable:** <the files and directories the owner named for this working session>.
 - **Per-phase validation runs before each phase's commit.**
 - **E2E only when relevant** — recorded n/a otherwise, never skipped silently.

@@ -1,6 +1,6 @@
 # PR title and body
 
-Written from the actual diff and commits (`git log origin/<default>..HEAD`, `git diff origin/<default>...HEAD --stat`), never from the plan's intent alone. English, plain words (`clarity` skill). At most about 20 lines before the trailer.
+Written from the actual diff and commits (`git log origin/<default>..HEAD`, `git diff origin/<default>...HEAD --stat`), never from the plan's intent alone. English, plain words (`clarity` skill). Keep what a reviewer needs to judge and merge the change; the diff shows the rest.
 
 ## Title
 

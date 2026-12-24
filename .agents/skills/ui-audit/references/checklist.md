@@ -25,7 +25,7 @@ Each line is a question with the contract it comes from. A "no" with evidence is
 - Any `className`, raw `style`, top-level pseudo-class or media query, or non-StyleX import in a style?
 - Does each control take `size` and compose `controlBase` or `controlPress`, with the caller's `style` last?
 - Does a webapp page reuse a `uilibs` component that already exists (the catalog, `packages/uilibs/.storybook/stories/components.mdx`), and use `PageTitle`, `layoutSize`, `breakpoints`?
-- Does `base` import from `extra` (other than Button's `Spinner`)?
+- Does `base` import from `extra` (other than the `Spinner` of Button and Toast)?
 
 ## Responsive layout
 
@@ -36,7 +36,7 @@ Each line is a question with the contract it comes from. A "no" with evidence is
 ## Stories
 
 - Is each component's story file `Playground`, then one story per prop axis (`Variants`, `Colors`, `Sizes`, `States`, `Orientations`, `Sides`), then behavior stories, with every axis drawn by `Axis` and asserted in its `play`? (`frontend.md`, "UI library")
-- Does a story set a `minWidth` or `layout: 'centered'`, so the 390 px layout cannot show? Does any story overflow horizontally at 390 px?
+- Does a story set a `minWidth`, or does a file whose component fills the width set `layout: 'centered'` (which is for compact controls and lone overlay triggers), so the 390 px layout cannot show? Does any story overflow horizontally at 390 px?
 
 ## Motion and system modes
 
