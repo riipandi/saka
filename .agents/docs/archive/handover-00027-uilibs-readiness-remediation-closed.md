@@ -1,10 +1,10 @@
 ---
-status: partial
+status: done
 created: 2026-12-08T21:01:55+07:00
 plan: plan-00023-uilibs-readiness-remediation
 ---
 
-# Handover: uilibs readiness plan closed, install check pending
+# Handover: uilibs readiness plan closed
 
 ## What this session did
 
@@ -35,7 +35,7 @@ The branch also carries `docs/uilibs-readiness-audit`'s commits (the audit, the 
 ## What stayed open / the trap
 
 - Phase 14 ran on 2026-12-08 and every gate was green with no fix: `pnpm lint`, `pnpm format:check`, `just format-check`, `rumdl check .`, `just typecheck`, `just check-ui-docs`, `check:docs:render` over a fresh Storybook build (893 entries, 85 of 85 docs), `pnpm --filter uilibs test` (281 files, 2768 tests), `just test-web` (75 tests), `just size` (470.4 of 480 KB, 147.7 of 152 KB gzip, CSS 67.8 and 18.6, fonts 415.1 of 457 KB), `just verify` (31 Rust tests), `pnpm audit --prod` clean; E2E Chromium 187 passed, Firefox 63 passed (124 skipped), Safari 62 passed (125 skipped), Mobile Safari 42 passed (145 skipped); the skips are the specs' own engine and touch skips.
-- Still pending, the one open item: `pnpm install --frozen-lockfile`. pnpm's default one-day release age rejects a lockfile entry published within the day (the newest, `@tanstack/react-hotkeys` 0.35.0, ages out at 2026-12-08T20:00Z), so run it after 20:05Z and record the result here; add no exclusion. That is why this handover stays `partial`.
+- Closed 2026-12-25: `pnpm install --frozen-lockfile` passes on a machine without `node_modules` (850 packages, the supply-chain policies included). It had waited for the newest lockfile entry to pass pnpm's one-day release age.
 - `issue-00019`: the server CSP and security headers, `considering` until the first deploy beyond local dev; the issue holds what a policy must allow.
 - `issue-00018`: the Slider `size` waits for the owner to approve `plan-00024-slider-size.md`.
 - Owner checks still waiting: hand-check the Storybook Interactions toolbar after the Storybook upgrade (phase 1); the real screen reader pass (RI-1) and the Windows High Contrast pass (RI-2) stay parked.
