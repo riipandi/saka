@@ -17,11 +17,11 @@ GitHub only (`gh`). The origin is `github.com/riipandi/saka`; if `git remote get
 
 ## House rules that shape every step
 
-- Never `git stash`, `git reset --hard`, `git checkout .`, `git clean`, `git commit --no-verify`, `git push --force`, or `git push --force-with-lease` (the last is denied in `.claude/settings.json` too). Never `git branch -D`.
+- Never `git stash`, `git reset --hard`, `git checkout .`, `git clean`, `git commit --no-verify`, `git push --force`, or `git push --force-with-lease`. Never `git branch -D`.
 - No interactive flags: `git add -p` and `git rebase -i` are unavailable. Split hunks with a patch file and `git apply --cached` (`references/commits.md`).
 - Stage explicit paths; never `git add -A` or `git add .`. Run `git status --short` before each commit.
-- Every commit message ends with the attribution trailer the session's system reminder gives (for example `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`), and every PR body ends with its PR line. Comments in code never cite a plan, roadmap entry, decision ID, or doc file (`AGENTS.md`).
-- `git rebase`, `gh pr merge`, `gh release *`, `gh workflow run`, and `gh api` ask for permission by design; expect the prompt, do not route around it.
+- Every commit message ends with the attribution trailer the session's system reminder gives, and every PR body ends with its PR line. Comments in code never cite a plan, roadmap entry, decision ID, or doc file (`AGENTS.md`).
+- A command that is denied or asks for permission is the owner's setting: expect it, do not route around it.
 
 ## 1. Branch
 
@@ -74,7 +74,7 @@ A GitHub issue tied to the work (in the branch name, a commit message, or this t
 
 ## 8. CI, merge, cleanup
 
-1. Wait for the checks: `gh pr checks <n> --watch --interval 30` in the background (not a foreground sleep loop). The workflows are `CI - Rust` (`.github/workflows/ci-rust.yml`), `CI - Markdown` (`ci-markdown.yml`: rumdl), and `CI - UI Library` (`ci-ui-library.yml`: checks, stories in Chromium, Firefox, and WebKit, unit); each runs only when its path filter matches, and a skipped one counts as passing.
+1. Wait for the checks: `gh pr checks <n> --watch --interval 30` in the background (not a foreground sleep loop). The workflows are `CI - Rust` (`.github/workflows/ci-rust.yml`), `CI - Markdown` (`ci-markdown.yml`: rumdl), `CI - Webapp` (`ci-webapp.yml`: the entry size budget), and `CI - UI Library` (`ci-ui-library.yml`: checks, stories in Chromium, Firefox, and WebKit, unit); each runs only when its path filter matches, and a skipped one counts as passing.
 2. Red CI: read the failing job's log (`gh run view <run> --log-failed`), fix, commit, push, wait again. Do not merge red.
 3. Unless the owner said `no-merge`: `gh pr merge <n> --merge --delete-branch` (the repository merges with merge commits). For a stack shipped as separate PRs, merge bottom-up and re-sync each next branch (step 3) before its merge.
 4. Cleanup, only after the merge:

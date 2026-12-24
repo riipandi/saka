@@ -4,7 +4,7 @@ How the `ship` skill splits work into atomic commits without interactive git.
 
 ## Grouping
 
-One commit is one reason to change: a feature with its tests and its docs, a fix with its regression test, a refactor that changes no behavior, a CI change. Each commit builds and passes the gates of the areas it touches on its own (`just verify` for Rust; `just typecheck` and the `packages/` suites in `.agents/docs/shape.md`); when two units depend on each other, the one depended on goes first.
+One commit is one reason to change: a feature with its tests and its docs, a fix with its regression test, a refactor that changes no behavior, a CI change. Each commit builds and passes the tests of what it changes on its own; the full gates run once, in the skill's test step; when two units depend on each other, the one depended on goes first.
 
 Signals that changes belong apart:
 
@@ -41,7 +41,7 @@ feat(open): open the selected file with the default app
 
 <why, only when the subject and the diff do not make it obvious>
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: <the model that wrote it> <noreply@anthropic.com>
 ```
 
 Use the trailer from the session's attribution reminder; the line above is an example.

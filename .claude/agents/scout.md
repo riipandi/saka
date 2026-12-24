@@ -1,7 +1,7 @@
 ---
 name: scout
 description: Light read-only tasks in this repo - look up a fact in the code or in a crate's or package's source, check a version, grep the tree, summarize a file. Use when the answer needs a few reads, not design or code changes.
-model: claude-haiku-5-5
+model: haiku
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 ---
 

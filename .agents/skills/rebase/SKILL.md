@@ -13,10 +13,10 @@ Bring the current branch up to date with the default branch by rebasing, and lea
 
 ## House rules
 
-- **No stash.** `git stash` and `git rebase --autostash` are not used (`AGENTS.md`, "Git"; `git stash*` is denied in `.claude/settings.json`). Uncommitted work is set aside as a temporary commit instead (step 3).
+- **No stash.** `git stash` and `git rebase --autostash` are not used (`AGENTS.md`, "Git"; the owner's settings deny it). Uncommitted work is set aside as a temporary commit instead (step 3).
 - **No force.** `git push --force` and `--force-with-lease` are denied, so a branch that is already on origin is not rebased without the owner's word (step 2).
 - **No destructive resets.** Never `git reset --hard`, `git checkout .`, or `git clean`. The only resets here are `--soft` and the plain (mixed) one, which keep every file as it is.
-- `git rebase` asks for permission by design; expect the prompt.
+- A command that is denied or asks for permission is the owner's setting: expect it, do not route around it. Step 5 needs `git reset --soft`; if it is denied, stop before step 3.
 
 ## 1. Where things stand
 

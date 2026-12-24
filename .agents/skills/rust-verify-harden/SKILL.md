@@ -55,7 +55,7 @@ Same scope. Look for needless `clone()` / `to_string()` on hot paths, `Vec` / `S
 
 ## Phase 4 — Close out
 
-1. Re-run every gate from Phase 1; all must pass. A change under `apps/server` also gets a probe against the running binary (`just run serve`, then `just test-api` or `curl`): the unit suite never exercises the composition root.
+1. Re-run the gates whose files changed since Phase 1; all must pass. A change under `apps/server` also gets a probe against the running binary (`just run serve`, then `just test-api` or `curl`): the unit suite never exercises the composition root.
 2. Summarize, in the user's language:
     - **Files changed**, each with its reason.
     - **Issues found** by category (leak, deadlock, race, database, boundary, perf), with `file:line`.
