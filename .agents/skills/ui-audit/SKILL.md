@@ -30,7 +30,7 @@ Record each result in the report's `baseline`; a command that cannot run is a li
 | --- | --- | --- |
 | Lint | `pnpm lint` | Paraglide import ban, dynamic messages, a11y rules (relaxed for `uilibs`, see `frontend.md`) |
 | Types | `just typecheck` | Broken props, message signatures |
-| Story a11y gate | `pnpm --filter uilibs test` | axe on every story, light and dark; never alongside Storybook |
+| Story a11y gate | `pnpm --filter uilibs test` | axe on every story, light and dark; a Storybook dev server may run beside it |
 | Webapp logic | `just test-web` | Stores, format, messages, schemas |
 | Entry budget | `pnpm --filter webapp build`, then `just size` | Entry load over 480 KB / 152 KB gzip |
 | Route sweep and flows | `cargo build -p saka-server` after the build, `target/debug/saka-server serve`, then in `packages/e2e`: `E2E_BASE_URL=http://127.0.0.1:3000 pnpm exec playwright test --project=Chromium` (`just e2e-test` builds and serves on its own) | axe and overflow on every route at 390 and 1440px, both themes; the flow specs |
@@ -45,7 +45,7 @@ Gates miss what only a rendered screen shows. For each route or story in scope, 
 - States: empty, loading, error, filled, long content, disabled, focused (Tab to it), hovered, open popover, dialog, validation errors, the admin sidebar expanded and as the rail.
 - Media emulation: `reducedMotion: 'reduce'` and `forcedColors: 'active'` (Playwright `page.emulateMedia`). Emulation is not a real OS mode; say so in the report (roadmap-00001 holds the manual passes).
 
-Store captures under `.amp/in/artifacts/` or the report's evidence notes; never commit them.
+Store captures in a temporary directory outside the repository and describe what they show in the report; never commit them.
 
 ## Phase 3: Checklist by dimension
 

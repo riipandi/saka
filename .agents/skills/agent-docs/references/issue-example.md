@@ -8,9 +8,7 @@ count: 3
 
 # <The finding area, as a title a scanner can triage on>
 
-> Example issue document — generic names throughout. One file per
-> capture date; a finding that outlives the turn lands here the moment
-> it is found.
+> Example issue document — generic names throughout. A finding that outlives the turn lands here the moment it is found.
 
 ## <Finding 1 — the work item>
 

@@ -49,7 +49,7 @@ cleanup_candidates: 0
 optimization_opportunities: 0
 open_questions: 0
 tests_added: 0
-standards: [] # e.g. [OWASP Top 10:2021, OWASP API Security Top 10 (2023), ASVS]
+standards: [] # e.g. [OWASP Top 10:2025, OWASP API Security Top 10 (2023), ASVS]
 generated_by: deep-audit
 ---
 ```
@@ -87,7 +87,7 @@ Omit sections that do not apply; do not pad them with filler.
 
 ## Executive summary
 
-- Overall condition in 2-3 sentences.
+- Overall condition, for a reader who opens only this section.
 - Findings per severity (must match frontmatter).
 - The 3 things to fix first.
 

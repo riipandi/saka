@@ -2,14 +2,11 @@
 status: done
 created: YYYY-MM-DDTHH:MM:00+07:00
 plan: plan-<nnnnn>-<topic>
-wave: —
 ---
 
 # Handover: <what the session closed or left open>
 
-> Example handover document — generic names throughout. A session
-> compaction: what the next agent or the owner needs to pick the work
-> up without re-reading the session.
+> Example handover document — generic names throughout. A session compaction: what the next agent or the owner needs to pick the work up without re-reading the session. Add `wave` to the frontmatter only when the plan runs in waves.
 
 ## What this session did
 
