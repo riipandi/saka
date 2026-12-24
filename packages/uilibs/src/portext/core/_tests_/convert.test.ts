@@ -841,6 +841,12 @@ const edited = (doc: Node, index: number, text: string) => {
 }
 // A copy no cache entry knows: the same content in new node objects.
 const cold = (doc: Node) => Node.fromJSON(schema, doc.toJSON())
+// A browser clock can tick in whole milliseconds: time the conversions together.
+const timed = (docs: Node[]) => {
+  const start = performance.now()
+  for (const doc of docs) docToPt(doc)
+  return performance.now() - start
+}
 
 describe('portext convert: the block cache', () => {
   it('reads a block that did not change instead of converting it again', () => {
@@ -903,19 +909,18 @@ describe('portext convert: the block cache', () => {
     expect(JSON.stringify(value)).not.toContain('"type":{"name"')
   })
 
-  it('converts the document after a one-block edit in under a millisecond at 5,000 blocks', () => {
+  it('converts a 5,000 block document after a one-block edit faster than from nothing', () => {
     const doc = ptToDoc(longValue(5000))
     // The value of the previous keystroke; every block of it is cached now.
     docToPt(doc)
-    const runs = 40
+    const runs = 20
     const edits = Array.from({ length: runs }, (_, run) =>
       edited(doc, 100 + run, `Keystroke ${run}`)
     )
-    // The clock of a browser ticks in tenths of a millisecond: time the runs together.
-    const start = performance.now()
-    for (const next of edits) docToPt(next)
-    const perCall = (performance.now() - start) / runs
-    // The conversion of every block took about 2 ms here (about 7 ms on a slower machine).
-    expect(perCall).toBeLessThan(1)
+    const uncached = edits.map(cold)
+    // Both sides run on the same machine, so a slow CI runner slows them alike; a fixed limit fails there.
+    const warm = timed(edits)
+    const full = timed(uncached)
+    expect(warm).toBeLessThan(full / 2)
   })
 })
