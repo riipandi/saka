@@ -1,7 +1,6 @@
 import * as React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
 import {
   Kanban,
   KanbanBoard,
@@ -94,20 +93,32 @@ function Houses() {
   )
 }
 
-/** Lifts the first item, steps it down one place, and drops it; returns the slide of the item it passed. */
+/** Drags the first item past the second with the mouse and drops it; returns the slide of the item it passed. */
 async function dragFirstItemDown(host: HTMLElement, slot: string) {
   const animate = vi.spyOn(Element.prototype, 'animate')
   const items = () => Array.from(host.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`))
   await vi.waitFor(() => expect(items().length).toBeGreaterThan(1))
-  items()[0]!.focus()
-  await userEvent.keyboard(' ')
-  await userEvent.keyboard('{ArrowDown}')
-  const passed = items()[1]!
-  await vi.waitFor(() => expect(passed.style.transform).not.toBe(''))
-  const slide = passed.style.transition
-  await userEvent.keyboard(' ')
-  // The overlay's drop animation is a script animation that starts after dnd-kit measures the
-  // dropped node: leave room for it before counting, so the absence of one means something.
+  const [first, passed] = items()
+  const start = first!.getBoundingClientRect()
+  const x = start.left + start.width / 2
+  const y = start.top + start.height / 2
+  const mouse = (type: string, target: EventTarget, dy: number) =>
+    target.dispatchEvent(
+      new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x + 12, clientY: y + dy })
+    )
+  // The mouse, not the keyboard: a key moves the overlay onto its target, and dnd-kit skips the drop
+  // animation once it rests there, so the count would depend on how late the drop comes. A mouse
+  // drop beside the target always has a way left to go.
+  mouse('mousedown', first!, 0)
+  mouse('mousemove', document, 12)
+  await vi.waitFor(() => {
+    mouse('mousemove', document, passed!.getBoundingClientRect().height + 4)
+    expect(passed!.style.transform).not.toBe('')
+  })
+  const slide = passed!.style.transition
+  mouse('mouseup', document, start.height + 4)
+  // The drop animation is a script animation that starts after dnd-kit measures the dropped node:
+  // leave room for it before counting, so the absence of one means something.
   await new Promise((resolve) => setTimeout(resolve, 400))
   return { slide, drops: animate.mock.calls.length }
 }
