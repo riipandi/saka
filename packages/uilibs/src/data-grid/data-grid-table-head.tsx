@@ -550,6 +550,7 @@ function DataGridTableHeadRowCellResize<TData extends object>({
     <span
       data-slot='data-grid-table-resize-handle'
       role='separator'
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a separator that takes focus and has a value is a widget (ARIA 1.2), and the arrow keys resize the column
       tabIndex={0}
       aria-orientation='vertical'
       aria-label={labels.resizeColumn(getColumnHeaderLabel(column))}

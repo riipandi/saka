@@ -339,9 +339,9 @@ function ContextItems({
           {labels.turnInto}
         </ContextMenuSubTrigger>
         <ContextMenuSubContent collisionPadding={popupCollisionPadding}>
-          <ContextMenuRadioGroup
+          <ContextMenuRadioGroup<PortextStyle | null>
             value={activeStyle(state)}
-            onValueChange={(next: PortextStyle) => run(setStyle(next))}
+            onValueChange={(next) => next && run(setStyle(next))}
           >
             {portextStyles.map((value) => (
               <ContextMenuRadioItem key={value} value={value} style={item}>

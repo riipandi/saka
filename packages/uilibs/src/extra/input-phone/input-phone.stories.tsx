@@ -317,8 +317,11 @@ export const LazyFlags = meta.story({
     await expect(drawn()).toBeLessThan(40)
 
     const last = rows.at(-1)!
-    last.scrollIntoView({ block: 'end' })
-    await waitFor(() => expect(last.querySelector('svg')).not.toBeNull())
+    // The opening list scrolls to the selected row a moment later and can undo one early scroll.
+    await waitFor(async () => {
+      last.scrollIntoView({ block: 'end' })
+      await expect(last.querySelector('svg')).not.toBeNull()
+    })
 
     await userEvent.click(last)
     const name = last.querySelector('svg title')?.textContent ?? ''

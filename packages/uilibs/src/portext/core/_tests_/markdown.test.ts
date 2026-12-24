@@ -26,7 +26,7 @@ const gfm = [
   '',
   'Robert Langdon lectured at Harvard.',
   '',
-  'The **Rose Line** crosses [Saint-Sulpice](https://example.com/sulpice "Paris"), and _Silas_ ~~fled~~ hid, <u>unseen</u>, with a `cryptex`.',
+  'The **Rose Line** crosses [Saint-Sulpice](https://example.com/sulpice "Paris"), and *Silas* ~~fled~~ hid, <u>unseen</u>, with a `cryptex`.',
   '',
   '- Robert Langdon',
   '   - Sophie Neveu',
@@ -311,6 +311,12 @@ describe('degradations on export', () => {
     expect(types([superscript])).toEqual(['decorator-dropped'])
     expect(types([blank])).toEqual(['link-target-dropped'])
     expect(types([sized])).toEqual(['image-size-dropped'])
+  })
+
+  it('reports touching code spans that markdown can only write as one', () => {
+    const touching = paragraph('c1', [span('crypt', ['code']), span('ex', ['code', 'sub'])])
+    expect(toMarkdown([touching])).toBe('`cryptex`')
+    expect(types([touching])).toEqual(['code-spans-merged', 'decorator-dropped'])
   })
 
   it('names the text and the block, and keeps writing the rest', () => {
@@ -646,7 +652,7 @@ describe('whitespace at the edge of a marked span', () => {
         span('fled')
       ])
     ]
-    expect(toMarkdown(value)).toBe('Sophie _Neveu_  fled')
+    expect(toMarkdown(value)).toBe('Sophie *Neveu*  fled')
   })
 
   it('leaves a block the edit did not touch exactly as stored', () => {

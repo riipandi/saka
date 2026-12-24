@@ -33,7 +33,7 @@ import type { PortextValue } from './types'
 //   Import never makes one, because `@name` text carries no id.
 // - A `snippet` is an object the package does not know by name, so it takes the package's own
 //   carrier fence, ```json:object, which `markdownToPortableText` reads back into the same object
-//   (checked against the installed 2.9.7: fields with backticks, fences, and newlines survive, and
+//   (checked against the installed 2.10.1: fields with backticks, fences, and newlines survive, and
 //   `applyMarkdownEdit` keeps its key). No fallback is needed.
 //   For `applyMarkdownEdit`, a stored block that holds a mention is first given to the package
 //   with each mention written as the text it exports as (`mentionsToText`), for the same reason
@@ -69,6 +69,7 @@ export interface PortextMarkdownDegradation {
    * - `image-size-dropped`: an image has `width` or `height`, which markdown cannot hold.
    * - `table-width-dropped`: a table has `columnWidths`, which markdown cannot hold; the cells stay.
    * - `mention-to-text`: a mention is written as `@label` text; its `id` and `kind` are lost.
+   * - `code-spans-merged`: two `code` spans that touch are written as one; the text stays.
    * - `annotation-dropped`, `style-fallback`, `list-item-fallback`: the package's own reports; none
    *   occurs with `portextSchema`, but a value from outside could carry such a mark or style.
    *

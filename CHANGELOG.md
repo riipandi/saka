@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Portext: exported Markdown writes italic text with `*` instead of `_` (except where it touches bold), and code keeps its bold, italic, underline, and strikethrough marks where GitHub reads them back.
+
 ## [0.15.0] - 2026-12-12
 
 The server now sends security headers and enforces a Content-Security-Policy on the app page, and the Portext Insert dialogs keep their focus.
