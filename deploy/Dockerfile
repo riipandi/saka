@@ -2,12 +2,13 @@
 
 # Distroless tags: `nonroot` (default) or `debug-nonroot` (adds busybox for `just docker-shell`).
 ARG DISTROLESS_TAG=nonroot
-ARG RUST_VERSION=1.100
+# Keep in sync with `channel` in rust-toolchain.toml.
+ARG RUST_VERSION=1.101.0
 
 # ------------------------------------------------------------------------------
 # Base image: Rust + Node.js and pnpm through Vite+, and tini for the runner.
 # ------------------------------------------------------------------------------
-FROM rust:${RUST_VERSION}-slim-trixie AS base
+FROM rust:1-slim-trixie AS base
 ENV DO_NOT_TRACK=1 CI=true PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=true
 ENV VP_HOME=/opt/vite-plus PNPM_HOME=/pnpm
 ENV PATH="/opt/vite-plus/bin:$PNPM_HOME:$PATH"
@@ -49,6 +50,12 @@ WORKDIR /usr/src
 # Install dependencies, build the SPA and Storybook, then the server that embeds them.
 # ------------------------------------------------------------------------------
 FROM base AS builder
+
+# rustup installs the exact toolchain, because Docker Hub publishes a new Rust release days late.
+# It is a no-op when the base image already has this version.
+ARG RUST_VERSION
+RUN rustup toolchain install "${RUST_VERSION}" --profile minimal \
+    && rustup default "${RUST_VERSION}"
 
 # The lockfile records every workspace importer, so each packages/*/package.json
 # must exist before a frozen install; copying manifests first keeps the
