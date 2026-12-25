@@ -68,10 +68,11 @@ export const popupFx = stylex.create({
     }
   },
   /** Animation plumbing shared by every anchored popup: transform origin and
-   * the opacity/transform transition (disabled motion reduces it to opacity). */
+   * the opacity/transform transition (disabled motion reduces it to opacity). Base UI sets
+   * `data-instant` when a popup should not animate, such as one opened from the keyboard. */
   fade: {
     transformOrigin: 'var(--transform-origin)',
-    transitionDuration: duration.fast,
+    transitionDuration: { default: duration.fast, '[data-instant]': '0s' },
     transitionProperty: {
       default: 'opacity, transform',
       '@media (prefers-reduced-motion: reduce)': 'opacity'

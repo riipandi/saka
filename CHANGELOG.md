@@ -7,9 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Components: `PasswordField` (`uilibs/base/password-field`), a password input on Base UI's Password Field. Submitting the form hides the value, resetting it restores the first visibility, and a press on the toggle keeps the caret in the input.
+- Components: `Select` can filter its options. Wrap it in `SelectFilterProvider` and give `SelectContent` a `SelectInput` through `input`; `empty` is what the list shows when nothing matches.
+- Components: `Listbox` (`uilibs/base/listbox`), a list of options that stays in view, for one or several values, with groups, ranges, and a horizontal form.
+
 ### Changed
 
+- Components: a popup opened from the keyboard (Select, Combobox, Autocomplete, the menus, Popover) appears at once instead of fading in, and so does a tooltip that follows another.
 - Portext: exported Markdown writes italic text with `*` instead of `_` (except where it touches bold), and code keeps its bold, italic, underline, and strikethrough marks where GitHub reads them back.
+- Tooling: every frontend and Rust dependency is at its latest release, with Base UI 1.10, Storybook 11.1, pnpm 12.30.1, and Rust 1.101.
+
+### Removed
+
+- Components: `InputPassword`. Use `PasswordField`: `visible`, `defaultVisible`, and `onVisibleChange` are now `revealed`, `defaultRevealed`, and `onRevealedChange`, and `showIcon`, `hideIcon`, `toggleVariant`, and `toggleSize` have no replacement.
 
 ## [0.15.0] - 2026-12-12
 

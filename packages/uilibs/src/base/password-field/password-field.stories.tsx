@@ -1,9 +1,7 @@
-import { EyeOff, Eye } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
-import { expect, userEvent, waitFor } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import preview from '../../../.storybook/preview'
-import { Field, FieldError, FieldLabel } from '../../base/field'
 import {
   cellOf,
   controlSizeNames,
@@ -16,11 +14,13 @@ import { pressUntil } from '../../contracts/keyboard'
 import { Axis } from '../../contracts/story-axes'
 import { controlSizes } from '../../styles/control.stylex'
 import { container } from '../../styles/tokens.stylex'
-import { InputPassword } from './input-password'
+import { Button } from '../button'
+import { Field, FieldError, FieldLabel } from '../field'
+import { PasswordField } from './password-field'
 
 const meta = preview.meta({
-  title: 'Extra Components/InputPassword',
-  component: InputPassword,
+  title: 'Base Components/PasswordField',
+  component: PasswordField,
   parameters: { layout: 'centered' }
 })
 
@@ -33,55 +33,33 @@ const styles = stylex.create({
   }
 })
 
-const glyphs = { eye: Eye, eyeOff: EyeOff }
-
 export const Playground = meta.story({
-  // `defaultVisible` only seeds the state, so the render remounts the field when it changes.
+  // `defaultRevealed` only seeds the state, so the render remounts the field when it changes.
   parameters: {
     controls: {
       disable: false,
-      include: [
-        'placeholder',
-        'size',
-        'variant',
-        'toggleVariant',
-        'toggleSize',
-        'disabled',
-        'defaultVisible',
-        'showIcon',
-        'hideIcon',
-        'autoComplete'
-      ]
+      include: ['placeholder', 'size', 'variant', 'disabled', 'defaultRevealed', 'autoComplete']
     }
   },
   argTypes: {
     placeholder: { control: 'text' },
     size: { control: 'radio', options: Object.keys(controlSizes) },
     variant: { control: 'radio', options: controlVariantNames },
-    toggleVariant: { control: 'radio', options: ['solid', 'faded', 'outline', 'ghost'] },
-    toggleSize: { control: 'radio', options: ['xsmall', 'small'] },
     autoComplete: { control: 'radio', options: ['current-password', 'new-password'] },
     disabled: { control: 'boolean' },
-    defaultVisible: { control: 'boolean' },
-    // A glyph is a component: the control lists names and `mapping` maps each to its glyph.
-    showIcon: { control: 'select', options: Object.keys(glyphs), mapping: glyphs },
-    hideIcon: { control: 'select', options: Object.keys(glyphs), mapping: glyphs }
+    defaultRevealed: { control: 'boolean' }
   },
   args: {
     placeholder: 'Enter the password...',
     size: 'medium',
     variant: 'outline',
-    toggleVariant: 'ghost',
-    toggleSize: 'xsmall',
     autoComplete: 'current-password',
     disabled: false,
-    defaultVisible: false,
-    showIcon: Eye,
-    hideIcon: EyeOff
+    defaultRevealed: false
   },
   render: (args) => (
     <div {...stylex.props(styles.field)}>
-      <InputPassword key={String(args.defaultVisible)} {...args} />
+      <PasswordField key={String(args.defaultRevealed)} {...args} />
     </div>
   )
 })
@@ -89,11 +67,11 @@ export const Playground = meta.story({
 /** Every fill of the control; each has the focus ring, only `outline` has the 3:1 edge at rest. */
 export const Variants = meta.story({
   parameters: {
-    docs: { source: { code: `<InputPassword variant='faded' aria-label='Password faded' />` } }
+    docs: { source: { code: `<PasswordField variant='faded' aria-label='Password faded' />` } }
   },
   render: () => (
     <Axis axis='variant' rows={controlVariantNames}>
-      {(variant) => <InputPassword variant={variant} aria-label={`Password ${variant}`} />}
+      {(variant) => <PasswordField variant={variant} aria-label={`Password ${variant}`} />}
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlVariants(canvasElement)
@@ -101,11 +79,11 @@ export const Variants = meta.story({
 
 export const Sizes = meta.story({
   parameters: {
-    docs: { source: { code: `<InputPassword size='large' aria-label='Password large' />` } }
+    docs: { source: { code: `<PasswordField size='large' aria-label='Password large' />` } }
   },
   render: () => (
     <Axis axis='size' rows={controlSizeNames}>
-      {(size) => <InputPassword size={size} aria-label={`Password ${size}`} />}
+      {(size) => <PasswordField size={size} aria-label={`Password ${size}`} />}
     </Axis>
   ),
   play: async ({ canvasElement }) => expectControlHeights(canvasElement)
@@ -115,12 +93,12 @@ export const States = meta.story({
   parameters: {
     docs: {
       source: {
-        code: `<InputPassword aria-label='Passphrase disabled' placeholder='Sealed by the Ministry' disabled />
+        code: `<PasswordField aria-label='Passphrase disabled' placeholder='Sealed by the Ministry' disabled />
 
 <Field invalid>
-  <FieldLabel htmlFor='input-password-invalid'>Vault passphrase</FieldLabel>
-  <InputPassword id='input-password-invalid' defaultValue='123' />
-  <FieldError>The passphrase must be at least 8 characters.</FieldError>
+  <FieldLabel htmlFor='password-field-invalid'>Vault passphrase</FieldLabel>
+  <PasswordField id='password-field-invalid' defaultValue='123' />
+  <FieldError match>The passphrase must be at least 8 characters.</FieldError>
 </Field>`
       }
     }
@@ -130,12 +108,12 @@ export const States = meta.story({
       {(state) =>
         state === 'invalid' ? (
           <Field invalid>
-            <FieldLabel htmlFor='input-password-invalid'>Vault passphrase</FieldLabel>
-            <InputPassword id='input-password-invalid' defaultValue='123' />
-            <FieldError>The passphrase must be at least 8 characters.</FieldError>
+            <FieldLabel htmlFor='password-field-invalid'>Vault passphrase</FieldLabel>
+            <PasswordField id='password-field-invalid' defaultValue='123' />
+            <FieldError match>The passphrase must be at least 8 characters.</FieldError>
           </Field>
         ) : (
-          <InputPassword
+          <PasswordField
             aria-label={`Passphrase ${state}`}
             placeholder='Sealed by the Ministry'
             disabled={state === 'disabled'}
@@ -148,9 +126,13 @@ export const States = meta.story({
     const disabled = cellOf(canvasElement, 'state', 'disabled').querySelector('input')
     if (!disabled) throw new Error('No password input for disabled')
     await expect(disabled).toBeDisabled()
-    const group = disabled.closest('[role="group"]')
+    const group = disabled.parentElement
     if (!group) throw new Error('No password group')
     await expectDisabledLook(group, { text: true, edge: true, cursor: false })
+
+    await expect(
+      within(cellOf(canvasElement, 'state', 'disabled')).getByRole('button')
+    ).toBeDisabled()
 
     const invalid = canvas.getByLabelText('Vault passphrase')
     await expect(invalid).toHaveAttribute('data-invalid')
@@ -161,17 +143,17 @@ export const WithLabel = meta.story({
   name: 'With label',
   render: () => (
     <Field style={styles.field}>
-      <FieldLabel htmlFor='input-password-labeled'>Vault passphrase</FieldLabel>
-      <InputPassword id='input-password-labeled' placeholder='Pick a strong one...' />
+      <FieldLabel htmlFor='password-field-labeled'>Vault passphrase</FieldLabel>
+      <PasswordField id='password-field-labeled' placeholder='Pick a strong one...' />
     </Field>
   )
 })
 
-export const VisibleByDefault = meta.story({
-  name: 'Visible by default',
+export const RevealedByDefault = meta.story({
+  name: 'Revealed by default',
   render: () => (
     <div {...stylex.props(styles.field)}>
-      <InputPassword defaultVisible defaultValue='alohomora-2024' aria-label='Password' />
+      <PasswordField defaultRevealed defaultValue='alohomora-2024' aria-label='Password' />
     </div>
   )
 })
@@ -180,30 +162,30 @@ export const Controlled = meta.story({
   parameters: {
     docs: {
       source: {
-        code: `const [visible, setVisible] = useState(false)
+        code: `const [revealed, setRevealed] = useState(false)
 
-<InputPassword
+<PasswordField
   aria-label='Password'
-  visible={visible}
-  onVisibleChange={setVisible}
+  revealed={revealed}
+  onRevealedChange={setRevealed}
   defaultValue='expecto-patronum'
 />`
       }
     }
   },
   render: () => {
-    const [visible, setVisible] = React.useState(false)
+    const [revealed, setRevealed] = React.useState(false)
     return (
       <div {...stylex.props(styles.field)}>
-        <InputPassword
+        <PasswordField
           aria-label='Password'
-          visible={visible}
-          onVisibleChange={setVisible}
+          revealed={revealed}
+          onRevealedChange={setRevealed}
           defaultValue='expecto-patronum'
         />
-        <button type='button' onClick={() => setVisible((v) => !v)}>
+        <Button variant='outline' onClick={() => setRevealed((value) => !value)}>
           External toggle
-        </button>
+        </Button>
       </div>
     )
   }
@@ -214,9 +196,9 @@ export const AutoComplete = meta.story({
   name: 'Auto complete',
   render: () => (
     <div {...stylex.props(styles.field)}>
-      <InputPassword aria-label='Sign in password' />
-      <InputPassword aria-label='Reset password' autoComplete='new-password' />
-      <InputPassword aria-label='Unset password' autoComplete={undefined} />
+      <PasswordField aria-label='Sign in password' />
+      <PasswordField aria-label='Reset password' autoComplete='new-password' />
+      <PasswordField aria-label='Unset password' autoComplete={undefined} />
     </div>
   ),
   play: async ({ canvas }) => {
@@ -235,19 +217,10 @@ export const AutoComplete = meta.story({
   }
 })
 
-export const CustomIcons = meta.story({
-  name: 'Custom icons',
-  render: () => (
-    <div {...stylex.props(styles.field)}>
-      <InputPassword placeholder='Custom toggle icons...' showIcon={Eye} hideIcon={EyeOff} />
-    </div>
-  )
-})
-
 export const Interaction = meta.story({
   render: () => (
     <div {...stylex.props(styles.field)}>
-      <InputPassword id='input-password-toggle' placeholder='Type and toggle...' />
+      <PasswordField id='password-field-toggle' placeholder='Type and toggle...' />
     </div>
   ),
   play: async ({ canvas }) => {
@@ -270,7 +243,7 @@ export const Interaction = meta.story({
 
 export const Translated = meta.story({
   render: () => (
-    <InputPassword aria-label='Kata sandi' labels={{ toggle: 'Tampilkan kata sandi' }} />
+    <PasswordField aria-label='Kata sandi' labels={{ toggle: 'Tampilkan kata sandi' }} />
   ),
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('button', { name: 'Tampilkan kata sandi' })
@@ -284,7 +257,7 @@ export const Translated = meta.story({
 export const Keyboard = meta.story({
   render: () => (
     <div {...stylex.props(styles.field)}>
-      <InputPassword aria-label='Vault passphrase' defaultValue='alohomora' />
+      <PasswordField aria-label='Vault passphrase' defaultValue='alohomora' />
     </div>
   ),
   play: async ({ canvas }) => {
@@ -310,5 +283,78 @@ export const Keyboard = meta.story({
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await expect(toggle).toHaveAccessibleName('Show password')
     await expect(toggle).toHaveFocus()
+  }
+})
+
+const submitted = fn()
+const visibilityChanged = fn()
+
+/** A submit hides the value and a reset restores the first visibility; the browser gets no autofill hint while it shows. */
+export const InForm = meta.story({
+  name: 'In a form',
+  parameters: {
+    docs: {
+      source: {
+        code: `<form onSubmit={signIn}>
+  <Field name='passphrase'>
+    <FieldLabel htmlFor='passphrase'>Vault passphrase</FieldLabel>
+    <PasswordField id='passphrase' />
+  </Field>
+  <Button type='submit'>Open the vault</Button>
+  <Button type='reset' variant='outline'>Reset</Button>
+</form>`
+      }
+    }
+  },
+  render: () => (
+    <form
+      {...stylex.props(styles.field)}
+      onSubmit={(event) => {
+        event.preventDefault()
+        submitted(new FormData(event.currentTarget).get('passphrase'))
+      }}
+    >
+      <Field name='passphrase'>
+        <FieldLabel htmlFor='password-field-form'>Vault passphrase</FieldLabel>
+        <PasswordField id='password-field-form' onRevealedChange={visibilityChanged} />
+      </Field>
+      <Button type='submit'>Open the vault</Button>
+      <Button type='reset' variant='outline'>
+        Reset
+      </Button>
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    submitted.mockClear()
+    visibilityChanged.mockClear()
+    const input = canvas.getByLabelText('Vault passphrase')
+    const toggle = canvas.getByRole('button', { name: 'Show password' })
+    await expect(toggle).toHaveAttribute('aria-controls', input.id)
+
+    await userEvent.type(input, 'alohomora')
+    await userEvent.click(toggle)
+    await expect(input).toHaveAttribute('type', 'text')
+    await expect(input).toHaveAttribute('autocomplete', 'off')
+    // The press on the toggle left the focus in the input, so typing goes on.
+    await expect(input).toHaveFocus()
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the vault' }))
+    await waitFor(() => expect(input).toHaveAttribute('type', 'password'))
+    await expect(input).toHaveAttribute('autocomplete', 'current-password')
+    await expect(submitted).toHaveBeenLastCalledWith('alohomora')
+    await expect(visibilityChanged).toHaveBeenLastCalledWith(
+      false,
+      expect.objectContaining({ reason: 'form-submit' })
+    )
+
+    await userEvent.click(toggle)
+    await expect(input).toHaveAttribute('type', 'text')
+    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }))
+    await waitFor(() => expect(input).toHaveAttribute('type', 'password'))
+    await expect(input).toHaveValue('')
+    await expect(visibilityChanged).toHaveBeenLastCalledWith(
+      false,
+      expect.objectContaining({ reason: 'form-reset' })
+    )
   }
 })

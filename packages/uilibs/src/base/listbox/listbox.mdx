@@ -1,0 +1,116 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './listbox.stories'
+
+<Meta of={Stories} />
+
+# Listbox
+
+A list that is always in view, for picking one or several options. Choose Select when the choice belongs to a form or the list should stay closed, and Radio for a few options that need no scrolling.
+
+## Import
+
+```jsx
+import {
+  Listbox,
+  ListboxGroup,
+  ListboxGroupLabel,
+  ListboxItem,
+  ListboxLabel,
+  ListboxList
+} from 'uilibs/base/listbox'
+```
+
+Built on Base UI [Listbox](https://base-ui.com/react/components/listbox), which is in preview there. `Listbox` and `ListboxGroup` are Base UI's parts, re-exported unchanged. Props not listed here pass through.
+
+## Anatomy
+
+- **Listbox:** the root. It holds the value and draws nothing.
+- **ListboxLabel:** the visible name of the list. A press on it moves the focus to the list.
+- **ListboxList:** the bordered box around the options. Give it a height through `style` and it scrolls.
+- **ListboxItem:** one option. It draws its check mark itself.
+- **ListboxGroup:** a set of options under one heading.
+- **ListboxGroupLabel:** the heading of a group.
+
+```jsx
+<Listbox>
+  <ListboxLabel />
+  <ListboxList>
+    <ListboxItem value='…' />
+    <ListboxGroup>
+      <ListboxGroupLabel />
+      <ListboxItem value='…' />
+    </ListboxGroup>
+  </ListboxList>
+</Listbox>
+```
+
+## Examples
+
+### Single
+
+<Canvas of={Stories.Single} />
+
+### Multiple
+
+A press toggles one option. Hold `Shift` and press another option to select everything in between.
+
+<Canvas of={Stories.Multiple} />
+
+### Opt-in multiple
+
+A press replaces the selection, as in a file manager. Hold `Control` (`Command` on a Mac) to add an option.
+
+<Canvas of={Stories.OptInMultiple} />
+
+### Groups
+
+<Canvas of={Stories.Groups} />
+
+### Horizontal
+
+<Canvas of={Stories.Horizontal} />
+
+## Accessibility
+
+The list is a `listbox` of `option`s, named by `ListboxLabel` or by an `aria-label` on `ListboxList`. One option at a time is in the tab order. The `Keyboard` story walks the keys below.
+
+| Key                                    | Action                                                                                          |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `Tab`                                  | Moves the focus onto an option, and out of the list.                                            |
+| `ArrowDown`, `ArrowUp`                 | Moves the focus to the next or the previous option (`ArrowRight`, `ArrowLeft` when horizontal). |
+| `Home`, `End`                          | Moves the focus to the first or the last option.                                                |
+| A letter                               | Moves the focus to the next option that starts with it (typeahead).                             |
+| `Space` or `Enter`                     | Selects the focused option, or toggles it with `multiple`.                                      |
+| `Shift + ArrowDown`, `Shift + ArrowUp` | With `multiple`: grows or shrinks the selected range.                                           |
+
+- The focused option has the same fill and start-edge bar as in Select; the option under the pointer is only tinted.
+- Do not put buttons, links, or inputs in an option: a screen reader reads its content as plain text.
+
+## API reference
+
+Every part except `Listbox` and `ListboxGroup` also takes `style`: StyleX styles that replace `className` and `style`. See [Styling](?path=/docs/documentation-styling--docs).
+
+The props below are Base UI's own:
+
+- **On `Listbox`:** `value`, `defaultValue`, and `onValueChange` hold the selection, an array with `multiple`. `multiple` is `false`, `true`, or `'opt-in'`. `activateOnFocus` selects as the focus moves, `orientation` turns the list and its arrow keys, and `disabled` turns the whole list off.
+- **On `ListboxItem`:** `value` is what the option stands for, `label` is the text typeahead matches when it differs from the option's own, and `disabled` turns one option off.
+
+### ListboxList
+
+| Data attribute     | Description                           |
+| ------------------ | ------------------------------------- |
+| `data-orientation` | `vertical` or `horizontal`.           |
+| `data-disabled`    | Present when the listbox is disabled. |
+
+### ListboxItem
+
+| Data attribute     | Description                             |
+| ------------------ | --------------------------------------- |
+| `data-selected`    | Present while the option is selected.   |
+| `data-highlighted` | Present while the option has the focus. |
+| `data-disabled`    | Present when the option is disabled.    |
+
+## Caveats
+
+- A Listbox does not submit a value with a form and does not work inside a `Field`. Use Select there.
+- An object used as `value` has to be the same object on every render; an id is safer.

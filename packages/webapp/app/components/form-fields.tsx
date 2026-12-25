@@ -10,7 +10,7 @@ import { Checkbox } from 'uilibs/base/checkbox'
 import { Field, FieldDescription, FieldError, FieldLabel } from 'uilibs/base/field'
 import { Input } from 'uilibs/base/input'
 import { OTPField, OTPFieldGroup, OTPFieldSeparator, OTPFieldSlot } from 'uilibs/base/otp-field'
-import { InputPassword } from 'uilibs/extra/input-password'
+import { PasswordField as PasswordInput } from 'uilibs/base/password-field'
 import { colors } from 'uilibs/styles/colors.stylex'
 import { fontLineHeight, fontSize, radius, unit } from 'uilibs/styles/tokens.stylex'
 import { useMessages } from '#/libraries/messages'
@@ -130,7 +130,7 @@ export function PasswordField({
   return (
     <Field name={field.props.name} invalid={field.errors !== null}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <InputPassword
+      <PasswordInput
         {...field.props}
         id={id}
         size='large'

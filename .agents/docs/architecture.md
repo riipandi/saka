@@ -940,7 +940,7 @@ Decisions:
 
 - D1: the `pnpm-workspace.yaml` catalog and the two `package.json` files move together (`pnpm up --latest --filter webapp --filter uilibs`), with the lockfile. `pnpm outdated --filter webapp --filter uilibs` prints nothing. Notable moves: `@tanstack/react-hotkeys` 0.29.6 to 0.35.0, `@inlang/paraglide-js` 3.2.2 to 3.5.0, `valibot` 1.5.0 to 1.6.0, `@tanstack/react-router` 1.170.46 to 1.171.0, Storybook 11.0.1 to 11.0.3, `oxc-transform-react` 0.156.0 to 0.158.0, `tsrs` 7.1.0-beta.tsrs8 to 7.1.0-rc.1.
 - D2: `@tanstack/hotkeys` 0.47 rejects `Shift` with a symbol key, so `help.shortcuts` is `Mod+Shift+[Slash]` and `settings.open` is `Mod+Shift+[Comma]`: the same physical keys the library fell back to before, so the keys users press do not change. An app hotkey's binding may now be a per-platform object; `Shortcut`, `ariaKeyShortcuts`, and `useShortcutText` resolve it with `resolvePlatformHotkey`.
-- D3: `oxc-transform-react` 0.158.0 is outside `@vitejs/plugin-react` 6.3.1's optional peer range (`>=0.152.0 <0.157.0`), and 6.3.1 is its latest release, so `pnpm peers check` reports one unmet peer. The webapp build with the React Compiler, the story run in Chromium (both with and without `STORYBOOK_COMPILER=1`), and the E2E run pass on 0.158.0. Move back to `^0.156.0` if a plugin release or a Compiler fault says the range is real.
+- D3: `oxc-transform-react` 0.158.0 is outside `@vitejs/plugin-react` 6.3.1's optional peer range (`>=0.152.0 <0.157.0`), and 6.3.1 is its latest release, so `pnpm peers check` reports one unmet peer. The webapp build with the React Compiler, the story run in Chromium (both with and without `STORYBOOK_COMPILER=1`), and the E2E run pass on 0.158.0. Move back to `^0.156.0` if a plugin release or a Compiler fault says the range is real. (Ended 2026-12-25: plugin 6.4.0 accepts `<0.165.0`; see the Base UI 1.10 record below.)
 
 Consequences:
 
@@ -1158,3 +1158,29 @@ Alternatives considered:
 - `tower-http`'s `set-header` feature: the headers are fixed data and HSTS depends on a runtime flag, so one small middleware is shorter than a layer per header and adds no feature.
 - A Rust SHA-256 crate for the hash: a new dependency; the build already runs Node.
 - `X-Frame-Options` (superseded by `frame-ancestors`) and `X-XSS-Protection` (obsolete).
+
+### Base UI 1.10 brings a Password Field, a Listbox, a filterable Select, and instant popups
+
+Context (2026-12-25): the owner asked to replace the hand-written `InputPassword` with Base UI's Password Field, to adopt the rest of Base UI 1.10.0, and to update every JavaScript and Rust dependency (plan-00026). Base UI ships the new parts as previews: `PasswordFieldPreview`, `ListboxPreview`, and the filter parts of `Select`.
+
+Decisions:
+
+- D1, D2: dependencies moved before the components, Rust and JavaScript in separate commits, to what `cargo upgrade` and `pnpm outdated -r` reported that day; pnpm's one-day release age stayed in force. The Rust toolchain moved to 1.101.0 at the owner's request. `@vitejs/plugin-react` 6.4.0 accepts `oxc-transform-react` below 0.165, so `pnpm peers check` is clean again.
+- D3: the control is `PasswordField` in `base/password-field`, and `InputPassword` is removed with no alias. The webapp's form wrapper has the same name, so `form-fields.tsx` imports the control as `PasswordInput`.
+- D4: `PasswordField` is one component, not five parts: every use is the same assembly. `showIcon`, `hideIcon`, `toggleVariant`, and `toggleSize` are gone because nothing used them.
+- D5: a filterable list takes its search field through `SelectContent` `input` and its no-match text through `empty`. The list, not the popup, scrolls there, and the scroll arrows are left out. The listbox is named by the search field: Base UI names it only from a `Field` label, so a standalone Select would have an anonymous listbox (axe `aria-input-field-name`).
+- D6: a filterable Select and Combobox both stay: Select shows its value on a button, Combobox is a field the user types into. `InputPhone` stays on Combobox.
+- D7: `Listbox` has no consumer yet and no `size`, like the items of Select and Combobox.
+- D8: `popupFx.fade` has a zero duration under `[data-instant]`, so every popup on `PopupShell` opened or dismissed from the keyboard, and a tooltip that follows another, appears and leaves at once.
+- D9: only files in `src/base/` import a preview API.
+
+Consequences:
+
+- (positive) submitting a form hides a revealed password, `autocomplete` is `off` while it shows, and a press on the toggle keeps the caret in the input.
+- (negative) a preview API may change in a minor release of Base UI; D9 keeps the change in one folder.
+
+Alternatives considered:
+
+- Keeping the name `InputPassword` in `base`: every other wrapper there carries Base UI's name.
+- Exporting `SelectList` for callers to assemble the popup: each would own the scroll and the list styles.
+- Obeying `data-instant` only in Select, Combobox, and Autocomplete: the same key would animate a menu and not a select.

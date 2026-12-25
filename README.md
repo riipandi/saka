@@ -1,6 +1,6 @@
 # 🦀 The foundation for what's next
 
-[![(Rust)](https://img.shields.io/badge/rust-v1.100-orange.svg?logo=rust)](https://www.rust-lang.org/)
+[![(Rust)](https://img.shields.io/badge/rust-v1.101-orange.svg?logo=rust)](https://www.rust-lang.org/)
 [![Release SemVer](https://img.shields.io/github/v/release/riipandi/saka?logo=docker)](https://github.com/riipandi/saka/releases)
 [![CI Rust](https://github.com/riipandi/saka/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/riipandi/saka/actions/workflows/ci-rust.yml)
 [![CI UI Library](https://github.com/riipandi/saka/actions/workflows/ci-ui-library.yml/badge.svg)](https://github.com/riipandi/saka/actions/workflows/ci-ui-library.yml)
@@ -16,7 +16,7 @@ A full-stack monolith starter template for building applications with Rust, Reac
 
 ## Quick Start
 
-You will need `Rust >=1.100`, `Docker >= 29.0`, and `Docker Compose >= 5.6` installed on your machine.
+You will need `Rust >=1.101`, `Docker >= 29.0`, and `Docker Compose >= 5.6` installed on your machine.
 
 ### Create New Project
 

@@ -58,9 +58,9 @@ const known: Known[] = [
     reason: 'The Playground draws both orientations at once; the `Orientations` story is the axis.'
   },
   {
-    file: 'extra/input-password/input-password.stories.tsx',
-    finding: 'Playground: `InputPassword` documents `visible` and `include` does not offer it',
-    reason: '`visible` is the controlled twin of `defaultVisible`, which the Playground offers.'
+    file: 'base/password-field/password-field.stories.tsx',
+    finding: 'Playground: `PasswordField` documents `revealed` and `include` does not offer it',
+    reason: '`revealed` is the controlled twin of `defaultRevealed`, which the Playground offers.'
   },
   {
     file: 'portext/react/stories/portext-editor.stories.tsx',
