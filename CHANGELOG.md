@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-25
+
+The component library moves to Base UI 1.10: a new password field, a listbox, and a select that filters its options. Every dependency and the Rust toolchain are up to date.
+
 ### Added
 
 - Components: `PasswordField` (`uilibs/base/password-field`), a password input on Base UI's Password Field. Submitting the form hides the value, resetting it restores the first visibility, and a press on the toggle keeps the caret in the input.
@@ -18,10 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Components: a popup opened from the keyboard (Select, Combobox, Autocomplete, the menus, Popover) appears at once instead of fading in, and so does a tooltip that follows another.
 - Portext: exported Markdown writes italic text with `*` instead of `_` (except where it touches bold), and code keeps its bold, italic, underline, and strikethrough marks where GitHub reads them back.
 - Tooling: every frontend and Rust dependency is at its latest release, with Base UI 1.10, Storybook 11.1, pnpm 12.30.1, and Rust 1.101.
+- Docker: the image build installs the exact Rust version in `RUST_VERSION`, now `1.101.0`, instead of waiting for a matching Docker Hub image. A copied `fly.toml` needs the same value.
 
 ### Removed
 
-- Components: `InputPassword`. Use `PasswordField`: `visible`, `defaultVisible`, and `onVisibleChange` are now `revealed`, `defaultRevealed`, and `onRevealedChange`, and `showIcon`, `hideIcon`, `toggleVariant`, and `toggleSize` have no replacement.
+- **Breaking (components)**: `InputPassword` is gone. Use `PasswordField`: `visible`, `defaultVisible`, and `onVisibleChange` are now `revealed`, `defaultRevealed`, and `onRevealedChange`, and `showIcon`, `hideIcon`, `toggleVariant`, and `toggleSize` have no replacement.
 
 ## [0.15.0] - 2026-12-12
 
@@ -330,7 +335,8 @@ Adds Portext, a Portable Text editor and viewer, a round of new components and R
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
-[Unreleased]: https://github.com/riipandi/saka/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/riipandi/saka/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/riipandi/saka/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/riipandi/saka/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/riipandi/saka/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/riipandi/saka/compare/v0.12.0...v0.13.0
