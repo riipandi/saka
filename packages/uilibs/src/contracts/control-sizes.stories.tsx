@@ -8,12 +8,12 @@ import { Input } from '../base/input'
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from '../base/menubar'
 import { NumberField, NumberFieldGroup } from '../base/number-field'
 import { OTPField, OTPFieldGroup, OTPFieldSlot } from '../base/otp-field'
+import { PasswordField } from '../base/password-field'
 import { Select, SelectTrigger, SelectValue } from '../base/select'
 import { Tabs, TabsList, TabsTrigger } from '../base/tabs'
 import { Toggle } from '../base/toggle'
 import { ToggleGroup, ToggleGroupItem } from '../base/toggle-group'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '../extra/input-group'
-import { InputPassword } from '../extra/input-password'
 import { InputPhone } from '../extra/input-phone'
 import { HiddenLabel, controlSizeNames } from './control-sizes'
 
@@ -84,7 +84,7 @@ export const ControlHeightsPerSize = meta.story({
             </InputGroupAddon>
             <InputGroupInput aria-label='Owl' placeholder='Owl' />
           </InputGroup>
-          <InputPassword size={size} aria-label='Password' placeholder='Password' />
+          <PasswordField size={size} aria-label='Password' placeholder='Password' />
           <InputPhone size={size} aria-label='Phone' placeholder='Phone' />
           <Toggle size={size} aria-label='Charm'>
             Charm

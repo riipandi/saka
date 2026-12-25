@@ -7,10 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Components: `PasswordField` (`uilibs/base/password-field`), a password input on Base UI's Password Field. Submitting the form hides the value, resetting it restores the first visibility, and a press on the toggle keeps the caret in the input.
+
 ### Changed
 
 - Portext: exported Markdown writes italic text with `*` instead of `_` (except where it touches bold), and code keeps its bold, italic, underline, and strikethrough marks where GitHub reads them back.
 - Tooling: every frontend and Rust dependency is at its latest release, with Base UI 1.10, Storybook 11.1, pnpm 12.30.1, and Rust 1.101.
+
+### Removed
+
+- Components: `InputPassword`. Use `PasswordField`: `visible`, `defaultVisible`, and `onVisibleChange` are now `revealed`, `defaultRevealed`, and `onRevealedChange`, and `showIcon`, `hideIcon`, `toggleVariant`, and `toggleSize` have no replacement.
 
 ## [0.15.0] - 2026-12-12
 
