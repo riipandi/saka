@@ -94,15 +94,15 @@ Built on Base UI [Context Menu](https://base-ui.com/react/components/context-men
 
 The popup is a `menu` of `menuitem`, `menuitemcheckbox`, and `menuitemradio` items. A context menu has no key that opens it: it opens on right click or long press, so offer the same actions elsewhere for keyboard users. Once it is open, the `Keyboard` story walks the keys below, and the `Open` story keeps the menu open so the accessibility check reads it.
 
-| Key           | Action                                                                             |
-| ------------- | ---------------------------------------------------------------------------------- |
-| `ArrowDown`   | Highlights the next item. A disabled item stays in the order and `Enter` skips it. |
-| `ArrowUp`     | Highlights the previous item.                                                      |
-| `Home`, `End` | Highlights the first or the last item.                                             |
-| `ArrowRight`  | On `ContextMenuSubTrigger`: opens the submenu.                                     |
-| `ArrowLeft`   | In a submenu: closes it.                                                           |
-| `Enter`       | Picks the highlighted item and closes the menu.                                    |
-| `Escape`      | Closes the menu.                                                                   |
+| Key             | Action                                                                             |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `ArrowDown`     | Highlights the next item. A disabled item stays in the order and `Enter` skips it. |
+| `ArrowUp`       | Highlights the previous item.                                                      |
+| `Home`, `End`   | Highlights the first or the last item.                                             |
+| `ArrowRight`    | On `ContextMenuSubTrigger`: opens the submenu.                                     |
+| `ArrowLeft`     | In a submenu: closes it.                                                           |
+| `Enter`         | Picks the highlighted item and closes the menu.                                    |
+| `Escape`, `Tab` | Close the menu.                                                                    |
 
 - A `ContextMenuItem` needs visible text or an `aria-label`.
 - Keyboard behavior is Base UI's; see the Base UI [Context Menu](https://base-ui.com/react/components/context-menu) page for the rest.
@@ -138,6 +138,7 @@ Every part except `ContextMenu`, `ContextMenuGroup`, `ContextMenuSub`, and `Cont
 | `data-closed`         | Present while the menu is closed.                                                            |
 | `data-starting-style` | Present as the menu begins to open.                                                          |
 | `data-ending-style`   | Present as the menu closes.                                                                  |
+| `data-instant`        | Present when the popup skips its motion.                                                     |
 | `data-side`           | The side the popup is on: `top`, `bottom`, `left`, `right`, `inline-end`, or `inline-start`. |
 | `data-align`          | `start`, `center`, or `end`.                                                                 |
 

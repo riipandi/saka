@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Components: a popup opened from the keyboard (Select, Combobox, Autocomplete, the menus, Popover) appears at once instead of fading in, and so does a tooltip that follows another.
 - Portext: exported Markdown writes italic text with `*` instead of `_` (except where it touches bold), and code keeps its bold, italic, underline, and strikethrough marks where GitHub reads them back.
 - Tooling: every frontend and Rust dependency is at its latest release, with Base UI 1.10, Storybook 11.1, pnpm 12.30.1, and Rust 1.101.
 

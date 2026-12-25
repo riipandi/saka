@@ -428,5 +428,12 @@ export const Keyboard = meta.story({
     await userEvent.pointer({ keys: '[MouseRight]', target: trigger })
     await screen.findByRole('menu')
     await pressUntil('{Escape}', () => expect(screen.queryByRole('menu')).toBeNull())
+
+    // So does Tab.
+    await userEvent.pointer({ keys: '[MouseRight]', target: trigger })
+    await screen.findByRole('menu')
+    await pressUntil('{Tab}', () => expect(screen.queryByRole('menu')).toBeNull(), {
+      when: () => !!screen.queryByRole('menu')?.contains(document.activeElement)
+    })
   }
 })
