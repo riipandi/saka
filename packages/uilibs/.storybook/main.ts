@@ -27,7 +27,7 @@ export default defineMain({
       }
     },
     '@storybook/addon-vitest',
-    '@github-ui/storybook-addon-performance-panel'
+    '@github-ui/storybook-addon-performance-panel/react'
   ],
   framework: '@storybook/tanstack-react',
   // The manager's Allo and Reddit Mono faces (`manager-head.html`); the preview gets them through
