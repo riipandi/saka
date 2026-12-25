@@ -24,7 +24,7 @@ The catalog of `packages/uilibs/src`. Check it before you write a component, and
 
 - **Popover, Dialog, Drawer, or Sheet.** Popover is interactive content anchored to its trigger. Dialog is a modal popup over the page, and the page behind it is inert. Sheet is a Dialog that slides in from an edge, for navigation or settings. Drawer is a swipe panel with snap points, for touch.
 - **Dialog or Alert Dialog.** Dialog is content the user may dismiss. Alert Dialog needs an answer, for a destructive or high-risk action.
-- **Select, Combobox, Autocomplete, or Command.** Select picks one value from a short list. Combobox searches a list, and `ComboboxChips` takes several values. Autocomplete suggests free text that may match nothing. Command is a palette of actions.
+- **Select, Combobox, Autocomplete, or Command.** Select picks from a list behind a button, and `SelectFilterProvider` adds a search field to that list. Combobox is a field the user types into to search a list, and `ComboboxChips` shows several values as chips. Autocomplete suggests free text that may match nothing. Command is a palette of actions.
 - **Tooltip, Preview Card, or Popover.** Tooltip names a control on hover or focus and holds no interactive content. Preview Card previews a link on hover or focus. Popover holds interactive content and opens from a trigger.
 - **Dropdown Menu, Context Menu, or Menubar.** Dropdown Menu opens from a button. Context Menu opens at the pointer on right click or long press. Menubar is a desktop-style bar of menus. The three share their items.
 - **Toggle, Switch, or Checkbox.** Switch is an on and off setting that takes effect at once. Checkbox is a choice that is submitted with a form, alone or in a group. Toggle is a button that stays pressed, such as bold in a toolbar.
@@ -55,7 +55,7 @@ Styled wrappers over Base UI parts. Import from `uilibs/base/<folder>`. `UIProvi
 | [Button](?path=/docs/base-components-button--docs)                  | `variant` is the fill, `color` is the role. `render={<a />}` makes it a link.                      |
 | [Checkbox](?path=/docs/base-components-checkbox--docs)              | A checkbox and a checkbox group.                                                                   |
 | [Collapsible](?path=/docs/base-components-collapsible--docs)        | One expandable panel.                                                                              |
-| [Combobox](?path=/docs/base-components-combobox--docs)              | A searchable select; `ComboboxChips` takes several values.                                         |
+| [Combobox](?path=/docs/base-components-combobox--docs)              | A field that searches a list; `ComboboxChips` for several.                                         |
 | [Context Menu](?path=/docs/base-components-contextmenu--docs)       | A menu at the pointer on right click or long press. Its items are the Dropdown Menu items.         |
 | [Dialog](?path=/docs/base-components-dialog--docs)                  | A modal popup the user may dismiss.                                                                |
 | [Drawer](?path=/docs/base-components-drawer--docs)                  | A swipe panel with snap points, for touch.                                                         |
@@ -74,7 +74,7 @@ Styled wrappers over Base UI parts. Import from `uilibs/base/<folder>`. `UIProvi
 | [Progress](?path=/docs/base-components-progress--docs)              | The progress of a task.                                                                            |
 | [Radio](?path=/docs/base-components-radio--docs)                    | A radio and a radio group.                                                                         |
 | [Scroll Area](?path=/docs/base-components-scrollarea--docs)         | A scroll container with overlay scrollbars.                                                        |
-| [Select](?path=/docs/base-components-select--docs)                  | One value from a short fixed list.                                                                 |
+| [Select](?path=/docs/base-components-select--docs)                  | A list behind a button, filterable.                                                                |
 | [Separator](?path=/docs/base-components-separator--docs)            | A visual divider.                                                                                  |
 | [Slider](?path=/docs/base-components-slider--docs)                  | A value or a range along a track, in three sizes.                                                  |
 | [Switch](?path=/docs/base-components-switch--docs)                  | An on/off control.                                                                                 |

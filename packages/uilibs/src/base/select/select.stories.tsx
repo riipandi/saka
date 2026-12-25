@@ -20,7 +20,9 @@ import { Field, FieldError, FieldLabel } from '../field'
 import {
   Select,
   SelectContent,
+  SelectFilterProvider,
   SelectGroup,
+  SelectInput,
   SelectItem,
   SelectLabel,
   SelectSeparator,
@@ -457,6 +459,213 @@ export const DisabledOptions = meta.story({
       </SelectContent>
     </Select>
   )
+})
+
+function Cities({ defaultOpen }: { defaultOpen?: boolean }) {
+  return (
+    <SelectFilterProvider>
+      <Select items={timezones} defaultOpen={defaultOpen}>
+        <SelectTrigger aria-label='City'>
+          <SelectValue placeholder='Select a city' />
+        </SelectTrigger>
+        <SelectContent
+          input={<SelectInput aria-label='Search cities' placeholder='Search cities…' />}
+          empty='No city matches.'
+        >
+          {timezones.map(({ label, value }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </SelectFilterProvider>
+  )
+}
+
+/** A search field above the list keeps the options that contain the query; a group with no match hides with its label. */
+export const Filterable = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: `<SelectFilterProvider>
+  <Select items={ingredients}>
+    <SelectTrigger aria-label='Ingredient'>
+      <SelectValue placeholder='Select an ingredient' />
+    </SelectTrigger>
+    <SelectContent
+      input={<SelectInput aria-label='Search ingredients' placeholder='Search ingredients…' />}
+      empty='No ingredient matches.'
+    >
+      <SelectGroup>
+        <SelectLabel>Wand cores</SelectLabel>
+        <SelectItem value='phoenix'>Phoenix feather</SelectItem>
+      </SelectGroup>
+      <SelectGroup>
+        <SelectLabel>Potion ingredients</SelectLabel>
+        <SelectItem value='bezoar'>Bezoar</SelectItem>
+      </SelectGroup>
+    </SelectContent>
+  </Select>
+</SelectFilterProvider>`
+      }
+    }
+  },
+  render: () => (
+    <SelectFilterProvider>
+      <Select items={items}>
+        <SelectTrigger aria-label='Ingredient'>
+          <SelectValue placeholder='Select an ingredient' />
+        </SelectTrigger>
+        <SelectContent
+          input={<SelectInput aria-label='Search ingredients' placeholder='Search ingredients…' />}
+          empty='No ingredient matches.'
+        >
+          {groups.map((group) => (
+            <SelectGroup key={group.label}>
+              <SelectLabel>{group.label}</SelectLabel>
+              {group.items.map(({ label, value }) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          ))}
+        </SelectContent>
+      </Select>
+    </SelectFilterProvider>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Ingredient' })
+    await userEvent.click(trigger)
+    const search = await screen.findByRole('searchbox', { name: 'Search ingredients' })
+    await waitFor(() => expect(search).toHaveFocus())
+    await expect(screen.getAllByRole('option')).toHaveLength(items.length)
+
+    await userEvent.type(search, 'bez')
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1))
+    await expect(screen.queryByText('Wand cores')).not.toBeVisible()
+
+    await userEvent.type(search, 'zz')
+    await waitFor(() => expect(screen.getByText('No ingredient matches.')).toBeVisible())
+    await expect(screen.queryAllByRole('option')).toHaveLength(0)
+
+    // The clear button is for a pointer only: it is out of the tab order and hidden from a screen reader.
+    const clear = search.parentElement?.querySelector('button')
+    if (!clear) throw new Error('No clear button')
+    await userEvent.click(clear)
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(items.length))
+    await expect(search).toHaveFocus()
+
+    await userEvent.type(search, 'bez')
+    await userEvent.click(await screen.findByRole('option', { name: 'Bezoar' }))
+    await untilGone(() => screen.queryByRole('listbox'))
+    await expect(trigger).toHaveTextContent('Bezoar')
+  }
+})
+
+/** With `multiple` a pick clears the query and keeps the list open for the next one. */
+export const FilterableMultiple = meta.story({
+  name: 'Filterable multiple',
+  parameters: {
+    docs: {
+      source: {
+        code: `<SelectFilterProvider>
+  <Select multiple items={wandCores}>…</Select>
+</SelectFilterProvider>`
+      }
+    }
+  },
+  render: () => (
+    <SelectFilterProvider>
+      <Select multiple items={fruits}>
+        <SelectTrigger aria-label='Wand cores'>
+          <SelectValue placeholder='Select wand cores' />
+        </SelectTrigger>
+        <SelectContent
+          input={<SelectInput aria-label='Search wand cores' placeholder='Search wand cores…' />}
+          empty='No wand core matches.'
+        >
+          {fruits.map(({ label, value }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </SelectFilterProvider>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Wand cores' })
+    await userEvent.click(trigger)
+    const search = await screen.findByRole('searchbox', { name: 'Search wand cores' })
+    await userEvent.type(search, 'dragon')
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1))
+    await userEvent.click(screen.getByRole('option', { name: 'Dragon heartstring' }))
+    await waitFor(() => expect(search).toHaveValue(''))
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(fruits.length))
+    await userEvent.click(screen.getByRole('option', { name: 'Unicorn hair' }))
+    await expect(trigger).toHaveTextContent('Dragon heartstring, Unicorn hair')
+    await pressUntil('{Escape}', gone(popupInKeyboard))
+  }
+})
+
+/** The open list stays in the page for the accessibility check; the options scroll and the search field does not. */
+export const FilterableOpen = meta.story({
+  name: 'Filterable open',
+  render: () => <Cities defaultOpen />,
+  play: async () => {
+    const list = await screen.findByRole('listbox')
+    const search = screen.getByRole('searchbox', { name: 'Search cities' })
+    await waitFor(() => expect(list).toBeVisible())
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight)
+    await expect(list).toHaveAccessibleName('Search cities')
+    const top = search.getBoundingClientRect().top
+    list.scrollTop = list.scrollHeight
+    await waitFor(() => expect(list.scrollTop).toBeGreaterThan(0))
+    await expect(Math.abs(search.getBoundingClientRect().top - top)).toBeLessThan(2)
+    const popup = list.closest('[data-side]')
+    if (!popup) throw new Error('The list sits in a popup')
+    await expectForcedColors(popup, ['outline'])
+  }
+})
+
+/** Focus stays in the search field: typing filters, the arrows move the highlight, Enter picks, and Escape closes. */
+export const FilterableKeyboard = meta.story({
+  name: 'Filterable keyboard',
+  render: () => <Cities />,
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'City' })
+    await userEvent.tab()
+    await expect(trigger).toHaveFocus()
+    await pressUntil('{Enter}', visible, { when: () => !popupInKeyboard() })
+    const search = screen.getByRole('searchbox', { name: 'Search cities' })
+    await waitFor(() => expect(search).toHaveFocus())
+
+    await userEvent.type(search, 'utc+01')
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(2))
+    await pressUntil('{ArrowDown}', () => expect(highlightedName()).toBe('UTC+01:00 Paris'), {
+      when: () => highlightedName() === null
+    })
+    await pressUntil('{ArrowDown}', () => expect(highlightedName()).toBe('UTC+01:00 Geneva'), {
+      when: () => highlightedName() === 'UTC+01:00 Paris'
+    })
+    await expect(search).toHaveFocus()
+    await expect(search).toHaveAttribute(
+      'aria-activedescendant',
+      screen.getByRole('option', { name: 'UTC+01:00 Geneva' }).id
+    )
+    await userEvent.keyboard('{Enter}')
+    await untilGone(popupInKeyboard)
+    await expect(trigger).toHaveTextContent('UTC+01:00 Geneva')
+    await expect(trigger).toHaveFocus()
+
+    // Escape closes without a change, and the next open starts with an empty query.
+    await pressUntil('{Enter}', visible, { when: () => !popupInKeyboard() })
+    await expect(screen.getByRole('searchbox')).toHaveValue('')
+    await pressUntil('{Escape}', gone(popupInKeyboard))
+    await expect(trigger).toHaveTextContent('UTC+01:00 Geneva')
+  }
 })
 
 function WandCores({ defaultOpen }: { defaultOpen?: boolean }) {

@@ -5,7 +5,7 @@ import * as Stories from './select.stories'
 
 # Select
 
-A single-choice list in a popup. Choose it over Combobox for a short fixed list the user does not search.
+A list of options in a popup, for one value or, with `multiple`, for several. Wrap it in `SelectFilterProvider` to add a search field above the options. Choose Combobox when the user types into the control itself, picks values as chips, or searches options that load from a server.
 
 ## Import
 
@@ -13,7 +13,9 @@ A single-choice list in a popup. Choose it over Combobox for a short fixed list 
 import {
   Select,
   SelectContent,
+  SelectFilterProvider,
   SelectGroup,
+  SelectInput,
   SelectItem,
   SelectLabel,
   SelectSeparator,
@@ -22,7 +24,7 @@ import {
 } from 'uilibs/base/select'
 ```
 
-Built on Base UI [Select](https://base-ui.com/react/components/select). `Select`, `SelectValue` and `SelectGroup` are Base UI's parts, re-exported unchanged. Props not listed here pass through.
+Built on Base UI [Select](https://base-ui.com/react/components/select). `Select`, `SelectFilterProvider`, `SelectValue` and `SelectGroup` are Base UI's parts, re-exported unchanged. Filtering is in preview in Base UI. Props not listed here pass through.
 
 ## Anatomy
 
@@ -34,6 +36,8 @@ Built on Base UI [Select](https://base-ui.com/react/components/select). `Select`
 - **SelectGroup:** a set of items under one label.
 - **SelectLabel:** the heading of a group.
 - **SelectSeparator:** a line between groups.
+- **SelectFilterProvider:** optional, around `Select`. It makes the list filterable and holds the query.
+- **SelectInput:** the search field of a filterable list, given to `SelectContent` as `input`. It renders its icon and clear button itself.
 
 ```jsx
 <Select>
@@ -69,6 +73,18 @@ Built on Base UI [Select](https://base-ui.com/react/components/select). `Select`
 
 <Canvas of={Stories.Groups} />
 
+### Filterable
+
+An option stays when its label contains the query, whatever its case, accents, and punctuation. A group with no match hides with its label. `SelectFilterProvider` takes Base UI's own props: `filter` replaces the match, `autoHighlight` highlights the first match, and `value` with `onValueChange` controls the query.
+
+<Canvas of={Stories.Filterable} />
+
+### Filterable with several values
+
+A pick clears the query and the list stays open.
+
+<Canvas of={Stories.FilterableMultiple} />
+
 ## Accessibility
 
 `SelectTrigger` is a `combobox` and its popup a `listbox` of `option`s. Name a standalone trigger with `aria-label` or `aria-labelledby`: it shows only the value or the placeholder. Inside a `Field`, the `FieldLabel` names it. The `Keyboard` story walks the keys below, and the `Open` story keeps the list open so the accessibility check reads it.
@@ -84,11 +100,14 @@ Built on Base UI [Select](https://base-ui.com/react/components/select). `Select`
 
 - Focus moves into the list when it opens, and the highlighted option has a visible highlight (`data-highlighted`). After a pick or Escape, focus is back on the trigger.
 - A disabled trigger is out of the tab order.
+- In a filterable list the focus stays in the search field, a `searchbox`: typing filters, the arrows move the highlight, `Enter` picks, and `Escape` closes. The `Filterable keyboard` story walks them.
+- The popup of a filterable list is a `dialog` that holds the search field and the `listbox`, and the listbox takes the search field's name. The empty message is a polite `status`.
+- The clear button is for a pointer: it is out of the tab order and hidden from a screen reader, which clear the text as in any field.
 - Keyboard behavior is Base UI's; see the Base UI [Select](https://base-ui.com/react/components/select) page for the rest.
 
 ## API reference
 
-Every part except `Select`, `SelectValue` and `SelectGroup` also takes `style`: StyleX styles that replace `className` and `style`. On `SelectContent` it lands on the popup. See [Styling](?path=/docs/documentation-styling--docs).
+Every part except `Select`, `SelectFilterProvider`, `SelectValue` and `SelectGroup` also takes `style`: StyleX styles that replace `className` and `style`. On `SelectContent` it lands on the popup, and on `SelectInput` on the bar around the field. See [Styling](?path=/docs/documentation-styling--docs).
 
 ### SelectTrigger
 
@@ -119,6 +138,8 @@ The positioning props go to the positioner.
 | `align`                | `start`, `center`, `end` <br /> Alignment along the side. Default `center`.                                                           |
 | `alignOffset`          | `number` or a function <br /> Shift along the alignment axis, in px. Default `0`.                                                     |
 | `alignItemWithTrigger` | `boolean` <br /> Overlaps the trigger so the selected text lines up with the value. Default `false`.                                  |
+| `input`                | a `SelectInput` <br /> The search field above the options. Needs `SelectFilterProvider`.                                              |
+| `empty`                | a node <br /> What a filterable list shows when no option matches.                                                                    |
 | `anchor`               | element, ref, virtual element or a function returning one <br /> What the popup positions against.                                    |
 | `collisionAvoidance`   | Base UI collision settings <br /> How the popup moves to stay in view. Default Base UI's own.                                         |
 | `collisionPadding`     | Base UI positioner value <br /> Space kept from the viewport edge.                                                                    |
@@ -139,6 +160,12 @@ The positioning props go to the positioner.
 | `--available-height` | Space between the trigger and the viewport edge. The popup's height is capped by it. |
 | `--transform-origin` | The point the popup grows from, for animations.                                      |
 
+### SelectInput
+
+| Data attribute     | Description                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `data-highlighted` | Present while the field holds the visible focus, and removed when the arrows reach an option. |
+
 ### SelectItem
 
 | Data attribute     | Description                            |
@@ -155,6 +182,9 @@ The positioning props go to the positioner.
 
 ## Caveats
 
+- A filterable `Select` needs both halves: `SelectFilterProvider` directly around it and a `SelectInput` in the `input` of its content. Name the input with `aria-label` or `aria-labelledby`; a placeholder is not a name.
+- Leave `SelectSeparator` out of a filterable list: when the groups above it hide, the line would sit alone at the top. The group labels are enough.
+- A filterable list always opens beside its trigger, so `alignItemWithTrigger` does nothing there.
 - Name a standalone `SelectTrigger` with `aria-label` or `aria-labelledby`; it shows only the value or placeholder. Inside a `Field` the `FieldLabel` names it.
 - With `alignItemWithTrigger` the popup only fades out and skips the scale-in pose, because the overlay repositions on open.
 - The CSS variables are set on the positioner that `SelectContent` renders, so the popup and its children inherit them.

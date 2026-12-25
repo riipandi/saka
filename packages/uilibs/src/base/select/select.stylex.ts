@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { colors } from '../../styles/colors.stylex'
-import { container } from '../../styles/tokens.stylex'
+import { container, stroke } from '../../styles/tokens.stylex'
 import { unit, radius, zIndex } from '../../styles/tokens.stylex'
 import { fontFamily, fontSize, fontLineHeight } from '../../styles/tokens.stylex'
 
@@ -57,8 +57,62 @@ export const selectStyles = stylex.create({
   popupAligned: {
     opacity: { default: 1, '[data-ending-style]': 0 }
   },
+  // The list scrolls instead of the popup, so the filter bar stays in view.
+  popupFilterable: {
+    display: 'flex',
+    flexDirection: 'column',
+    overflowY: 'hidden'
+  },
   list: {
     paddingBlock: unit.x1
+  },
+  listFilterable: {
+    minHeight: 0,
+    outline: 'none',
+    overflowY: 'auto',
+    scrollPaddingBlock: unit.x1
+  },
+  filter: {
+    alignItems: 'center',
+    borderBottomColor: colors.borderNeutralFaded,
+    borderBottomStyle: 'solid',
+    borderBottomWidth: stroke.ring1,
+    boxSizing: 'border-box',
+    display: 'flex',
+    flexShrink: 0,
+    gap: unit.x2,
+    height: unit.x10,
+    paddingInline: unit.x3
+  },
+  filterInput: {
+    backgroundColor: 'transparent',
+    borderStyle: 'none',
+    color: colors.foregroundNeutral,
+    flex: 1,
+    fontFamily: fontFamily.body,
+    // 16 px under a coarse pointer: iOS zooms the page on a smaller field.
+    fontSize: { default: fontSize.body2, '@media (pointer: coarse)': fontSize.body1 },
+    height: '100%',
+    lineHeight: { default: fontLineHeight.body2, '@media (pointer: coarse)': fontLineHeight.body1 },
+    minWidth: 0,
+    outline: 'none',
+    padding: 0,
+    '::placeholder': { color: colors.foregroundNeutralFaded }
+  },
+  filterClear: {
+    alignItems: 'center',
+    backgroundColor: { default: 'transparent', ':hover': colors.backgroundNeutral },
+    borderRadius: radius.small,
+    borderStyle: 'none',
+    color: { default: colors.foregroundNeutralFaded, ':hover': colors.foregroundNeutral },
+    cursor: 'pointer',
+    display: 'flex',
+    flexShrink: 0,
+    height: unit.x6,
+    justifyContent: 'center',
+    marginInlineEnd: `calc(-1 * ${unit.x1})`,
+    padding: 0,
+    width: unit.x6
   },
   scrollArrow: {
     alignItems: 'center',

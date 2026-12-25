@@ -4,6 +4,7 @@
  * @see: https://base-ui.com/react/components/select
  *
  * BaseUI Anatomy:
+ * <Select.FilterProvider> (optional: makes the select filterable)
  * <Select.Root>
  *   <Select.Trigger>
  *     <Select.Value />
@@ -15,6 +16,9 @@
  *       <Select.ScrollUpArrow />
  *       <Select.Popup>
  *         <Select.Arrow />
+ *         <Select.Input /> (filterable only, with Clear and Empty)
+ *         <Select.Clear />
+ *         <Select.Empty />
  *         <Select.List>
  *           <Select.Item>
  *             <Select.ItemText />
@@ -30,10 +34,11 @@
  *     </Select.Positioner>
  *   </Select.Portal>
  * </Select.Root>
+ * </Select.FilterProvider>
  */
 
 import { Select as BaseSelect } from '@base-ui/react/select'
-import { Check, ChevronDown, ChevronUp, ChevronsUpDown } from '@keyline-icons/react'
+import { Check, ChevronDown, ChevronUp, ChevronsUpDown, Search, X } from '@keyline-icons/react'
 import * as stylex from '@stylexjs/stylex'
 import * as React from 'react'
 import {
@@ -44,7 +49,7 @@ import {
 } from '../../styles/control.stylex'
 import { glyphSize, markSize } from '../../styles/glyph'
 import { highlightedItem, popupList } from '../../styles/popup.stylex'
-import type { ControlSize, Glyph, PartProps } from '../../styles/types'
+import type { AccessibleName, ControlSize, Glyph, PartProps } from '../../styles/types'
 import { buttonGroupMember, useButtonGroup } from '../button/button-group.context'
 import { PopupShell, type PositionerProps } from '../popup-shell'
 import { selectStyles as s } from './select.stylex'
@@ -52,6 +57,12 @@ import { selectStyles as s } from './select.stylex'
 export const Select = BaseSelect.Root
 export const SelectValue = BaseSelect.Value
 export const SelectGroup = BaseSelect.Group
+
+/**
+ * Makes the `Select` directly inside it filterable: give its `SelectContent` a `SelectInput` through
+ * `input`. It renders no element. Since v0.16.0.
+ */
+export const SelectFilterProvider = BaseSelect.FilterProvider
 
 /**
  * The button that opens the list. Inside a `Field` it is named by the `FieldLabel`; on its own it
@@ -101,6 +112,10 @@ export function SelectTrigger({
   )
 }
 
+// Base UI names a filterable list only from a `Field` label, so a standalone select would leave its
+// listbox anonymous. The list takes the name of the search field, whose id travels through here.
+const FilterInputIdContext = React.createContext<string | undefined>(undefined)
+
 function ScrollArrow({ direction }: { direction: 'up' | 'down' }) {
   const Arrow = direction === 'up' ? BaseSelect.ScrollUpArrow : BaseSelect.ScrollDownArrow
   return (
@@ -118,8 +133,18 @@ function ScrollArrow({ direction }: { direction: 'up' | 'down' }) {
 
 export interface SelectContentProps
   extends PartProps<React.ComponentProps<typeof BaseSelect.Popup>>, PositionerProps {
-  /** Lays the open list over its trigger so the selected item sits on the value. */
+  /**
+   * Lays the open list over its trigger so the selected item sits on the value. A filterable list
+   * always opens beside its trigger.
+   */
   alignItemWithTrigger?: boolean
+  /**
+   * The `SelectInput` that filters the list. It stays above the options while they scroll. The
+   * `Select` needs a `SelectFilterProvider` around it. Since v0.16.0.
+   */
+  input?: React.ReactNode
+  /** What a filterable list shows when no option matches. Since v0.16.0. */
+  empty?: React.ReactNode
 }
 
 export function SelectContent({
@@ -132,9 +157,14 @@ export function SelectContent({
   collisionAvoidance,
   collisionPadding,
   anchor,
-  alignItemWithTrigger = false,
+  alignItemWithTrigger: alignItemWithTriggerProp = false,
+  input,
+  empty,
   ...props
 }: SelectContentProps) {
+  const filterable = input != null
+  const filterInputId = React.useId()
+  const alignItemWithTrigger = alignItemWithTriggerProp && !filterable
   return (
     <PopupShell
       parts={BaseSelect}
@@ -153,14 +183,54 @@ export function SelectContent({
       pose={!alignItemWithTrigger}
       // The edge is a ring, not a border: Base UI's align-item-with-trigger math ignores borders
       // and would shift the aligned text.
-      popupStyle={[s.popup, alignItemWithTrigger ? s.popupAligned : s.popupAnchored]}
+      popupStyle={[
+        s.popup,
+        alignItemWithTrigger ? s.popupAligned : s.popupAnchored,
+        filterable && s.popupFilterable
+      ]}
       style={style}
       {...props}
     >
-      <ScrollArrow direction='up' />
-      <BaseSelect.List {...stylex.props(s.list)}>{children}</BaseSelect.List>
-      <ScrollArrow direction='down' />
+      {filterable ? (
+        <FilterInputIdContext value={filterInputId}>
+          {input}
+          <BaseSelect.Empty {...stylex.props(popupList.empty)}>{empty}</BaseSelect.Empty>
+          <BaseSelect.List
+            aria-labelledby={filterInputId}
+            {...stylex.props(s.list, s.listFilterable)}
+          >
+            {children}
+          </BaseSelect.List>
+        </FilterInputIdContext>
+      ) : (
+        <>
+          <ScrollArrow direction='up' />
+          <BaseSelect.List {...stylex.props(s.list)}>{children}</BaseSelect.List>
+          <ScrollArrow direction='down' />
+        </>
+      )}
     </PopupShell>
+  )
+}
+
+/**
+ * The search field of a filterable `Select`, for the `input` of its `SelectContent`. A placeholder
+ * is not a name, so it takes an `aria-label` or `aria-labelledby`. `style` styles the bar; the rest
+ * goes to the input. Since v0.16.0.
+ */
+export function SelectInput({
+  style,
+  ...props
+}: PartProps<React.ComponentProps<typeof BaseSelect.Input>, 'id'> & AccessibleName) {
+  const id = React.useContext(FilterInputIdContext)
+  return (
+    <div {...stylex.props(s.filter, style)}>
+      <Search size={glyphSize.medium} aria-hidden {...stylex.props(s.glyph)} />
+      <BaseSelect.Input {...props} id={id} {...stylex.props(s.filterInput)} />
+      <BaseSelect.Clear {...stylex.props(s.filterClear)}>
+        <X size={markSize.medium} aria-hidden />
+      </BaseSelect.Clear>
+    </div>
   )
 }
 
