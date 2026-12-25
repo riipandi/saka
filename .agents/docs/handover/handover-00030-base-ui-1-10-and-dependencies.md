@@ -19,7 +19,7 @@ Ledger moves: `plan-00026` and `handover-00029` archived, `architecture.md` has 
 
 ## What stayed open / the trap
 
-- Open: `deploy/Dockerfile` and `deploy/fly.toml.example` keep `RUST_VERSION=1.100`, because Docker Hub had no 1.101 image on 2026-12-25. `rust-toolchain.toml` should make rustup fetch 1.101.0 inside the image; no image build was run.
+- Closed later on 2026-12-25: the image build failed on `main`, because `.dockerignore` keeps `rust-toolchain.toml` out and Rust 1.100 rejects `rust-version = "1.101"`. The `builder` stage now installs `RUST_VERSION` (1.101.0) with rustup, so it does not wait for a Docker Hub tag.
 - Open: `Listbox` has no consumer.
 - Trap: a story that moves the real pointer (`vitest/browser`) can time out at 30 s when two browser projects share the machine. Calendar `Motion` and the data grid `Sticky header` each failed once that way in dark, and the dark project alone passed 822 of 822.
 - Trap: the first run after a new Base UI entry point is imported fails with "Failed to import test file" while Vite optimizes it; the second run passes.
