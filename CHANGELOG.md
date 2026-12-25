@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Components: `PasswordField` (`uilibs/base/password-field`), a password input on Base UI's Password Field. Submitting the form hides the value, resetting it restores the first visibility, and a press on the toggle keeps the caret in the input.
 - Components: `Select` can filter its options. Wrap it in `SelectFilterProvider` and give `SelectContent` a `SelectInput` through `input`; `empty` is what the list shows when nothing matches.
+- Components: `Listbox` (`uilibs/base/listbox`), a list of options that stays in view, for one or several values, with groups, ranges, and a horizontal form.
 
 ### Changed
 
