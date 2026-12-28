@@ -15,7 +15,7 @@ import {
 export const localeNames: Record<Locale, string> = { en: 'English', id: 'Bahasa Indonesia' }
 
 function read(): Locale {
-  // The build-time route reader (vixum) imports this module in Node,
+  // The build-time route reader (vite-plugin-vixum) imports this module in Node,
   // where there is no browser to ask.
   return typeof window === 'undefined' ? baseLocale : getLocale()
 }

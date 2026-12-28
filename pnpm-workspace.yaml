@@ -7,8 +7,10 @@ allowBuilds:
   # Ships prebuilt binaries per platform; the install script only compiles a missing one.
   '@parcel/watcher': false
   esbuild: true
-  # Installed from git, so its `prepare` script compiles the JavaScript the import resolves to.
-  'vixum@git+https://github.com/riipandi/vixum.git': true
+
+# Our own package, compared with its source before the one-day wait was over.
+minimumReleaseAgeExclude:
+  - vite-plugin-vixum@0.1.1
 
 verifyDepsBeforeRun: false
 
@@ -113,6 +115,7 @@ catalog:
   typescript: npm:@typescript/typescript6@^6.0.2
   valibot: ^1.6.0
   vite-plugin-devtools-json: ^1.1.2
+  vite-plugin-vixum: ^0.1.1
   vite: ^8.4.5
   vitest-browser-react: ^2.3.0
   vitest: ^5.1.2

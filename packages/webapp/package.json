@@ -51,8 +51,8 @@
         "tsrs": "catalog:",
         "vite": "catalog:",
         "vite-plugin-devtools-json": "catalog:",
+        "vite-plugin-vixum": "catalog:",
         "vitest": "catalog:",
-        "vitest-browser-react": "catalog:",
-        "vixum": "github:riipandi/vixum#59f807815c583b8fa5c9f2c4fec9d8cd3af19fe8&path:/plugin"
+        "vitest-browser-react": "catalog:"
     }
 }
