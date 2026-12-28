@@ -5,8 +5,7 @@
     "exports": {
         "./rust-server": "./src/rust-server.ts",
         "./stylex": "./src/stylex.ts",
-        "./vitest": "./src/vitest.ts",
-        "./vixum": "./src/vixum.ts"
+        "./vitest": "./src/vitest.ts"
     },
     "scripts": {
         "typecheck": "tsrs --noEmit --fast"

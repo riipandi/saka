@@ -9,6 +9,6 @@ export default defineConfig({
   localStorageKey: 'locale',
   strategy: ['localStorage', 'preferredLanguage', 'baseLocale'],
   // Physical files, not the Vite plugin's virtual modules: the build-time route reader
-  // (plugins/vixum) loads the routes in its own Vite server, which has no Paraglide plugin.
+  // (vixum) loads the routes in its own Vite server, which has no Paraglide plugin.
   outputStructure: 'message-modules'
 })
