@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Tooling: `vixum`, which renders the SPA document, and its Vite plugin moved to their own repository, [riipandi/vixum](https://github.com/riipandi/vixum). Saka installs both from there; import the plugin from `vixum` instead of `plugins/vixum`.
+- Tooling: `vixum`, which renders the SPA document, and its Vite plugin moved to their own repository, [riipandi/vixum](https://github.com/riipandi/vixum). Saka installs the crate `vixum` from crates.io and the plugin `vite-plugin-vixum` from npm; import the plugin from `vite-plugin-vixum` instead of `plugins/vixum`.
 
 ## [0.16.0] - 2026-12-25
 

@@ -7,7 +7,7 @@ import { rustServer } from 'plugins/rust-server'
 import { stylexPlugin } from 'plugins/stylex'
 import { defineConfig } from 'vite'
 import devtoolsJson from 'vite-plugin-devtools-json'
-import { vixum } from 'vixum'
+import { vixum } from 'vite-plugin-vixum'
 import { themeBoot } from './scripts/theme-boot.ts'
 
 // The Rust server is the only origin the browser opens (:3000, as in production):

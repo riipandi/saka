@@ -28,5 +28,4 @@ tower = { version = "0.5.3", default-features = false, features = ["util"] }
 tower-http = { version = "0.7.1", features = ["catch-panic", "trace"] }
 tracing = { version = "0.1.45", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["ansi", "env-filter", "fmt"] }
-# Pinned to the commit `packages/webapp/package.json` names: the crate and its Vite plugin share a wire contract.
-vixum = { git = "https://github.com/riipandi/vixum", rev = "59f807815c583b8fa5c9f2c4fec9d8cd3af19fe8" }
+vixum = "0.1.1"

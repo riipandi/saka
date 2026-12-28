@@ -1303,8 +1303,9 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vixum"
-version = "0.1.0"
-source = "git+https://github.com/riipandi/vixum?rev=59f807815c583b8fa5c9f2c4fec9d8cd3af19fe8#59f807815c583b8fa5c9f2c4fec9d8cd3af19fe8"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1e77aac4d9f5ddfbf9578e4c926e4b92ffdf967f7c368121afe4eba5b58d5f1b"
 dependencies = [
  "axum",
  "hyper-util",

@@ -125,7 +125,7 @@ Consequences:
 
 - (positive) one origin in development and production, so session cookies stay first-party and no CORS is needed; one binary to deploy; Connect speaks JSON as well as protobuf, so a browser or `curl` can call it.
 - (negative) a release build embeds whatever `apps/server/frontend` holds at compile time: build the SPA first, or the binary ships the stub page `build.rs` writes; the same holds for `apps/server/storybook`, which every release binary now carries (about 19 MB raw, compressed in the binary) although `APP_MODE=production` never serves it (2026-11-26, owner: always embed, guard at runtime; a Cargo feature that drops it from production images was offered and declined; the owner then added a build-time switch instead: `STORYBOOK=false` skips the Storybook build and the embed, default `true`); connectrpc is pre-1.0, so a minor bump may change its API.
-- (2026-12-28, owner) `vixum` and its Vite plugin moved to one repository of their own, `riipandi/vixum` (MIT, TanStack Router only), so other projects can use them; Saka pins both to one commit until the first registry release. The cost: a change that spans the document and the server takes two repositories.
+- (2026-12-28, owner) `vixum` and its Vite plugin moved to one repository of their own, `riipandi/vixum` (MIT, TanStack Router only), so other projects can use them; Saka uses the registry releases, `vixum` on crates.io and `vite-plugin-vixum` on npm. The cost: a change that spans the document and the server takes two repositories.
 
 Alternatives considered:
 

@@ -59,15 +59,14 @@ RUN rustup toolchain install "${RUST_VERSION}" --profile minimal \
 
 # The lockfile records every workspace importer, so each packages/*/package.json
 # must exist before a frozen install; copying manifests first keeps the
-# dependency layers cached across source-only changes. Scripts stay on: vixum comes from git, so its
-# `prepare` compiles it (`allowBuilds` in pnpm-workspace.yaml says which packages may run any).
+# dependency layers cached across source-only changes.
 COPY --link package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --link packages/e2e/package.json packages/e2e/
 COPY --link packages/emails/package.json packages/emails/
 COPY --link packages/plugins/package.json packages/plugins/
 COPY --link packages/uilibs/package.json packages/uilibs/
 COPY --link packages/webapp/package.json packages/webapp/
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install \
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --ignore-scripts \
     --frozen-lockfile --stream
 
 COPY --link . .
