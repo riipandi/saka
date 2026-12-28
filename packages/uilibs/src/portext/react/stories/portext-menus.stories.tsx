@@ -415,6 +415,12 @@ export const ContextMenuInsert = meta.story({
   }
 })
 
+/** The top toolbar's Bold follows the selection, so it says the editor has read it. */
+const selectionRead = (canvas: ReturnType<typeof within>) =>
+  waitFor(() =>
+    expect(canvas.getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true')
+  )
+
 /** Copy as Markdown writes the markdown of the selection to the clipboard: `**Langdon**` for a bold word. */
 export const ContextMenuCopyMarkdown = meta.story({
   parameters: {
@@ -425,13 +431,14 @@ export const ContextMenuCopyMarkdown = meta.story({
     }
   },
   render: () => richEditor(),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, canvas }) => {
     const editor = await editorIn(canvasElement, 'Chapter')
     const strong = editor.querySelector('strong')!
     const write = spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     try {
       selectContents(editor, strong)
-      await waitFor(() => expect(window.getSelection()?.toString()).toBe('Langdon'))
+      // The item is disabled, and ignores the click, until the editor has read the selection.
+      await selectionRead(canvas)
       openContextMenu(strong)
       await userEvent.click(await screen.findByRole('menuitem', { name: 'Copy as Markdown' }))
       await waitFor(() => expect(write).toHaveBeenCalledWith('**Langdon**'))
@@ -485,12 +492,6 @@ const closeSubmenu = async (item: () => HTMLElement | null) => {
   await untilGone(item)
 }
 const noFloatingBar = () => screen.queryByRole('toolbar', { name: 'Format selection' })
-
-/** The top toolbar's Bold follows the selection, so it says the editor has read it. */
-const selectionRead = (canvas: ReturnType<typeof within>) =>
-  waitFor(() =>
-    expect(canvas.getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true')
-  )
 
 /**
  * A text selection shows a small format bar above it, and the editor keeps the focus: typing over

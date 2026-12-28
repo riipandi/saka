@@ -1,9 +1,9 @@
 ---
 status: open
 created: 2026-12-25T01:03:08+07:00
-updated: 2026-12-25T01:27:17+07:00
-summary: "The nightly `CI - UI Library` run failed on 16 of the 21 nights from 2026-12-04 to 2026-12-24 and nothing recorded it: one wall-clock test (fixed), two flaky unit tests (one fixed), and four one-off story failures."
-count: 4
+updated: 2026-12-28T19:54:16+07:00
+summary: "The nightly `CI - UI Library` run failed on 16 of the 21 nights from 2026-12-04 to 2026-12-24 and nothing recorded it: one wall-clock test (fixed), two flaky unit tests (one fixed), a Portext story that clicked too early (fixed), and four one-off story failures."
+count: 5
 ---
 
 # Nightly UI library failures
@@ -34,9 +34,17 @@ Counts are nights with a failing `schedule` run, read from `gh run view <id> --l
   resolution: the test drags with the mouse and drops beside the target, so the overlay always has a way left to go; it passes with a 600 ms pause before the drop, and in all three engines.
   trigger: None — closed.
 
+## The Copy as Markdown story clicked before the editor read the selection
+
+- status: resolved (2026-12-28)
+  area: packages/uilibs
+  summary: Portext `Context Menu Copy Markdown` failed in Firefox on the night of 2026-12-11 (dark) and on a pull request of 2026-12-28 (light), with zero `writeText` calls. The play waited for the browser's selection, not the editor's: until ProseMirror handles `selectionchange` the menu item is disabled and ignores the click. Holding that event back for one second reproduces the failure.
+  resolution: the play waits for the toolbar's Bold to be pressed (`selectionRead`), which follows the editor's state; it passes with the event held back, and in all three engines in both themes.
+  trigger: None — closed.
+
 ## Four stories failed once each
 
 - status: considering (trigger: a second nightly failure of the same story)
   area: packages/uilibs
-  summary: Avatar `Fade In` (WebKit, light), Portext `Context Menu Paste Plain`, `Context Menu Copy Markdown`, and `Image Upload` (Firefox, dark) each failed on one night; `Image Dialog Open` (Firefox, dark) failed on the push to `main` of 2026-12-12.
+  summary: Avatar `Fade In` (WebKit, light), Portext `Context Menu Paste Plain` and `Image Upload` (Firefox, dark) each failed on one night; `Image Dialog Open` (Firefox, dark) failed on the push to `main` of 2026-12-12.
   trigger: a second nightly failure of the same story.
