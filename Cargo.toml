@@ -21,7 +21,6 @@ private_interfaces = "deny"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "tracing"] }
 clap = { version = "4.6.10", features = ["derive"] }
 connectrpc = { version = "0.10.0", default-features = false, features = ["axum", "json"] }
-hyper-util = { version = "0.1.22", default-features = false, features = ["client-legacy", "http1", "tokio"] }
 memory-serve = "2.4.0"
 serde_json = "1.0.157"
 tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread", "signal"] }
@@ -29,4 +28,5 @@ tower = { version = "0.5.3", default-features = false, features = ["util"] }
 tower-http = { version = "0.7.1", features = ["catch-panic", "trace"] }
 tracing = { version = "0.1.45", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["ansi", "env-filter", "fmt"] }
-vixum = { path = "crates/vixum" }
+# Pinned to the commit `packages/webapp/package.json` names: the crate and its Vite plugin share a wire contract.
+vixum = { git = "https://github.com/riipandi/vixum", rev = "59f807815c583b8fa5c9f2c4fec9d8cd3af19fe8" }

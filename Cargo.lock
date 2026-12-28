@@ -1303,12 +1303,12 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vixum"
-version = "0.0.0"
+version = "0.1.0"
+source = "git+https://github.com/riipandi/vixum?rev=59f807815c583b8fa5c9f2c4fec9d8cd3af19fe8#59f807815c583b8fa5c9f2c4fec9d8cd3af19fe8"
 dependencies = [
  "axum",
  "hyper-util",
  "serde_json",
- "tokio",
  "tower",
  "tracing",
 ]

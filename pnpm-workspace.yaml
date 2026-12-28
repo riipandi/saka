@@ -7,6 +7,8 @@ allowBuilds:
   # Ships prebuilt binaries per platform; the install script only compiles a missing one.
   '@parcel/watcher': false
   esbuild: true
+  # Installed from git, so its `prepare` script compiles the JavaScript the import resolves to.
+  'vixum@git+https://github.com/riipandi/vixum.git': true
 
 verifyDepsBeforeRun: false
 

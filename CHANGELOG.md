@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Tooling: `vixum`, which renders the SPA document, and its Vite plugin moved to their own repository, [riipandi/vixum](https://github.com/riipandi/vixum). Saka installs both from there; import the plugin from `vixum` instead of `plugins/vixum`.
+
 ## [0.16.0] - 2026-12-25
 
 The component library moves to Base UI 1.10: a new password field, a listbox, and a select that filters its options. Every dependency and the Rust toolchain are up to date.
