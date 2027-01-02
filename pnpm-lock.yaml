@@ -202,8 +202,8 @@ catalogs:
       specifier: ^6.44.5
       version: 6.44.5
     '@fontsource-variable/noto-sans-arabic':
-      specifier: ^5.3.1
-      version: 5.3.1
+      specifier: ^6.0.0
+      version: 6.0.0
     '@fontsource-variable/reddit-mono':
       specifier: ^5.3.1
       version: 5.3.1
@@ -574,7 +574,7 @@ importers:
         version: 3.2.2(react@19.3.1)
       '@fontsource-variable/noto-sans-arabic':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/reddit-mono':
         specifier: 'catalog:'
         version: 5.3.1
@@ -1540,8 +1540,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/noto-sans-arabic@5.3.1':
-    resolution: {integrity: sha512-fNsU9VEq01HZzVZnRr0KBE2RGEFDgTKorjHloJnssqFPxon1edQ5K0IcRyijbe+eFJ351BnzraW4k/VdQmf8fg==}
+  '@fontsource-variable/noto-sans-arabic@6.0.0':
+    resolution: {integrity: sha512-hcKBV9zNxmJ0yM8d9OO9QouFynbXTTl0iT/exv2dJfMDiv7Ar9qffK6kVdukeItOyduLOE/qclTNNltMFzfL5Q==}
 
   '@fontsource-variable/reddit-mono@5.3.1':
     resolution: {integrity: sha512-PWFA+bbmUOwhdtDSK4yvLSmp0jZpvgKQZUZPf7nIUWg2lstFWjAf1oVIQp9H0cxdCB8NTjBuqE+GPDjhRdJZBQ==}
@@ -7053,7 +7053,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/noto-sans-arabic@5.3.1': {}
+  '@fontsource-variable/noto-sans-arabic@6.0.0': {}
 
   '@fontsource-variable/reddit-mono@5.3.1': {}
 
