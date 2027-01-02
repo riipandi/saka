@@ -64,6 +64,7 @@ Project agents live in `.claude/agents/`, each with its model in the frontmatter
 A skill advises; this file and `.agents/docs/` win. Project skills live in `.agents/skills/` (`.claude/skills` links there); the TanStack skills there are linked from `node_modules` by pnpm.
 
 - `agent-docs`: any ledger or docs work (plan, issue, roadmap, handover, audit, index, `docs/`); `handoff` writes a handover on request.
+- `explain`: answer a person's question about the project from its files (overview, a part, a decision, status, a term); read-only.
 - `rust-verify-harden`: before a Rust change claims done.
 - `deep-audit`: evidence-based audit of a feature or the system; `ui-audit` for the frontend; reports go to `.agents/docs/audit/`.
 - `rebase`: sync the current branch onto the default branch, keeping uncommitted work without a stash.
