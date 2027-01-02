@@ -1,6 +1,6 @@
 # Agents Documentation Index
 
-updated: 2026-12-25T08:14:19+07:00
+updated: 2027-01-02T13:20:00+07:00
 
 Agent-only documentation. Start at the repo root `AGENTS.md` (workflow rules), then the core documents below. Everything else is reference, history, or contract — navigate from here.
 
@@ -36,6 +36,7 @@ A behavior change and its documentation land in the same commit; `rules.md` ("Wh
 | --- | --- |
 | `agent-docs` | Every ledger or docs change: plans, issues, roadmap, handovers, index, archive, `docs/`. |
 | `handoff` | Writing a handover on the owner's request. |
+| `explain` | Explaining the project to a person: overview, a part, a decision, status, a term; read-only, and it checks the code before calling a documented feature working. |
 | `deep-audit` | Evidence-based audit of a feature or the system (backend side); report in `audit/`. |
 | `ui-audit` | Audit of `packages/webapp` and `packages/uilibs`: a11y, StyleX tokens, i18n, entry budget, screens per state and width; same report shape as `deep-audit`. |
 | `component-docs` | Looking up a `uilibs` component's props and examples through Storybook before reusing it (Storybook's own skill; the catalog and `<name>.mdx` still come first). |
