@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2027-01-02
+
+`vixum`, which renders the app's HTML document, is now a published package instead of a crate inside the template.
+
 ### Changed
 
-- Tooling: `vixum`, which renders the SPA document, and its Vite plugin moved to their own repository, [riipandi/vixum](https://github.com/riipandi/vixum). Saka installs the crate `vixum` from crates.io and the plugin `vite-plugin-vixum` from npm; import the plugin from `vite-plugin-vixum` instead of `plugins/vixum`.
+- **Breaking (tooling)**: `vixum`, which renders the SPA document, and its Vite plugin moved to their own repository, [riipandi/vixum](https://github.com/riipandi/vixum). Saka installs the crate `vixum` from crates.io and the plugin `vite-plugin-vixum` from npm; import the plugin from `vite-plugin-vixum` instead of `plugins/vixum`.
 
 ## [0.16.0] - 2026-12-25
 
@@ -339,7 +343,8 @@ Adds Portext, a Portable Text editor and viewer, a round of new components and R
 - Forced-colors and reduced-motion support for Slider, Switch, Progress, Meter, Tabs, Resizable, Spinner, and Skeleton; the slider thumb now shows keyboard focus; the global rule that hid focus outlines on touch devices is gone.
 - Placeholder copy no longer shows in the interface.
 
-[Unreleased]: https://github.com/riipandi/saka/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/riipandi/saka/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/riipandi/saka/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/riipandi/saka/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/riipandi/saka/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/riipandi/saka/compare/v0.13.0...v0.14.0
