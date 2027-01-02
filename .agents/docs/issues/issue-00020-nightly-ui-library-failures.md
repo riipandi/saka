@@ -1,9 +1,9 @@
 ---
 status: open
 created: 2026-12-25T01:03:08+07:00
-updated: 2026-12-28T19:54:16+07:00
-summary: "The nightly `CI - UI Library` run failed on 16 of the 21 nights from 2026-12-04 to 2026-12-24 and nothing recorded it: one wall-clock test (fixed), two flaky unit tests (one fixed), a Portext story that clicked too early (fixed), and four one-off story failures."
-count: 5
+updated: 2027-01-02T14:05:31+07:00
+summary: "The nightly `CI - UI Library` run failed on 16 of the 21 nights from 2026-12-04 to 2026-12-24 and nothing recorded it: one wall-clock test (fixed), two flaky unit tests (one fixed), a Portext story that clicked too early (fixed), an AlertDialog story that measured mid-animation (fixed), and four one-off story failures."
+count: 6
 ---
 
 # Nightly UI library failures
@@ -40,6 +40,14 @@ Counts are nights with a failing `schedule` run, read from `gh run view <id> --l
   area: packages/uilibs
   summary: Portext `Context Menu Copy Markdown` failed in Firefox on the night of 2026-12-11 (dark) and on a pull request of 2026-12-28 (light), with zero `writeText` calls. The play waited for the browser's selection, not the editor's: until ProseMirror handles `selectionchange` the menu item is disabled and ignores the click. Holding that event back for one second reproduces the failure.
   resolution: the play waits for the toolbar's Bold to be pressed (`selectionRead`), which follows the editor's state; it passes with the event held back, and in all three engines in both themes.
+  trigger: None — closed.
+
+## The AlertDialog Sizes story measured the dialog while it scaled in
+
+- status: resolved (2027-01-02)
+  area: packages/uilibs
+  summary: AlertDialog `Sizes` failed in Firefox (dark) in three of four runs of the Reddit Mono 6 update. The play read `getBoundingClientRect` during the open animation (`scale(0.97)`), so both sizes measured 310.4 px instead of 320, and a `small` read one frame later (312.98) was wider than `medium`. The font is not the cause: the layout width is 320 px with 5.3.1 and with 6.0.1.
+  resolution: the play reads `offsetWidth`, which ignores the transform.
   trigger: None — closed.
 
 ## Four stories failed once each

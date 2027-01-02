@@ -1,6 +1,6 @@
 # Agents Documentation Index
 
-updated: 2027-01-02T13:20:00+07:00
+updated: 2027-01-02T14:05:31+07:00
 
 Agent-only documentation. Start at the repo root `AGENTS.md` (workflow rules), then the core documents below. Everything else is reference, history, or contract — navigate from here.
 
@@ -66,7 +66,7 @@ Findings that outlive a turn. The directory lists only files with `open` or `con
 | File                               | Status                                  | Subject                                                                                                              |
 | ---------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `issue-00001-workspace-hygiene.md` | considering (6 resolved, 1 considering) | Workspace hygiene: everything resolved except the location of domain modules (`modules/` vs `apps/server/modules/`). |
-| `issue-00020-nightly-ui-library-failures.md` | open (3 resolved, 1 open, 1 considering) | The nightly `CI - UI Library` failures of December 2026: the fixed conversion time limit, two flaky unit tests (one fixed), a Portext story that clicked too early (fixed), four one-off stories. |
+| `issue-00020-nightly-ui-library-failures.md` | open (4 resolved, 1 open, 1 considering) | The nightly `CI - UI Library` failures of December 2026: the fixed conversion time limit, two flaky unit tests (one fixed), a Portext story that clicked too early (fixed), an AlertDialog story that measured mid-animation (fixed), four one-off stories. |
 
 ## Roadmap (`.agents/docs/roadmap/`)
 

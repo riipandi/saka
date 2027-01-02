@@ -197,7 +197,8 @@ export const Sizes = meta.story({
         within(cellOf(canvasElement, 'size', size)).getByRole('button', { name: size })
       )
       const dialog = await screen.findByRole('alertdialog')
-      const { width: boxWidth } = dialog.getBoundingClientRect()
+      // The layout width: `getBoundingClientRect` includes the scale of the running open animation.
+      const boxWidth = dialog.offsetWidth
       await userEvent.keyboard('{Escape}')
       await untilClosed()
       return boxWidth
