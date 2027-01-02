@@ -205,8 +205,8 @@ catalogs:
       specifier: ^6.0.0
       version: 6.0.0
     '@fontsource-variable/reddit-mono':
-      specifier: ^5.3.1
-      version: 5.3.1
+      specifier: ^6.0.1
+      version: 6.0.1
     '@formisch/react':
       specifier: ^1.2.0
       version: 1.2.0
@@ -577,7 +577,7 @@ importers:
         version: 6.0.0
       '@fontsource-variable/reddit-mono':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.1
       '@keyline-icons/react':
         specifier: 'catalog:'
         version: 4.0.1(react@19.3.1)
@@ -1543,8 +1543,8 @@ packages:
   '@fontsource-variable/noto-sans-arabic@6.0.0':
     resolution: {integrity: sha512-hcKBV9zNxmJ0yM8d9OO9QouFynbXTTl0iT/exv2dJfMDiv7Ar9qffK6kVdukeItOyduLOE/qclTNNltMFzfL5Q==}
 
-  '@fontsource-variable/reddit-mono@5.3.1':
-    resolution: {integrity: sha512-PWFA+bbmUOwhdtDSK4yvLSmp0jZpvgKQZUZPf7nIUWg2lstFWjAf1oVIQp9H0cxdCB8NTjBuqE+GPDjhRdJZBQ==}
+  '@fontsource-variable/reddit-mono@6.0.1':
+    resolution: {integrity: sha512-mj5wzQkwFBq7HvLswe9KyOWU6OcL2dEn7aZ3teKRMPfbd3mId4UlWRyNiM4GcsAUXUlEcUdUUsuF12+Krzo1/w==}
 
   '@formisch/react@1.2.0':
     resolution: {integrity: sha512-UsWPAIEt8DxfJZH9reeUkc6pAyY+YCGWTJDhrJaUEaKEUxhIFcezoBaFYSbuYuSzKlhj6lJVnIo5PMx8EgfJqg==}
@@ -7055,7 +7055,7 @@ snapshots:
 
   '@fontsource-variable/noto-sans-arabic@6.0.0': {}
 
-  '@fontsource-variable/reddit-mono@5.3.1': {}
+  '@fontsource-variable/reddit-mono@6.0.1': {}
 
   '@formisch/react@1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(valibot@1.6.0(typescript@6.0.3))':
     dependencies:
